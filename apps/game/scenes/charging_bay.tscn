@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://assets/doors/passage_occlusion.gdshader" id="occlusion"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
 [ext_resource type="Script" path="res://scenes/charging_bay.gd" id="1"]
@@ -20,7 +21,12 @@ region = Rect2(148, 247, 1140, 641.25)
 [sub_resource type="ShaderMaterial" id="PaintedLight"]
 shader = ExtResource("4")
 
+[sub_resource type="ShaderMaterial" id="JambMask"]
+resource_local_to_scene = true
+shader = ExtResource("occlusion")
+
 [node name="ChargingBay" instance=ExtResource("room")]
+material = SubResource("JambMask")
 script = ExtResource("1")
 charger = ExtResource("charger")
 cage = ExtResource("cage")

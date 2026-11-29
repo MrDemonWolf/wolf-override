@@ -10,11 +10,10 @@ const RADIO_ON := 1.2
 const LIFT_PAW := 3.7
 const TURN_AWAY := 5.05
 const LEAVE_DOCK := 5.9
-const REACH_EXIT := 8.6
+const REACH_EXIT := 9.45
 ## Feet positions in the bay's 960x540 framing. The close shot makes the cutoff legible.
 const FLOOR := 375.0
 const PAD_X := 354.0
-const EXIT_X := 832.0
 const CLOSE_UP := 1.75
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
@@ -137,23 +136,74 @@ func _draw_light(center: Vector2, extent: Vector2, tint: Color) -> void:
 	draw_texture_rect(lamp_pool, Rect2(center - extent * 0.5, extent), false, tint)
 
 
+## Keep the clip boundary on the near jamb when the stage letterboxes or resizes.
+## SCREEN_UV is relative to the whole viewport, including space outside the 960x540 stage.
+func _fit_room() -> void:
+	super._fit_room()
+	var jamb := get_global_transform_with_canvas() * Vector2(_far_jamb_x(), 0.0)
+	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / get_viewport_rect().size.x)
+
+
+## Right side of the physical aperture in stage pixels; both the walk and the mask use it.
+func _far_jamb_x() -> float:
+	var door = $WorkshopPassage
+	return (door.transform * door.MOUTH.end).x
+
+
+## Return WOLF's planted feet in stage pixels. His approach bends into the opening, continues
+## behind the near steel jamb, and ends after the loose supply connector has followed him.
+func wolf_feet() -> Vector2:
+	var travel := smoothstep(LEAVE_DOCK, REACH_EXIT, elapsed)
+	var x := lerpf(PAD_X, _far_jamb_x() + WOLF_WIDTH * 0.78, travel)
+	return Vector2(x, FLOOR - 30.0 * _passage_depth(x))
+
+
+## The turn into depth begins one foreleg length ahead of the first threshold contact.
+func _passage_depth(x: float) -> float:
+	return smoothstep($WorkshopPassage.position.x - WOLF_WIDTH * 0.45, _far_jamb_x(), x)
+
+
+## Camera perspective blends from the close dock shot into the adjoining room's actor scale.
+func _body_scale_at(x: float) -> float:
+	return lerpf(CLOSE_UP, 1.0, _passage_depth(x))
+
+
+## The last 45 percent of the side painting lies forward of its planted actor origin.
+## Expose the muzzle in stage pixels so door timing can be checked against actual entry.
+func wolf_leading_x() -> float:
+	var feet := wolf_feet()
+	var facing := lerpf(-1.0, 1.0, smoothstep(TURN_AWAY, LEAVE_DOCK, elapsed))
+	return feet.x + 0.45 * WOLF_WIDTH * _body_scale_at(feet.x) * facing
+
+
+## The loose plug drags behind the tail after the shoulder lead pulls free from its supply.
+func _supply_end(feet: Vector2, body_scale: float) -> Vector2:
+	var pull := smoothstep(510.0, 536.0, feet.x)
+	return SUPPLY_SOCKET.lerp(feet + Vector2(-0.68 * WOLF_WIDTH, -2.0) * body_scale, pull)
+
+
+## True once the entire loose fitting is behind the jamb. It trails farther than the tail.
+func wolf_cleared_exit() -> bool:
+	var feet := wolf_feet()
+	return _supply_end(feet, _body_scale_at(feet.x)).x - 7.0 >= _far_jamb_x()
+
+
 ## Lift the ear and eye, lean into the cutoff, then pivot and tug the supply plug out.
 ## The shoulder end stays on WOLF; the workshop engineer can see and remove it there.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var turn := smoothstep(TURN_AWAY, LEAVE_DOCK, elapsed)
-	var walk := smoothstep(LEAVE_DOCK, REACH_EXIT, elapsed)
-	var feet := Vector2(lerpf(PAD_X, EXIT_X, walk), FLOOR)
+	var feet := wolf_feet()
+	var body_scale := _body_scale_at(feet.x)
 	var facing_scale := lerpf(1.0, -1.0, turn)
 	# A narrow but nonzero profile avoids a disappearing frame as he pivots.
 	if absf(facing_scale) < 0.24:
 		facing_scale = 0.24 if facing_scale >= 0 else -0.24
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, TURN_AWAY, elapsed))
-	var stride := sin(walk * PI * 12.0) * 5.0
-	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * CLOSE_UP, 1.0 - rise,
+	var stride := sin((feet.x - PAD_X) * PI / 36.0) * 5.0
+	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * body_scale, 1.0 - rise,
 			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
 			smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed))
-	var pull := smoothstep(510.0, 536.0, feet.x)
-	var cable_end := SUPPLY_SOCKET.lerp(feet + Vector2(-103, -3), pull)
-	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), FLOOR - 4)
-	draw_lead(shoulder, sag, cable_end, 4)
+	var cable_end := _supply_end(feet, body_scale)
+	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), feet.y - 3.0)
+	draw_lead(shoulder, sag, cable_end, 4.0 * body_scale / CLOSE_UP)
