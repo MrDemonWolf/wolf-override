@@ -168,9 +168,11 @@ func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vec
 		var leg := smoothstep(0.59, 0.98, uv.y)
 		var step := sin(stride) * lerpf(-1.0, 1.0, smoothstep(0.37, 0.57, uv.x))
 		point += Vector2(step * 6.5, -maxf(0.0, step) * 2.5) * leg
-		var lean := (1.0 - smoothstep(0.38, 0.82, uv.y)) * 0.24
-		var sleeve := smoothstep(0.5, 0.79, uv.x) * smoothstep(0.18, 0.50, uv.y) * (1.0 - smoothstep(0.57, 0.65, uv.y))
-		point += to_clasp * reach * lerpf(lean, 1.0, sleeve)
+		# Lower the whole jacket as the knees bend. Moving the glove alone drags neighbouring
+		# trouser pixels into the sleeve because these two shapes touch on the source painting.
+		var bend := 1.0 - smoothstep(0.56, 0.98, uv.y)
+		point += to_clasp * reach * bend
+		point.x += 5.0 * reach * sin(PI * clampf((uv.y - 0.56) / 0.42, 0.0, 1.0))
 		points[idx] = point
 	_paint(engineer_paint, points)
 	draw_set_transform(Vector2.ZERO)
