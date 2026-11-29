@@ -49,9 +49,8 @@ func _physics_process(delta: float) -> void:
 func can_release() -> bool:
 	return settled >= 1.0 and absf(engineer_x - (wolf_x + wolf_socket(0.0, 1.0).x)) <= REACH and not released
 
-## Draw schematic silhouettes and a visible connector drop for the first playtest.
+## Draw the two actors and their connector over the painted workshop.
 func _draw() -> void:
-	_draw_workshop()
 	_draw_engineer()
 	var feet := Vector2(wolf_x, FLOOR_Y)
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
@@ -66,35 +65,8 @@ func _draw() -> void:
 		plug = (feet + wolf_socket(0.0, 1.0)).lerp(feet + Vector2(-34, -3), fall * fall)
 	draw_lead(plug, feet + Vector2(-10, -2), feet + Vector2(51, -1), 3.0)
 	if can_release():
+		draw_rect(Rect2(34, 459, 292, 42), Color("#08101cea"))
 		draw_string(ThemeDB.fallback_font, Vector2(48, 487), "Enter / Space / A    Unclip lead", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#eee4cf"))
-
-## Frame the bench and the open return route with separate pools of light.
-func _draw_workshop() -> void:
-	draw_rect(Rect2(0, 0, 960, 540), Color("#202b2e"))
-	draw_rect(Rect2(0, 88, 960, 6), Color("#182124"))
-	for seam in [66, 330, 594, 925]:
-		draw_line(Vector2(seam, 94), Vector2(seam, FLOOR_Y), Color("#2b373a"), 2)
-	draw_rect(Rect2(0, FLOOR_Y, 960, 165), Color("#384445"))
-	draw_rect(Rect2(0, FLOOR_Y + 18, 960, 2), Color("#475050"))
-	draw_rect(Rect2(0, 446, 960, 94), Color("#273234"))
-	# The sill, lit jamb and uninterrupted dark opening keep the way back legible.
-	draw_rect(Rect2(748, 123, 170, 252), Color("#505c5b"))
-	draw_rect(Rect2(760, 134, 145, 241), Color("#10191c"))
-	draw_rect(Rect2(762, 136, 8, 237), Color("#89928b"))
-	draw_rect(Rect2(789, 114, 86, 5), Color("#d9bd88"))
-	draw_colored_polygon(PackedVector2Array([Vector2(760,375), Vector2(904,375), Vector2(934,410), Vector2(735,410)]), Color("#45514f"))
-	# The engineer's station carries the project name and a physical test cutoff.
-	draw_rect(Rect2(92, 173, 198, 95), Color("#293639"))
-	draw_rect(Rect2(92, 165, 198, 5), Color("#c9bc9e"))
-	draw_string(ThemeDB.fallback_font, Vector2(106, 205), "WOLF   /   TEST BENCH", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#d8d7c9"))
-	draw_rect(Rect2(106, 224, 42, 31), Color("#414b4c"))
-	draw_circle(Vector2(127, 239), 9, Color("#b65f52"))
-	for x in [178, 203, 228]:
-		draw_line(Vector2(x, 229), Vector2(x - 4, 252), Color("#7a8988"), 3)
-	draw_rect(Rect2(116, 303, 155, 12), Color("#96948a"))
-	draw_rect(Rect2(144, 315, 99, 30), Color("#535f5c"))
-	for leg in [128, 250]:
-		draw_rect(Rect2(leg, 315, 9, 60), Color("#757973"))
 
 ## Draw the engineer at foot contact. The work jacket and clipped badge echo the station.
 func _draw_engineer() -> void:
