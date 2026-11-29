@@ -16,7 +16,23 @@ const FLOOR := 375.0
 const PAD_X := 354.0
 const EXIT_X := 832.0
 const CLOSE_UP := 1.75
-const GRILLE := Color("#131e23")
+## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
+## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
+const ROOM_PLATE := preload("res://assets/rooms/dock-mid.png")
+const CHARGER := preload("res://assets/props/dock-charger.png")
+const CAGE := preload("res://assets/props/cage-frame.png")
+const LEAF := preload("res://assets/props/cage-leaf.png")
+const LEAD_LEAF := preload("res://assets/props/cage-leaf-lead.png")
+const SWITCH := preload("res://assets/props/arm-panel.png")
+const PASSAGE := preload("res://assets/doors/dock-corridor-beyond.png")
+const CASING := preload("res://assets/doors/dock-corridor-casing.png")
+const JAMB := preload("res://assets/doors/dock-corridor-front.png")
+const LAMP_POOL := preload("res://assets/lighting/lamp_pool.tres")
+## Crop the painted plate at the original walk line; retain the complete pool on the wet floor.
+const WALL_CROP := Rect2(148, 247, 1140, 641.25)
+## These two marks coincide with the forepaw and the detachable end of the physical lead.
+const PADDLE_HINGE := Vector2(245, 334)
+const SUPPLY_SOCKET := Vector2(464, 363)
 
 var beat := Beat.DOCKED
 var elapsed := 0.0
@@ -62,62 +78,66 @@ func _draw() -> void:
 	var shut := smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed)
 	_draw_set(shut)
 	_draw_docked_wolf()
-	draw_rect(Rect2(861, 135, 52, FLOOR - 135), Color("#334044"))
-	draw_rect(Rect2(861, 135, 8, FLOOR - 135), Color("#687675"))
+	_draw_gate()
+	# The jamb occludes the front of his body as he steps into the adjoining room.
+	draw_texture_rect(JAMB, Rect2(871, -16, 23, 394), false)
 	if beat >= Beat.ORDER and not acknowledged:
-		draw_rect(Rect2(95, 412, 770, 105), Color("#182226"))
-		draw_rect(Rect2(95, 412, 4, 105), Color("#d9af78"))
-		draw_string(ThemeDB.fallback_font, Vector2(117, 438), "DIRECTOR   /   INTERCOM", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#ddbb88"))
-		draw_string(ThemeDB.fallback_font, Vector2(115, 477), "WOLF. Kill the witness.", HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size, Color("#f3eee3"))
-		draw_string(ThemeDB.fallback_font, Vector2(115, 503), "Enter / Space   Continue", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#cad2ce"))
+		draw_rect(Rect2(72, 414, 816, 104), Color("#08121ce8"))
+		draw_line(Vector2(74, 415), Vector2(887, 415), Color("#7caac47d"))
+		draw_rect(Rect2(72, 415, 3, 103), Color("#8dd4ed"))
+		draw_string(ThemeDB.fallback_font, Vector2(95, 439), "DIRECTOR   /   INTERCOM", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#a7d8ed"))
+		draw_string(ThemeDB.fallback_font, Vector2(94, 478), "WOLF. Kill the witness.", HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size, Color("#eef3f4"))
+		draw_string(ThemeDB.fallback_font, Vector2(94, 504), "Enter / Space   Continue", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#bacbd3"))
 
 
-## Frame the pad with two sets of bars; the wall-side bars sit behind the silhouette. The open
-## side gate and the lit workshop threshold share the rightward route.
+## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.
+## The receiver's active bars disappear and its handle stays down after WOLF breaks contact.
 func _draw_set(shut: float) -> void:
-	draw_rect(Rect2(Vector2.ZERO, STAGE_SIZE), Color("#253135"))
-	draw_rect(Rect2(0, 0, 960, 91), Color("#202a2f"))
-	draw_rect(Rect2(0, 90, 960, 3), Color("#38474a"))
-	draw_rect(Rect2(0, FLOOR, 960, 165), Color("#3d494b"))
-	draw_rect(Rect2(143, 132, 399, 234), GRILLE)
-	for x in range(156, 540, 30):
-		draw_rect(Rect2(x, 132, 5, 210), Color("#2e3c40"))
-	draw_rect(Rect2(131, 120, 422, 15), Color("#768382"))
-	for x: int in [136, 541]:
-		draw_rect(Rect2(x, 135, 11, 221), Color("#5b6a6a"))
-	draw_rect(Rect2(143, 356, 365, 19), Color("#65716c"))
-	draw_line(Vector2(145, 356), Vector2(505, 356), Color("#bfc1a9"), 3)
-	draw_rect(Rect2(243, 138, 178, 5), Color("#d0ccb2"))
-	draw_string(ThemeDB.fallback_font, Vector2(140, 103), "CHARGING BAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#c4c9be"))
+	draw_texture_rect_region(ROOM_PLATE, Rect2(Vector2.ZERO, STAGE_SIZE), WALL_CROP)
+	_draw_light(Vector2(126, 48), Vector2(156, 58), Color("#8ccff94d"))
+	_draw_light(Vector2(578, 48), Vector2(145, 54), Color("#8ccff945"))
+	_draw_light(Vector2(775, 391), Vector2(210, 31), Color("#7ddafa30"))
+	draw_texture_rect(PASSAGE, Rect2(738, 162, 133, 215), false, Color("#c0e4f7"))
+	draw_texture_rect(CASING, Rect2(727, 113, 144, 265), false)
+	draw_rect(Rect2(785, 118, 60, 17), Color("#142733"))
+	draw_string(ThemeDB.fallback_font, Vector2(787, 131), "WORKSHOP", HORIZONTAL_ALIGNMENT_CENTER, 55, 9, Color("#d5e7eb"))
+	_draw_light(Vector2(851, 141), Vector2(45, 33), Color("#92e2fa94"))
 
-	# The dispatch gate retracts at the order. WOLF can walk out of a clearly open bay.
-	var gate_y := lerpf(351.0, 157.0, smoothstep(RADIO_ON, RADIO_ON + 1.4, elapsed))
-	for x: int in [512, 525, 538]:
-		draw_rect(Rect2(x, 135, 5, gate_y - 135), Color("#93a09a"))
-	draw_rect(Rect2(509, gate_y, 37, 5), Color("#afb5a8"))
-	draw_rect(Rect2(707, 118, 168, FLOOR - 118), Color("#556160"))
-	draw_rect(Rect2(718, 131, 146, FLOOR - 131), GRILLE)
-	draw_rect(Rect2(722, 136, 7, FLOOR - 136), Color("#8b9590"))
-	draw_rect(Rect2(748, 110, 84, 5), Color("#d9bd88"))
-	draw_string(ThemeDB.fallback_font, Vector2(729, 94), "WORKSHOP", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#d0c5ac"))
-	draw_colored_polygon(PackedVector2Array([Vector2(720,FLOOR),Vector2(862,FLOOR),Vector2(911,405),Vector2(686,405)]), Color("#495454"))
+	draw_texture_rect(CAGE, Rect2(156, 152, 354, 225), false)
+	draw_texture_rect(CHARGER, Rect2(134, 255, 338, 124), false)
+	# The roof light and its falloff trace the fitting painted just under the track.
+	draw_line(Vector2(298, 177), Vector2(360, 177), Color("#bfe6f5"), 2)
+	_draw_light(Vector2(329, 183), Vector2(162, 69), Color("#a0d6f55c"))
+	_draw_light(Vector2(349, 378), Vector2(177, 16), Color("#90dbf03b"))
 
-	# Radio and paddle are one physical assembly with a hinged contact. The active bars
-	# disappear and the paddle stays down after WOLF's forepaw breaks the contact.
-	draw_rect(Rect2(206, 253, 48, 122), Color("#535f60"))
-	draw_rect(Rect2(210, 257, 40, 62), GRILLE)
+	draw_texture_rect(SWITCH, Rect2(211, 289, 54, 88), false)
 	var transmitting := beat != Beat.DOCKED and shut < 0.7
-	for row in range(4):
-		var width := 25.0 + 3.0 * sin(elapsed * 12.0 + row) if transmitting else 25.0
-		draw_line(Vector2(216, 268 + row * 11), Vector2(216 + width, 268 + row * 11),
-				Color("#eabc80") if transmitting else Color("#586665"), 3)
-	var hinge := Vector2(245, 334)
-	var lever_end := hinge + Vector2(19, lerpf(-18.0, 12.0, shut))
-	draw_line(hinge, lever_end, Color("#b5bdaf"), 6, true)
-	draw_circle(hinge, 5, Color("#263438"))
-	draw_circle(lever_end, 6, Color("#bf7162"))
-	draw_rect(Rect2(453, 353, 25, 22), JOINT_COLOR)
-	draw_circle(Vector2(464, 363), 5, GRILLE)
+	var signal_color := Color("#d9a96d") if transmitting else Color("#59757c")
+	# This dark glass occupies the charge cabinet's painted display opening.
+	for row in 4:
+		var level := 24.0 + 5.0 * sin(elapsed * 12.0 + row) if transmitting else 12.0
+		draw_line(Vector2(150, 273 + row * 6), Vector2(150 + level, 273 + row * 6), signal_color, 2)
+	var lever_end := PADDLE_HINGE + Vector2(19, lerpf(-18.0, 12.0, shut))
+	draw_line(PADDLE_HINGE, lever_end, Color("#15202a"), 8, true)
+	draw_line(PADDLE_HINGE, lever_end, Color("#a6b2bc"), 4, true)
+	draw_circle(PADDLE_HINGE, 4, Color("#384754"))
+	draw_circle(lever_end, 5, Color("#d59769"))
+	draw_circle(SUPPLY_SOCKET, 5, Color("#111c23"))
+
+
+## Slide four mesh leaves into their pockets on the left. The closed mesh is in front of WOLF;
+## its clear openings show his sleeping pose, and the fully open gate clears the receiver.
+func _draw_gate() -> void:
+	var open := smoothstep(RADIO_ON, RADIO_ON + 1.4, elapsed)
+	for leaf in 4:
+		var x := lerpf(176.0 + leaf * 74.0, 166.0 + leaf * 2.5, open)
+		var texture := LEAD_LEAF if leaf == 3 else LEAF
+		draw_texture_rect(texture, Rect2(x, 176, 81, 177), false, Color(0.83, 0.91, 0.98, 0.87))
+
+
+## Fit the shared radial falloff to a light or reflection in stage pixels.
+func _draw_light(center: Vector2, extent: Vector2, tint: Color) -> void:
+	draw_texture_rect(LAMP_POOL, Rect2(center - extent * 0.5, extent), false, tint)
 
 
 ## Lift the ear and eye, lean into the cutoff, then pivot and tug the supply plug out.
@@ -136,7 +156,7 @@ func _draw_docked_wolf() -> void:
 	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * CLOSE_UP, 1.0 - rise,
 			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
 	var pull := smoothstep(510.0, 536.0, feet.x)
-	var cable_end := Vector2(464, 363).lerp(feet + Vector2(-103, -3), pull)
+	var cable_end := SUPPLY_SOCKET.lerp(feet + Vector2(-103, -3), pull)
 	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), FLOOR - 4)
 	draw_lead(shoulder, sag, cable_end, 4)
 	draw_line(cable_end, cable_end + Vector2(7, 0), Color("#c99763"), 6)
