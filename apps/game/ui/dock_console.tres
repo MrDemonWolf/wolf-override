@@ -9,7 +9,7 @@ variation_opentype = {"weight": 700.0}
 [sub_resource type="FontVariation" id="Wordmark"]
 base_font = ExtResource("font")
 variation_opentype = {"weight": 700.0}
-spacing_glyph = -3
+spacing_glyph = -1
 spacing_top = -4
 spacing_bottom = -4
 
