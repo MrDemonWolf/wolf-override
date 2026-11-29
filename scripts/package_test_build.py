@@ -26,7 +26,13 @@ from pathlib import Path
 # keeps spaces and turns "/" into "-": "WOLF OVERRIDE" since 2026-10-17 (it was "WOLF--OVERRIDE").
 EXE = "WOLF OVERRIDE"
 APP = f"{EXE}.app"
-REQUIRED_IN_PACK = ["project.binary", "assets/changelog.txt"]
+# The opening loader uses scene paths, and the rooms depend on a shared GDScript base.
+# The export can report success even when it omits scripts loaded from another script.
+REQUIRED_IN_PACK = [
+    "project.binary", "assets/changelog.txt",
+    "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
+    "ui/opening_settings.gdc", "scenes/greybox_room.gdc",
+]
 FORBIDDEN_IN_PACK = re.compile(
     r"^(tests|tools|review|capture|trial|assets/trial|art-source)/|\.md$|^assets/manifest\.json$"
 )
