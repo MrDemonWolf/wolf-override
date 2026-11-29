@@ -33,6 +33,16 @@
       "implementation_status": "Moving bay-side leaf in the workshop passage."
     },
     {
+      "asset_id": "workshop-passage-occlusion",
+      "path": "apps/game/assets/doors/passage_occlusion.gdshader",
+      "source_or_tool": "Project-authored Godot 4.7.2 canvas shader.",
+      "source_reference": "November 29 workshop passage staging.",
+      "terms_reference": "LICENSE",
+      "rights_review_status": "Project code under GPL-3.0-or-later.",
+      "modifications": "Masks WOLF, his trailing cable and their reflection at the jamb as he crosses from the charging bay.",
+      "implementation_status": "Charging bay actor surface."
+    },
+    {
       "asset_id": "opening-light-falloff",
       "path": "apps/game/assets/lighting/lamp_pool.tres",
       "source_or_tool": "Project-authored Godot 4.7.2 lighting resource.",
@@ -1200,7 +1210,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted environment and door art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; doors \"10x better than before but needs a few more refinements\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, Dock: the cased opening to the corridor with the lit corridor beyond, threshold, door light, exit sign housing: 208x476 RGBA at 4.0 px per world px (52.0 x 119.0 world px); registration shift [0, 2] sheet px; offset from the guide box [1.0, 1.0] world px; retouched in the art set: hole cleared for dock-corridor-beyond; sign housing moved onto the opening's centre line, door light beside it (doors.py retouch_dock); copied unchanged (SHA-256 761827c6c9c760d3adb3f1966e824325f71df5ff65ea1b1114e800441ee18cc4).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 1): the cased opening between the dock bay and the corridor (DockBay; its door light and exit sign are drawn by DoorKit). Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use since 2026-10-19 (dock bay PR 1): the cased opening between the dock bay and the corridor (DockBay; its door light and exit sign are drawn by DoorKit). Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "dock-corridor-beyond",
@@ -1220,7 +1230,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted environment and door art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; doors \"10x better than before but needs a few more refinements\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, Dock: the corridor wall's 0.45 m cut concrete end (the near column): 43x817 RGBA at 2.4 px per world px (17.9 x 340.4 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 add258bc732faa64e353a0a8eebfbae27157f9326981136abfcd5ff53c5acd38).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 1): the cross-wall's cut end between the dock bay and the corridor, drawn over the actors (DockBay.front); it replaces the corridor's left near strip there (CorridorDepth near_left_edge off). Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use since 2026-10-19 (dock bay PR 1): the cross-wall's cut end between the dock bay and the corridor, drawn over the actors (DockBay.front); it replaces the corridor's left near strip there (CorridorDepth near_left_edge off). Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "dock-charger",
