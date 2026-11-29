@@ -87,7 +87,7 @@ func _draw() -> void:
 	if _controller:
 		var center := Vector2(action_x + cap_width * 0.5, center_y)
 		for direction in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-			draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, 1.2, true)
+			draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
 	else:
 		var cap := Rect2(action_x, center_y - 10, cap_width, 21)
 		draw_rect(cap, Color("#3d5364"), false, 1.3)
