@@ -23,6 +23,16 @@
       "implementation_status": "Workshop backdrop for the playable opening."
     },
     {
+      "asset_id": "workshop-sliding-leaf",
+      "path": "apps/game/assets/doors/workshop-slide.png",
+      "source_or_tool": "Generated with OpenAI ImageGen for the workshop passage in the November 29 opening art pass.",
+      "source_reference": "The industrial door in title-corridor-key-art-provisional at b4d15656 supplied the material and design reference.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted prop art for playtesting. Final art and commercial rights review pending. Separate from the code and docs licence.",
+      "modifications": "Isolated a single sliding steel leaf, trimmed transparent padding and reduced the texture to 508 x 900 px for the moving passage.",
+      "implementation_status": "Moving bay-side leaf in the workshop passage."
+    },
+    {
       "asset_id": "opening-light-falloff",
       "path": "apps/game/assets/lighting/lamp_pool.tres",
       "source_or_tool": "Project-authored Godot 4.7.2 lighting resource.",

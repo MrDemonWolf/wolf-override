@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cmix6eevt4yto"
-path="res://.godot/imported/dock-corridor-casing.png-ba0d4ed6fe96067e0f89f1ca635997e0.ctex"
+uid="uid://bpuf4eh5rpktf"
+path="res://.godot/imported/workshop-slide.png-525dc277acf114a99eb9f3b152e7b339.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/doors/dock-corridor-casing.png"
-dest_files=["res://.godot/imported/dock-corridor-casing.png-ba0d4ed6fe96067e0f89f1ca635997e0.ctex"]
+source_file="res://assets/doors/workshop-slide.png"
+dest_files=["res://.godot/imported/workshop-slide.png-525dc277acf114a99eb9f3b152e7b339.ctex"]
 
 [params]
 
