@@ -6,6 +6,7 @@ Usage:
     python3 scripts/package_test_build.py windows|windows-arm64 EXPORT.exe OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py android EXPORT.apk OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py macos-template STOCK.zip ARM64.zip
+    python3 scripts/package_test_build.py verify-ios APP | verify-android APK
 
 Checks the packaged project, developer-file exclusions, macOS signature and
 executable mode, CPU architecture, and the embedded Windows pack and console launcher.
@@ -15,6 +16,7 @@ Standard library only.
 
 from __future__ import annotations
 
+import plistlib
 import re
 import shutil
 import struct
@@ -147,6 +149,14 @@ def pack_paths(data: bytes) -> list[str]:
 
 def check_pack(data: bytes, label: str) -> int:
     paths = [path.removeprefix("res://") for path in pack_paths(data)]
+    return check_project_paths(paths, label)
+
+
+def check_project_paths(paths: list[str], label: str) -> int:
+    """Check the shared runtime contents of standalone PCK files and Android APK assets."""
+    # Godot embeds the configured boot PNG automatically. A second raw copy breaks APK signing.
+    if paths.count("assets/brand/studio-logo-boot.png") != 1:
+        fail(f"{label} must contain exactly one copy of the startup splash")
     missing = [path for path in REQUIRED_IN_PACK if path not in paths]
     if missing:
         fail(f"{label} pack is missing {', '.join(missing)} (check the preset's include filter)")
@@ -154,6 +164,39 @@ def check_pack(data: bytes, label: str) -> int:
     if unwanted:
         fail(f"{label} pack holds files the game does not use at run time: {', '.join(unwanted)}")
     return len(paths)
+
+
+def verify_android(apk: Path) -> None:
+    """Require one unambiguous APK payload with the ARM64 engine and complete game assets."""
+    with zipfile.ZipFile(apk) as archive:
+        entries = archive.namelist()
+        if len(entries) != len(set(entries)):
+            fail("the Android APK contains duplicate ZIP paths")
+        libraries = [path for path in entries if path.startswith("lib/") and path.endswith(".so")]
+        if {path.split("/")[1] for path in libraries} != {"arm64-v8a"}:
+            fail("expected only ARM64 native libraries in the Android APK")
+        if "lib/arm64-v8a/libgodot_android.so" not in libraries:
+            fail("the APK is missing the ARM64 Godot engine")
+        paths = [path.removeprefix("assets/") for path in entries if path.startswith("assets/")]
+        files = check_project_paths(paths, "Android")
+    print(f"Android ARM64: verified {files} game asset entries")
+
+
+def verify_ios(app: Path) -> None:
+    """Check the unsigned device app produced by Xcode for the iPhone and iPad family."""
+    with (app / "Info.plist").open("rb") as info:
+        metadata = plistlib.load(info)
+    if metadata.get("CFBundleSupportedPlatforms") != ["iPhoneOS"] or set(metadata.get("UIDeviceFamily", [])) != {1, 2}:
+        fail("the iOS app must target both iPhone and iPad devices")
+    if metadata.get("CFBundleIdentifier") != "com.mrdemonwolf.wolfoverride":
+        fail("unexpected iOS bundle identifier")
+    if (app / "embedded.mobileprovision").exists() or (app / "_CodeSignature").exists():
+        fail("expected an unsigned iOS device build")
+    executable = metadata["CFBundleExecutable"]
+    with (app / executable).open("rb") as binary:
+        check_arm64_macho(binary.read(32))
+    files = check_pack((app / f"{executable}.pck").read_bytes(), "iOS")
+    print(f"iOS {metadata['MinimumOSVersion']}+: ARM64, iPhone + iPad, {files} game asset entries")
 
 
 def readme(platform: str, commit: str) -> str:
@@ -233,6 +276,12 @@ def package_windows(platform: str, export: Path, output: Path, notices: Path, co
 
 
 def main() -> None:
+    if len(sys.argv) == 3 and sys.argv[1] == "verify-ios":
+        verify_ios(Path(sys.argv[2]))
+        return
+    if len(sys.argv) == 3 and sys.argv[1] == "verify-android":
+        verify_android(Path(sys.argv[2]))
+        return
     if len(sys.argv) == 4 and sys.argv[1] == "macos-template":
         prepare_macos_template(Path(sys.argv[2]), Path(sys.argv[3]))
         return
