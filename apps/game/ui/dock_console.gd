@@ -2,7 +2,8 @@ extends Control
 ## Frame the archived corridor painting around its subjects; the scrollable controls
 ## use the dark right wall in landscape and the lower edge of the cover in portrait.
 
-const KEY_ART := preload("res://assets/title-corridor-key-art-provisional.png")
+@export var key_art: Texture2D
+@export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
 const INK := Color("#080f1b")
@@ -11,6 +12,7 @@ var _portrait := false
 var _compact := false
 var _art_rect := Rect2()
 var _source := Rect2()
+var _instrument := Rect2()
 
 
 ## Rebuild both the artwork crop and the control layout on a display mode or window resize.
@@ -41,11 +43,18 @@ func _layout() -> void:
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.x < 580.0 and size.y < 320.0
 	%CoverSpace.visible = poster
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if poster else HORIZONTAL_ALIGNMENT_LEFT
-	heading.theme_type_variation = &"CoverTitle" if cover_title else &"MenuHeading"
+	heading.visible = not cover_title
+	var wordmark: RichTextLabel = %CoverWordmark
+	wordmark.visible = cover_title
+	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if poster else HORIZONTAL_ALIGNMENT_LEFT
 	var title_px := clampi(roundi(size.x * 0.146), 46, 69) if poster else 55
-	heading.add_theme_font_size_override("font_size", title_px if cover_title else 37)
-	var art_size := KEY_ART.get_size()
+	wordmark.add_theme_font_size_override("normal_font_size", title_px)
+	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
+	if _page == &"settings":
+		_layout_workbench(scroll)
+		queue_redraw()
+		return
+	var art_size := key_art.get_size()
 	if _compact:
 		_art_rect = Rect2(Vector2.ZERO, size)
 		scroll.position = Vector2(pad, 12.0)
@@ -73,11 +82,68 @@ func _layout() -> void:
 	queue_redraw()
 
 
+## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.
+## At phone widths the bench sits above the instrument. Very short windows scroll the form.
+func _layout_workbench(scroll: ScrollContainer) -> void:
+	var edge := 7.0 if _compact else minf(24.0, size.x * 0.045)
+	var width := size.x - 2.0 * edge if _portrait or _compact else minf(500.0, size.x * 0.49)
+	var height := minf(size.y - 2.0 * edge, 490.0)
+	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
+	_instrument = Rect2(size.x - width - edge, y, width, height)
+	var inset := 12.0 if _compact else 23.0
+	var top := 23.0 if _compact else 36.0
+	scroll.position = _instrument.position + Vector2(inset, top)
+	scroll.size = _instrument.size - Vector2(inset * 2.0, top + inset)
+	_art_rect = Rect2(Vector2.ZERO, size)
+	if _portrait:
+		_art_rect.size.y = minf(size.y, _instrument.position.y + 65.0)
+	var ratio := _art_rect.size.aspect()
+	var crop_w := minf(1100.0, ratio * 850.0)
+	if _portrait:
+		crop_w = minf(800.0, ratio * 850.0)
+	var crop_h := crop_w / ratio
+	_source = Rect2(maxf(0.0, 430.0 - crop_w * 0.5), clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
+
+
+## Recess the setup controls behind a chamfered steel rim, cut from the same blue steel
+## and cold glass as the oscilloscope on the painted bench. Screws stay outside focus targets.
+func _draw_instrument() -> void:
+	var edge := _instrument
+	var p := edge.position
+	var q := edge.end
+	var bevel := 10.0
+	var corners := PackedVector2Array([p + Vector2(bevel, 0), Vector2(q.x - bevel, p.y), Vector2(q.x, p.y + bevel), q - Vector2(0, bevel), q - Vector2(bevel, 0), Vector2(p.x + bevel, q.y), Vector2(p.x, q.y - bevel), p + Vector2(0, bevel)])
+	draw_colored_polygon(corners, Color("#101e29f9"))
+	# Sample the unlettered, scuffed wall under the centre strip light. Low contrast
+	# keeps the metal visible at the bezel without introducing noise behind text.
+	var uv := PackedVector2Array()
+	for corner in corners:
+		var paint_px := Vector2(570, 235) + (corner - p) / edge.size * Vector2(493, 278)
+		uv.append(paint_px / workbench_art.get_size())
+	draw_polygon(corners, PackedColorArray([Color(0.58, 0.66, 0.72, 0.24)]), uv, workbench_art)
+	corners.append(corners[0])
+	draw_polyline(corners, Color("#567080"), 1.4, true)
+	var line_y := p.y + (18.0 if _compact else 29.0)
+	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), Color("#314957"), 1)
+	var light := Rect2(p.x + 14.0, p.y + (7.0 if _compact else 11.0), 15, 3)
+	draw_rect(light, Color("#eab479"))
+	draw_string(ThemeDB.fallback_font, p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, Color("#b5c8d0"))
+	for x: float in [p.x + 8.0, q.x - 8.0]:
+		for y: float in [p.y + 8.0, q.y - 8.0]:
+			draw_circle(Vector2(x, y), 2.1, Color("#5b6b74"), true, -1, true)
+			draw_line(Vector2(x - 0.9, y + 0.9), Vector2(x + 0.9, y - 0.9), INK, 0.8, true)
+
+
 ## Paint the original pixels, then tint just the text zones. A single source image
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
-	draw_texture_rect_region(KEY_ART, _art_rect, _source)
+	if _page == &"settings":
+		draw_texture_rect_region(workbench_art, _art_rect, _source)
+		draw_rect(_art_rect, Color(INK, 0.10))
+		_draw_instrument()
+		return
+	draw_texture_rect_region(key_art, _art_rect, _source)
 	var clear := Color(INK, 0.0)
 	if _compact:
 		draw_rect(_art_rect, Color(INK, 0.85))

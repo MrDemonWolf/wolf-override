@@ -11,6 +11,11 @@ var _caption_size := 24
 var _controller := false
 
 
+## Reference caption heights shared by in-room dialogue and the Settings preview.
+static func caption_pixels(large: bool) -> int:
+	return 32 if large else 24
+
+
 func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 

@@ -43,10 +43,40 @@ bg_color = Color(0.09, 0.15, 0.21, 1)
 [sub_resource type="StyleBoxFlat" id="Charge"]
 bg_color = Color(0.45, 0.86, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="SwitchFace"]
+bg_color = Color(0.082, 0.145, 0.185, 1)
+border_width_bottom = 1
+border_color = Color(0.245, 0.337, 0.385, 1)
+content_margin_left = 12.0
+content_margin_right = 84.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="FaderSlot"]
+bg_color = Color(0.024, 0.045, 0.061, 1)
+content_margin_top = 4.0
+content_margin_bottom = 3.0
+border_width_top = 1
+border_color = Color(0.35, 0.46, 0.51, 1)
+
+[sub_resource type="StyleBoxFlat" id="FaderLevel"]
+bg_color = Color(0.40, 0.81, 0.92, 1)
+content_margin_top = 4.0
+content_margin_bottom = 3.0
+
 [resource]
-CoverTitle/base_type = &"Label"
-CoverTitle/fonts/font = SubResource("Wordmark")
-CoverTitle/constants/line_spacing = -8
+PanelSwitch/base_type = &"Button"
+PanelSwitch/styles/normal = SubResource("SwitchFace")
+PanelSwitch/styles/pressed = SubResource("SwitchFace")
+CoverWordmark/base_type = &"RichTextLabel"
+CoverWordmark/fonts/normal_font = SubResource("Wordmark")
+CoverWordmark/font_sizes/normal_font_size = 55
+CoverWordmark/colors/default_color = Color(0.93, 0.96, 0.97, 1)
+CoverWordmark/constants/line_separation = -8
+CoverWordmark/constants/paragraph_separation = -8
+HSlider/styles/slider = SubResource("FaderSlot")
+HSlider/styles/grabber_area = SubResource("FaderLevel")
+HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
 MenuHeading/base_type = &"Label"
 MenuHeading/fonts/font = SubResource("Heading")
 ProgressBar/styles/background = SubResource("Track")

@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/settings_panel.gd" id="settings"]
+[ext_resource type="Script" path="res://ui/panel_switch.gd" id="switch"]
+
+[sub_resource type="StyleBoxFlat" id="CaptionGlass"]
+bg_color = Color(0.025, 0.053, 0.079, 1)
+border_width_left = 3
+border_color = Color(0.90, 0.62, 0.34, 1)
+content_margin_left = 13.0
+content_margin_right = 8.0
+content_margin_top = 5.0
+content_margin_bottom = 7.0
+
+[node name="SettingsPanel" type="VBoxContainer"]
+theme_override_constants/separation = 5
+script = ExtResource("settings")
+
+[node name="VolumeRow" type="HBoxContainer" parent="."]
+[node name="MasterLabel" type="Label" parent="VolumeRow"]
+size_flags_horizontal = 3
+text = "Master volume"
+
+[node name="Readout" type="Label" parent="VolumeRow"]
+unique_name_in_owner = true
+theme_override_colors/font_color = Color(0.52, 0.87, 0.95, 1)
+horizontal_alignment = 2
+
+[node name="MasterLevel" type="HSlider" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+accessibility_name = "Master volume"
+step = 5.0
+
+[node name="CaptionSize" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Large captions"
+script = ExtResource("switch")
+
+[node name="CaptionGlass" type="PanelContainer" parent="."]
+theme_override_styles/panel = SubResource("CaptionGlass")
+mouse_filter = 2
+
+[node name="CaptionStack" type="VBoxContainer" parent="CaptionGlass"]
+theme_override_constants/separation = 0
+
+[node name="PreviewTitle" type="Label" parent="CaptionGlass/CaptionStack"]
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.87, 0.69, 0.47, 1)
+text = "CAPTION PREVIEW"
+
+[node name="CaptionSample" type="Label" parent="CaptionGlass/CaptionStack"]
+unique_name_in_owner = true
+text = "Can you hear me?"
+autowrap_mode = 3
+
+[node name="Motion" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Reduced motion"
+script = ExtResource("switch")
+
+[node name="Fullscreen" type="Button" parent="."]
+unique_name_in_owner = true
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Fullscreen"
+script = ExtResource("switch")
+
+[node name="Back" type="Button" parent="."]
+unique_name_in_owner = true
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(112, 40)
+text = "Back"
+
+[node name="StorageError" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+autowrap_mode = 3
+text = "Settings apply for this session. The file could not be saved."
+
+[node name="Monitor" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true

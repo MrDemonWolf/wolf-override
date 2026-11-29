@@ -4,6 +4,7 @@ extends RefCounted
 const PATH := "user://opening_settings.cfg"
 var volume := 80.0 # Master level in percent. Zero mutes the bus entirely.
 var large_captions := false
+var reduced_motion := false
 var fullscreen := false
 
 
@@ -15,6 +16,7 @@ func restore() -> void:
 		if typeof(saved_volume) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(saved_volume)):
 			volume = clampf(saved_volume, 0.0, 100.0)
 		large_captions = is_same(config.get_value("text", "large_captions", false), true)
+		reduced_motion = is_same(config.get_value("accessibility", "reduced_motion", false), true)
 		fullscreen = is_same(config.get_value("display", "fullscreen", false), true)
 	apply_volume()
 	apply_display()
@@ -25,6 +27,7 @@ func save() -> Error:
 	var config := ConfigFile.new()
 	config.set_value("audio", "master", volume)
 	config.set_value("text", "large_captions", large_captions)
+	config.set_value("accessibility", "reduced_motion", reduced_motion)
 	config.set_value("display", "fullscreen", fullscreen)
 	return config.save(PATH)
 
