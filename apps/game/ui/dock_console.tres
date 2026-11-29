@@ -1,16 +1,29 @@
 [gd_resource type="Theme" format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/Montserrat-Variable.ttf" id="font"]
+
+[sub_resource type="FontVariation" id="Heading"]
+base_font = ExtResource("font")
+variation_opentype = {"weight": 700.0}
+
+[sub_resource type="FontVariation" id="Wordmark"]
+base_font = ExtResource("font")
+variation_opentype = {"weight": 700.0}
+spacing_glyph = -3
+spacing_top = -4
+spacing_bottom = -4
+
 [sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.13, 0.18, 0.19, 1)
+bg_color = Color(0.038, 0.075, 0.115, 0.84)
 border_width_bottom = 1
-border_color = Color(0.35, 0.42, 0.42, 1)
+border_color = Color(0.36, 0.48, 0.57, 0.80)
 content_margin_left = 16.0
 content_margin_right = 16.0
 content_margin_top = 7.0
 content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.22, 0.29, 0.30, 1)
+bg_color = Color(0.082, 0.19, 0.26, 0.95)
 content_margin_left = 16.0
 content_margin_right = 16.0
 content_margin_top = 7.0
@@ -18,26 +31,31 @@ content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
 draw_center = false
-border_width_left = 3
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.92, 0.73, 0.45, 1)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.86, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.07, 0.10, 0.11, 1)
+bg_color = Color(0.09, 0.15, 0.21, 1)
 
 [sub_resource type="StyleBoxFlat" id="Charge"]
-bg_color = Color(0.88, 0.69, 0.45, 1)
+bg_color = Color(0.45, 0.86, 1, 1)
 
 [resource]
+CoverTitle/base_type = &"Label"
+CoverTitle/fonts/font = SubResource("Wordmark")
+CoverTitle/constants/line_spacing = -8
+MenuHeading/base_type = &"Label"
+MenuHeading/fonts/font = SubResource("Heading")
 ProgressBar/styles/background = SubResource("Track")
 ProgressBar/styles/fill = SubResource("Charge")
 default_font_size = 20
-Button/colors/font_color = Color(0.90, 0.92, 0.89, 1)
+Button/colors/font_color = Color(0.93, 0.96, 0.97, 1)
 Button/styles/normal = SubResource("Normal")
 Button/styles/hover = SubResource("Hover")
 Button/styles/pressed = SubResource("Hover")
 Button/styles/focus = SubResource("Focus")
 HSlider/styles/focus = SubResource("Focus")
-Label/colors/font_color = Color(0.94, 0.92, 0.85, 1)
+Label/colors/font_color = Color(0.93, 0.96, 0.97, 1)

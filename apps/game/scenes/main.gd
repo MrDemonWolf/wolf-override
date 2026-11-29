@@ -152,7 +152,7 @@ func _play() -> void:
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
 	_discard_room()
-	_page(&"title", "WOLF OVERRIDE", "Original game and story by Nathanial Henniges")
+	_page(&"title", "WOLF\nOVERRIDE", "Original game and story by Nathanial Henniges")
 	_button("Begin", start_opening).grab_focus()
 	_button("Settings", show_settings)
 
@@ -180,6 +180,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		_menu.remove_child(child)
 		child.queue_free()
 	_heading.text = title
+	_console.present_page(next)
 	_note.text = note
 	_note.visible = not note.is_empty()
 	_console.show()
