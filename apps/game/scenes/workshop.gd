@@ -1,4 +1,4 @@
-extends Node2D
+extends "res://scenes/greybox_room.gd"
 ## One-room movement and consent cue study. All coordinates are in the 960x540 design space.
 
 # Ground-level blocking positions keep the doorway and the workbench in the same frame.
@@ -49,31 +49,20 @@ func _physics_process(delta: float) -> void:
 func can_release() -> bool:
 	return settled >= 1.0 and absf(engineer_x - (wolf_x - 21.0)) <= REACH and not released
 
-## Fit the workshop inside any viewport while keeping the actors on the same floor.
-func _ready() -> void:
-	get_viewport().size_changed.connect(_fit_room)
-	_fit_room()
-
-func _fit_room() -> void:
-	var viewport_size := get_viewport_rect().size
-	var ratio := minf(viewport_size.x / 960.0, viewport_size.y / 540.0)
-	scale = Vector2.ONE * ratio
-	position = (viewport_size - Vector2(960, 540) * ratio) / 2.0
-
 ## Draw schematic silhouettes and a visible connector drop for the first playtest.
 func _draw() -> void:
 	_draw_workshop()
 	_draw_engineer()
-	var shoulder := Vector2(wolf_x - 21, 343 + settled * 5)
-	var metal := Color("#9caeb3")
-	draw_rect(Rect2(wolf_x - 26, 337, 53, 23), metal)
-	for offset in [-22, 16]:
-		draw_rect(Rect2(wolf_x + offset, 355, 6, 20), metal)
-	draw_colored_polygon(PackedVector2Array([shoulder, shoulder + Vector2(-26,-6), shoulder + Vector2(-16,-11), shoulder + Vector2(-13,-26), shoulder + Vector2(-5,-15)]), metal)
-	draw_line(Vector2(wolf_x+24,341), Vector2(wolf_x+48,350), metal, 6)
-	var plug := Vector2(STOP_X - 34, FLOOR_Y - 3) if released else shoulder
-	draw_polyline(PackedVector2Array([plug, Vector2(wolf_x-10, FLOOR_Y-2), Vector2(wolf_x+51, FLOOR_Y-1)]), Color("#dfb174"), 3)
-	draw_circle(plug, 5, Color.WHITE)
+	var feet := Vector2(wolf_x, FLOOR_Y)
+	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
+	var step := sin(wolf_x * 0.13) * 4.0 if walking else 0.0
+	var shoulder := draw_wolf(feet, Vector2.ONE, rest_pose, settled, glance, step)
+	var plug := shoulder
+	if released:
+		# Drop from the offered socket, then keep the disconnected lead on the floor as he settles.
+		var fall := clampf(release_age / 0.35, 0.0, 1.0)
+		plug = (feet + Vector2(-21, -29)).lerp(feet + Vector2(-34, -3), fall * fall)
+	draw_lead(plug, feet + Vector2(-10, -2), feet + Vector2(51, -1), 3.0)
 	if can_release():
 		draw_string(ThemeDB.fallback_font, Vector2(48, 487), "Enter / Space / A    Unclip lead", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#eee4cf"))
 
