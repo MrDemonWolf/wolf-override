@@ -8,6 +8,8 @@ const SHELL_COLOR := Color("#9caeb3")
 const JOINT_COLOR := Color("#526168")
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_prepare_paint()
 	get_viewport().size_changed.connect(_fit_room)
 	_fit_room()
 
@@ -18,53 +20,147 @@ func _fit_room() -> void:
 	scale = Vector2.ONE * fit
 	position = (available - STAGE_SIZE * fit) * 0.5
 
-## Shoulder joint in local pixels. Both the player's reach and cable use this joint, including
-## the forward weight shift as he spreads his stance to offer his shoulder.
+## The cutouts face right in the source paintings. Metrics are in the workshop's world pixels:
+## the figure is 135 px tall and the wolf comes just above its waist at the ear.
+const ENGINEER := preload("res://assets/characters/eng-stand.png")
+const WOLF_STAND := preload("res://assets/characters/wolf-stand.png")
+const WOLF_RISE := preload("res://assets/characters/wolf-rise.png")
+const WOLF_LIE := preload("res://assets/characters/wolf-lie-pad.png")
+const WOLF_WIDTH := 139.0
+const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
+var paint_uv := PackedVector2Array()
+var paint_indices := PackedInt32Array()
+
+## A shared UV mesh lets boots, paws and ears move without cutting up the original paintings.
+## Both rooms keep their triangles and UVs throughout the scene; only positions change.
+func _prepare_paint() -> void:
+	for row in range(PAINT_GRID.y + 1):
+		for col in range(PAINT_GRID.x + 1):
+			paint_uv.append(Vector2(col, row) / Vector2(PAINT_GRID))
+			if row < PAINT_GRID.y and col < PAINT_GRID.x:
+				var top := row * (PAINT_GRID.x + 1) + col
+				var bottom := top + PAINT_GRID.x + 1
+				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
+
+## Draw one indexed painting in the current room transform. Positions are in local world px.
+func _paint(texture: Texture2D, points: PackedVector2Array) -> void:
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), paint_indices, points,
+			PackedColorArray([Color.WHITE]), paint_uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+
+## The lying, half-risen, and standing views each register their feet to the same floor origin.
+func _wolf_piece(rest: float) -> Texture2D:
+	if rest > 0.7:
+		return WOLF_LIE
+	if rest > 0.22:
+		return WOLF_RISE
+	return WOLF_STAND
+
+## Local position of a point on the right-facing painted plate, mirrored into the original
+## left-facing workshop blocking. The leading shoulder sinks towards the offered connector.
+func _wolf_point(uv: Vector2, size_px: Vector2, offer: float, guarded: float) -> Vector2:
+	var pos := (uv - Vector2(0.55, 1.0)) * size_px * Vector2(-1, 1)
+	var lift := 1.0 - smoothstep(0.48, 0.99, uv.y)
+	var chest := smoothstep(0.36, 0.72, uv.x)
+	pos += Vector2(-7, 9) * chest * lift * offer
+	pos += Vector2(8, 8) * lift * guarded
+	return pos
+
+## Return the painted shoulder joint in local pixels for this pose. Used by reach and cable alike.
 func wolf_socket(rest: float, offer: float, guarded: float = 0.0) -> Vector2:
-	var lean := offer * (1.0 - rest)
-	return Vector2(-21.0 - lean * 8.0 + guarded * 8.0, -32.0 + rest * 18.0 + lean * 8.0 + guarded * 6.0)
+	var piece := _wolf_piece(rest)
+	return _wolf_point(_socket_uv(piece), _piece_size(piece), offer, guarded)
 
-## Draw WOLF in profile and return the shoulder socket in room pixels. Negative scale.x mirrors
-## him. Pose weights run from zero to one except stride, a signed step in local pixels.
+## Identify the center of the painted shoulder joint in normalized texture coordinates.
+func _socket_uv(piece: Texture2D) -> Vector2:
+	if piece == WOLF_LIE:
+		return Vector2(0.682, 0.50)
+	if piece == WOLF_RISE:
+		return Vector2(0.689, 0.437)
+	return Vector2(0.706, 0.441)
+
+## Match the archived lying/half-risen piece scale against the standing wolf's body length.
+func _piece_size(piece: Texture2D) -> Vector2:
+	var width := WOLF_WIDTH * (0.94 if piece == WOLF_RISE else 1.0)
+	return piece.get_size() * (width / piece.get_width())
+
+## Draw the painted wolf over the feet origin and return the cable mount in room pixels.
+## Stride is a signed step in local pixels. Other pose inputs are normalized action weights.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, glance: float,
-		stride: float, reach: float = 0.0, awake: float = 1.0, guarded: float = 0.0) -> Vector2:
-	draw_set_transform(feet, 0, body_scale)
-	var low := rest * 18.0
-	var shoulder := wolf_socket(rest, offer, guarded)
-	var hip := Vector2(20.0 + guarded * 8.0, -30.0 + low + guarded * 7.0)
-	var nose_y := -13.0 + offer * 9.0
-	var paw := Vector2(-24 - stride - reach * 28 - offer * 10, -2 - reach * 30)
-	var cheek := shoulder + Vector2(-14 + 29 * glance + guarded * 4, nose_y - glance * 3 + guarded * 5)
+		stride: float, reach: float = 0.0, awake: float = 1.0, guarded: float = 0.0,
+		paddle_travel: float = 0.0) -> Vector2:
+	var piece := _wolf_piece(rest)
+	var size_px := _piece_size(piece)
+	# WOLF pivots to check the open doorway, then turns back before folding his hind legs.
+	var yaw := cos(glance * PI)
+	yaw = maxf(0.36, absf(yaw)) * (-1.0 if yaw < 0.0 else 1.0)
+	var actor_scale := body_scale * Vector2(yaw, 1)
+	draw_set_transform(feet, 0, actor_scale)
+	var points := PackedVector2Array()
+	points.resize(paint_uv.size())
+	for idx in paint_uv.size():
+		var uv := paint_uv[idx]
+		var point := _wolf_point(uv, size_px, offer, guarded)
+		if piece == WOLF_STAND:
+			# The long plated tail drops and curls in while he hesitates under the jamb.
+			var tail := 1.0 - smoothstep(0.04, 0.31, uv.x)
+			point += Vector2(-30, 14) * tail * guarded
+			var ear := smoothstep(0.77, 0.81, uv.x) * (1.0 - smoothstep(0.03, 0.17, uv.y))
+			point += Vector2(8, 5) * ear * guarded
+			var leg := smoothstep(0.56, 0.97, uv.y)
+			# Front and rear pairs exchange support during each step.
+			point.x += stride * leg * cos((uv.x - 0.23) * PI * 5.0)
+			if reach > 0.0:
+				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
+		points[idx] = point
+	_paint(piece, points)
 
-	# Distant legs and tail are darker so the working forepaw reads at the switch.
-	draw_line(shoulder + Vector2(6, 4), Vector2(-17 + stride, -2), JOINT_COLOR, 5, true)
-	draw_line(hip, Vector2(23 - stride, -2), JOINT_COLOR, 5, true)
-	var hock := Vector2(25 - rest * 6, -12 + rest * 7)
-	draw_polyline(PackedVector2Array([hip, hock, Vector2(15 + stride, -2)]), SHELL_COLOR, 6, true)
-	var tail_mid := hip + Vector2(13.0, 7.0).lerp(Vector2(7, 19), guarded)
-	var tail_tip := hip + Vector2(26 - rest * 8, 13 - rest * 9).lerp(Vector2(-9, 17), guarded)
-	draw_polyline(PackedVector2Array([hip, tail_mid, tail_tip]), JOINT_COLOR, 7, true)
-	draw_colored_polygon(PackedVector2Array([shoulder + Vector2(-5, -5), hip + Vector2(-3, -9),
-		hip + Vector2(9, -4), hip + Vector2(6, 9), shoulder + Vector2(7, 12), shoulder + Vector2(-5, 4)]), SHELL_COLOR)
-	draw_line(shoulder + Vector2(4, -4), hip + Vector2(-1, -6), Color("#d0d7d4"), 2, true)
-	draw_polyline(PackedVector2Array([shoulder, Vector2(-22 + stride * 0.4, -15 + rest * 9), paw]), SHELL_COLOR, 6, true)
-	draw_line(paw, paw + Vector2(-6, 0), JOINT_COLOR, 5, true)
-
-	# Mirror a rigid skull about the cheek joint. Interpolating the outline from left to right
-	# would cross its own edges mid-turn, leaving the renderer with no valid face to fill.
-	draw_line(shoulder, cheek, SHELL_COLOR, 13, true)
-	var yaw := lerpf(1.0, -1.0, glance)
-	yaw = signf(yaw) * maxf(absf(yaw), 0.25) if not is_zero_approx(yaw) else 0.25
-	var head := Transform2D(Vector2(yaw, 0), Vector2.DOWN, cheek)
-	draw_colored_polygon(head * PackedVector2Array([Vector2(-19, 0), Vector2(-9, -6), Vector2(-6, -10),
-			Vector2(2, -10), Vector2(9, -3), Vector2(5, 4), Vector2(-2, 7), Vector2(-16, 4)]), SHELL_COLOR)
-	draw_colored_polygon(head * PackedVector2Array([Vector2(-6, -6),
-			Vector2(-2 + rest * 6 + guarded * 15, -21 + rest * 8 + guarded * 10), Vector2(4, -7)]), SHELL_COLOR)
-	draw_line(head * Vector2(-19, 0), head * Vector2(-15, 1), JOINT_COLOR, 3, true)
-	draw_circle(head * Vector2(-7, -4), 1.7, JOINT_COLOR.lerp(Color("#aff2e1"), awake))
-	draw_circle(shoulder, 5.5, JOINT_COLOR)
+	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
+	var eye_uv := Vector2(0.921, 0.236)
+	if piece == WOLF_LIE:
+		eye_uv = Vector2(0.903, 0.418)
+	var eye := _wolf_point(eye_uv, size_px, offer, guarded)
+	if awake > 0.0:
+		draw_circle(eye, 1.2, Color(0.45, 0.98, 1.0, awake))
+	var socket := wolf_socket(rest, offer, guarded)
 	draw_set_transform(Vector2.ZERO)
-	return feet + shoulder * body_scale
+	return feet + socket * actor_scale
+
+## Rotate the visible painted foreleg about its elbow. Its toe meets the switch at the
+## top of the stroke, then follows it down. The far foreleg continues to carry WOLF.
+func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, travel: float) -> Vector2:
+	var elbow := _wolf_point(Vector2(0.722, 0.625), size_px, 0, 0)
+	var toe := _wolf_point(Vector2(0.865, 0.978), size_px, 0, 0)
+	var goal := Vector2(-90.0, lerpf(-59.0, -29.0, travel)) / 1.75
+	var foreleg_axis := lerpf(0.722, 0.865, smoothstep(0.62, 0.98, uv.y))
+	var limb := (1.0 - smoothstep(0.05, 0.09, absf(uv.x - foreleg_axis))) * smoothstep(0.53, 0.68, uv.y)
+	var source := toe - elbow
+	var target := goal - elbow
+	var rotated := (point - elbow).rotated(source.angle_to(target) * reach)
+	rotated *= lerpf(1.0, target.length() / source.length(), reach)
+	return point.lerp(elbow + rotated, limb)
+
+## Draw the engineer using the cover's painted red jacket and work boots. The front glove
+## reaches for the clasp in room coordinates while the boots remain planted on the floor.
+func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vector2, reach: float) -> void:
+	var size_px := ENGINEER.get_size() * (135.0 / ENGINEER.get_height())
+	var origin := Vector2(0.52, 1.0)
+	var hand := (Vector2(0.83, 0.549) - origin) * size_px
+	var to_clasp := (hand_target - feet) * Vector2(facing, 1) - hand
+	draw_set_transform(feet, 0, Vector2(facing, 1))
+	var points := PackedVector2Array()
+	points.resize(paint_uv.size())
+	for idx in paint_uv.size():
+		var uv := paint_uv[idx]
+		var point := (uv - origin) * size_px
+		var leg := smoothstep(0.59, 0.98, uv.y)
+		var step := sin(stride) * lerpf(-1.0, 1.0, smoothstep(0.37, 0.57, uv.x))
+		point += Vector2(step * 6.5, -maxf(0.0, step) * 2.5) * leg
+		var lean := (1.0 - smoothstep(0.38, 0.82, uv.y)) * 0.24
+		var sleeve := smoothstep(0.5, 0.79, uv.x) * smoothstep(0.18, 0.50, uv.y) * (1.0 - smoothstep(0.57, 0.65, uv.y))
+		point += to_clasp * reach * lerpf(lean, 1.0, sleeve)
+		points[idx] = point
+	_paint(ENGINEER, points)
+	draw_set_transform(Vector2.ZERO)
 
 ## Paint a slack lead and its collar-end connector in room pixels. The route passes through
 ## the lowest point first, so pulling away from the bay visibly carries the free end along.

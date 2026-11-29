@@ -151,10 +151,11 @@ func _draw_docked_wolf() -> void:
 	# A narrow but nonzero profile avoids a disappearing frame as he pivots.
 	if absf(facing_scale) < 0.24:
 		facing_scale = 0.24 if facing_scale >= 0 else -0.24
-	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.35, TURN_AWAY, elapsed))
+	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, TURN_AWAY, elapsed))
 	var stride := sin(walk * PI * 12.0) * 5.0
 	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * CLOSE_UP, 1.0 - rise,
-			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
+			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
+			smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed))
 	var pull := smoothstep(510.0, 536.0, feet.x)
 	var cable_end := SUPPLY_SOCKET.lerp(feet + Vector2(-103, -3), pull)
 	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), FLOOR - 4)

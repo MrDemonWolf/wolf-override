@@ -68,24 +68,10 @@ func _draw() -> void:
 		draw_rect(Rect2(34, 459, 292, 42), Color("#08101cea"))
 		draw_string(ThemeDB.fallback_font, Vector2(48, 487), "Enter / Space / A    Unclip lead", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#eee4cf"))
 
-## Draw the engineer at foot contact. The work jacket and clipped badge echo the station.
+## Face the clasp during release when it lies behind the engineer. Locomotion remains live.
 func _draw_engineer() -> void:
-	draw_set_transform(Vector2(engineer_x, FLOOR_Y), 0, Vector2(facing, 1))
-	var step := sin(stride) * 7.0
-	for offset: float in [-7.0, 5.0]:
-		var foot := Vector2(offset + step, -3)
-		draw_line(Vector2(offset, -28), foot, Color("#1b2428"), 8)
-		draw_line(foot, foot + Vector2(7, 0), Color("#131c20"), 6)
-		step *= -1.0
-	draw_rect(Rect2(-11, -58, 23, 34), Color("#af6054"))
-	draw_rect(Rect2(-10, -33, 21, 5), Color("#603f3c"))
-	draw_rect(Rect2(5, -53, 5, 7), Color("#ddd3ba"))
-	draw_circle(Vector2(0, -70), 11, Color("#cdac93"))
-	draw_rect(Rect2(-11,-79,19,8), Color("#443e39"))
-	var hand := Vector2(-7 - step * 0.5, -34)
-	if released and release_age < 0.4:
-		# Reach for the actual clasp, retracting if the engineer starts walking away.
-		var clasp := Vector2((wolf_x - 21.0 - engineer_x) * facing, -27)
-		hand = hand.lerp(clasp, 1.0 - smoothstep(0.1, 0.4, release_age))
-	draw_line(Vector2(-5, -54), hand, Color("#cf8070"), 6)
-	draw_set_transform(Vector2.ZERO)
+	var feet := Vector2(engineer_x, FLOOR_Y)
+	var clasp := Vector2(wolf_x, FLOOR_Y) + wolf_socket(0.0, 1.0)
+	var reach := 1.0 - smoothstep(0.1, 0.4, release_age) if released else 0.0
+	var towards := signf(clasp.x - engineer_x) if reach > 0.0 else facing
+	draw_engineer(feet, facing if is_zero_approx(towards) else towards, stride, clasp, reach)
