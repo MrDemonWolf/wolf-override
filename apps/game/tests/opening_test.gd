@@ -114,15 +114,16 @@ func _check_bay() -> bool:
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
-	await _tap(KEY_ESCAPE)
-	_expect(shell.screen == &"play", "Escape resumes from pause")
+	await _tap_button(JOY_BUTTON_B)
+	_expect(shell.screen == &"play", "East face button resumes from pause")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT), "WOLF reaches the workshop route")
 	await _frames(180)
 	_expect(_room_is("charging_bay"), "A reader can wait at the end of the caption")
 	await _check_prompt("Continue", bay.FLOOR)
-	await _tap(KEY_ENTER)
+	await _tap_button(JOY_BUTTON_A)
+	_expect(shell.get_node("%RoomPrompt")._controller, "South face button changes the interaction glyph")
 	return _expect(await _wait_room("workshop"), "Acknowledging the order hands off to the workshop")
 
 
@@ -161,6 +162,7 @@ func _check_workshop() -> void:
 		return
 	await _tap(KEY_SPACE)
 	_expect(workshop.released and not workshop.can_release(), "Space releases the lead once")
+	_expect(not shell.get_node("%RoomPrompt")._controller, "Keyboard use restores the Enter keycap")
 	_expect(workshop.rest_pose < 1.0, "There is a separate beat between unclipping and settling")
 	var release_x: float = workshop.engineer_x
 	Input.action_press(&"ui_left")
@@ -212,10 +214,22 @@ func _room_is(stem: String) -> bool:
 
 ## Send native key events down and up via the InputMap and focused GUI. Nothing reaches the OS.
 func _tap(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.physical_keycode = code
+	await _tap_event(event)
+
+
+## Dispatch a physical face button through the same InputMap used by a connected controller.
+func _tap_button(index: JoyButton) -> void:
+	var event := InputEventJoypadButton.new()
+	event.button_index = index
+	await _tap_event(event)
+
+
+## Use the same frame boundaries for keys and simulated physical gamepad buttons.
+func _tap_event(event: InputEvent) -> void:
 	for down: bool in [true, false]:
-		var event := InputEventKey.new()
-		event.keycode = code
-		event.physical_keycode = code
 		event.pressed = down
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()

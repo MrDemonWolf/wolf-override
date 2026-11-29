@@ -21,8 +21,20 @@ var _settings_parent: StringName
 
 ## The opening always starts at the title, independently of previous preference changes.
 func _ready() -> void:
+	_bind_face_button(&"ui_accept", JOY_BUTTON_A)
+	_bind_face_button(&"ui_cancel", JOY_BUTTON_B)
 	preferences.restore()
 	_show_title()
+
+
+## Extend the built-in keyboard actions with physical south/east buttons on any controller.
+## The InputMap outlives a room or title restart, so install each binding once.
+func _bind_face_button(action: StringName, index: JoyButton) -> void:
+	var button := InputEventJoypadButton.new()
+	button.device = -1
+	button.button_index = index
+	if not InputMap.action_has_event(action, button):
+		InputMap.action_add_event(action, button)
 
 
 ## Start loading the first room directly from the title. Repeated presses are ignored.
