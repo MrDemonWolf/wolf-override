@@ -69,6 +69,14 @@ func _physics_process(delta: float) -> void:
 func can_release() -> bool:
 	return settled >= 1.0 and absf(engineer_x - (wolf_x + wolf_socket(0.0, 1.0).x)) <= REACH and not released
 
+## Sample the painted bench lamp and overhead strips at the actor's feet in world pixels.
+## The narrower amber pool ends beside the bench. The door and ceiling throw blue light.
+func actor_light(feet: Vector2) -> Color:
+	var bench := 1.0 - smoothstep(24.0, 135.0, absf(feet.x - 154.0))
+	var strip_distance := minf(absf(feet.x - 471.0), absf(feet.x - 844.0))
+	var overhead := 1.0 - smoothstep(18.0, 175.0, strip_distance)
+	return Color(0.83, 0.86, 0.90).lerp(Color(0.84, 0.96, 1.0), overhead).lerp(Color(1.0, 0.88, 0.74), bench)
+
 ## Draw the two actors and their connector over the painted workshop.
 func _draw() -> void:
 	# At contact the glove belongs in front of the shoulder plate and its connector.

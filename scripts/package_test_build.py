@@ -23,12 +23,14 @@ from pathlib import Path
 
 # Godot's macOS export names the app, its executable and its pack after application/config/name
 # passed through OS::get_safe_dir_name (platform/macos/export/export_plugin.cpp, 4.7.2-stable), which
-# keeps spaces and turns "/" into "-": "WOLF OVERRIDE" since 2026-10-17 (it was "WOLF--OVERRIDE").
-EXE = "WOLF OVERRIDE"
+# turns the two title slashes into hyphens for filesystem-safe bundle and executable names.
+EXE = "WOLF--OVERRIDE"
 APP = f"{EXE}.app"
 # The opening loader uses scene paths, and the rooms depend on a shared GDScript base.
 # The export can report success even when it omits scripts loaded from another script.
 REQUIRED_IN_PACK = [
+    "scenes/studio_logo.tscn.remap", "ui/credits.tscn.remap", "assets/brand/studio-logo-boot.png",
+    "assets/audio/studio-ident.wav.import", "assets/audio/workshop-bed.wav.import",
     "project.binary", "assets/changelog.txt", "assets/fonts/Montserrat-OFL.txt",
     "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",
     "assets/title-corridor-key-art-provisional.png.import", "assets/characters/wolf-stand.png.import",
@@ -90,7 +92,7 @@ def check_pack(data: bytes, label: str) -> int:
 def readme(platform: str, commit: str) -> str:
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     target = "macOS (one app for Apple silicon and Intel Macs)" if platform == "macos" else "Windows (64-bit)"
-    return f"""WOLF OVERRIDE test build
+    return f"""WOLF//OVERRIDE test build
 Platform: {target}
 Commit: {commit}
 Built: {built}

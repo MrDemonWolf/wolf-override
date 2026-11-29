@@ -1,16 +1,19 @@
 extends Node
 ## Owns the title-to-workshop sequence and the shared pause/settings console.
-## Room scripts run only during play. The shell keeps running to service menus and loads.
+## Room scripts run only during play. The shell keeps running to service menus.
 
-const BAY := "res://scenes/charging_bay.tscn"
-const WORKSHOP := "res://scenes/workshop.tscn"
+## Cold boot loads both rooms as dependencies. The open doorway cuts directly to the workshop.
+@export var charging_bay: PackedScene
+@export var workshop: PackedScene
+@export var credit_roll: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
+
+@export var settings_panel: PackedScene
 
 var room: Node
 var screen: StringName
 var preferences := Preferences.new()
-var _load_path := ""
-var _load_bar: ProgressBar
+var _credits_parent: StringName
 var _settings_parent: StringName
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
@@ -37,10 +40,10 @@ func _bind_face_button(action: StringName, index: JoyButton) -> void:
 		InputMap.action_add_event(action, button)
 
 
-## Start loading the first room directly from the title. Repeated presses are ignored.
+## Enter the preloaded first room directly from the title. Repeated presses are ignored.
 func start_opening() -> void:
 	if screen == &"title":
-		_load_room(BAY)
+		_enter_room(charging_bay)
 
 
 ## Open the same settings form from the title or from a frozen room.
@@ -49,32 +52,10 @@ func show_settings() -> void:
 		return
 	_settings_parent = screen
 	_page(&"settings", "Settings")
-	var volume_label := Label.new()
-	_menu.add_child(volume_label)
-	var slider := HSlider.new()
-	slider.custom_minimum_size.y = 35
-	slider.step = 5
-	slider.value = preferences.volume
-	# Godot sliders change the thumb on hover, so draw the same inset focus ring as a command.
-	slider.draw.connect(func() -> void:
-		if slider.has_focus():
-			slider.draw_style_box(_console.get_theme_stylebox("focus", "Button"), Rect2(Vector2.ZERO, slider.size))
-	)
-	slider.tooltip_text = "Master volume"
-	slider.accessibility_name = "Master volume"
-	volume_label.text = "Master volume   %d%%" % int(slider.value)
-	_menu.add_child(slider)
-	slider.value_changed.connect(func(value: float) -> void:
-		preferences.volume = value
-		preferences.apply_volume()
-		volume_label.text = "Master volume   %d%%" % int(value)
-		_save()
-	)
-	_toggle("Large captions", preferences.large_captions, _set_captions)
-	if preferences.supports_fullscreen():
-		_toggle("Fullscreen", preferences.fullscreen, _set_fullscreen)
-	_button("Back", go_back)
-	slider.grab_focus()
+	var panel := settings_panel.instantiate()
+	_menu.add_child(panel)
+	panel.back_requested.connect(go_back)
+	panel.configure(preferences, room)
 
 
 ## Escape or the controller Back action unwinds just one menu level.
@@ -94,67 +75,42 @@ func go_back() -> void:
 			_play()
 		&"play":
 			_show_pause()
-		&"error":
-			_show_title()
+		&"credits":
+			if _credits_parent == &"pause":
+				_show_pause()
+			else:
+				_show_title()
+			(_menu.get_node("Credits") as Button).grab_focus()
 
 
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and screen not in [&"title", &"loading"]:
+	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
+		%Scroll.scroll_vertical += 52 if event.is_action("ui_down") else -52
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("ui_cancel") and screen != &"title":
 		get_viewport().set_input_as_handled()
 		go_back()
 
 
-## Replace the scene only when its real background load has completed.
+## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(_delta: float) -> void:
 	if screen == &"play":
 		room.update_prompt(_prompt)
-		return
-	if screen != &"loading":
-		return
-	var progress: Array = []
-	var state := ResourceLoader.load_threaded_get_status(_load_path, progress)
-	if not progress.is_empty():
-		_load_bar.value = float(progress.front())
-	match state:
-		ResourceLoader.THREAD_LOAD_LOADED:
-			var scene := ResourceLoader.load_threaded_get(_load_path) as PackedScene
-			if scene == null:
-				_load_failed()
-				return
-			_discard_room()
-			room = scene.instantiate()
-			room.process_mode = Node.PROCESS_MODE_PAUSABLE
-			add_child(room)
-			if _load_path == BAY:
-				room.connect("finished", _load_room.bind(WORKSHOP), CONNECT_ONE_SHOT)
-			room.call("set_large_captions", preferences.large_captions)
-			_play()
-		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-			_load_failed()
 
 
-## Hide the previous room while Godot loads the selected destination; no minimum display time.
-func _load_room(path: String) -> void:
-	_load_path = path
-	if room is CanvasItem:
-		room.hide()
-	var destination := "charging bay" if path == BAY else "workshop"
-	_page(&"loading", "Loading " + destination)
-	_load_bar = ProgressBar.new()
-	_load_bar.max_value = 1.0
-	_load_bar.step = 0.0
-	_load_bar.show_percentage = false
-	_load_bar.custom_minimum_size.y = 6.0
-	_menu.add_child(_load_bar)
-	if ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
-		_load_failed()
-
-
-## Keep failure recoverable when a packaged resource is missing or unreadable.
-func _load_failed() -> void:
-	_page(&"error", "Room unavailable", "The room could not be loaded.")
-	_button("Return to title", _show_title).grab_focus()
+## Both rooms are resident after the studio ident. The new room owns the next physics tick.
+func _enter_room(scene: PackedScene) -> void:
+	_discard_room()
+	room = scene.instantiate()
+	room.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(room)
+	if scene == charging_bay:
+		room.connect("finished", _enter_room.bind(workshop), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		room.call("set_reduced_motion", preferences.reduced_motion)
+	room.call("set_large_captions", preferences.large_captions)
+	_play()
 
 
 ## Resume the same room and remove the GUI focus owner so the engineer receives input.
@@ -168,9 +124,10 @@ func _play() -> void:
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
 	_discard_room()
-	_page(&"title", "WOLF\nOVERRIDE", "Original game and story by Nathanial Henniges")
+	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
 	_button("Begin", start_opening).grab_focus()
 	_button("Settings", show_settings)
+	_button("Credits", _show_credits)
 
 
 ## Keep movement and story time frozen until the player resumes.
@@ -178,7 +135,16 @@ func _show_pause() -> void:
 	_page(&"pause", "Paused", "← →  Move     Enter / Space  Interact     Esc  Pause")
 	_button("Resume", go_back).grab_focus()
 	_button("Settings", show_settings)
+	_button("Credits", _show_credits)
 	_button("Return to title", _confirm_title)
+
+
+## The original roll remains available from either menu. Back returns to the same place.
+func _show_credits() -> void:
+	_credits_parent = screen
+	_page(&"credits", "Credits")
+	_button("Back", go_back).grab_focus()
+	_menu.add_child(credit_roll.instantiate())
 
 
 ## Give the default focus to continuing the room because returning loses the current run.
@@ -215,40 +181,6 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	if command.is_valid():
 		button.pressed.connect(command)
 	return button
-
-
-## Show toggle values in words so a setting never depends on colour alone.
-func _toggle(caption: String, enabled: bool, changed: Callable) -> void:
-	var button := _button(caption)
-	button.text = "%s   %s" % [caption, "On" if enabled else "Off"]
-	button.toggle_mode = true
-	button.button_pressed = enabled
-	button.toggled.connect(func(value: bool) -> void:
-		button.text = "%s   %s" % [caption, "On" if value else "Off"]
-		changed.call(value)
-	)
-
-
-## Update the live Director caption, including changes made during a paused order.
-func _set_captions(enabled: bool) -> void:
-	preferences.large_captions = enabled
-	if room != null and room.has_method("set_large_captions"):
-		room.call("set_large_captions", enabled)
-	_save()
-
-
-## Apply and store the player's desktop window preference immediately.
-func _set_fullscreen(enabled: bool) -> void:
-	preferences.fullscreen = enabled
-	preferences.apply_display()
-	_save()
-
-
-## A write failure preserves session preferences and reports the persistence issue in the form.
-func _save() -> void:
-	if preferences.save() != OK:
-		_note.text = "Settings apply for this session. The file could not be saved."
-		_note.show()
 
 
 ## Disable immediately, then let Godot disconnect viewport signals when the room leaves the tree.

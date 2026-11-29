@@ -49,7 +49,8 @@ func _prepare_paint() -> void:
 
 ## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
 ## within 22 local pixels of contact so it cannot obscure the lead lying on the surface.
-func _paint(texture: Texture2D, points: PackedVector2Array) -> void:
+func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2) -> void:
+	var incident := actor_light(feet)
 	var reflected := PackedVector2Array()
 	var tint := PackedColorArray()
 	reflected.resize(points.size())
@@ -57,9 +58,13 @@ func _paint(texture: Texture2D, points: PackedVector2Array) -> void:
 	for idx in points.size():
 		var depth := maxf(0.0, -points[idx].y * 0.50)
 		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
-		tint[idx] = Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
+		tint[idx] = incident * Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
 	_paint_triangles(texture, reflected, tint)
-	_paint_triangles(texture, points, PackedColorArray([Color.WHITE]))
+	_paint_triangles(texture, points, PackedColorArray([incident]))
+
+## The bay lights the whole shot in a shader. Other rooms can sample fixtures at the feet.
+func actor_light(_feet: Vector2) -> Color:
+	return Color.WHITE
 
 ## Send the same indexed UVs to the canvas for the painted body and its reflection.
 func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray) -> void:
@@ -131,7 +136,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
-	_paint(piece, points)
+	_paint(piece, points, feet)
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
@@ -180,7 +185,7 @@ func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vec
 		point += to_clasp * reach * bend
 		point.x += 5.0 * reach * sin(PI * clampf((uv.y - 0.56) / 0.42, 0.0, 1.0))
 		points[idx] = point
-	_paint(engineer_paint, points)
+	_paint(engineer_paint, points, feet)
 	draw_set_transform(Vector2.ZERO)
 
 ## Trace a flexible lead from the shoulder through floor contact to its supply plug.

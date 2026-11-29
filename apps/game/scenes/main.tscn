@@ -5,10 +5,22 @@
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="3"]
 
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
+[ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
+[ext_resource type="Texture2D" path="res://assets/title-corridor-key-art-provisional.png" id="cover"]
+[ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
+
+[ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
+[ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="workshop"]
+[ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
 
 [node name="Opening" type="Node"]
 process_mode = 3
 script = ExtResource("1")
+charging_bay = ExtResource("bay")
+workshop = ExtResource("workshop")
+credit_roll = ExtResource("credits")
+settings_panel = ExtResource("settings")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 100
@@ -23,6 +35,8 @@ script = ExtResource("prompt")
 unique_name_in_owner = true
 theme = ExtResource("3")
 script = ExtResource("2")
+key_art = ExtResource("cover")
+workbench_art = ExtResource("workshop_art")
 
 [node name="Scroll" type="ScrollContainer" parent="Interface/Console"]
 unique_name_in_owner = true
@@ -39,6 +53,10 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 theme_type_variation = &"MenuHeading"
 autowrap_mode = 3
+
+[node name="CoverWordmark" parent="Interface/Console/Scroll/Stack" instance=ExtResource("wordmark")]
+unique_name_in_owner = true
+visible = false
 
 [node name="CoverSpace" type="Control" parent="Interface/Console/Scroll/Stack"]
 unique_name_in_owner = true

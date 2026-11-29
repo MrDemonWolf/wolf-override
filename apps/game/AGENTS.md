@@ -1,6 +1,6 @@
 # Godot project
 
-Read the [current handoff](../../docs/next-session.md) before story or gameplay work. The entry scene is `scenes/main.tscn`. It opens the title menu, then loads the charging bay and workshop.
+Read the [current handoff](../../docs/next-session.md) before story or gameplay work. Cold launch runs `scenes/studio_logo.tscn`. It loads the title shell and both rooms. Begin opens the charging bay.
 
 - Keep the [asset register](assets/manifest.json) and licence texts for the retired prototype. Historical paths resolve at commit `b4d15656`.
 - Keep the existing player save files intact. The opening stores its preferences separately and writes no story progress.

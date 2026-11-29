@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
+[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-mascot-smirk.png" id="2_smirk"]
+[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-mascot-grin-mouth.png" id="3_grin"]
+[ext_resource type="FontVariation" path="res://assets/fonts/Montserrat-Bold.tres" id="4_display"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
+
+[sub_resource type="Gradient" id="GlowGradient"]
+offsets = PackedFloat32Array(0, 0.25, 0.5, 0.75, 1)
+colors = PackedColorArray(0.18, 0.337, 0.549, 1, 0.18, 0.337, 0.549, 0.844, 0.18, 0.337, 0.549, 0.5, 0.18, 0.337, 0.549, 0.156, 0.18, 0.337, 0.549, 0)
+
+[sub_resource type="GradientTexture2D" id="GlowTexture"]
+gradient = SubResource("GlowGradient")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.12, 0.23, 0.35, 1)
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.2, 0.77, 0.94, 1)
+
+[node name="StudioLogo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_logo")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.082, 0.2, 1)
+
+[node name="Stage" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 180.0
+offset_top = -34.0
+offset_right = 780.0
+offset_bottom = 506.0
+mouse_filter = 2
+texture = SubResource("GlowTexture")
+expand_mode = 1
+
+[node name="Mascot" type="TextureRect" parent="Stage"]
+texture_filter = 5
+layout_mode = 0
+offset_left = 408.0
+offset_top = 86.0
+offset_right = 552.0
+offset_bottom = 386.0
+mouse_filter = 2
+texture = ExtResource("2_smirk")
+expand_mode = 1
+
+[node name="GrinMouth" type="TextureRect" parent="Stage/Mascot"]
+visible = false
+texture_filter = 5
+layout_mode = 0
+offset_left = 32.0
+offset_top = 90.0
+offset_right = 88.0
+offset_bottom = 124.0
+mouse_filter = 2
+texture = ExtResource("3_grin")
+expand_mode = 1
+
+[node name="CompanyName" type="Label" parent="Stage"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_top = 398.0
+offset_right = 960.0
+offset_bottom = 434.0
+theme_override_colors/font_color = Color(0.9294118, 0.9607843, 0.9686275, 1)
+theme_override_fonts/font = ExtResource("4_display")
+theme_override_font_sizes/font_size = 26
+text = "MrDemonWolf, Inc."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Status" type="Label" parent="Stage"]
+offset_left = 330.0
+offset_right = 630.0
+offset_top = 450.0
+offset_bottom = 475.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.67, 0.79, 0.86, 1)
+text = "Loading"
+
+[node name="LoadBar" type="ProgressBar" parent="Stage"]
+offset_left = 389.0
+offset_top = 484.0
+offset_right = 571.0
+offset_bottom = 489.0
+show_percentage = false
+max_value = 1.0
+step = 0.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Fill")
+
+[node name="Signature" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("chime")

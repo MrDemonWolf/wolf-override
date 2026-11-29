@@ -22,7 +22,10 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
+	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
+	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	await _check_layout()
+	await _check_credits(&"title")
 	await _check_settings()
 	if not await _check_bay():
 		_finish()
@@ -32,12 +35,46 @@ func _run() -> void:
 
 
 ## Start a new instance so preferences have to come from disk just as they do on relaunch.
-func _launch() -> void:
-	shell = main.instantiate()
-	root.add_child(shell)
-	current_scene = shell
+func _launch(skip_ident: bool = false) -> void:
+	var studio: Control = main.instantiate()
+	root.add_child(studio)
+	current_scene = studio
+	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading", "Cold launch shows the studio's loading bar")
+	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
+	if skip_ident:
+		await _tap(KEY_ENTER)
+	var deadline := Time.get_ticks_msec() + 12000
+	var loaded := false
+	while Time.get_ticks_msec() < deadline:
+		if is_instance_valid(studio) and studio.title != null:
+			loaded = is_equal_approx(bar.value, bar.max_value) and studio.get_node("Stage/Status").text == "Ready"
+		if current_scene != null and current_scene.scene_file_path == "res://scenes/main.tscn":
+			break
+		OS.delay_msec(2)
+		await process_frame
+	_expect(loaded, "The bar fills when the opening's resources are ready")
+	shell = current_scene
+	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
+		quit(1)
+		return
 	await process_frame
-	await process_frame
+
+
+## Open the original credit roll, scroll it, then return through the menu we used.
+func _check_credits(origin: StringName) -> void:
+	var credits := _button("Credits")
+	if credits == null:
+		return
+	credits.grab_focus()
+	await _tap(KEY_ENTER)
+	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
+	var words := roll.get_parsed_text()
+	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	await _tap(KEY_DOWN)
+	_expect(shell.get_node("%Scroll").scroll_vertical > 0, "Credits scroll by keyboard")
+	await _tap(KEY_ESCAPE)
+	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
 
 
 ## Tests the rectangles Godot assigns after resizing, in physical portrait, 4:3, and ultrawide windows.
@@ -47,11 +84,13 @@ func _check_layout() -> void:
 		await process_frame
 		await process_frame
 		var area := root.get_visible_rect().grow(1)
-		for path in ["%Heading", "%Scroll", "%Menu"]:
+		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
+		for path in [heading_path, "%Scroll", "%Menu"]:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
-		var heading: Label = shell.get_node("%Heading")
-		var physical_height := heading.get_theme_font_size("font_size") * heading.get_screen_transform().get_scale().y
+		var heading: Control = shell.get_node(heading_path)
+		var size_name := "normal_font_size" if heading is RichTextLabel else "font_size"
+		var physical_height := heading.get_theme_font_size(size_name) * heading.get_screen_transform().get_scale().y
 		_expect(physical_height >= 22.0, "%s retains a readable heading at %s" % [shell.screen, pixels])
 	root.size = Vector2i(960, 540)
 	await process_frame
@@ -75,17 +114,27 @@ func _check_settings() -> void:
 	_expect(new_volume < old_volume, "Left adjusts the master volume")
 	var master := AudioServer.get_bus_index("Master")
 	_expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(master)), new_volume / 100.0), "The master mixer matches the slider")
-	var captions := _button("Large captions   Off")
+	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	var preview: Label = panel.get_node("%CaptionSample")
+	var normal_px := preview.get_theme_font_size("font_size")
+	var captions := _button("Large captions")
 	if captions == null:
 		return
 	captions.grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(captions.button_pressed, "The large captions toggle can be selected by keyboard")
+	_expect(preview.get_theme_font_size("font_size") > normal_px, "The live caption sample grows with the selected size")
+	var motion := _button("Reduced motion")
+	if motion == null:
+		return
+	motion.grab_focus()
+	await _tap_button(JOY_BUTTON_A)
+	_expect(motion.button_pressed, "The controller can toggle reduced motion")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
-	await _launch()
-	_expect(shell.preferences.large_captions and is_equal_approx(shell.preferences.volume, new_volume), "Relaunch restores both changed settings")
+	await _launch(true)
+	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume), "Relaunch restores the fader, caption size and reduced motion")
 
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
@@ -93,17 +142,12 @@ func _check_bay() -> bool:
 	var begin := _button("Begin")
 	if begin == null:
 		return false
-	# Hold the UI polling loop across resize frames; the actual resource still loads on its worker.
-	# A fast drive can otherwise complete both the request and its UI before a layout can run.
-	begin.pressed.connect(func() -> void: shell.set_process(false), CONNECT_ONE_SHOT)
 	begin.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(shell.screen == &"loading" and shell.get_node("%Heading").text == "Loading charging bay", "Begin opens the loading screen for the actual destination")
-	await _check_layout()
-	shell.set_process(true)
-	if not _expect(await _wait_room("charging_bay"), "Begin loads the charging bay"):
+	if not _expect(_room_is("charging_bay"), "Begin cuts directly to the resident charging bay"):
 		return false
 	var bay: Node = shell.room
+	await _check_bay_title(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
 	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
@@ -113,6 +157,7 @@ func _check_bay() -> bool:
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
+	await _check_credits(&"pause")
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
@@ -140,9 +185,31 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 	var clear := await _until(func() -> bool: return is_equal_approx(door.openness, 1.0))
 	_expect(clear and bay.wolf_leading_x() < door.position.x, "The entire shutter clears before WOLF's muzzle reaches the threshold")
 	var crossing := await _until(func() -> bool: return bay.wolf_leading_x() >= door.position.x)
+	var view := root.get_visible_rect().size
+	var wide_scale := minf(view.x / bay.STAGE_SIZE.x, view.y / bay.STAGE_SIZE.y)
+	_expect(is_equal_approx(bay.scale.x, wide_scale), "The shot is wide before WOLF crosses the open door")
 	_expect(crossing and is_equal_approx(door.openness, 1.0), "WOLF enters through the open doorway")
 	var at_exit := await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT)
 	return _expect(at_exit and bay.wolf_cleared_exit(), "WOLF finishes crossing before the workshop handoff")
+
+
+## Read the title on the live dock and compare both camera choices without advancing the actor.
+func _check_bay_title(bay: Node) -> void:
+	var mark: RichTextLabel = bay.get_node("StoryMark")
+	var initial_frame: Transform2D = bay.transform
+	var visible_title := await _until(func() -> bool: return mark.visible and mark.modulate.a > 0.9)
+	_expect(visible_title and mark.get_parsed_text() == "WOLF//\nOVERRIDE", "The live dock carries the cover wordmark")
+	_expect(bay.charger_connected() and bay.beat == bay.Beat.DOCKED, "The sleeping wolf is still on charge under the title")
+	_expect(bay.reduced_motion == shell.preferences.reduced_motion, "The bay receives the saved camera preference")
+	if bay.reduced_motion:
+		_expect(bay.transform.is_equal_approx(initial_frame), "Reduced motion holds the wide frame through the opening")
+	bay.set_reduced_motion(true)
+	var wide_scale: float = bay.scale.x
+	bay.set_reduced_motion(false)
+	_expect(bay.scale.x > wide_scale, "The close shot places WOLF and the receiver together")
+	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	await _until(func() -> bool: return not mark.visible)
+	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
 
 
 ## Move on the first physics tick, let WOLF offer the shoulder, leave its range and come back.
@@ -219,17 +286,16 @@ func _button(caption: String) -> Button:
 	return null
 
 
-## Fixed-FPS tests can spend ten simulated seconds in a few milliseconds. Give the OS loader
-## actual wall time, as a displayed game does between frames; bail early on a reported load error.
+## Let the deferred doorway signal replace the room on the next idle frame.
 func _wait_room(stem: String) -> bool:
-	var deadline := Time.get_ticks_msec() + 5000
-	while Time.get_ticks_msec() < deadline and shell.screen == &"loading":
-		OS.delay_msec(2)
+	for tick in 4:
+		if _room_is(stem):
+			return true
 		await process_frame
 	return _room_is(stem)
 
 
-## Identify the actual instanced resource; the shell can spend a frame loading between rooms.
+## Identify the actual scene instantiated by the shell.
 func _room_is(stem: String) -> bool:
 	return shell.screen == &"play" and is_instance_valid(shell.room) and shell.room.scene_file_path == "res://scenes/%s.tscn" % stem
 
