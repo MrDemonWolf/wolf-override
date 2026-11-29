@@ -1,9 +1,14 @@
 class_name RoomPrompt
 extends Control
-## Screen-space dialogue and use prompts. It never takes focus or consumes gameplay input.
+## Screen-space dialogue and use prompts. On mobile the plate itself is the multi-touch Use target.
+signal touch_requested
 
-const PAPER := Color("#eaf4f8")
-const LIGHT := Color("#99d7ee")
+var _touch := TouchScreenButton.new()
+var _touch_enabled := false
+var _touch_hint := false
+
+const PAPER := OpeningTouchControls.PAPER
+const LIGHT := OpeningTouchControls.LIGHT
 const PLATE := Color("#09131eee")
 var _action := ""
 var _speech := ""
@@ -17,7 +22,19 @@ static func caption_pixels(large: bool) -> int:
 
 
 func _ready() -> void:
+	add_child(_touch)
+	_touch.hide()
+	_touch.pressed.connect(_tap)
 	get_viewport().size_changed.connect(_fit)
+
+
+## Keep desktop prompts informational. A mobile prompt activates only while the room offers it.
+func enable_touch(enabled: bool) -> void:
+	if enabled != _touch_enabled:
+		_touch_hint = enabled
+	_touch_enabled = enabled
+	_touch.visible = enabled
+	_fit()
 
 
 ## Room scripts supply their visible cue and caption size in reference pixels.
@@ -33,15 +50,30 @@ func present(action: String, speech: String, caption_size: int) -> void:
 	_fit()
 
 
+## The native target handles a second finger even while a thumb owns a movement button.
+func _tap() -> void:
+	_controller = false
+	_touch_hint = true
+	queue_redraw()
+	touch_requested.emit()
+
+
 ## Follow the last device used, including a stick used to approach the shoulder.
 ## The four-dot south button icon works across controller brands.
 func _input(event: InputEvent) -> void:
 	var pad := _controller
+	var tap := _touch_hint
 	if event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
 		pad = true
+		tap = false
 	elif event is InputEventKey and event.pressed:
 		pad = false
-	if _controller != pad:
+		tap = false
+	elif _touch_enabled and event is InputEventScreenTouch and event.pressed:
+		pad = false
+		tap = true
+	if _controller != pad or _touch_hint != tap:
+		_touch_hint = tap
 		_controller = pad
 		queue_redraw()
 
@@ -58,18 +90,25 @@ func _fit() -> void:
 	var physical_scale := clampf(minf(pixels.x / 960.0, pixels.y / 540.0), 0.76, 1.6)
 	var units := physical_scale * view.x / pixels.x
 	scale = Vector2.ONE * units
-	var available_width := view.x / units - 20.0
+	var safe := OpeningTouchControls.safe_rect(get_viewport()) if _touch_enabled else get_viewport_rect()
+	var available_width := safe.size.x / units - 20.0
 	var large := _caption_size > 24
 	var short_window := pixels.y < 250.0 and pixels.x >= pixels.y
 	var speech_height := 62.0 if short_window else 78.0
 	var height := speech_height if not _speech.is_empty() else 46.0
+	if _touch_enabled:
+		height = maxf(height, 46.0 / physical_scale)
 	var width := 590.0 if not _speech.is_empty() else (223.0 if large else 198.0)
 	size = Vector2(minf(width, available_width), height)
 	var room_height := minf(view.x * 540.0 / 960.0, view.y)
 	var lower_margin := minf(22.0 * units, view.y * 0.027)
-	var bottom_limit := view.y - lower_margin - height * units
+	var bottom_limit := safe.end.y - lower_margin - height * units
 	var below_room := (view.y + room_height) * 0.5 + 12.0 * units
-	position = Vector2((view.x - size.x * units) * 0.5, minf(below_room, bottom_limit))
+	position = Vector2(safe.get_center().x - size.x * units * 0.5, minf(below_room, bottom_limit))
+	if _touch_enabled:
+		if _speech.is_empty():
+			position = Vector2(safe.end.x - (size.x + 10) * units, bottom_limit)
+		OpeningTouchControls.fit_target(_touch, size * 0.5, size)
 	queue_redraw()
 
 
@@ -96,7 +135,7 @@ func _draw() -> void:
 	else:
 		var cap := Rect2(action_x, center_y - 10, cap_width, 21)
 		draw_rect(cap, Color("#3d5364"), false, 1.3)
-		draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
+		draw_string(font, cap.position + Vector2(0, 16), "Tap" if _touch_hint else "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
 	if has_speech:
 		draw_string(font, Vector2(14, center_y + 5), "DIRECTOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
 		draw_string(font, Vector2(13, size.y - 12), _speech, HORIZONTAL_ALIGNMENT_LEFT, size.x - 25, _caption_size, PAPER)

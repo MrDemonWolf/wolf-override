@@ -74,8 +74,8 @@ func _physics_process(delta: float) -> void:
 	elif elapsed >= RADIO_ON and beat == Beat.DOCKED:
 		beat = Beat.ORDER
 		$Intercom.play()
-	if beat != Beat.DOCKED and Input.is_action_just_pressed("ui_accept"):
-		acknowledged = true
+	if Input.is_action_just_pressed("ui_accept"):
+		interact()
 	if beat == Beat.AT_EXIT and acknowledged:
 		ended = true
 		finished.emit()
@@ -113,6 +113,12 @@ func _update_exposure() -> void:
 	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(RADIO_ON - 0.78, RADIO_ON - 0.19, elapsed))
 	$StoryMark.modulate.a = title_alpha
 	$StoryMark.visible = title_alpha > 0.0
+
+
+## Acknowledge only the Director's order; WOLF completes the same autonomous route.
+func interact() -> void:
+	if beat != Beat.DOCKED:
+		acknowledged = true
 
 
 ## Keep the Director's order available until the reader acknowledges it.

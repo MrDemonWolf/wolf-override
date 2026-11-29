@@ -1,0 +1,91 @@
+class_name OpeningTouchControls
+extends Node2D
+## Native multi-touch targets for the gameplay overlay. A finger owns a movement button
+## independently of a second finger on Pause or the room's contextual action.
+
+signal direction_changed(value: float)
+signal pause_requested
+
+## Shared pale type and illuminated steel colors from the opening console.
+const PAPER := Color("#eaf4f8")
+const LIGHT := Color("#99d7ee")
+
+var side := 0.0
+@onready var left: TouchScreenButton = $Left
+@onready var right: TouchScreenButton = $Right
+@onready var pause_button: TouchScreenButton = $Pause
+
+
+func _ready() -> void:
+	for button: TouchScreenButton in [left, right]:
+		button.pressed.connect(_move)
+		button.released.connect(_move)
+	pause_button.pressed.connect(func() -> void: pause_requested.emit())
+	get_viewport().size_changed.connect(_fit)
+	_fit()
+
+
+## Only the workshop exposes walking. Hiding the overlay releases its owned touch indices.
+func present(walking: bool) -> void:
+	left.visible = walking
+	right.visible = walking
+	show()
+	_fit()
+
+
+## Preserve the artist's stage while reserving reachable controls inside mobile system insets.
+## DisplayServer supplies physical screen pixels; bring them back into viewport canvas units.
+static func safe_rect(viewport: Viewport) -> Rect2:
+	var visible_area := viewport.get_visible_rect()
+	if OS.has_feature("mobile"):
+		var screen_safe := Rect2(DisplayServer.get_display_safe_area())
+		var safe := visible_area.intersection(viewport.get_screen_transform().affine_inverse() * screen_safe)
+		if safe.has_area():
+			return safe
+	return visible_area
+
+
+## A marker and its real native touch target share one rectangle in the parent's coordinates.
+static func fit_target(button: TouchScreenButton, center: Vector2, extent: Vector2) -> void:
+	if button.shape == null:
+		button.shape = RectangleShape2D.new()
+	(button.shape as RectangleShape2D).size = extent
+	button.position = center
+
+
+## Place the thumb pair at lower left and Pause away from the moving characters.
+func _fit() -> void:
+	var safe := safe_rect(get_viewport())
+	var units := get_viewport_rect().size.x / maxi(1, get_window().size.x)
+	side = maxf(46.0 * units, minf(safe.size.x, safe.size.y) * 0.125)
+	var inset := side * 0.72
+	var left_center := Vector2(safe.position.x + inset, safe.end.y - inset)
+	fit_target(left, left_center, Vector2.ONE * side)
+	fit_target(right, left_center + Vector2(side * 1.17, 0), Vector2.ONE * side)
+	fit_target(pause_button, Vector2(safe.end.x - inset, safe.position.y + inset), Vector2.ONE * side)
+	queue_redraw()
+
+
+## Emit only the touch thumb contribution. Keyboard and controller movement stay independent.
+func _move() -> void:
+	direction_changed.emit(float(right.is_pressed()) - float(left.is_pressed()))
+	queue_redraw()
+
+
+func _draw() -> void:
+	for button: TouchScreenButton in [left, right, pause_button]:
+		if not button.visible:
+			continue
+		var rect := Rect2(button.position - Vector2.ONE * side * 0.5, Vector2.ONE * side)
+		var active := button.is_pressed()
+		draw_rect(rect, Color("#12344af2") if active else Color("#09131ecf"))
+		draw_rect(rect, LIGHT if active else Color("#6b8999"), false, side * 0.024)
+		var center := button.position
+		if button == pause_button:
+			for dx: float in [-0.12, 0.04]:
+				draw_rect(Rect2(center + Vector2(dx, -0.16) * side, Vector2(0.08, 0.32) * side), PAPER)
+		else:
+			var sign_x := -1.0 if button == left else 1.0
+			var tip := center + Vector2(sign_x * 0.12, 0) * side
+			var back := center - Vector2(sign_x * 0.10, 0) * side
+			draw_polyline(PackedVector2Array([back - Vector2(0, side * 0.16), tip, back + Vector2(0, side * 0.16)]), PAPER, side * 0.055, true)

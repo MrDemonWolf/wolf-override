@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="workshop"]
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
 
 [node name="Opening" type="Node"]
 process_mode = 3
@@ -24,6 +25,19 @@ settings_panel = ExtResource("settings")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 100
+
+[node name="TouchControls" type="Node2D" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+script = ExtResource("touch")
+
+[node name="Left" type="TouchScreenButton" parent="Interface/TouchControls"]
+passby_press = true
+
+[node name="Right" type="TouchScreenButton" parent="Interface/TouchControls"]
+passby_press = true
+
+[node name="Pause" type="TouchScreenButton" parent="Interface/TouchControls"]
 
 [node name="RoomPrompt" type="Control" parent="Interface"]
 unique_name_in_owner = true

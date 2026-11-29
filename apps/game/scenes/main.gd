@@ -15,6 +15,8 @@ var screen: StringName
 var preferences := Preferences.new()
 var _credits_parent: StringName
 var _settings_parent: StringName
+var touch_enabled := OS.has_feature("mobile")
+@onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
 @onready var _menu: VBoxContainer = %Menu
@@ -26,6 +28,9 @@ var _settings_parent: StringName
 func _ready() -> void:
 	_bind_face_button(&"ui_accept", JOY_BUTTON_A)
 	_bind_face_button(&"ui_cancel", JOY_BUTTON_B)
+	_touch.pause_requested.connect(_show_pause)
+	_touch.direction_changed.connect(_touch_direction)
+	_prompt.touch_requested.connect(_touch_use)
 	preferences.restore()
 	_show_title()
 
@@ -100,6 +105,24 @@ func _process(_delta: float) -> void:
 		room.update_prompt(_prompt)
 
 
+## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
+func _touch_direction(direction: float) -> void:
+	if is_instance_valid(room) and room.has_method("set_touch_direction"):
+		room.set_touch_direction(direction)
+
+
+## The visible action surfaces and physical Use input call the same authored room interaction.
+func _touch_use() -> void:
+	if screen == &"play" and is_instance_valid(room):
+		room.interact()
+
+
+## A phone interruption releases held movement before it can return to the suspended game.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
+		_show_pause()
+
+
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
@@ -118,6 +141,9 @@ func _play() -> void:
 	get_viewport().gui_release_focus()
 	_console.hide()
 	screen = &"play"
+	_prompt.enable_touch(touch_enabled)
+	if touch_enabled:
+		_touch.present(room.has_method("set_touch_direction"))
 	get_tree().paused = false
 
 
@@ -132,7 +158,7 @@ func _show_title() -> void:
 
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
-	_page(&"pause", "Paused", "← →  Move     Enter / Space  Interact     Esc  Pause")
+	_page(&"pause", "Paused", "" if touch_enabled else "← →  Move     Enter / Space  Interact     Esc  Pause")
 	_button("Resume", go_back).grab_focus()
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
@@ -157,6 +183,8 @@ func _confirm_title() -> void:
 ## Remove the previous form before freeing its controls so focus cannot return to stale buttons.
 func _page(next: StringName, title: String, note: String = "") -> void:
 	screen = next
+	_touch.hide()
+	_touch_direction(0.0)
 	_prompt.hide()
 	get_tree().paused = room != null
 	for child in _menu.get_children():

@@ -52,6 +52,7 @@ func _layout() -> void:
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if _page == &"settings":
 		_layout_workbench(scroll)
+		_keep_menu_reachable(scroll)
 		queue_redraw()
 		return
 	var art_size := key_art.get_size()
@@ -73,6 +74,7 @@ func _layout() -> void:
 		var right_column := minf(424.0, size.x * 0.43)
 		scroll.position = Vector2(size.x - right_column - pad, 18.0)
 		scroll.size = Vector2(right_column, size.y - 36.0)
+	_keep_menu_reachable(scroll)
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
@@ -80,6 +82,16 @@ func _layout() -> void:
 	var crop_x := COVER_CROP.get_center().x - crop_size.x * 0.5 if _portrait else (art_size.x - crop_size.x) * 0.09
 	_source = Rect2(Vector2(clampf(crop_x, 0, art_size.x - crop_size.x), (art_size.y - crop_size.y) * 0.50), crop_size)
 	queue_redraw()
+
+
+## The painting reaches the glass edges, but scrollable controls stop inside mobile cutouts.
+func _keep_menu_reachable(scroll: ScrollContainer) -> void:
+	if OS.has_feature("mobile"):
+		var safe := get_global_transform().affine_inverse() * OpeningTouchControls.safe_rect(get_viewport())
+		var inside := Rect2(scroll.position, scroll.size).intersection(safe)
+		if inside.has_area():
+			scroll.position = inside.position
+			scroll.size = inside.size
 
 
 ## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.

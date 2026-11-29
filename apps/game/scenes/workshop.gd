@@ -11,6 +11,7 @@ const STEP_LENGTH := 190.0 * PI / 10.0
 const DROP_SECONDS := 0.35
 var boot_distance := STEP_LENGTH * 0.5
 var left_boot := false
+var touch_axis := 0.0
 var engineer_x := 335.0
 var wolf_x := 874.0
 # The initial hold frames WOLF under the door light before he crosses into the room.
@@ -27,7 +28,7 @@ var released := false
 
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
 func _physics_process(delta: float) -> void:
-	var direction := Input.get_axis("ui_left", "ui_right")
+	var direction := clampf(Input.get_axis("ui_left", "ui_right") + touch_axis, -1.0, 1.0)
 	var previous_x := engineer_x
 	engineer_x = clampf(engineer_x + direction * 190.0 * delta, 75.0, 870.0)
 	boot_distance += absf(engineer_x - previous_x)
@@ -49,9 +50,8 @@ func _physics_process(delta: float) -> void:
 		wolf_x = move_toward(wolf_x, STOP_X, 105.0 * delta)
 	if wolf_x == STOP_X:
 		settled = minf(1.0, settled + delta)
-	if can_release() and Input.is_action_just_pressed("ui_accept"):
-		released = true
-		$Clasp.play()
+	if Input.is_action_just_pressed("ui_accept"):
+		interact()
 	if released:
 		var previous_age := release_age
 		release_age += delta
@@ -64,6 +64,18 @@ func _physics_process(delta: float) -> void:
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
 	queue_redraw()
+
+## A mobile thumb reports its signed left/right axis without releasing a physical control.
+func set_touch_direction(value: float) -> void:
+	touch_axis = value
+
+
+## Release the lead and sound its clasp once, only within reach after the offer.
+func interact() -> void:
+	if can_release():
+		released = true
+		$Clasp.play()
+
 
 ## The lead can be released once, within reach of the shoulder after WOLF offers it.
 func can_release() -> bool:

@@ -31,18 +31,21 @@ func _run() -> void:
 		_finish()
 		return
 	await _check_workshop()
+	await _check_touch_route()
 	_finish()
 
 
 ## Start a new instance so preferences have to come from disk just as they do on relaunch.
-func _launch(skip_ident: bool = false) -> void:
+func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	var studio: Control = main.instantiate()
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
 	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading", "Cold launch shows the studio's loading bar")
 	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
-	if skip_ident:
+	if touch_launch:
+		await _touch_tap(root.get_visible_rect().get_center())
+	elif skip_ident:
 		await _tap(KEY_ENTER)
 	else:
 		await _check_studio_sizes(studio, bar)
@@ -276,6 +279,117 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to settle without another input")
 	await _frames(120)
 	_expect(_room_is("workshop") and workshop.rest_pose >= 1.0, "The playable pass ends with WOLF staying")
+
+
+## Drive a fresh mobile run entirely with native touch events, including menu routing.
+## The host remains headless; enabling the mobile feature branch simulates the exported target.
+func _check_touch_route() -> void:
+	_expect(not shell.get_node("%TouchControls").visible, "Touch controls are absent from desktop play")
+	shell.free()
+	root.size = Vector2i(1024, 1366)
+	await _launch(false, true)
+	shell.touch_enabled = true
+	await _touch_menu("Settings")
+	if not _expect(shell.screen == &"settings", "A touch opens settings"):
+		return
+	var toggle: Button = shell.find_child("CaptionSize", true, false)
+	var before := toggle.button_pressed
+	await _touch_tap(toggle.get_global_rect().get_center())
+	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
+	await _touch_menu("Back")
+	await _touch_menu("Credits")
+	_expect(shell.screen == &"credits", "A touch opens credits")
+	await _touch_menu("Back")
+	await _touch_menu("Begin")
+	if not _expect(await _wait_room("charging_bay"), "A touch on Begin enters the charging bay"):
+		return
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
+	_expect(deck.visible and not deck.left.visible, "Only Pause is exposed before engineer control")
+	var bay: Node = shell.room
+	if not _expect(await _until(func() -> bool: return bay.beat == bay.Beat.ORDER), "The touch player can listen to the order"):
+		return
+	await _frames(2)
+	await _touch_tap(prompt.get_global_rect().get_center())
+	_expect(bay.acknowledged, "Tapping the Director caption acknowledges the order")
+	if not _expect(await _until(func() -> bool: return _room_is("workshop")), "Touch acknowledgement allows the full handoff"):
+		return
+	var shop: Node = shell.room
+	var start_x: float = shop.engineer_x
+	_touch_finger(deck.left.position, true, 0)
+	await _frames(2)
+	_expect(shop.engineer_x < start_x, "A touch arrow moves the engineer immediately")
+	await _touch_tap(deck.pause_button.position, 1)
+	_expect(shell.screen == &"pause" and not deck.visible, "A second finger can pause during a held walk")
+	_touch_finger(deck.left.position, false, 0)
+	await _touch_menu("Resume")
+	var resume_x: float = shop.engineer_x
+	await _frames(4)
+	_expect(is_equal_approx(shop.engineer_x, resume_x), "Resuming clears the held movement finger")
+	await _touch_tap(deck.pause_button.position)
+	await _touch_menu("Settings")
+	await _touch_menu("Back")
+	await _touch_menu("Credits")
+	await _touch_menu("Back")
+	await _touch_menu("Resume")
+	root.size = Vector2i(844, 390)
+	await _frames(3)
+	if not _expect(await _until(func() -> bool: return shop.settled >= 1.0), "WOLF independently offers the shoulder on mobile"):
+		return
+	_touch_finger(deck.right.position, true, 0)
+	var approached := await _until(shop.can_release)
+	_touch_finger(deck.right.position, false, 0)
+	if not _expect(approached, "The right arrow reaches the offered shoulder"):
+		return
+	await _frames(2)
+	for pixels: Vector2i in [Vector2i(844, 390), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(768, 1024)]:
+		root.size = pixels
+		await _frames(3)
+		var bounds := prompt.get_global_rect()
+		var view := root.get_visible_rect()
+		_expect(view.encloses(bounds), "Touch action fits the mobile viewport at %s" % pixels)
+		for key: TouchScreenButton in [deck.left, deck.right, deck.pause_button]:
+			var hit := Rect2(key.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)
+			_expect(view.encloses(hit) and not hit.intersects(bounds), "Touch target %s fits beside the action at %s" % [key.name, pixels])
+	_touch_finger(deck.left.position, true, 0)
+	await _frames(25)
+	_touch_finger(deck.left.position, false, 0)
+	await _frames(2)
+	_expect(not shop.can_release() and not prompt.visible, "Stepping away hides the touch action")
+	_touch_finger(deck.right.position, true, 0)
+	if not _expect(await _until(shop.can_release), "A return on touch restores the lead offer"):
+		_touch_finger(deck.right.position, false, 0)
+		return
+	await _frames(1)
+	await _touch_tap(prompt.get_global_rect().get_center(), 1)
+	_touch_finger(deck.right.position, false, 0)
+	_expect(shop.released, "A second finger unclips the charging lead while the movement arrow is held")
+	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "The touch route finishes with WOLF staying")
+
+
+## Use screen-space positions and real Input dispatch so Godot performs the usual GUI mouse emulation.
+func _touch_finger(canvas_point: Vector2, down: bool, index: int) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = root.get_final_transform() * canvas_point
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## Let a press and its release reach separate physics frames as they do on a touchscreen.
+func _touch_tap(canvas_point: Vector2, index: int = 0) -> void:
+	_touch_finger(canvas_point, true, index)
+	await _frames(2)
+	_touch_finger(canvas_point, false, index)
+	await _frames(2)
+
+
+## Tap a visible menu command without pressing its signal or changing the active screen directly.
+func _touch_menu(caption: String) -> void:
+	var button := _button(caption)
+	if button:
+		await _touch_tap(button.get_global_rect().get_center())
 
 
 ## Test the actual screen-space surface against the actor's floor at large caption size. The
