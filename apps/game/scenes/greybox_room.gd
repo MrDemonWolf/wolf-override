@@ -3,7 +3,6 @@ extends Node2D
 
 ## Original workshop composition in world pixels. Empty viewport space goes outside the set.
 const STAGE_SIZE := Vector2(960, 540)
-const LEAD_COLOR := Color("#e8ae6d")
 const SHELL_COLOR := Color("#9caeb3")
 const JOINT_COLOR := Color("#526168")
 
@@ -176,8 +175,31 @@ func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vec
 	_paint(engineer_paint, points)
 	draw_set_transform(Vector2.ZERO)
 
-## Paint a slack lead and its collar-end connector in room pixels. The route passes through
-## the lowest point first, so pulling away from the bay visibly carries the free end along.
+## Trace a flexible lead from the shoulder through floor contact to its supply plug.
+## All positions and the jacket width are in room pixels. End fittings follow the curve.
 func draw_lead(plug: Vector2, low: Vector2, end: Vector2, width: float) -> void:
-	draw_polyline(PackedVector2Array([plug, low, end]), LEAD_COLOR, width, true)
-	draw_circle(plug, width * 1.4, Color("#ffe2b1"))
+	var side := signf(end.x - plug.x)
+	var span := absf(end.x - plug.x)
+	var run := Vector2.RIGHT * side
+	var halfway := low.lerp(end, 0.18)
+	var bend := minf(18.0, span * 0.18)
+	var points := PackedVector2Array()
+	for sample in 13:
+		var t := sample / 12.0
+		points.append(plug.bezier_interpolate(plug + Vector2(0, (low.y - plug.y) * 0.78),
+				halfway - run * bend, halfway, t))
+	for sample in range(1, 13):
+		var t := sample / 12.0
+		points.append(halfway.bezier_interpolate(halfway + run * bend,
+				end - run * bend + Vector2(0, 2), end, t))
+	# A dark rubber jacket carries a faded copper tracer visible in the blue work light.
+	draw_polyline(points, Color("#141b23"), width + 1.2, true)
+	draw_polyline(points, Color("#aa8054"), width * 0.68, true)
+	draw_set_transform(plug, points[0].direction_to(points[2]).angle())
+	draw_rect(Rect2(-2, -width * 0.76, width * 2.5, width * 1.52), Color("#33424c"))
+	draw_line(Vector2(0, -width * 0.64), Vector2(width * 1.8, -width * 0.64), Color("#d0dee0"), 1.2, true)
+	draw_line(Vector2(width * 1.5, -width * 0.72), Vector2(width * 1.5, width * 0.72), Color("#edb974"), 1.6, true)
+	draw_set_transform(end, points[-2].direction_to(end).angle())
+	draw_rect(Rect2(-5, -2, 9, 4), Color("#6c7c87"))
+	draw_line(Vector2(0, -1.8), Vector2(3, -1.8), Color("#c9d4d6"), 1.2, true)
+	draw_set_transform(Vector2.ZERO)
