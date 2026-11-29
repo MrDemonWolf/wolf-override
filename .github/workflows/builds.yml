@@ -117,3 +117,87 @@ jobs:
           path: ${{ env.BUILD_DIR }}/logs/
           if-no-files-found: ignore
           retention-days: 7
+
+  windows-startup:
+    name: Windows ${{ matrix.cpu }} startup
+    needs: export-test-builds
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cpu: x64
+            runner: windows-2025
+            package: windows
+          - cpu: ARM64
+            runner: windows-11-arm
+            package: windows-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - name: Download the exported game
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wolf-override-${{ matrix.package }}-debug-*.zip
+          path: package
+          merge-multiple: true
+          skip-decompress: true
+      - name: Boot the packaged executable on its native CPU
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = Get-Item package/*.zip
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath game
+          $app = (Get-Item game/WOLF-OVERRIDE.exe).FullName
+          $log = Join-Path $PWD 'boot.log'
+          $process = Start-Process -FilePath $app -ArgumentList '--headless', '--verbose', '--fixed-fps', '60', '--quit-after', '12000', '--log-file', $log -Wait -PassThru
+          $output = Get-Content -Raw $log
+          if ($process.ExitCode -ne 0 -or $output -match '(?m)^ERROR:|SCRIPT ERROR|instances were leaked' -or $output -notmatch "Completed load for: 'res://scenes/main[.]tscn'") {
+            Write-Output $output
+            throw "Packaged game failed to load the opening on ${{ matrix.cpu }}."
+          }
+
+  mobile:
+    name: ${{ matrix.platform }} export
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            runner: ubuntu-24.04
+          - platform: ios
+            runner: macos-26
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      BUILD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BUILD_COMMIT }}
+          persist-credentials: false
+      - name: Get the pinned editor
+        run: scripts/get-godot.sh "$RUNNER_TEMP/godot"
+      - name: Export the mobile playtest
+        env:
+          TARGET: ${{ matrix.platform }}
+          GODOT_HOME: ${{ runner.temp }}/mobile-godot-home
+        run: |
+          if [[ "$TARGET" == android ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
+          scripts/export-mobile.sh "$TARGET" "$RUNNER_TEMP/mobile-build"
+      - name: Package the signed debug APK with its notices
+        if: matrix.platform == 'android'
+        run: |
+          source scripts/godot-helpers.sh
+          fetch_export_notices "$RUNNER_TEMP/notices"
+          python3 -I scripts/package_test_build.py android "$RUNNER_TEMP/mobile-build/wolf-override-android-arm64-debug.apk" \
+            "$RUNNER_TEMP/mobile-build/wolf-override-android-arm64-debug-${BUILD_COMMIT:0:7}.zip" "$RUNNER_TEMP/notices" "$BUILD_COMMIT"
+      - name: Upload the Android test build
+        if: matrix.platform == 'android'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/mobile-build/wolf-override-android-arm64-debug-*.zip
+          archive: false
+          retention-days: 14
+          if-no-files-found: error
+          overwrite: true

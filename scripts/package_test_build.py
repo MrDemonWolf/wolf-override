@@ -4,6 +4,7 @@
 Usage:
     python3 scripts/package_test_build.py macos   EXPORT.zip OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py windows|windows-arm64 EXPORT.exe OUTPUT.zip NOTICES_DIR COMMIT
+    python3 scripts/package_test_build.py android EXPORT.apk OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py macos-template STOCK.zip ARM64.zip
 
 Checks the packaged project, developer-file exclusions, macOS signature and
@@ -60,6 +61,7 @@ CPU_TYPE_ARM64 = 0x0100000C
 WINDOWS_MACHINE = {"windows": 0x8664, "windows-arm64": 0xAA64}
 PLATFORMS = {
     "macos": "macOS (Apple silicon)",
+    "android": "Android (ARM64)",
     "windows": "Windows x64",
     "windows-arm64": "Windows ARM64",
 }
@@ -162,8 +164,7 @@ Commit: {commit}
 Built: {built}
 
 This is an automatic DEBUG test build of the source game, made for testing while the game is in
-development. It is not a release. It is not signed with a developer
-certificate, so the system warns the first time you open it.
+development. This development package is intended for playtesting. Check the platform and CPU above before installing.
 
 Project and build availability: {TEST_BUILDS_URL}
 
@@ -236,12 +237,18 @@ def main() -> None:
         prepare_macos_template(Path(sys.argv[2]), Path(sys.argv[3]))
         return
     if len(sys.argv) != 6 or sys.argv[1] not in PLATFORMS:
-        fail("usage: package_test_build.py macos|windows|windows-arm64 EXPORT OUTPUT NOTICES_DIR COMMIT")
+        fail("usage: package_test_build.py macos|windows|windows-arm64|android EXPORT OUTPUT NOTICES_DIR COMMIT")
     platform, export, output, notices, commit = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
     if not export.is_file():
         fail(f"missing export {export}")
     if platform == "macos":
         package_macos(export, output, notices, commit)
+    elif platform == "android":
+        # export-mobile.sh verifies the actual APK signature and ARM64 libraries before packaging.
+        with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_STORED) as archive:
+            archive.write(export, export.name)
+            add_notices(archive, notices, platform, commit)
+        print(f"Android ARM64: wrote {output.name}")
     else:
         package_windows(platform, export, output, notices, commit)
 

@@ -35,48 +35,16 @@ python3 -I "$root/scripts/package_test_build.py" macos-template "$template_dir/m
   "$root/apps/game/.godot/desktop-templates/macos-arm64.zip"
 isolate_godot_home "$godot_home"
 
-# Licence notices shipped beside each build: Godot engine and third-party notices pinned to 4.7.2.
 notices="$work/notices"
-mkdir -p "$notices"
-curl --fail --location --retry 3 --silent --show-error \
-  https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt -o "$notices/GODOT_LICENSE.txt"
-curl --fail --location --retry 3 --silent --show-error \
-  https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/COPYRIGHT.txt -o "$notices/GODOT_COPYRIGHT.txt"
-(cd "$notices" && sha256_check <<'SUMS'
-b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80  GODOT_LICENSE.txt
-cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d  GODOT_COPYRIGHT.txt
-SUMS
-)
+fetch_export_notices "$notices"
 
 import_game "$godot" "$logs" "$limit"
-
-# Godot prints this, as a plain line rather than a WARNING, when an export needs ICU line-breaking data
-# (a Chinese, Japanese, Korean or Thai translation is registered) and the templates lack
-# icudt_godot.dat: it then packs the editor's own copy, which may not match the template's ICU version.
-icu_fallback='Using editor embedded text server data'
-
-# export_preset PRESET PATH LOG: a debug export that must finish cleanly. Godot exits 0 even when an
-# export "completed with warnings" (a failed macOS signature is only a warning), so the log decides; the
-# ICU fallback above fails it too.
-export_preset() {
-  local rc=0
-  bounded "$limit" "$godot" --headless --path apps/game --export-debug "$1" "$2" > "$3" 2>&1 || rc=$?
-  if [ "$rc" -eq 124 ]; then
-    echo "The $1 export did not finish within ${limit}s (see $3)" >&2
-    return 1
-  fi
-  if [ "$rc" -ne 0 ] || grep -qE "$godot_error_lines|completed with warnings|^WARNING:|$icu_fallback" "$3"; then
-    echo "The $1 export failed or reported problems (see $3):" >&2
-    grep -E "$godot_error_lines|completed with warnings|^WARNING:|$icu_fallback" "$3" >&2 || true
-    return 1
-  fi
-}
 
 # export_and_package PLATFORM PRESET FILENAME: isolate each export, including its console wrapper.
 export_and_package() {
   local platform="$1" preset="$2" target="$work/$1/$3"
   mkdir -p "$work/$platform"
-  export_preset "$preset" "$target" "$logs/export-$platform.log"
+  export_preset "$godot" "$limit" "$preset" "$target" "$logs/export-$platform.log"
   python3 -I "$root/scripts/package_test_build.py" "$platform" "$target" \
     "$out/wolf-override-$platform-debug-$short.zip" "$notices" "$commit"
 }

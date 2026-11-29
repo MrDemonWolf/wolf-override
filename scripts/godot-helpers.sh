@@ -88,3 +88,31 @@ SUMS
 verify_export_templates() {
   (cd "$1" && export_template_manifest "${2:-desktop}" | sha256_check)
 }
+
+# fetch_export_notices DIR: fetch the two pinned upstream notices packaged with test builds.
+fetch_export_notices() {
+  local notices="$1"
+  mkdir -p "$notices"
+  curl --fail --location --retry 3 --silent --show-error \
+    https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt -o "$notices/GODOT_LICENSE.txt"
+  curl --fail --location --retry 3 --silent --show-error \
+    https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/COPYRIGHT.txt -o "$notices/GODOT_COPYRIGHT.txt"
+  (cd "$notices" && sha256_check <<'SUMS'
+b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80  GODOT_LICENSE.txt
+cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d  GODOT_COPYRIGHT.txt
+SUMS
+  )
+}
+
+# export_preset GODOT TIMEOUT PRESET TARGET LOG: export from the repository root.
+# Godot can return zero after a signing warning or an ICU fallback, so inspect its log too.
+export_preset() {
+  local godot="$1" limit="$2" preset="$3" target="$4" log="$5" rc=0
+  local errors="$godot_error_lines|completed with warnings|^WARNING:|Using editor embedded text server data"
+  bounded "$limit" "$godot" --headless --path apps/game --export-debug "$preset" "$target" > "$log" 2>&1 || rc=$?
+  if [ "$rc" -ne 0 ] || grep -qE "$errors" "$log"; then
+    echo "Export failed for $preset (status $rc, see $log)." >&2
+    grep -E "$errors" "$log" >&2 || true
+    return 1
+  fi
+}
