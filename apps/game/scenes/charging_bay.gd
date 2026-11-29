@@ -18,18 +18,17 @@ const EXIT_X := 832.0
 const CLOSE_UP := 1.75
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
-const ROOM_PLATE := preload("res://assets/rooms/dock-mid.png")
-const CHARGER := preload("res://assets/props/dock-charger.png")
-const CAGE := preload("res://assets/props/cage-frame.png")
-const LEAF := preload("res://assets/props/cage-leaf.png")
-const LEAD_LEAF := preload("res://assets/props/cage-leaf-lead.png")
-const SWITCH := preload("res://assets/props/arm-panel.png")
-const PASSAGE := preload("res://assets/doors/dock-corridor-beyond.png")
-const CASING := preload("res://assets/doors/dock-corridor-casing.png")
-const JAMB := preload("res://assets/doors/dock-corridor-front.png")
-const LAMP_POOL := preload("res://assets/lighting/lamp_pool.tres")
-## Crop the painted plate at the original walk line; retain the complete pool on the wet floor.
-const WALL_CROP := Rect2(148, 247, 1140, 641.25)
+@export var charger: Texture2D
+@export var cage: Texture2D
+@export var gate_leaf: Texture2D
+@export var lead_leaf: Texture2D
+@export var switch_plate: Texture2D
+@export var passage: Texture2D
+@export var casing: Texture2D
+@export var jamb: Texture2D
+@export var lamp_pool: Texture2D
+## Borrow the adjoining room's painted passage, preserving the sightline to its lit doorway.
+const PASSAGE_CROP := Rect2(1363, 298, 203, 312)
 ## These two marks coincide with the forepaw and the detachable end of the physical lead.
 const PADDLE_HINGE := Vector2(245, 334)
 const SUPPLY_SOCKET := Vector2(464, 363)
@@ -80,7 +79,7 @@ func _draw() -> void:
 	_draw_docked_wolf()
 	_draw_gate()
 	# The jamb occludes the front of his body as he steps into the adjoining room.
-	draw_texture_rect(JAMB, Rect2(871, -16, 23, 394), false)
+	draw_texture_rect(jamb, Rect2(871, -16, 23, 394), false)
 	if beat >= Beat.ORDER and not acknowledged:
 		draw_rect(Rect2(72, 414, 816, 104), Color("#08121ce8"))
 		draw_line(Vector2(74, 415), Vector2(887, 415), Color("#7caac47d"))
@@ -93,24 +92,24 @@ func _draw() -> void:
 ## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.
 ## The receiver's active bars disappear and its handle stays down after WOLF breaks contact.
 func _draw_set(shut: float) -> void:
-	draw_texture_rect_region(ROOM_PLATE, Rect2(Vector2.ZERO, STAGE_SIZE), WALL_CROP)
-	_draw_light(Vector2(126, 48), Vector2(156, 58), Color("#8ccff94d"))
-	_draw_light(Vector2(578, 48), Vector2(145, 54), Color("#8ccff945"))
+	for lamp_x: float in [126.0, 578.0]:
+		draw_line(Vector2(lamp_x - 30, 50), Vector2(lamp_x + 30, 50), Color("#a9e4ff"), 1.8)
+		_draw_light(Vector2(lamp_x, 49), Vector2(150, 54), Color("#7bcdf98a"))
 	_draw_light(Vector2(775, 391), Vector2(210, 31), Color("#7ddafa30"))
-	draw_texture_rect(PASSAGE, Rect2(738, 162, 133, 215), false, Color("#c0e4f7"))
-	draw_texture_rect(CASING, Rect2(727, 113, 144, 265), false)
+	draw_texture_rect_region(passage, Rect2(738, 162, 133, 215), PASSAGE_CROP)
+	draw_texture_rect(casing, Rect2(727, 113, 144, 265), false)
 	draw_rect(Rect2(785, 118, 60, 17), Color("#142733"))
 	draw_string(ThemeDB.fallback_font, Vector2(787, 131), "WORKSHOP", HORIZONTAL_ALIGNMENT_CENTER, 55, 9, Color("#d5e7eb"))
 	_draw_light(Vector2(851, 141), Vector2(45, 33), Color("#92e2fa94"))
 
-	draw_texture_rect(CAGE, Rect2(156, 152, 354, 225), false)
-	draw_texture_rect(CHARGER, Rect2(134, 255, 338, 124), false)
+	draw_texture_rect(cage, Rect2(156, 152, 354, 225), false)
+	draw_texture_rect(charger, Rect2(134, 255, 338, 124), false)
 	# The roof light and its falloff trace the fitting painted just under the track.
 	draw_line(Vector2(298, 177), Vector2(360, 177), Color("#bfe6f5"), 2)
 	_draw_light(Vector2(329, 183), Vector2(162, 69), Color("#a0d6f55c"))
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color("#90dbf03b"))
 
-	draw_texture_rect(SWITCH, Rect2(211, 289, 54, 88), false)
+	draw_texture_rect(switch_plate, Rect2(211, 289, 54, 88), false)
 	var transmitting := beat != Beat.DOCKED and shut < 0.7
 	var signal_color := Color("#d9a96d") if transmitting else Color("#59757c")
 	# This dark glass occupies the charge cabinet's painted display opening.
@@ -130,14 +129,25 @@ func _draw_set(shut: float) -> void:
 func _draw_gate() -> void:
 	var open := smoothstep(RADIO_ON, RADIO_ON + 1.4, elapsed)
 	for leaf in 4:
-		var x := lerpf(176.0 + leaf * 74.0, 166.0 + leaf * 2.5, open)
-		var texture := LEAD_LEAF if leaf == 3 else LEAF
-		draw_texture_rect(texture, Rect2(x, 176, 81, 177), false, Color(0.83, 0.91, 0.98, 0.87))
+		var x := lerpf(176.0 + leaf * 77.0, 90.0 + leaf * 2.5, open)
+		var texture := lead_leaf if leaf == 3 else gate_leaf
+		# The face disappears behind the housing as it enters the pocket, clearing the cutoff.
+		var hidden := maxf(0.0, 157.0 - x)
+		var source_x := hidden / 81.0 * texture.get_width()
+		var source := Rect2(source_x, 0, texture.get_width() - source_x, texture.get_height())
+		var face := Rect2(x + hidden, 176, 81 - hidden, 177)
+		# The thin mesh is soft in the foreground; keep the heavy edges solid so the door reads
+		# against WOLF's steel body without darkening his sleeping face.
+		draw_texture_rect_region(texture, face, source, Color(0.83, 0.91, 0.98, 0.29))
+		for edge_y: float in [0.0, 1.0]:
+			var rail := Rect2(face.position.x, face.position.y + edge_y * (face.size.y - 5), face.size.x, 5)
+			var metal := Rect2(source.position.x, edge_y * (source.size.y - 9), source.size.x, 9)
+			draw_texture_rect_region(texture, rail, metal)
 
 
 ## Fit the shared radial falloff to a light or reflection in stage pixels.
 func _draw_light(center: Vector2, extent: Vector2, tint: Color) -> void:
-	draw_texture_rect(LAMP_POOL, Rect2(center - extent * 0.5, extent), false, tint)
+	draw_texture_rect(lamp_pool, Rect2(center - extent * 0.5, extent), false, tint)
 
 
 ## Lift the ear and eye, lean into the cutoff, then pivot and tug the supply plug out.
@@ -160,4 +170,3 @@ func _draw_docked_wolf() -> void:
 	var cable_end := SUPPLY_SOCKET.lerp(feet + Vector2(-103, -3), pull)
 	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), FLOOR - 4)
 	draw_lead(shoulder, sag, cable_end, 4)
-	draw_line(cable_end, cable_end + Vector2(7, 0), Color("#c99763"), 6)
