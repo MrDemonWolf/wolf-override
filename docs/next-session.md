@@ -2,23 +2,11 @@
 
 PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
 
-## Next gameplay design pass
+## Workshop handoff
 
-Test one room in greybox. Give it two clear areas, an arrival threshold and a work area, with an unobstructed route between them. Frame both at player scale before adding props.
+PR #156 merged the story archive. The workshop greybox is the first gameplay pass after that merge. Run the project, move with Left and Right, and use Enter or Space when WOLF offers the connector. Watch the lead fall. Relaunch to repeat. The scene ends there and writes no progress.
 
-1. Hand control to the engineer with the threshold already visible. Walking up, stopping or stepping back should all work immediately.
-2. Have the companion approach the work area independently. A change of stance can invite a single contextual interaction. Waiting or backing away leaves the invitation available.
-3. Show the result on the object itself. Let the player move again immediately. Pair any sound cue with visible movement.
-4. During the first hands-on test, ask the player where they thought they could go, what invited them to act and who initiated the interaction. Use the first point of confusion to revise the layout.
-
-This is a design proposal. The empty scene remains the implementation baseline. The [archived decisions](archive/prototype-decisions.md) preserve the previous storyline.
-
-## Current foundation
-
-- Nathanial chose a bare Godot project. It opens a single empty scene at `apps/game/scenes/main.tscn`. The previous chapter, art, dialogue, title, settings, and gameplay tools are in the prototype baseline below.
-- The repository keeps the name, Nathanial's authorship, credits, license, full asset register and matching engine pin. Review individual prototype files at the baseline if a later scene needs a particular idea or implementation.
-- The empty scene has no save code. Use a separate save filename for the next playable build when it needs one.
-- Run `scripts/check-game.sh` to verify setup and startup. Run the public docs checks when editing the site.
+Nathanial's next check is to play once without coaching. What made you think WOLF was ready for help? If the turn is hard to read, revise the pose before adding dialogue or art. The charging-bay opening and the later story remain provisional in conversation.
 
 ## Lessons for the next playable scene
 

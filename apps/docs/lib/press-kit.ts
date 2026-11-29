@@ -58,7 +58,7 @@ export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
   ['Developer and publisher', studioName],
   ['Created by', 'Nathanial Henniges'],
-  ['Status', 'In story development. The current Godot project opens an empty scene.'],
+  ['Status', 'In story development. The current Godot project opens a workshop greybox.'],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
   ['Press kit and brand guide', `${siteUrl}${designSystemPath}`],

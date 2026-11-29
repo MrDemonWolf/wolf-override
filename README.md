@@ -2,7 +2,7 @@
 
 ![WOLF OVERRIDE wolf mark](apps/docs/public/wolf-override-mark.svg)
 
-WOLF OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The project has returned to story development. Its Godot entry scene is empty.
+WOLF OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The project has returned to story development. Its Godot entry scene is a playable workshop greybox.
 
 ## Project files
 
