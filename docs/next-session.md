@@ -1,21 +1,17 @@
 # WOLF OVERRIDE story reset
 
-Start a conversation with Nathanial about the story he wants to tell. On November 25, 2026 he asked to retire the prototype, keep the main parts, and return to the story later with Claude or Codex. The next session starts here. The previous UI queue and Chapter 1 continuation are historical.
+PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
 
-## First conversation
+## Next gameplay design pass
 
-Ask one question and wait for Nathanial's answer: **What moment between the engineer and WOLF would make you want to keep playing?** Write down his words. Then establish which parts of the earlier premise he wants to carry forward. His original concept and story credit belong with him.
+Test one room in greybox. Give it two clear areas, an arrival threshold and a work area, with an unobstructed route between them. Frame both at player scale before adding props.
 
-Use one scene to explore his answer. Give the engineer one thing to do, give WOLF a reason to act independently, and describe the change the player can see. Mark suggestions as drafts. Let Nathanial choose the premise before drafting dialogue, naming endings or building rooms.
+1. Hand control to the engineer with the threshold already visible. Walking up, stopping or stepping back should all work immediately.
+2. Have the companion approach the work area independently. A change of stance can invite a single contextual interaction. Waiting or backing away leaves the invitation available.
+3. Show the result on the object itself. Let the player move again immediately. Pair any sound cue with visible movement.
+4. During the first hands-on test, ask the player where they thought they could go, what invited them to act and who initiated the interaction. Use the first point of confusion to revise the layout.
 
-## What survives the review
-
-| Keep available | How to use it |
-| --- | --- |
-| WOLF OVERRIDE, Nathanial's authorship, license, credits and the asset register | Preserve attribution and rights records, including retired assets. The register has 122 entries at the baseline. |
-| The engineer as sole playable viewpoint, WOLF as an independent companion, engineer-only progress | These were explicit creative decisions. Ask Nathanial which story beats still serve that relationship. |
-| October 26 canon and October 30 refinements | Consult the [decision log](decisions.md) when Nathanial asks what he previously chose. The implemented dialogue and rooms belong to the previous prototype. |
-| Play observations | Start with [B11 and B13](playtest-bugs-2026-11.md) and [Nathanial's play notebook](https://app.notion.com/p/410d61481c7b819b9ed4c3364ef3fc5b). An old status or a passing test needs checking against the relevant build. |
+This is a design proposal. The empty scene remains the implementation baseline. The [archived decisions](archive/prototype-decisions.md) preserve the previous storyline.
 
 ## Current foundation
 
@@ -39,5 +35,3 @@ Astra reviewed the runtime dependencies, repo records and connected Notion hiera
 Find the project log in [Notion](https://app.notion.com/p/3e6d61481c7b810d956eef52c00f76ec) and the original design sources in the [notes index](NOTES.md). Older briefs, alternate story outlines and UI implementation queues are reference material. The rewrite has no approved replacement plot yet.
 
 The reset passed headless Godot 4.7.2 import and startup, macOS and Windows debug packaging, plus the public site's type checks, tests and static export. Headless browser checks covered the landing page, project guide and press page at phone and desktop widths. Native execution, iOS and hands-on play still need their own checks when there is a playable scene.
-
-The reset is in [PR #155](https://github.com/MrDemonWolf/wolf-override/pull/155). Open this handoff on the review branch while the PR is pending.
