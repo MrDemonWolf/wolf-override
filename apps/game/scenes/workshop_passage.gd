@@ -7,18 +7,18 @@ extends Node2D
 
 ## Clear opening, in local pixels. Its six corners trace the chamfered inner steel rim.
 const MOUTH := Rect2(0, 0, 133, 215)
-const APERTURE := PackedVector2Array([Vector2(16, 0), Vector2(117, 0),
-	Vector2(133, 19), Vector2(133, 215), Vector2(0, 215), Vector2(0, 19)])
+const APERTURE: PackedVector2Array = [Vector2(16, 0), Vector2(117, 0),
+	Vector2(133, 19), Vector2(133, 215), Vector2(0, 215), Vector2(0, 19)]
 ## Registration in the 960x540 reference painting. The workshop instance maps these pixels
 ## back onto the plate; the charging bay mounts the same assembly at its closer camera scale.
 const PAINT_MOUTH := Rect2(775, 162, 124, 190)
 const PAINT_SIZE := Vector2(960, 540)
 ## Perimeter of the steel surround, top vent, near posts and sill. Nothing outside this cut
 ## belongs to the reusable assembly: the surrounding wall and floor come from each room.
-const SURROUND := PackedVector2Array([Vector2(746, 354), Vector2(746, 166),
+const SURROUND: PackedVector2Array = [Vector2(746, 354), Vector2(746, 166),
 	Vector2(771, 139), Vector2(773, 135), Vector2(773, 104), Vector2(908, 104),
 	Vector2(908, 138), Vector2(927, 160), Vector2(927, 355), Vector2(904, 356),
-	Vector2(897, 355), Vector2(775, 355)])
+	Vector2(897, 355), Vector2(775, 355)]
 
 ## Fraction of the leaf behind its pocket, from sealed (0) to usable full width (1).
 @export_range(0.0, 1.0) var openness := 1.0:
