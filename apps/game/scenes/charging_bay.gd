@@ -23,12 +23,7 @@ const CLOSE_UP := 1.75
 @export var gate_leaf: Texture2D
 @export var lead_leaf: Texture2D
 @export var switch_plate: Texture2D
-@export var passage: Texture2D
-@export var casing: Texture2D
-@export var jamb: Texture2D
 @export var lamp_pool: Texture2D
-## Borrow the adjoining room's painted passage, preserving the sightline to its lit doorway.
-const PASSAGE_CROP := Rect2(1363, 298, 203, 312)
 ## These two marks coincide with the forepaw and the detachable end of the physical lead.
 const PADDLE_HINGE := Vector2(245, 334)
 const SUPPLY_SOCKET := Vector2(464, 363)
@@ -45,6 +40,8 @@ func _physics_process(delta: float) -> void:
 	if ended:
 		return
 	elapsed = minf(REACH_EXIT, elapsed + delta)
+	# Travel is timed to his approach. The pocket is clear before his nose reaches the jamb.
+	$WorkshopPassage.openness = smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if elapsed >= REACH_EXIT:
 		beat = Beat.AT_EXIT
 	elif elapsed >= LEAVE_DOCK:
@@ -71,14 +68,13 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	prompt.present(action, "WOLF. Kill the witness.", caption_size)
 
 
-## Stage the machinery before the actor, then pass him behind the door jamb at the exit.
+## Stage the machinery behind the actor and the cage mesh in front of him.
 func _draw() -> void:
 	var shut := smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed)
 	_draw_set(shut)
 	_draw_docked_wolf()
 	_draw_gate()
-	# The jamb occludes the front of his body as he steps into the adjoining room.
-	draw_texture_rect(jamb, Rect2(871, -16, 23, 394), false)
+
 
 
 ## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.
@@ -87,12 +83,11 @@ func _draw_set(shut: float) -> void:
 	for lamp_x: float in [126.0, 578.0]:
 		draw_line(Vector2(lamp_x - 30, 50), Vector2(lamp_x + 30, 50), Color("#a9e4ff"), 1.8)
 		_draw_light(Vector2(lamp_x, 49), Vector2(150, 54), Color("#7bcdf98a"))
-	_draw_light(Vector2(775, 391), Vector2(210, 31), Color("#7ddafa30"))
-	draw_texture_rect_region(passage, Rect2(738, 162, 133, 215), PASSAGE_CROP)
-	draw_texture_rect(casing, Rect2(727, 113, 144, 265), false)
-	draw_rect(Rect2(785, 118, 60, 17), Color("#142733"))
-	draw_string(ThemeDB.fallback_font, Vector2(787, 131), "WORKSHOP", HORIZONTAL_ALIGNMENT_CENTER, 55, 9, Color("#d5e7eb"))
-	_draw_light(Vector2(851, 141), Vector2(45, 33), Color("#92e2fa94"))
+	# The floor first catches a thin slit of corridor light at the opening gasket.
+	var gap: float = $WorkshopPassage.openness
+	if gap > 0.0:
+		_draw_light(Vector2(738 + gap * 63, 391), Vector2(188 * gap, 41), Color(0.34, 0.82, 1.0, gap * 0.19))
+
 
 	draw_texture_rect(cage, Rect2(156, 152, 354, 225), false)
 	draw_texture_rect(charger, Rect2(134, 255, 338, 124), false)

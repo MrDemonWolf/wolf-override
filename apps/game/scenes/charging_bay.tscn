@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
 [ext_resource type="Script" path="res://scenes/charging_bay.gd" id="1"]
 [ext_resource type="AudioStream" path="res://assets/audio/bay-radio.wav" id="2"]
@@ -10,9 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/props/cage-leaf.png" id="gate_leaf"]
 [ext_resource type="Texture2D" path="res://assets/props/cage-leaf-lead.png" id="lead_leaf"]
 [ext_resource type="Texture2D" path="res://assets/props/arm-panel.png" id="switch_plate"]
-[ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="passage"]
-[ext_resource type="Texture2D" path="res://assets/doors/dock-corridor-casing.png" id="casing"]
-[ext_resource type="Texture2D" path="res://assets/doors/dock-corridor-front.png" id="jamb"]
 [ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="lamp_pool"]
 
 [sub_resource type="AtlasTexture" id="WallCrop"]
@@ -29,9 +27,6 @@ cage = ExtResource("cage")
 gate_leaf = ExtResource("gate_leaf")
 lead_leaf = ExtResource("lead_leaf")
 switch_plate = ExtResource("switch_plate")
-passage = ExtResource("passage")
-casing = ExtResource("casing")
-jamb = ExtResource("jamb")
 lamp_pool = ExtResource("lamp_pool")
 
 [node name="PaintedDock" type="TextureRect" parent="."]
@@ -45,3 +40,8 @@ expand_mode = 1
 
 [node name="Intercom" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2")
+
+[node name="WorkshopPassage" parent="." instance=ExtResource("door")]
+show_behind_parent = true
+position = Vector2(738, 160)
+openness = 0.0
