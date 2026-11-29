@@ -42,10 +42,24 @@ func _prepare_paint() -> void:
 				var bottom := top + PAINT_GRID.x + 1
 				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
 
-## Draw one indexed painting in the current room transform. Positions are in local world px.
+## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
+## within 22 local pixels of contact so it cannot obscure the lead lying on the surface.
 func _paint(texture: Texture2D, points: PackedVector2Array) -> void:
+	var reflected := PackedVector2Array()
+	var tint := PackedColorArray()
+	reflected.resize(points.size())
+	tint.resize(points.size())
+	for idx in points.size():
+		var depth := maxf(0.0, -points[idx].y * 0.50)
+		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
+		tint[idx] = Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
+	_paint_triangles(texture, reflected, tint)
+	_paint_triangles(texture, points, PackedColorArray([Color.WHITE]))
+
+## Send the same indexed UVs to the canvas for the painted body and its reflection.
+func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray) -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), paint_indices, points,
-			PackedColorArray([Color.WHITE]), paint_uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+			tint, paint_uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 ## The lying, half-risen, and standing views each register their feet to the same floor origin.
 func _wolf_piece(rest: float) -> Texture2D:
