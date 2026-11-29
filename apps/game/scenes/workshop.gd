@@ -5,6 +5,12 @@ extends "res://scenes/greybox_room.gd"
 const FLOOR_Y := 375.0
 const STOP_X := 550.0
 const REACH := 34.0 # A short reach to the left shoulder, in world pixels.
+# One contact per half gait cycle: walking speed is 190 world px/s and stride advances 10 rad/s.
+const STEP_LENGTH := 190.0 * PI / 10.0
+# The visible fall and its floor contact share the same flight time in seconds.
+const DROP_SECONDS := 0.35
+var boot_distance := STEP_LENGTH * 0.5
+var left_boot := false
 var engineer_x := 335.0
 var wolf_x := 874.0
 # The initial hold frames WOLF under the door light before he crosses into the room.
@@ -22,7 +28,14 @@ var released := false
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
 func _physics_process(delta: float) -> void:
 	var direction := Input.get_axis("ui_left", "ui_right")
+	var previous_x := engineer_x
 	engineer_x = clampf(engineer_x + direction * 190.0 * delta, 75.0, 870.0)
+	boot_distance += absf(engineer_x - previous_x)
+	if boot_distance >= STEP_LENGTH:
+		boot_distance = fmod(boot_distance, STEP_LENGTH)
+		left_boot = not left_boot
+		$Boot.pitch_scale = 0.96 if left_boot else 1.04
+		$Boot.play()
 	if not is_zero_approx(direction):
 		facing = signf(direction)
 		stride += absf(direction) * 10.0 * delta
@@ -38,11 +51,18 @@ func _physics_process(delta: float) -> void:
 		settled = minf(1.0, settled + delta)
 	if can_release() and Input.is_action_just_pressed("ui_accept"):
 		released = true
+		$Clasp.play()
 	if released:
+		var previous_age := release_age
 		release_age += delta
+		if previous_age < DROP_SECONDS and release_age >= DROP_SECONDS:
+			$Drop.play()
 		# A look back at the open door precedes the decision to lower his weight.
 		glance = smoothstep(0.45, 1.0, release_age) * (1.0 - smoothstep(1.75, 2.35, release_age))
+		var previous_rest := rest_pose
 		rest_pose = smoothstep(2.4, 3.5, release_age)
+		if previous_rest <= 0.0 and rest_pose > 0.0:
+			$Settle.play()
 	queue_redraw()
 
 ## The lead can be released once, within reach of the shoulder after WOLF offers it.
@@ -64,7 +84,7 @@ func _draw() -> void:
 	var plug := shoulder
 	if released:
 		# Drop from the offered socket, then keep the disconnected lead on the floor as he settles.
-		var fall := clampf(release_age / 0.35, 0.0, 1.0)
+		var fall := clampf(release_age / DROP_SECONDS, 0.0, 1.0)
 		plug = (feet + wolf_socket(0.0, 1.0)).lerp(feet + Vector2(-34, -3), fall * fall)
 	draw_lead(plug, feet + Vector2(-10, -2), feet + Vector2(51, -1), 3.0)
 	if hand_at_socket:

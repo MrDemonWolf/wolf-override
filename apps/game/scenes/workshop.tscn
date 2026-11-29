@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://assets/audio/workshop-bed.wav" id="audio_RoomTone"]
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
+[ext_resource type="AudioStream" path="res://assets/audio/lead-clasp.wav" id="audio_Clasp"]
+[ext_resource type="AudioStream" path="res://assets/audio/lead-drop.wav" id="audio_Drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
 [ext_resource type="Script" path="res://scenes/workshop.gd" id="1"]
@@ -21,3 +26,19 @@ expand_mode = 1
 show_behind_parent = true
 position = Vector2(775, 162)
 scale = Vector2(0.93233083, 0.88372093)
+
+[node name="RoomTone" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_RoomTone")
+autoplay = true
+
+[node name="Boot" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_Boot")
+
+[node name="Clasp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_Clasp")
+
+[node name="Drop" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_Drop")
+
+[node name="Settle" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_Settle")

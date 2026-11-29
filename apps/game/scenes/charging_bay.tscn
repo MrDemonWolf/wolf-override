@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://assets/audio/bay-bed.wav" id="audio_RoomTone"]
+[ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="audio_Cutoff"]
+[ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="audio_DoorDrive"]
 [ext_resource type="Shader" path="res://assets/doors/passage_occlusion.gdshader" id="occlusion"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
@@ -46,8 +49,19 @@ expand_mode = 1
 
 [node name="Intercom" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2")
+volume_db = -3.0
 
 [node name="WorkshopPassage" parent="." instance=ExtResource("door")]
 show_behind_parent = true
 position = Vector2(738, 160)
 openness = 0.0
+
+[node name="RoomTone" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_RoomTone")
+autoplay = true
+
+[node name="Cutoff" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_Cutoff")
+
+[node name="DoorDrive" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("audio_DoorDrive")
