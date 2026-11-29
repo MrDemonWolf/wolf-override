@@ -14,6 +14,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 - The charger, pocket door, boots and loose connector have distinct sounds tied to their movements. The workshop has its own room tone.
 
 -- Accessibility --
+- Touch players can walk, pause and use the connector from on-screen controls.
 - Reduced motion holds the camera steady during the bay reveal.
 - Captions and interaction prompts adapt to the window size and show the last keyboard or controller input used.
 
@@ -25,6 +26,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 - The project guide describes the reset and links to the prototype archive.
 
 -- Development --
+- Playtest targets are M-series MacBooks, iPhone and iPad, Android ARM64, and Windows on x64 and ARM64.
 - The pinned Godot project keeps a headless boot check and test export presets. The asset register preserves prototype credits and source records.
 
 == 0.15.0 - October 16, 2026 ==

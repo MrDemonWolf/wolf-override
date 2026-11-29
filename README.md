@@ -6,6 +6,7 @@ WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The
 
 ## Project files
 
+- [Playtest platforms and controls](apps/docs/content/docs/get-game.mdx)
 - [Current handoff](docs/next-session.md)
 - [Godot project](apps/game/project.godot)
 - [Website and project guide](https://wolfoverride.mrdemonwolf.dev/)
