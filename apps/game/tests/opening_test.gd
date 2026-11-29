@@ -104,6 +104,8 @@ func _check_bay() -> bool:
 	if not _expect(await _wait_room("charging_bay"), "Begin loads the charging bay"):
 		return false
 	var bay: Node = shell.room
+	var door: Node2D = bay.get_node("WorkshopPassage")
+	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(bay.get_node("Intercom").playing, "The intercom plays the Director order")
@@ -118,7 +120,8 @@ func _check_bay() -> bool:
 	_expect(shell.screen == &"play", "East face button resumes from pause")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
-	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT), "WOLF reaches the workshop route")
+	if not await _check_crossing(bay, door):
+		return false
 	await _frames(180)
 	_expect(_room_is("charging_bay"), "A reader can wait at the end of the caption")
 	await _check_prompt("Continue", bay.FLOOR)
@@ -127,9 +130,26 @@ func _check_bay() -> bool:
 	return _expect(await _wait_room("workshop"), "Acknowledging the order hands off to the workshop")
 
 
+## Observe each threshold in the normal walk so a fully open final pose cannot mask a late door.
+func _check_crossing(bay: Node, door: Node2D) -> bool:
+	_expect(is_zero_approx(door.openness), "The workshop shutter waits until WOLF leaves the charging pad")
+	var opening := await _until(func() -> bool: return door.openness > 0.0 and door.openness < 1.0)
+	if not _expect(opening, "The workshop shutter travels through a partially open pose"):
+		return false
+	_expect(bay.wolf_feet().x > bay.PAD_X and bay.wolf_leading_x() < door.position.x, "The shutter starts opening on WOLF's approach")
+	var clear := await _until(func() -> bool: return is_equal_approx(door.openness, 1.0))
+	_expect(clear and bay.wolf_leading_x() < door.position.x, "The entire shutter clears before WOLF's muzzle reaches the threshold")
+	var crossing := await _until(func() -> bool: return bay.wolf_leading_x() >= door.position.x)
+	_expect(crossing and is_equal_approx(door.openness, 1.0), "WOLF enters through the open doorway")
+	var at_exit := await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT)
+	return _expect(at_exit and bay.wolf_cleared_exit(), "WOLF finishes crossing before the workshop handoff")
+
+
 ## Move on the first physics tick, let WOLF offer the shoulder, leave its range and come back.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
+	var door: Node2D = workshop.get_node("WorkshopPassage")
+	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
 	var engineer_start: float = workshop.engineer_x
 
 	Input.action_press(&"ui_left")
@@ -153,11 +173,13 @@ func _check_workshop() -> void:
 	await _frames(30)
 	Input.action_release(&"ui_left")
 	await _tap(KEY_SPACE)
+	_expect(is_equal_approx(door.openness, 1.0), "Stepping away leaves the passage clear")
 	_expect(not workshop.can_release() and not workshop.released, "Pressing Use after stepping away leaves the lead attached")
 	await _frames(180)
 	Input.action_press(&"ui_right")
 	var returned: bool = await _until(workshop.can_release)
 	Input.action_release(&"ui_right")
+	_expect(is_equal_approx(door.openness, 1.0), "The passage stays clear on return")
 	if not _expect(returned, "WOLF holds the offer until the engineer comes back"):
 		return
 	await _tap(KEY_SPACE)
