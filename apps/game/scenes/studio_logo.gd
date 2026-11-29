@@ -21,6 +21,7 @@ func _ready() -> void:
 	prefs.restore()
 	reduced_motion = prefs.reduced_motion
 	_fit()
+	get_viewport().size_changed.connect(_fit)
 	resized.connect(_fit)
 	_start_load()
 	$Signature.play()
@@ -31,11 +32,24 @@ func _start_load() -> void:
 	$Stage/Status.text = "Loading"
 	$Stage/LoadBar.value = 0.0
 
-## Maintain the original design's mascot/mouth registration across window shapes.
+## Fit the original mascot as one assembly. The separate credit, status and progress
+## bar retain readable physical sizes even when the entire stage fits in a 320×180 window.
 func _fit() -> void:
 	var fit := minf(size.y / 540.0, size.x / 430.0)
 	$Stage.scale = Vector2.ONE * fit
 	$Stage.position = (size - Vector2(960, 540) * fit) * 0.5
+	var pixel_scale := maxf(0.05, fit * get_window().size.x / maxf(1.0, get_viewport_rect().size.x))
+	var compact := pixel_scale < 0.68
+	$Stage/CompanyName.add_theme_font_size_override("font_size", maxi(26, ceili(14.0 / pixel_scale)))
+	$Stage/Status.add_theme_font_size_override("font_size", maxi(16, ceili(12.0 / pixel_scale)))
+	$Stage/CompanyName.position.y = 387.0 if compact else 398.0
+	$Stage/Status.position.y = 441.0 if compact else 450.0
+	var label_width := minf(820.0, size.x / maxf(0.05, fit) - 20.0)
+	$Stage/Status.size.x = label_width
+	$Stage/Status.position.x = (960.0 - label_width) * 0.5
+	var bar: ProgressBar = $Stage/LoadBar
+	bar.size = Vector2(maxf(182.0, 88.0 / pixel_scale), maxf(5.0, 3.0 / pixel_scale))
+	bar.position = Vector2((960.0 - bar.size.x) * 0.5, 503.0 if compact else 484.0)
 
 ## Skipping shortens only the performance. The title receives fresh, released input.
 func _input(event: InputEvent) -> void:
