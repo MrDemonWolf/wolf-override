@@ -3,10 +3,11 @@
 
 Usage:
     python3 scripts/package_test_build.py macos   EXPORT.zip OUTPUT.zip NOTICES_DIR COMMIT
-    python3 scripts/package_test_build.py windows EXPORT.exe OUTPUT.zip NOTICES_DIR COMMIT
+    python3 scripts/package_test_build.py windows|windows-arm64 EXPORT.exe OUTPUT.zip NOTICES_DIR COMMIT
+    python3 scripts/package_test_build.py macos-template STOCK.zip ARM64.zip
 
 Checks the packaged project, developer-file exclusions, macOS signature and
-executable mode, and the embedded Windows pack and console launcher.
+executable mode, CPU architecture, and the embedded Windows pack and console launcher.
 Licence notices are included alongside the executable.
 Standard library only.
 """
@@ -17,6 +18,7 @@ import re
 import shutil
 import struct
 import sys
+import tempfile
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,6 +53,69 @@ GAME_LICENSE = Path(__file__).resolve().parent.parent / "LICENSE"
 def fail(message: str) -> None:
     print(f"package_test_build: {message}", file=sys.stderr)
     sys.exit(1)
+
+
+# CPU identifiers from Mach-O machine.h and the PE/COFF Machine Types table.
+CPU_TYPE_ARM64 = 0x0100000C
+WINDOWS_MACHINE = {"windows": 0x8664, "windows-arm64": 0xAA64}
+PLATFORMS = {
+    "macos": "macOS (Apple silicon)",
+    "windows": "Windows x64",
+    "windows-arm64": "Windows ARM64",
+}
+
+
+def check_arm64_macho(data: bytes) -> None:
+    """Require a thin, little-endian arm64 Mach-O executable as used on Apple silicon."""
+    if len(data) < 32 or struct.unpack_from("<II", data) != (0xFEEDFACF, CPU_TYPE_ARM64):
+        fail("expected a single-architecture Apple silicon Mach-O executable")
+
+
+def arm64_slice(data: bytes) -> bytes:
+    """Extract the exact arm64 member of the stock Godot universal Mach-O."""
+    magic, count = struct.unpack_from(">II", data)
+    if magic != 0xCAFEBABE:
+        fail("the stock macOS template does not contain a universal binary")
+    for index in range(count):
+        cpu, _subtype, start, length, _alignment = struct.unpack_from(">IIIII", data, 8 + 20 * index)
+        if cpu == CPU_TYPE_ARM64:
+            if start + length > len(data):
+                fail("the arm64 slice extends beyond the macOS template executable")
+            member = data[start:start + length]
+            check_arm64_macho(member)
+            return member
+    fail("no arm64 member in the macOS template")
+
+
+def prepare_macos_template(stock: Path, destination: Path) -> None:
+    """Provide Godot's architecture-named executables from its official universal zip on any host."""
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    names = {f"macos_template.app/Contents/MacOS/godot_macos_{mode}.universal" for mode in ("debug", "release")}
+    with tempfile.TemporaryDirectory(dir=destination.parent) as folder:
+        ready = Path(folder) / "arm64.zip"
+        with zipfile.ZipFile(stock) as source, zipfile.ZipFile(ready, "w") as output:
+            if not names.issubset(source.namelist()):
+                fail("missing the stock macOS debug or release universal executable")
+            for info in source.infolist():
+                data = source.read(info)
+                if info.filename in names:
+                    data = arm64_slice(data)
+                    info.filename = info.filename.removesuffix(".universal") + ".arm64"
+                output.writestr(info, data)
+        ready.replace(destination)
+
+
+def check_windows_machine(data: bytes, platform: str, name: str) -> None:
+    """Verify the PE signature, COFF CPU and PE32+ optional header of each shipped executable."""
+    if len(data) < 64 or data[:2] != b"MZ":
+        fail(f"{name} is missing its DOS executable header")
+    offset, = struct.unpack_from("<I", data, 0x3C)
+    if offset + 26 > len(data) or data[offset:offset + 4] != b"PE\0\0":
+        fail(f"{name} is missing its PE/COFF header")
+    machine, = struct.unpack_from("<H", data, offset + 4)
+    magic, = struct.unpack_from("<H", data, offset + 24)
+    if machine != WINDOWS_MACHINE[platform] or magic != 0x20B:
+        fail(f"{name} is not a {PLATFORMS[platform]} PE32+ executable (machine 0x{machine:04x})")
 
 
 def pack_paths(data: bytes) -> list[str]:
@@ -91,9 +156,8 @@ def check_pack(data: bytes, label: str) -> int:
 
 def readme(platform: str, commit: str) -> str:
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-    target = "macOS (one app for Apple silicon and Intel Macs)" if platform == "macos" else "Windows (64-bit)"
     return f"""WOLF//OVERRIDE test build
-Platform: {target}
+Platform: {PLATFORMS[platform]}
 Commit: {commit}
 Built: {built}
 
@@ -141,6 +205,7 @@ def package_macos(export: Path, output: Path, notices: Path, commit: str) -> Non
         binary = entries.get(f"{APP}/Contents/MacOS/{EXE}")
         if binary is None or not (binary.external_attr >> 16) & 0o111:
             fail("the macOS app's executable is missing or lost its executable bit")
+        check_arm64_macho(archive.read(binary))
         if f"{APP}/Contents/_CodeSignature/CodeResources" not in entries:
             fail("the macOS app has no signature (Godot's built-in ad-hoc signing did not run)")
         files = check_pack(archive.read(f"{APP}/Contents/Resources/{EXE}.pck"), "macOS")
@@ -148,28 +213,37 @@ def package_macos(export: Path, output: Path, notices: Path, commit: str) -> Non
     # Appending leaves Godot's entries, their permission bits and the app's signature untouched.
     with zipfile.ZipFile(output, "a", compression=zipfile.ZIP_DEFLATED) as archive:
         add_notices(archive, notices, "macos", commit)
-    print(f"macOS: {files} files in the pack; app signed ad hoc; wrote {output.name}")
+    print(f"macOS arm64: {files} files in the pack; app signed ad hoc; wrote {output.name}")
 
 
-def package_windows(export: Path, output: Path, notices: Path, commit: str) -> None:
+def package_windows(platform: str, export: Path, output: Path, notices: Path, commit: str) -> None:
     console = export.with_name(f"{export.stem}.console.exe")
     if not console.is_file():
         fail(f"missing the debug console wrapper {console.name}")
-    files = check_pack(export.read_bytes(), "Windows")
+    data = export.read_bytes()
+    check_windows_machine(data, platform, export.name)
+    check_windows_machine(console.read_bytes(), platform, console.name)
+    files = check_pack(data, PLATFORMS[platform])
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(export, export.name)
         archive.write(console, console.name)
-        add_notices(archive, notices, "windows", commit)
-    print(f"Windows: {files} files in the embedded pack; wrote {output.name}")
+        add_notices(archive, notices, platform, commit)
+    print(f"{PLATFORMS[platform]}: {files} files in the embedded pack; wrote {output.name}")
 
 
 def main() -> None:
-    if len(sys.argv) != 6 or sys.argv[1] not in ("macos", "windows"):
-        fail("usage: package_test_build.py macos|windows EXPORT OUTPUT NOTICES_DIR COMMIT")
+    if len(sys.argv) == 4 and sys.argv[1] == "macos-template":
+        prepare_macos_template(Path(sys.argv[2]), Path(sys.argv[3]))
+        return
+    if len(sys.argv) != 6 or sys.argv[1] not in PLATFORMS:
+        fail("usage: package_test_build.py macos|windows|windows-arm64 EXPORT OUTPUT NOTICES_DIR COMMIT")
     platform, export, output, notices, commit = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), Path(sys.argv[4]), sys.argv[5]
     if not export.is_file():
         fail(f"missing export {export}")
-    (package_macos if platform == "macos" else package_windows)(export, output, notices, commit)
+    if platform == "macos":
+        package_macos(export, output, notices, commit)
+    else:
+        package_windows(platform, export, output, notices, commit)
 
 
 if __name__ == "__main__":

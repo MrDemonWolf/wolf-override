@@ -61,17 +61,30 @@ godot_template_dir() {
   fi
 }
 
-# verify_export_templates DIR: the five template files the presets use, unchanged from the 4.7.2 release:
-# the macOS and Windows debug templates, version.txt, and icudt_godot.dat (ICU's line-breaking data, which
-# an export packs for Chinese, Japanese, Korean and Thai; see get-export-templates.sh). Returns non-zero
-# if any file is missing or differs.
-verify_export_templates() {
-  (cd "$1" && sha256_check <<'SUMS'
+# export_template_manifest GROUP: SHA-256 checksums for the unmodified members of the
+# pinned Godot 4.7.2 archive. Each platform receives the shared version and ICU data.
+export_template_manifest() {
+  case "${1:-desktop}" in
+    desktop) cat <<'SUMS'
 88df5e2e6fee99088699be66e6d42e4da4fb0c5619d054297d755a49558a4792  macos.zip
 51498b72b3a237f882ebd7d1787f06a4bc1eaf0572daab93837adcfd3cfdc107  windows_debug_x86_64.exe
 5514c7645ee897a01f540d3cf22ede5badf92394521a08bfab66a54d7369e6e6  windows_debug_x86_64_console.exe
+37108f059e3650e84ffef6f233ea45df765e9e9bdca1ae1199cf77b913b0228e  windows_debug_arm64.exe
+2b1d5d083f25ddfca3399fbe1a44543659b6e636c127da1b0837c3191e927bc6  windows_debug_arm64_console.exe
+SUMS
+      ;;
+    android) echo '59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d  android_debug.apk' ;;
+    ios) echo 'fd3280d10dc75356dded006f6f8813f40a5aebd32d128592b781256d8ffbdff4  ios.zip' ;;
+    *) echo "Unknown export template group '$1'; use desktop, android or ios." >&2; return 1 ;;
+  esac
+  cat <<'SUMS'
 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e  version.txt
 64e407b570a21a4b740531a14cd95f0cefc46cef3d8224fd09a0dd386fb7016a  icudt_godot.dat
 SUMS
-  )
+}
+
+# verify_export_templates DIR [GROUP]: ensure every file for the requested export matches
+# its upstream checksum. Additional installed platforms may share the same directory.
+verify_export_templates() {
+  (cd "$1" && export_template_manifest "${2:-desktop}" | sha256_check)
 }

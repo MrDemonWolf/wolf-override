@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Export the macOS and Windows debug test builds and package each as one zip with its licence notices.
+# Export the Apple silicon, Windows x64 and Windows ARM64 debug test builds and package each as one zip with its licence notices.
 # Usage: scripts/export-game.sh OUTPUT_DIR
 #   GODOT_BIN     the godot binary (default: godot on PATH); must be 4.7.2 to match the templates
 #   GODOT_HOME    the isolated Godot data home holding the export templates; it is filled with
 #                 scripts/get-export-templates.sh when they are missing (default: a temporary folder)
+#   GODOT_TEMPLATE_ARCHIVE optionally reuse a local, checksum-verified upstream template .tpz
 #   BUILD_COMMIT  the commit named in the zips (default: the checked-out commit)
 #   EXPORT_TIMEOUT seconds an import pass or an export may take (default: 600)
-# Writes wolf-override-macos-debug-<commit>.zip and wolf-override-windows-debug-<commit>.zip, plus the
-# Godot logs under OUTPUT_DIR/logs/.
+# Writes wolf-override-{macos,windows,windows-arm64}-debug-<commit>.zip and logs in OUTPUT_DIR/logs/.
 set -euo pipefail
 
 out="${1:?usage: scripts/export-game.sh OUTPUT_DIR}"
@@ -28,7 +28,11 @@ commit="${BUILD_COMMIT:-$(git rev-parse HEAD)}"
 short="${commit:0:7}"
 godot_home="${GODOT_HOME:-$work/godot-home}"
 "$root/scripts/get-export-templates.sh" "$godot_home"
-verify_export_templates "$(godot_template_dir "$godot_home")"
+template_dir="$(godot_template_dir "$godot_home")"
+# The arm64 preset expects a .arm64 template binary. Upstream ships both architectures
+# in a single .universal executable. Prepare the Apple slice before Godot signs the app.
+python3 -I "$root/scripts/package_test_build.py" macos-template "$template_dir/macos.zip" \
+  "$root/apps/game/.godot/desktop-templates/macos-arm64.zip"
 isolate_godot_home "$godot_home"
 
 # Licence notices shipped beside each build: Godot engine and third-party notices pinned to 4.7.2.
@@ -68,12 +72,16 @@ export_preset() {
   fi
 }
 
-mkdir -p "$work/macos" "$work/windows"
-export_preset "macOS" "$work/macos/WOLF-OVERRIDE.zip" "$logs/export-macos.log"
-export_preset "Windows Desktop" "$work/windows/WOLF-OVERRIDE.exe" "$logs/export-windows.log"
+# export_and_package PLATFORM PRESET FILENAME: isolate each export, including its console wrapper.
+export_and_package() {
+  local platform="$1" preset="$2" target="$work/$1/$3"
+  mkdir -p "$work/$platform"
+  export_preset "$preset" "$target" "$logs/export-$platform.log"
+  python3 -I "$root/scripts/package_test_build.py" "$platform" "$target" \
+    "$out/wolf-override-$platform-debug-$short.zip" "$notices" "$commit"
+}
 
-python3 -I "$root/scripts/package_test_build.py" macos "$work/macos/WOLF-OVERRIDE.zip" \
-  "$out/wolf-override-macos-debug-$short.zip" "$notices" "$commit"
-python3 -I "$root/scripts/package_test_build.py" windows "$work/windows/WOLF-OVERRIDE.exe" \
-  "$out/wolf-override-windows-debug-$short.zip" "$notices" "$commit"
+export_and_package macos "macOS" WOLF-OVERRIDE.zip
+export_and_package windows "Windows Desktop" WOLF-OVERRIDE.exe
+export_and_package windows-arm64 "Windows Desktop ARM64" WOLF-OVERRIDE.exe
 ls -l "$out"/wolf-override-*-debug-"$short".zip
