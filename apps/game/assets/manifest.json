@@ -23,6 +23,26 @@
       "implementation_status": "Workshop backdrop for the playable opening."
     },
     {
+      "asset_id": "opening-light-falloff",
+      "path": "apps/game/assets/lighting/lamp_pool.tres",
+      "source_or_tool": "Project-authored Godot 4.7.2 lighting resource.",
+      "source_reference": "Opening art pass, November 29, 2026.",
+      "terms_reference": "LICENSE",
+      "rights_review_status": "Project code under GPL-3.0-or-later.",
+      "modifications": "Provides a soft radial falloff for light at the cage and the doorway.",
+      "implementation_status": "In use in the charging bay."
+    },
+    {
+      "asset_id": "opening-dock-lights",
+      "path": "apps/game/assets/lighting/dock_lamps.gdshader",
+      "source_or_tool": "Project-authored Godot 4.7.2 lighting resource.",
+      "source_reference": "Opening art pass, November 29, 2026.",
+      "terms_reference": "LICENSE",
+      "rights_review_status": "Project code under GPL-3.0-or-later.",
+      "modifications": "Adds cold spill and floor reflections at the two lamp positions painted on the dock plate.",
+      "implementation_status": "In use in the charging bay."
+    },
+    {
       "asset_id": "wolf-override-logo-mark",
       "path": "apps/game/assets/logo-mark.svg",
       "published_copy": [
