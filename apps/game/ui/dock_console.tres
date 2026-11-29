@@ -2,9 +2,7 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/Montserrat-Variable.ttf" id="font"]
 
-[sub_resource type="FontVariation" id="Heading"]
-base_font = ExtResource("font")
-variation_opentype = {"weight": 700.0}
+[ext_resource type="FontVariation" path="res://assets/fonts/Montserrat-Bold.tres" id="heading"]
 
 [sub_resource type="FontVariation" id="Wordmark"]
 base_font = ExtResource("font")
@@ -78,7 +76,8 @@ HSlider/styles/slider = SubResource("FaderSlot")
 HSlider/styles/grabber_area = SubResource("FaderLevel")
 HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
 MenuHeading/base_type = &"Label"
-MenuHeading/fonts/font = SubResource("Heading")
+MenuHeading/fonts/font = ExtResource("heading")
+RichTextLabel/fonts/bold_font = ExtResource("heading")
 ProgressBar/styles/background = SubResource("Track")
 ProgressBar/styles/fill = SubResource("Charge")
 default_font_size = 20
