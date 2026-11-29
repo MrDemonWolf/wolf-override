@@ -52,7 +52,8 @@ func can_release() -> bool:
 ## Draw the two actors and their connector over the painted workshop.
 func _draw() -> void:
 	# At contact the glove belongs in front of the shoulder plate and its connector.
-	if not released:
+	var hand_at_socket := released and release_age < 0.4
+	if not hand_at_socket:
 		_draw_engineer()
 	var feet := Vector2(wolf_x, FLOOR_Y)
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
@@ -66,11 +67,13 @@ func _draw() -> void:
 		var fall := clampf(release_age / 0.35, 0.0, 1.0)
 		plug = (feet + wolf_socket(0.0, 1.0)).lerp(feet + Vector2(-34, -3), fall * fall)
 	draw_lead(plug, feet + Vector2(-10, -2), feet + Vector2(51, -1), 3.0)
-	if released:
+	if hand_at_socket:
 		_draw_engineer()
-	if can_release():
-		draw_rect(Rect2(34, 459, 292, 42), Color("#08101cea"))
-		draw_string(ThemeDB.fallback_font, Vector2(48, 487), "Enter / Space / A    Unclip lead", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#eee4cf"))
+
+## Only show the connector action while WOLF has offered it and the engineer can reach it.
+func update_prompt(prompt: RoomPrompt) -> void:
+	prompt.present("Unclip lead" if can_release() else "", "", caption_size)
+
 
 ## Face the clasp during release when it lies behind the engineer. Locomotion remains live.
 func _draw_engineer() -> void:
