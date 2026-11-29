@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 
 ## The lead can be released once, within reach of the shoulder after WOLF offers it.
 func can_release() -> bool:
-	return settled >= 1.0 and absf(engineer_x - (wolf_x - 21.0)) <= REACH and not released
+	return settled >= 1.0 and absf(engineer_x - (wolf_x + wolf_socket(0.0, 1.0).x)) <= REACH and not released
 
 ## Draw schematic silhouettes and a visible connector drop for the first playtest.
 func _draw() -> void:
@@ -56,12 +56,14 @@ func _draw() -> void:
 	var feet := Vector2(wolf_x, FLOOR_Y)
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
 	var step := sin(wolf_x * 0.13) * 4.0 if walking else 0.0
-	var shoulder := draw_wolf(feet, Vector2.ONE, rest_pose, settled, glance, step)
+	# His paws stay planted through the doorway recoil. The ears come forward before he moves.
+	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
+	var shoulder := draw_wolf(feet, Vector2.ONE, rest_pose, settled, glance, step, 0.0, 1.0, guarded)
 	var plug := shoulder
 	if released:
 		# Drop from the offered socket, then keep the disconnected lead on the floor as he settles.
 		var fall := clampf(release_age / 0.35, 0.0, 1.0)
-		plug = (feet + Vector2(-21, -29)).lerp(feet + Vector2(-34, -3), fall * fall)
+		plug = (feet + wolf_socket(0.0, 1.0)).lerp(feet + Vector2(-34, -3), fall * fall)
 	draw_lead(plug, feet + Vector2(-10, -2), feet + Vector2(51, -1), 3.0)
 	if can_release():
 		draw_string(ThemeDB.fallback_font, Vector2(48, 487), "Enter / Space / A    Unclip lead", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#eee4cf"))
