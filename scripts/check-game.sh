@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Import the game and boot its configured main scene without opening a window.
+# Import and exercise the playable opening using headless Godot with isolated user data.
 # Usage: scripts/check-game.sh
 # GODOT_BIN selects the executable, SUITE_TIMEOUT bounds each command in seconds,
 # and CHECK_LOG_DIR preserves the diagnostics outside the temporary work directory.
@@ -23,10 +23,17 @@ if ! cmp -s "$work/changelog.txt" apps/game/assets/changelog.txt; then
   exit 1
 fi
 import_game "$godot" "$logs" "$limit"
-if ! bounded "$limit" "$godot" --headless --path apps/game --quit-after 3 > "$logs/boot.log" 2>&1 ||
-   grep -qE "$godot_error_lines|instances were leaked at exit" "$logs/boot.log"; then
-  cat "$logs/boot.log" >&2
-  echo "Game startup failed. Check the configured main scene." >&2
-  exit 1
-fi
-echo "Passed headless import, startup and changelog checks."
+# Run a headless entry point and fail even if a Godot script error leaves the process status at zero.
+check_runtime() {
+  local name="$1"
+  shift
+  if ! bounded "$limit" "$godot" --headless --path apps/game "$@" > "$logs/$name.log" 2>&1 ||
+     grep -qE "$godot_error_lines|instances were leaked at exit" "$logs/$name.log"; then
+    cat "$logs/$name.log" >&2
+    echo "Godot $name failed. Check the diagnostics above." >&2
+    return 1
+  fi
+}
+check_runtime boot --quit-after 3
+WOLF_TEST_USER_ROOT="$work/home" check_runtime opening --fixed-fps 60 --script res://tests/opening_test.gd
+echo "Passed headless import, startup, opening route and changelog checks."
