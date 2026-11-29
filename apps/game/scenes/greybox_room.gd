@@ -22,10 +22,10 @@ func _fit_room() -> void:
 
 ## The cutouts face right in the source paintings. Metrics are in the workshop's world pixels:
 ## the figure is 135 px tall and the wolf comes just above its waist at the ear.
-const ENGINEER := preload("res://assets/characters/eng-stand.png")
-const WOLF_STAND := preload("res://assets/characters/wolf-stand.png")
-const WOLF_RISE := preload("res://assets/characters/wolf-rise.png")
-const WOLF_LIE := preload("res://assets/characters/wolf-lie-pad.png")
+@export var engineer_paint: Texture2D
+@export var wolf_standing: Texture2D
+@export var wolf_rising: Texture2D
+@export var wolf_resting: Texture2D
 const WOLF_WIDTH := 139.0
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
 var paint_uv := PackedVector2Array()
@@ -64,10 +64,10 @@ func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: Pack
 ## The lying, half-risen, and standing views each register their feet to the same floor origin.
 func _wolf_piece(rest: float) -> Texture2D:
 	if rest > 0.7:
-		return WOLF_LIE
+		return wolf_resting
 	if rest > 0.22:
-		return WOLF_RISE
-	return WOLF_STAND
+		return wolf_rising
+	return wolf_standing
 
 ## Local position of a point on the right-facing painted plate, mirrored into the original
 ## left-facing workshop blocking. The leading shoulder sinks towards the offered connector.
@@ -86,15 +86,15 @@ func wolf_socket(rest: float, offer: float, guarded: float = 0.0) -> Vector2:
 
 ## Identify the center of the painted shoulder joint in normalized texture coordinates.
 func _socket_uv(piece: Texture2D) -> Vector2:
-	if piece == WOLF_LIE:
+	if piece == wolf_resting:
 		return Vector2(0.682, 0.50)
-	if piece == WOLF_RISE:
+	if piece == wolf_rising:
 		return Vector2(0.689, 0.437)
 	return Vector2(0.706, 0.441)
 
 ## Match the archived lying/half-risen piece scale against the standing wolf's body length.
 func _piece_size(piece: Texture2D) -> Vector2:
-	var width := WOLF_WIDTH * (0.94 if piece == WOLF_RISE else 1.0)
+	var width := WOLF_WIDTH * (0.94 if piece == wolf_rising else 1.0)
 	return piece.get_size() * (width / piece.get_width())
 
 ## Draw the painted wolf over the feet origin and return the cable mount in room pixels.
@@ -114,7 +114,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 	for idx in paint_uv.size():
 		var uv := paint_uv[idx]
 		var point := _wolf_point(uv, size_px, offer, guarded)
-		if piece == WOLF_STAND:
+		if piece == wolf_standing:
 			# The long plated tail drops and curls in while he hesitates under the jamb.
 			var tail := 1.0 - smoothstep(0.04, 0.31, uv.x)
 			point += Vector2(-30, 14) * tail * guarded
@@ -130,7 +130,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
-	if piece == WOLF_LIE:
+	if piece == wolf_resting:
 		eye_uv = Vector2(0.903, 0.418)
 	var eye := _wolf_point(eye_uv, size_px, offer, guarded)
 	if awake > 0.0:
@@ -156,7 +156,7 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 ## Draw the engineer using the cover's painted red jacket and work boots. The front glove
 ## reaches for the clasp in room coordinates while the boots remain planted on the floor.
 func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vector2, reach: float) -> void:
-	var size_px := ENGINEER.get_size() * (135.0 / ENGINEER.get_height())
+	var size_px := engineer_paint.get_size() * (135.0 / engineer_paint.get_height())
 	var origin := Vector2(0.52, 1.0)
 	var hand := (Vector2(0.83, 0.549) - origin) * size_px
 	var to_clasp := (hand_target - feet) * Vector2(facing, 1) - hand
@@ -173,7 +173,7 @@ func draw_engineer(feet: Vector2, facing: float, stride: float, hand_target: Vec
 		var sleeve := smoothstep(0.5, 0.79, uv.x) * smoothstep(0.18, 0.50, uv.y) * (1.0 - smoothstep(0.57, 0.65, uv.y))
 		point += to_clasp * reach * lerpf(lean, 1.0, sleeve)
 		points[idx] = point
-	_paint(ENGINEER, points)
+	_paint(engineer_paint, points)
 	draw_set_transform(Vector2.ZERO)
 
 ## Paint a slack lead and its collar-end connector in room pixels. The route passes through

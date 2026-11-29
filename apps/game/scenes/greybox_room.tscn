@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/greybox_room.gd" id="room"]
+[ext_resource type="Texture2D" path="res://assets/characters/eng-stand.png" id="engineer_paint"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-stand.png" id="wolf_standing"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-rise.png" id="wolf_rising"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="wolf_resting"]
+
+[node name="Room" type="Node2D"]
+script = ExtResource("room")
+engineer_paint = ExtResource("engineer_paint")
+wolf_standing = ExtResource("wolf_standing")
+wolf_rising = ExtResource("wolf_rising")
+wolf_resting = ExtResource("wolf_resting")
