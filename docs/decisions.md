@@ -7,3 +7,7 @@ Nathanial approved retiring the playable prototype and keeping a bare, bootable 
 ## November 28, 2026
 
 Nathanial archived the previous storyline and moved the focus to gameplay and room design. The [prototype decision log](archive/prototype-decisions.md) preserves the dated decisions. The new opening is being explored in conversation.
+
+## November 29, 2026
+
+Nathanial restored the title WOLF//OVERRIDE. The studio ident and loading bar belong to cold launch. Choosing Begin starts a separate, branded game opening.

@@ -1,10 +1,10 @@
-# WOLF OVERRIDE story reset
+# WOLF//OVERRIDE story reset
 
 PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
 
 ## First opening playtest
 
-Run the project in `apps/game` with Godot 4.7.2. Choose **Begin**. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space interacts. Escape pauses or returns to the menu. Returning to the title allows another run.
+Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Begin** at the cover menu to see the game title over the bay. Settings and Credits are available from the title and pause menus. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space interacts. Escape pauses or returns to the menu. Returning to the title allows another run.
 
 PR #157 builds on the original workshop greybox. The playtest ends after WOLF offers the connector and settles. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 

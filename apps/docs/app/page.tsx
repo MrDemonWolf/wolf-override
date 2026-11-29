@@ -6,8 +6,8 @@ import { pageMetadata, siteDescription } from '@/lib/seo';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 export const metadata = {
-  ...pageMetadata('WOLF OVERRIDE', siteDescription, '/'),
-  title: { absolute: 'WOLF OVERRIDE' },
+  ...pageMetadata('WOLF//OVERRIDE', siteDescription, '/'),
+  title: { absolute: 'WOLF//OVERRIDE' },
 };
 
 /** Public project status and entry points during story development. */
@@ -18,7 +18,7 @@ export default function Home() {
       <SiteHeader />
       <main id="main-content" className={`${landingWidth} grid min-h-[70vh] items-center gap-12 pt-40 pb-20 md:grid-cols-[1fr_auto]`}>
         <div>
-          <h1 className="font-heading text-5xl font-bold tracking-tight text-text">WOLF OVERRIDE</h1>
+          <h1 className="font-heading text-5xl font-bold tracking-tight text-text">WOLF//OVERRIDE</h1>
           <p className="my-6 max-w-prose text-lg text-muted">Nathanial Henniges is returning to the story of the engineer and WOLF. The earlier playable chapter has been retired.</p>
           <Link className={textLink} href="/docs/get-game/">View the source and prototype history</Link>
         </div>

@@ -129,8 +129,8 @@ while IFS= read -r guide; do
     echo "FAIL  $rel is not og:type article" >&2
     status=1
   fi
-  if ! grep -qE '<meta property="og:title" content="[^"]+ \| WOLF OVERRIDE"/>' "$guide"; then
-    echo "FAIL  $rel has no og:title ending in ' | WOLF OVERRIDE'" >&2
+  if ! grep -qE '<meta property="og:title" content="[^"]+ \| WOLF//OVERRIDE"/>' "$guide"; then
+    echo "FAIL  $rel has no og:title ending in ' | WOLF//OVERRIDE'" >&2
     status=1
   fi
 done < <(find "$out/docs" -name index.html | sort)
@@ -138,8 +138,8 @@ done < <(find "$out/docs" -name index.html | sort)
 # llms.txt files (apps/docs/app/llms*, lib/source.ts): the index opens with the project H1 and
 # summary, the full text has no [#heading-id] suffixes, no Markdown copy has a raw component tag, and every guide page
 # has the Markdown copy its rel=alternate link names.
-if ! head -n 3 "$out/llms.txt" 2>/dev/null | tr '\n' ' ' | grep -q '^# WOLF OVERRIDE  > '; then
-  echo "FAIL  llms.txt is missing or does not start with '# WOLF OVERRIDE' and a '> ' summary" >&2
+if ! head -n 3 "$out/llms.txt" 2>/dev/null | tr '\n' ' ' | grep -q '^# WOLF//OVERRIDE  > '; then
+  echo "FAIL  llms.txt is missing or does not start with '# WOLF//OVERRIDE' and a '> ' summary" >&2
   status=1
 fi
 if [ ! -s "$out/llms-full.txt" ]; then

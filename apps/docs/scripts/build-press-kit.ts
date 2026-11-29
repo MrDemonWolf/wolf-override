@@ -54,7 +54,7 @@ function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], st
     'COPY.txt': [
       heading('Name'),
       bullets([
-        `Write it ${kit.gameName.name}: two words, no slashes, all capitals.`,
+        `Write it ${kit.gameName.name}: two forward slashes, no spaces, all capitals.`,
         `Where all capitals are not allowed, ${kit.gameName.titleCase} is fine.`,
         `Do not write ${kit.gameName.former}; that spelling is retired.`,
       ]),

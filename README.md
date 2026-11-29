@@ -1,8 +1,8 @@
-# WOLF OVERRIDE
+# WOLF//OVERRIDE
 
-![WOLF OVERRIDE wolf mark](apps/docs/public/wolf-override-mark.svg)
+![WOLF//OVERRIDE wolf mark](apps/docs/public/wolf-override-mark.svg)
 
-WOLF OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The Godot project has a short playable opening set in a charging bay and a workshop.
+WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The Godot project has a short playable opening set in a charging bay and a workshop.
 
 ## Project files
 

@@ -37,7 +37,7 @@ for (const layout of ['stacked', 'horizontal', 'mark']) {
 // The wolf mark has no lettering, so its captions must not mention any.
 for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? colourway.markNote : colourway.note).includes('lettering'), `Mark caption for ${colourway.id} mentions lettering`);
 
-// The press kit carries the approved public credit after the prototype runtime retired.
-assert.equal(aiDisclosure.length, 281, 'The AI disclosure differs from the approved text');
+// Keep the same disclosure in the press kit and the restored game credits.
+assert.ok(readFileSync(path.join(process.cwd(), '../game/ui/credits.tscn'), 'utf8').includes(aiDisclosure), 'Game and press kit AI disclosures differ');
 assert.ok(pressFiles.every((file) => file.zipPath.startsWith('logo/')), 'The press kit contains retired game imagery');
 console.log(`Press kit data checks passed (${pressFiles.length} files, ${colours.length} colours).`);

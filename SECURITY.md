@@ -1,6 +1,6 @@
 # Security policy
 
-WOLF OVERRIDE has a Godot project and a static website. Report issues with
+WOLF//OVERRIDE has a Godot project and a static website. Report issues with
 project code, the website build or the repository's GitHub Actions workflows
 here. Report problems in Godot and other third-party services to those projects.
 

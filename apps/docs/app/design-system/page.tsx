@@ -33,7 +33,7 @@ import { pageMetadata, repoUrl } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Press kit and brand guide',
-  'Logos, colours, fonts, approved copy and one press kit download for WOLF OVERRIDE, the game project by MrDemonWolf, Inc., and how to use them.',
+  'Logos, colours, fonts, approved copy and one press kit download for WOLF//OVERRIDE, the game project by MrDemonWolf, Inc., and how to use them.',
   designSystemPath,
 );
 
@@ -175,7 +175,7 @@ export default function DesignSystemPage() {
           </nav>
         </section>
 
-        <Section id="name" index={1} title="Name" tldr={`Write ${gameName.name}: two words, no slashes.`}>
+        <Section id="name" index={1} title="Name" tldr={`Write ${gameName.name}: two forward slashes, no spaces.`}>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-6`}>
               <h3 className="mb-3 font-heading font-bold text-accent">Do</h3>
@@ -188,7 +188,7 @@ export default function DesignSystemPage() {
             <div className={`${card} p-6`}>
               <h3 className="mb-3 font-heading font-bold text-[#ff8c8c]">Don&apos;t</h3>
               <ul className={bulletList}>
-                <li><strong className="text-text">{gameName.former}</strong>: the old spelling, retired on October 17, 2026.</li>
+                <li><strong className="text-text">{gameName.former}</strong>: the old spelling, used before November 29, 2026.</li>
                 <li>WolfOverride, Wolf-Override or W.O.: one word, a hyphen or initials.</li>
                 <li>Calling it released: it is in development, with no release date.</li>
               </ul>

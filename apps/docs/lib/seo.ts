@@ -25,13 +25,13 @@ export const publisherProfiles = publisherProfileLinks.map((profile) => profile.
  * The landing page's search snippet and the game's JSON-LD description. Kept under the about 155
  * characters Google shows before it trims a snippet (SEO plan, 2026-10-16).
  */
-export const siteDescription = 'WOLF OVERRIDE is returning to story development. Find the Godot project, prototype history and credits for the game by Nathanial Henniges and MrDemonWolf, Inc.';
+export const siteDescription = 'WOLF//OVERRIDE is returning to story development. Find the Godot project, prototype history and credits for the game by Nathanial Henniges and MrDemonWolf, Inc.';
 
 /**
  * How a page title reads in the browser tab and search results: the root layout's title template,
  * and the guide pages' social-card titles, which Next does not run through that template.
  */
-export const titleTemplate = '%s | WOLF OVERRIDE';
+export const titleTemplate = '%s | WOLF//OVERRIDE';
 
 /**
  * Title, description, canonical and social-card metadata for one page. `path` is the page's
@@ -40,7 +40,7 @@ export const titleTemplate = '%s | WOLF OVERRIDE';
  *   `<link rel="alternate" type="text/markdown">`, the way llmstxt.org asks pages to point AI
  *   tools at their Markdown;
  * - the card becomes `og:type` article (a page of a site, not the site itself) with the game name
- *   in its title (`Controls | WOLF OVERRIDE`), since a shared link otherwise shows only "Controls";
+ *   in its title (`Controls | WOLF//OVERRIDE`), since a shared link otherwise shows only "Controls";
  * - `modifiedTime`, the page's last Git commit date (source.config.ts `lastModified`), becomes
  *   `article:modified_time`; it is left out when unknown rather than guessed.
  */
@@ -52,9 +52,9 @@ export function pageMetadata(
 ): Metadata {
   const url = `${siteUrl}${path}`;
   // Use the site-owned brand asset so link previews remain independent of the game runtime.
-  const image = { url: `${siteUrl}/brand/wolf-override-stacked-1500x1000-for-dark-bg.png`, width: 1500, height: 1000, alt: 'The WOLF OVERRIDE logo.' };
+  const image = { url: `${siteUrl}/brand/wolf-override-stacked-1500x1000-for-dark-bg.png`, width: 1500, height: 1000, alt: 'The WOLF//OVERRIDE logo.' };
   const cardTitle = guide ? titleTemplate.replace('%s', title) : title;
-  const card = { siteName: 'WOLF OVERRIDE', title: cardTitle, description, url, locale: 'en_US', images: [image] };
+  const card = { siteName: 'WOLF//OVERRIDE', title: cardTitle, description, url, locale: 'en_US', images: [image] };
   return {
     title,
     description,
