@@ -1,8 +1,7 @@
 name: Test builds
 
-# Unsigned debug builds of the game for macOS and Windows, for testing while the game is in development.
-# They are not releases. The repository is public, so anyone signed in to GitHub can download them
-# until they expire. This job is deliberately not a required check.
+# Export desktop and Android playtests and compile the unsigned iOS device app. Desktop startups
+# run on native Windows x64 and ARM64 hosts. Downloadable test builds expire after 14 days.
 on:
   push:
     branches: [main]
