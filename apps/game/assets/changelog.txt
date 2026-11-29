@@ -9,6 +9,9 @@ WOLF OVERRIDE is returning to story development. The prototype changelog records
 - A painted steel door slides into a wall pocket as WOLF approaches the workshop. The open passage stays visible from the workbench.
 - The opening restores the cover painting and painted character poses. The charging bay and workshop use worn steel, work lights and a clear path between rooms.
 
+-- Accessibility --
+- Captions and interaction prompts adapt to the window size and show the last keyboard or controller input used.
+
 -- Settings --
 - The title and pause menus include volume, large captions and desktop fullscreen. Preferences carry over between launches.
 
