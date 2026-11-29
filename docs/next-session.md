@@ -2,11 +2,11 @@
 
 PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
 
-## Workshop handoff
+## First opening playtest
 
-PR #156 merged the story archive. The workshop greybox is the first gameplay pass after that merge. Run the project, move with Left and Right, and use Enter or Space when WOLF offers the connector. Watch the lead fall. Relaunch to repeat. The scene ends there and writes no progress.
+Run the project in `apps/game` with Godot 4.7.2. Choose **Begin**. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space interacts. Escape pauses or returns to the menu. Returning to the title allows another run.
 
-Nathanial's next check is to play once without coaching. What made you think WOLF was ready for help? If the turn is hard to read, revise the pose before adding dialogue or art. The charging-bay opening and the later story remain provisional in conversation.
+PR #157 builds on the original workshop greybox. The playtest ends after WOLF offers the connector and settles. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 
 ## Lessons for the next playable scene
 

@@ -1,6 +1,6 @@
 # Project context
 
-Nathanial Henniges originated WOLF OVERRIDE and its core story. The project is returning to story development with a bare Godot foundation. Start with the [Claude and Codex handoff](docs/next-session.md).
+Nathanial Henniges originated WOLF OVERRIDE and its core story. The current playtest covers the charging bay and workshop. Start with the [Claude and Codex handoff](docs/next-session.md).
 
 Nathanial's established direction puts the engineer in the playable role and gives WOLF his own actions and choices. The engineer must have a way through essential objectives when WOLF declines. See the [decision log](docs/decisions.md) for the earlier story and open questions.
 
