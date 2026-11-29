@@ -28,9 +28,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 	var hip := Vector2(20, -30 + low)
 	var nose_y := -13.0 + offer * 9.0
 	var paw := Vector2(-24 - stride - reach * 28, -2 - reach * 30)
-	var muzzle := shoulder + Vector2(-31 + glance * 50, nose_y - glance * 6)
-	var crown := shoulder + Vector2(-16 + glance * 26, nose_y - 6)
-	var ear := crown + Vector2(4 + rest * 6, -13 + rest * 7)
+	var cheek := shoulder + Vector2(-14 + 29 * glance, nose_y - glance * 3)
 
 	# Distant legs and tail are darker so the working forepaw reads at the switch.
 	draw_line(shoulder + Vector2(6, 4), Vector2(-17 + stride, -2), JOINT_COLOR, 5, true)
@@ -44,13 +42,18 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 	draw_polyline(PackedVector2Array([shoulder, Vector2(-22 + stride * 0.4, -15 + rest * 9), paw]), SHELL_COLOR, 6, true)
 	draw_line(paw, paw + Vector2(-6, 0), JOINT_COLOR, 5, true)
 
-	# Turn the head about the shoulder so the exit glance leaves his feet planted.
-	var snout_sign := 1.0 if glance < 0.66 else -1.0
-	draw_colored_polygon(PackedVector2Array([shoulder + Vector2(6, 2), crown + Vector2(8, 0),
-		ear, crown + Vector2(-5 * snout_sign, 0), muzzle, muzzle + Vector2(2 * snout_sign, 5),
-		shoulder + Vector2(-4, 4)]), SHELL_COLOR)
-	draw_line(muzzle, muzzle + Vector2(3 * snout_sign, 1), JOINT_COLOR, 3, true)
-	draw_circle(crown + Vector2(-2 * snout_sign, 3), 1.7, JOINT_COLOR.lerp(Color("#aff2e1"), awake))
+	# Mirror a rigid skull about the cheek joint. Interpolating the outline from left to right
+	# would cross its own edges mid-turn, leaving the renderer with no valid face to fill.
+	draw_line(shoulder, cheek, SHELL_COLOR, 13, true)
+	var yaw := lerpf(1.0, -1.0, glance)
+	yaw = signf(yaw) * maxf(absf(yaw), 0.25) if not is_zero_approx(yaw) else 0.25
+	var head := Transform2D(Vector2(yaw, 0), Vector2.DOWN, cheek)
+	draw_colored_polygon(head * PackedVector2Array([Vector2(-19, 0), Vector2(-9, -6), Vector2(-6, -10),
+			Vector2(2, -10), Vector2(9, -3), Vector2(5, 4), Vector2(-2, 7), Vector2(-16, 4)]), SHELL_COLOR)
+	draw_colored_polygon(head * PackedVector2Array([Vector2(-6, -6),
+			Vector2(-2 + rest * 6, -21 + rest * 8), Vector2(4, -7)]), SHELL_COLOR)
+	draw_line(head * Vector2(-19, 0), head * Vector2(-15, 1), JOINT_COLOR, 3, true)
+	draw_circle(head * Vector2(-7, -4), 1.7, JOINT_COLOR.lerp(Color("#aff2e1"), awake))
 	draw_circle(shoulder, 5.5, JOINT_COLOR)
 	draw_set_transform(Vector2.ZERO)
 	return feet + shoulder * body_scale
