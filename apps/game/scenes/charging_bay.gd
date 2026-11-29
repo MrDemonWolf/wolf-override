@@ -37,7 +37,6 @@ var beat := Beat.DOCKED
 var elapsed := 0.0
 var acknowledged := false
 var ended := false
-var caption_size := 24
 
 
 ## Hold the final picture and subtitle indefinitely until acknowledged. The actor never waits
@@ -66,10 +65,10 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Toggle caption type in design pixels while retaining the full line at both settings.
-func set_large_captions(enabled: bool) -> void:
-	caption_size = 32 if enabled else 24
-	queue_redraw()
+## Keep the Director's order available until the reader acknowledges it.
+func update_prompt(prompt: RoomPrompt) -> void:
+	var action := "Continue" if beat >= Beat.ORDER and not acknowledged else ""
+	prompt.present(action, "WOLF. Kill the witness.", caption_size)
 
 
 ## Stage the machinery before the actor, then pass him behind the door jamb at the exit.
@@ -80,13 +79,6 @@ func _draw() -> void:
 	_draw_gate()
 	# The jamb occludes the front of his body as he steps into the adjoining room.
 	draw_texture_rect(jamb, Rect2(871, -16, 23, 394), false)
-	if beat >= Beat.ORDER and not acknowledged:
-		draw_rect(Rect2(72, 414, 816, 104), Color("#08121ce8"))
-		draw_line(Vector2(74, 415), Vector2(887, 415), Color("#7caac47d"))
-		draw_rect(Rect2(72, 415, 3, 103), Color("#8dd4ed"))
-		draw_string(ThemeDB.fallback_font, Vector2(95, 439), "DIRECTOR   /   INTERCOM", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#a7d8ed"))
-		draw_string(ThemeDB.fallback_font, Vector2(94, 478), "WOLF. Kill the witness.", HORIZONTAL_ALIGNMENT_LEFT, -1, caption_size, Color("#eef3f4"))
-		draw_string(ThemeDB.fallback_font, Vector2(94, 504), "Enter / Space   Continue", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#bacbd3"))
 
 
 ## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.

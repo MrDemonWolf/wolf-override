@@ -6,6 +6,12 @@ const STAGE_SIZE := Vector2(960, 540)
 const SHELL_COLOR := Color("#9caeb3")
 const JOINT_COLOR := Color("#526168")
 
+## The shared screen-space prompt uses the same two reference type sizes in both rooms.
+var caption_size := 24
+
+func set_large_captions(enabled: bool) -> void:
+	caption_size = 32 if enabled else 24
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_prepare_paint()

@@ -110,6 +110,7 @@ func _check_bay() -> bool:
 	_expect(bay.caption_size > 24, "The restored large-caption setting applies to the order")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
@@ -120,6 +121,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT), "WOLF reaches the workshop route")
 	await _frames(180)
 	_expect(_room_is("charging_bay"), "A reader can wait at the end of the caption")
+	await _check_prompt("Continue", bay.FLOOR)
 	await _tap(KEY_ENTER)
 	return _expect(await _wait_room("workshop"), "Acknowledging the order hands off to the workshop")
 
@@ -145,6 +147,7 @@ func _check_workshop() -> void:
 	Input.action_release(&"ui_right")
 	if not _expect(in_reach, "Approaching the offered shoulder puts the connector in reach"):
 		return
+	await _check_prompt("Unclip lead", workshop.FLOOR_Y)
 	Input.action_press(&"ui_left")
 	await _frames(30)
 	Input.action_release(&"ui_left")
@@ -167,6 +170,19 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to settle without another input")
 	await _frames(120)
 	_expect(_room_is("workshop") and workshop.rest_pose >= 1.0, "The playable pass ends with WOLF staying")
+
+
+## Test the actual screen-space surface against the actor's floor at large caption size. The
+## smallest desktop window has little room below the paws; portrait has an unused lower band.
+func _check_prompt(action: String, floor_y: float) -> void:
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	for pixels: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(840, 360), Vector2i(960, 540)]:
+		root.size = pixels
+		await _frames(3)
+		var bounds := prompt.get_global_rect()
+		var floor_pos: Vector2 = shell.room.to_global(Vector2(0, floor_y))
+		_expect(prompt.visible and prompt.accessibility_name.contains(action), "%s cue is visible at %s" % [action, pixels])
+		_expect(root.get_visible_rect().encloses(bounds) and bounds.position.y >= floor_pos.y, "%s clears the actors and fits at %s" % [action, pixels])
 
 
 ## Look up the active menu's button by the text a player sees.

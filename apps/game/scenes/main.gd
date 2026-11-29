@@ -12,6 +12,7 @@ var preferences := Preferences.new()
 var _load_path := ""
 var _load_bar: ProgressBar
 var _settings_parent: StringName
+@onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
 @onready var _menu: VBoxContainer = %Menu
 @onready var _heading: Label = %Heading
@@ -94,6 +95,9 @@ func _input(event: InputEvent) -> void:
 
 ## Replace the scene only when its real background load has completed.
 func _process(_delta: float) -> void:
+	if screen == &"play":
+		room.update_prompt(_prompt)
+		return
 	if screen != &"loading":
 		return
 	var progress: Array = []
@@ -112,7 +116,7 @@ func _process(_delta: float) -> void:
 			add_child(room)
 			if _load_path == BAY:
 				room.connect("finished", _load_room.bind(WORKSHOP), CONNECT_ONE_SHOT)
-				room.call("set_large_captions", preferences.large_captions)
+			room.call("set_large_captions", preferences.large_captions)
 			_play()
 		ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
 			_load_failed()
@@ -175,6 +179,7 @@ func _confirm_title() -> void:
 ## Remove the previous form before freeing its controls so focus cannot return to stale buttons.
 func _page(next: StringName, title: String, note: String = "") -> void:
 	screen = next
+	_prompt.hide()
 	get_tree().paused = room != null
 	for child in _menu.get_children():
 		_menu.remove_child(child)
