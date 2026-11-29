@@ -29,7 +29,9 @@ APP = f"{EXE}.app"
 # The opening loader uses scene paths, and the rooms depend on a shared GDScript base.
 # The export can report success even when it omits scripts loaded from another script.
 REQUIRED_IN_PACK = [
-    "project.binary", "assets/changelog.txt",
+    "project.binary", "assets/changelog.txt", "assets/fonts/Montserrat-OFL.txt",
+    "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",
+    "assets/title-corridor-key-art-provisional.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
     "ui/opening_settings.gdc", "scenes/greybox_room.gdc",
 ]
