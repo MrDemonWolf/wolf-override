@@ -44,6 +44,8 @@ func _launch(skip_ident: bool = false) -> void:
 	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
 	if skip_ident:
 		await _tap(KEY_ENTER)
+	else:
+		await _check_studio_sizes(studio, bar)
 	var deadline := Time.get_ticks_msec() + 12000
 	var loaded := false
 	while Time.get_ticks_msec() < deadline:
@@ -59,6 +61,19 @@ func _launch(skip_ident: bool = false) -> void:
 		quit(1)
 		return
 	await process_frame
+
+
+## Resize the live loading screen, including windows with the same aspect but different DPI scale.
+func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
+	var status: Label = studio.get_node("Stage/Status")
+	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(960, 540)]:
+		root.size = dimensions
+		await process_frame
+		await process_frame
+		var bounds := root.get_visible_rect().grow(1.0)
+		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
+		var scale_y := status.get_screen_transform().get_scale().y
+		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
 
 ## Open the original credit roll, scroll it, then return through the menu we used.
