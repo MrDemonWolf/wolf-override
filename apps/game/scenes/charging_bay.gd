@@ -6,15 +6,22 @@ signal finished
 enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
-const RADIO_ON := 1.2
-const LIFT_PAW := 3.7
-const TURN_AWAY := 5.05
-const LEAVE_DOCK := 5.9
-const REACH_EXIT := 9.45
+const RADIO_ON := 2.7
+const LIFT_PAW := RADIO_ON + 2.5
+const TURN_AWAY := LIFT_PAW + 1.35
+const LEAVE_DOCK := TURN_AWAY + 0.85
+const REACH_EXIT := LEAVE_DOCK + 3.55
 ## Feet positions in the bay's 960x540 framing. The close shot makes the cutoff legible.
 const FLOOR := 375.0
 const PAD_X := 354.0
 const CLOSE_UP := 1.75
+## The first composition fits the charging strip above his ears and the switch beside his paw.
+const STALL_FOCUS := Vector2(354, 300)
+const STALL_ZOOM := 1.9
+## Normalized RMS of the packaged radio line in successive 100 ms windows, from its mono WAV.
+## The meter follows actual playback time, including its pause between the two phrases.
+const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.0, 0.0,
+		0.08, 1.0, 0.80, 0.33, 0.51, 0.34, 0.87, 0.35, 0.10, 0.41, 0.04]
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var charger: Texture2D
@@ -31,6 +38,11 @@ var beat := Beat.DOCKED
 var elapsed := 0.0
 var acknowledged := false
 var ended := false
+var reduced_motion := false
+var _last_framing := -1.0
+var _work_light := 0.0
+var _carrier := 0.0
+var _voice := 0.0
 
 
 ## Hold the final picture and subtitle indefinitely until acknowledged. The actor never waits
@@ -38,9 +50,19 @@ var ended := false
 func _physics_process(delta: float) -> void:
 	if ended:
 		return
+	var previous_cut := paddle_down()
+	var previous_gap: float = $WorkshopPassage.openness
 	elapsed = minf(REACH_EXIT, elapsed + delta)
+	# The charging winding falls out of the room tone after the supply plug pulls free.
+	var room_tone: AudioStreamPlayer = $RoomTone
+	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if charger_connected() else -3.0, delta * 7.5)
 	# Travel is timed to his approach. The pocket is clear before his nose reaches the jamb.
 	$WorkshopPassage.openness = smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
+	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
+		$DoorDrive.play()
+	if previous_cut < 0.5 and paddle_down() >= 0.5:
+		$Cutoff.play()
+		$Intercom.stop()
 	if elapsed >= REACH_EXIT:
 		beat = Beat.AT_EXIT
 	elif elapsed >= LEAVE_DOCK:
@@ -58,7 +80,39 @@ func _physics_process(delta: float) -> void:
 		ended = true
 		finished.emit()
 		return
+	_update_exposure()
+	if not is_equal_approx(_last_framing, _shot_weight()):
+		_fit_room()
 	queue_redraw()
+
+
+## The cutoff reaches the contact at mid-stroke. Its handle, channel lamp and relay share it.
+func paddle_down() -> float:
+	return smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed)
+
+
+## The supply remains live while the plug is seated; it loses power as WOLF pulls the lead.
+func charger_connected() -> bool:
+	return wolf_feet().x <= 510.0
+
+
+## Live radio, charger and aperture govern reflected light in the same paused scene clock.
+func _update_exposure() -> void:
+	_work_light = smoothstep(0.25, 1.18, elapsed)
+	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
+	_voice = 0.0
+	if _carrier > 0 and $Intercom.playing:
+		var sample_time: float = $Intercom.get_playback_position() * 10.0
+		var slot := clampi(floori(sample_time), 0, VOICE_ENVELOPE.size() - 1)
+		_voice = lerpf(VOICE_ENVELOPE[slot], VOICE_ENVELOPE[mini(slot + 1, VOICE_ENVELOPE.size() - 1)], fmod(sample_time, 1.0))
+	var exposure: ShaderMaterial = $Exposure.material
+	exposure.set_shader_parameter("work_light", _work_light)
+	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
+	exposure.set_shader_parameter("charger", 1.0 if charger_connected() else 0.0)
+	exposure.set_shader_parameter("passage", $WorkshopPassage.openness)
+	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(RADIO_ON - 0.78, RADIO_ON - 0.19, elapsed))
+	$StoryMark.modulate.a = title_alpha
+	$StoryMark.visible = title_alpha > 0.0
 
 
 ## Keep the Director's order available until the reader acknowledges it.
@@ -69,7 +123,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 
 ## Stage the machinery behind the actor and the cage mesh in front of him.
 func _draw() -> void:
-	var shut := smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed)
+	var shut := paddle_down()
 	_draw_set(shut)
 	_draw_docked_wolf()
 	_draw_gate()
@@ -91,16 +145,16 @@ func _draw_set(shut: float) -> void:
 	draw_texture_rect(cage, Rect2(156, 152, 354, 225), false)
 	draw_texture_rect(charger, Rect2(134, 255, 338, 124), false)
 	# The roof light and its falloff trace the fitting painted just under the track.
-	draw_line(Vector2(298, 177), Vector2(360, 177), Color("#bfe6f5"), 2)
-	_draw_light(Vector2(329, 183), Vector2(162, 69), Color("#a0d6f55c"))
-	_draw_light(Vector2(349, 378), Vector2(177, 16), Color("#90dbf03b"))
+	draw_line(Vector2(298, 177), Vector2(360, 177), Color("#203039").lerp(Color("#bfe6f5"), _work_light), 2)
+	_draw_light(Vector2(329, 183), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
+	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
 	draw_texture_rect(switch_plate, Rect2(211, 289, 54, 88), false)
-	var transmitting := beat != Beat.DOCKED and shut < 0.7
-	var signal_color := Color("#d9a96d") if transmitting else Color("#59757c")
-	# This dark glass occupies the charge cabinet's painted display opening.
+	# The receiver keeps a quiet carrier lamp after the words finish, until his paw cuts it.
+	draw_rect(Rect2(148, 263, 6, 3), Color("#303e42").lerp(Color("#f6bc77"), _carrier))
 	for row in 4:
-		var level := 24.0 + 5.0 * sin(elapsed * 12.0 + row) if transmitting else 12.0
+		var level := 7.0 + 22.0 * clampf(_voice * 1.6 - row * 0.17, 0.0, 1.0)
+		var signal_color := Color("#36444a").lerp(Color("#e0a871"), _carrier * 0.16 + _voice * 0.84)
 		draw_line(Vector2(150, 273 + row * 6), Vector2(150 + level, 273 + row * 6), signal_color, 2)
 	var lever_end := PADDLE_HINGE + Vector2(19, lerpf(-18.0, 12.0, shut))
 	draw_line(PADDLE_HINGE, lever_end, Color("#15202a"), 8, true)
@@ -108,6 +162,11 @@ func _draw_set(shut: float) -> void:
 	draw_circle(PADDLE_HINGE, 4, Color("#384754"))
 	draw_circle(lever_end, 5, Color("#d59769"))
 	draw_circle(SUPPLY_SOCKET, 5, Color("#111c23"))
+	var pilot := SUPPLY_SOCKET + Vector2(1, -6)
+	if charger_connected():
+		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), Color("#98efdc"), 2.0, true)
+		_draw_light(pilot, Vector2(24, 14), Color("#69dfcc80"))
+		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
 
 
 ## Slide four mesh leaves into their pockets on the left. The closed mesh is in front of WOLF;
@@ -136,12 +195,37 @@ func _draw_light(center: Vector2, extent: Vector2, tint: Color) -> void:
 	draw_texture_rect(lamp_pool, Rect2(center - extent * 0.5, extent), false, tint)
 
 
-## Keep the clip boundary on the near jamb when the stage letterboxes or resizes.
-## SCREEN_UV is relative to the whole viewport, including space outside the 960x540 stage.
+## A reduced-motion choice uses one continuous wide shot, including when changed during Pause.
+func set_reduced_motion(enabled: bool) -> void:
+	reduced_motion = enabled
+	_fit_room()
+
+
+## Hold the cutoff close until WOLF finishes pressing it. The wide shot is ready as he leaves.
+func _shot_weight() -> float:
+	if reduced_motion:
+		return 0.0
+	return 1.0 - smoothstep(LIFT_PAW + 0.67, LEAVE_DOCK, elapsed)
+
+
+## Frame the room in viewport units without moving gameplay marks. Keep the title in the dark
+## wall area above the actors and update the doorway clip in normalized screen coordinates.
 func _fit_room() -> void:
 	super._fit_room()
+	var fit := scale.x
+	var screen_size := get_viewport_rect().size
+	var wide_origin := position
+	_last_framing = _shot_weight()
+	scale *= lerpf(1.0, STALL_ZOOM, _last_framing)
+	var focus := (STAGE_SIZE * 0.5).lerp(STALL_FOCUS, _last_framing)
+	position = screen_size * 0.5 - focus * scale
+	for axis in 2:
+		var margin := screen_size[axis] - STAGE_SIZE[axis] * scale[axis]
+		position[axis] = margin * 0.5 if margin > 0.0 else clampf(position[axis], margin, 0.0)
 	var jamb := get_global_transform_with_canvas() * Vector2(_far_jamb_x(), 0.0)
-	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / get_viewport_rect().size.x)
+	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / screen_size.x)
+	$StoryMark.scale = Vector2.ONE * fit / scale
+	$StoryMark.position = (wide_origin + Vector2(623, 51) * fit - position) / scale
 
 
 ## Right side of the physical aperture in stage pixels; both the walk and the mask use it.
@@ -203,7 +287,7 @@ func _draw_docked_wolf() -> void:
 	var stride := sin((feet.x - PAD_X) * PI / 36.0) * 5.0
 	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * body_scale, 1.0 - rise,
 			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
-			smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed))
+			paddle_down())
 	var cable_end := _supply_end(feet, body_scale)
 	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), feet.y - 3.0)
 	draw_lead(shoulder, sag, cable_end, 4.0 * body_scale / CLOSE_UP)

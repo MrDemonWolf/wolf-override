@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Shader" path="res://assets/lighting/bay_exposure.gdshader" id="bay_exposure"]
+[ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
+
 [ext_resource type="AudioStream" path="res://assets/audio/bay-bed.wav" id="audio_RoomTone"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="audio_Cutoff"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="audio_DoorDrive"]
@@ -27,6 +30,10 @@ shader = ExtResource("4")
 [sub_resource type="ShaderMaterial" id="JambMask"]
 resource_local_to_scene = true
 shader = ExtResource("occlusion")
+
+[sub_resource type="ShaderMaterial" id="StallLights"]
+resource_local_to_scene = true
+shader = ExtResource("bay_exposure")
 
 [node name="ChargingBay" instance=ExtResource("room")]
 material = SubResource("JambMask")
@@ -65,3 +72,18 @@ stream = ExtResource("audio_Cutoff")
 
 [node name="DoorDrive" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("audio_DoorDrive")
+
+
+[node name="Exposure" type="ColorRect" parent="."]
+z_index = 2
+mouse_filter = 2
+offset_right = 960.0
+offset_bottom = 540.0
+material = SubResource("StallLights")
+
+[node name="StoryMark" parent="." instance=ExtResource("wordmark")]
+visible = false
+z_index = 3
+offset_right = 296.0
+offset_bottom = 120.0
+theme_override_font_sizes/normal_font_size = 45

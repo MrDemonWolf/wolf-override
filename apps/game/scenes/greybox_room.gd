@@ -10,7 +10,7 @@ const JOINT_COLOR := Color("#526168")
 var caption_size := 24
 
 func set_large_captions(enabled: bool) -> void:
-	caption_size = 32 if enabled else 24
+	caption_size = RoomPrompt.caption_pixels(enabled)
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
