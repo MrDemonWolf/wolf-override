@@ -397,6 +397,14 @@ func _check_touch_route() -> void:
 		return
 	await _touch_tap(prompt.get_global_rect().get_center())
 	_expect(shop.released, "The thumb action also releases the clasp")
+	# Stop with the extracted head directly over the opening: the glove must lift it clear.
+	var grip_start: float = shop.engineer_x
+	_touch_finger(deck.right.position, true, 0)
+	await _until(func() -> bool: return shop.engineer_x >= grip_start + 25.0)
+	_touch_finger(deck.right.position, false, 0)
+	await _until(func() -> bool: return shop.release_age >= 0.50)
+	var clearance: Vector2 = shop.offered_socket() - shop.lead_plug_position()
+	_expect(absf(clearance.x) < 8 and clearance.y > 15, "Walking through the release lifts the wrist above the open socket")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "The touch route finishes with WOLF staying")
 
 
