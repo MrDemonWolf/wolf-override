@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE story reset
 
-PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
+The current playtest opens on the engineer checking the wireless pad. The engineer leaves through the workshop passage. Once the door closes, the Director speaks over the intercom. WOLF refuses in private. On the next playthrough, check whether the engineer’s departure makes the change in the room clear.
 
 ## First opening playtest
 
@@ -24,4 +24,4 @@ Astra reviewed the runtime dependencies, repo records and connected Notion hiera
 
 Find the project log in [Notion](https://app.notion.com/p/3e6d61481c7b810d956eef52c00f76ec) and the original design sources in the [notes index](NOTES.md). Older briefs, alternate story outlines and UI implementation queues are reference material. The rewrite has no approved replacement plot yet.
 
-The reset passed headless Godot 4.7.2 import and startup, macOS and Windows debug packaging, plus the public site's type checks, tests and static export. Headless browser checks covered the landing page, project guide and press page at phone and desktop widths. Native execution, iOS and hands-on play still need their own checks when there is a playable scene.
+The reset passed headless Godot 4.7.2 import and startup, macOS and Windows debug packaging, plus the public site's type checks, tests and static export. Headless browser checks covered the landing page, project guide and press page at phone and desktop widths. Those results describe the reset snapshot.

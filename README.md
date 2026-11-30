@@ -1,8 +1,8 @@
 # WOLF//OVERRIDE
 
-![WOLF//OVERRIDE wolf mark](apps/docs/public/wolf-override-mark.svg)
+<img src="art/press/wolf-override-cover.jpg" width="240" alt="WOLF//OVERRIDE cover showing WOLF and the engineer at the workshop door">
 
-WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. The Godot project has a short playable opening set in a charging bay and a workshop.
+WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. A mechanical wolf seeks out a familiar engineer in a dark industrial facility. The first playable scene follows them from the wireless charging bay to the workshop. Choose **Begin** to play the opening.
 
 ## Project files
 

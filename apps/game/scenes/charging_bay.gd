@@ -6,7 +6,10 @@ signal finished
 enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
-const RADIO_ON := 2.7
+const TITLE_END := 2.5
+const FINISH_CHECK := 4.6
+const CLEAR_BAY := 8.5
+const RADIO_ON := CLEAR_BAY + 1.0
 const LIFT_PAW := RADIO_ON + 2.5
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
@@ -29,6 +32,7 @@ const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.
 		0.08, 1.0, 0.80, 0.33, 0.51, 0.34, 0.87, 0.35, 0.10, 0.41, 0.04]
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
+@export var service_pose: Texture2D
 @export var charger: Texture2D
 @export var cage: Texture2D
 @export var gate_leaf: Texture2D
@@ -64,7 +68,8 @@ func _physics_process(delta: float) -> void:
 	var room_tone: AudioStreamPlayer = $RoomTone
 	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if pad_charging() else -3.0, delta * 7.5)
 	# Travel is timed to his approach. The pocket is clear before his nose reaches the jamb.
-	$WorkshopPassage.openness = smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
+	var service_gap := smoothstep(6.4, 7.15, elapsed) * (1.0 - smoothstep(CLEAR_BAY, RADIO_ON - 0.35, elapsed))
+	$WorkshopPassage.openness = service_gap + smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
 		$DoorDrive.play()
 	if previous_cut < 0.5 and paddle_down() >= 0.5:
@@ -117,7 +122,7 @@ func _update_exposure() -> void:
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
 	exposure.set_shader_parameter("charger", 1.0 if pad_charging() else 0.0)
 	exposure.set_shader_parameter("passage", $WorkshopPassage.openness)
-	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(RADIO_ON - 0.78, RADIO_ON - 0.19, elapsed))
+	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(TITLE_END - 0.6, TITLE_END, elapsed))
 	$StoryMark.modulate.a = title_alpha
 	$StoryMark.visible = title_alpha > 0.0
 
@@ -133,6 +138,18 @@ func _draw() -> void:
 	_draw_set(shut)
 	_draw_docked_wolf()
 	_draw_gate()
+	if elapsed < CLEAR_BAY:
+		# The engineer checks the pad pilot, then crosses behind the passage jamb.
+		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
+		var x := lerpf(487.0, 916.0, travel)
+		if elapsed < FINISH_CHECK - 0.35:
+			var check_height := 82.0 + 2.0 * sin(elapsed * 3.0)
+			var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
+			draw_set_transform(Vector2(x, FLOOR + 8), 0, Vector2(-1, 1))
+			draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			draw_engineer(Vector2(x, FLOOR + 8), 1.0, travel * 12.0 * PI)
 
 
 
@@ -218,7 +235,7 @@ func set_reduced_motion(enabled: bool) -> void:
 func _shot_weight() -> float:
 	if reduced_motion:
 		return 0.0
-	return 1.0 - smoothstep(LIFT_PAW + 0.67, LEAVE_DOCK, elapsed)
+	return smoothstep(CLEAR_BAY, RADIO_ON, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.67, LEAVE_DOCK, elapsed))
 
 
 ## Frame the room in viewport units without moving gameplay marks. Keep the title in the dark
@@ -245,7 +262,7 @@ func _fit_room() -> void:
 	var jamb := get_global_transform_with_canvas() * Vector2(_far_jamb_x(), 0.0)
 	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / screen_size.x)
 	$StoryMark.scale = Vector2.ONE * fit / scale
-	var title_anchor := wide_origin + Vector2(623, 51) * fit
+	var title_anchor := wide_origin + Vector2(270, 32) * fit
 	if wide_origin.y < 0.0:
 		title_anchor.y = screen_size.y * (51.0 / STAGE_SIZE.y)
 	$StoryMark.position = (title_anchor - position) / scale

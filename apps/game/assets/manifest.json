@@ -3,6 +3,13 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "portrait-directory-cover",
+      "path": "art/press/wolf-override-cover.jpg",
+      "source_or_tool": "OpenAI image generation using the provisional corridor key art as the reference.",
+      "rights_review_status": "Provisional AI-assisted promotional art for owner review.",
+      "implementation_status": "Portrait directory cover and README preview."
+    },
+    {
       "asset_id": "opening-bay-intercom",
       "path": "apps/game/assets/audio/bay-radio.wav",
       "source_or_tool": "Original draft line, synthesized with eSpeak NG 1.52 native en-us formant voice via espeakng-loader 0.2.4; no voice recordings or MBROLA data.",

@@ -176,6 +176,9 @@ func _check_bay() -> bool:
 	await _check_bay_title(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
 	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
+	_expect(await _until(func() -> bool: return door.openness > 0.99), "Passage opens for the departing engineer")
+	_expect(await _until(func() -> bool: return door.openness == 0.0), "Engineer clears the bay before the passage shuts")
+	_expect(bay.elapsed >= bay.CLEAR_BAY and bay.beat == bay.Beat.DOCKED, "WOLF is alone before the order")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(bay.get_node("Intercom").playing, "The intercom plays the Director order")
@@ -227,13 +230,13 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(true)
 	var wide_scale: float = bay.scale.x
 	bay.set_reduced_motion(false)
-	_expect(bay.scale.x > wide_scale, "The close shot places WOLF and the receiver together")
+	_expect(is_equal_approx(bay.scale.x, wide_scale), "The wide shot includes the engineer at the charger")
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	await _until(func() -> bool: return not mark.visible)
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
 
 
-## Move on the first physics tick, let WOLF offer the shoulder, leave its range and come back.
+## Check the doorway pause, the choice to stay and movement after the cinematic.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
 	var door: Node2D = workshop.get_node("WorkshopPassage")
