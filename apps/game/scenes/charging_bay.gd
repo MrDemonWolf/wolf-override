@@ -7,10 +7,13 @@ enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
 const TITLE_END := 2.5
-const FINISH_CHECK := 4.6
-const CLEAR_BAY := 8.5
+const REASSURE := 3.0
+const FINISH_CHECK := 6.3
+const CLEAR_BAY := 10.2
 const RADIO_ON := CLEAR_BAY + 1.0
-const LIFT_PAW := RADIO_ON + 2.5
+const RADIO_CUE_SECONDS := 3.6
+const RADIO_LINES := ["You asked us to stop. We didn’t.", "The engineer saw you in pain.", "They’re going to report it.", "Kill the engineer."]
+const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 4
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
 const REACH_EXIT := LEAVE_DOCK + 3.55
@@ -26,10 +29,6 @@ const STALL_ZOOM := 1.9
 ## On a wide phone the close shot needs this much height to include both the cage lamp
 ## at y=177 and WOLF's paw at y=375, with room below for the Director's subtitle.
 const STALL_MIN_HEIGHT := 272.0
-## Normalized RMS of the packaged radio line in successive 100 ms windows, from its mono WAV.
-## The meter follows actual playback time, including its pause between the two phrases.
-const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.0, 0.0,
-		0.08, 1.0, 0.80, 0.33, 0.51, 0.34, 0.87, 0.35, 0.10, 0.41, 0.04]
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var service_pose: Texture2D
@@ -61,14 +60,17 @@ var _voice := 0.0
 func _physics_process(delta: float) -> void:
 	if ended:
 		return
+	var previous_time := elapsed
 	var previous_cut := paddle_down()
 	var previous_gap: float = $WorkshopPassage.openness
 	elapsed = minf(REACH_EXIT, elapsed + delta)
+	if previous_time < REASSURE and elapsed >= REASSURE:
+		$EngineerVoice.play()
 	# The charging winding falls out of the room tone once WOLF leaves the pad.
 	var room_tone: AudioStreamPlayer = $RoomTone
 	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if pad_charging() else -3.0, delta * 7.5)
 	# Travel is timed to his approach. The pocket is clear before his nose reaches the jamb.
-	var service_gap := smoothstep(6.4, 7.15, elapsed) * (1.0 - smoothstep(CLEAR_BAY, RADIO_ON - 0.35, elapsed))
+	var service_gap := smoothstep(CLEAR_BAY - 2.1, CLEAR_BAY - 1.35, elapsed) * (1.0 - smoothstep(CLEAR_BAY, RADIO_ON - 0.35, elapsed))
 	$WorkshopPassage.openness = service_gap + smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
 		$DoorDrive.play()
@@ -114,9 +116,8 @@ func _update_exposure() -> void:
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
 	if _carrier > 0 and $Intercom.playing:
-		var sample_time: float = $Intercom.get_playback_position() * 10.0
-		var slot := clampi(floori(sample_time), 0, VOICE_ENVELOPE.size() - 1)
-		_voice = lerpf(VOICE_ENVELOPE[slot], VOICE_ENVELOPE[mini(slot + 1, VOICE_ENVELOPE.size() - 1)], fmod(sample_time, 1.0))
+		var cue_time := fmod(elapsed - RADIO_ON, RADIO_CUE_SECONDS)
+		_voice = smoothstep(0.0, 0.18, cue_time) * (1.0 - smoothstep(2.6, 3.2, cue_time))
 	var exposure: ShaderMaterial = $Exposure.material
 	exposure.set_shader_parameter("work_light", _work_light)
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
@@ -129,7 +130,14 @@ func _update_exposure() -> void:
 
 ## Display the spoken line through the refusal, then clear the frame for the exit.
 func update_prompt(prompt: RoomPrompt) -> void:
-	prompt.present("", "WOLF. Kill the witness." if beat in [Beat.ORDER, Beat.REFUSE] else "", caption_size)
+	var speech := ""
+	if beat in [Beat.ORDER, Beat.REFUSE]:
+		var cue := clampi(floori((elapsed - RADIO_ON) / RADIO_CUE_SECONDS), 0, RADIO_LINES.size() - 1)
+		speech = RADIO_LINES[cue]
+	if elapsed >= REASSURE and elapsed < FINISH_CHECK:
+		prompt.present("", "Say stop and I stop.", caption_size, "ENGINEER")
+	else:
+		prompt.present("", speech, caption_size)
 
 
 ## Stage the machinery behind the actor and the cage mesh in front of him.
@@ -139,7 +147,14 @@ func _draw() -> void:
 	_draw_docked_wolf()
 	_draw_gate()
 	if elapsed < CLEAR_BAY:
-		# The engineer checks the pad pilot, then crosses behind the passage jamb.
+		# The open toolbox stays beside the engineer while they check WOLF.
+		if elapsed < FINISH_CHECK:
+			var box := Vector2(515, FLOOR - 3)
+			draw_rect(Rect2(box + Vector2(0, -13), Vector2(34, 13)), Color("#795236"))
+			draw_rect(Rect2(box, Vector2(34, 12)), Color("#bd7d4e"))
+			draw_line(box + Vector2(5, 1), box + Vector2(26, -7), Color("#bcd2d9"), 3.0)
+			draw_rect(Rect2(box + Vector2(14, 4), Vector2(6, 3)), Color("#d1b79c"))
+		# The engineer crosses behind the passage jamb after the check.
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
 		var x := lerpf(487.0, 916.0, travel)
 		if elapsed < FINISH_CHECK - 0.35:
@@ -148,6 +163,10 @@ func _draw() -> void:
 			draw_set_transform(Vector2(x, FLOOR + 8), 0, Vector2(-1, 1))
 			draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
 			draw_set_transform(Vector2.ZERO)
+			# Pause the wrench near the shoulder while the engineer reassures him.
+			if elapsed > TITLE_END and (elapsed < REASSURE or elapsed > REASSURE + 1.7):
+				var wrench := Vector2(x - 42, FLOOR - 45 + sin(elapsed * 14.0) * 2.0)
+				draw_line(wrench, wrench + Vector2(15, 7), Color("#bdcbd0"), 3.0, true)
 		else:
 			draw_engineer(Vector2(x, FLOOR + 8), 1.0, travel * 12.0 * PI)
 

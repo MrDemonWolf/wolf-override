@@ -424,7 +424,7 @@ func _frames(count: int) -> void:
 
 ## Ten simulated seconds leave room for the longest single actor beat.
 func _until(condition: Callable) -> bool:
-	for _step in 600:
+	for _step in 2100:
 		if condition.call():
 			return true
 		await physics_frame

@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/props/arm-panel.png" id="switch_plate"]
 [ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="lamp_pool"]
 
+[ext_resource type="AudioStream" path="res://assets/audio/bay-engineer.wav" id="engineer_voice"]
+
 [sub_resource type="AtlasTexture" id="WallCrop"]
 atlas = ExtResource("3")
 region = Rect2(148, 247, 1140, 641.25)
@@ -68,6 +70,9 @@ openness = 0.0
 [node name="RoomTone" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("audio_RoomTone")
 autoplay = true
+
+[node name="EngineerVoice" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("engineer_voice")
 
 [node name="Cutoff" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("audio_Cutoff")

@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE story reset
 
-The current playtest opens on the engineer checking the wireless pad. The engineer leaves through the workshop passage. Once the door closes, the Director speaks over the intercom. WOLF refuses in private. On the next playthrough, check whether the engineer’s departure makes the change in the room clear.
+The current playtest opens on the engineer checking the wireless pad. The engineer leaves through the workshop passage. Once the door closes, the Director speaks over the intercom. The engineer witnessed the Director’s team ignore WOLF’s shutdown while he was in pain. The Director believes the engineer will report it and orders WOLF to kill them. WOLF refuses in private. On the next playthrough, check whether the engineer’s departure makes the change in the room clear.
 
 ## First opening playtest
 

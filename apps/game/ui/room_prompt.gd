@@ -14,6 +14,7 @@ const PLATE := Color("#09131eee")
 var _action := ""
 var _speech := ""
 var _caption_size := 24
+var _speaker := ""
 var _controller := false
 
 
@@ -44,11 +45,12 @@ func enable_touch(enabled: bool) -> void:
 
 ## Room scripts supply their visible cue and caption size in reference pixels.
 ## An empty action removes the entire surface. The game controls when an action is accepted.
-func present(action: String, speech: String, caption_size: int) -> void:
+func present(action: String, speech: String, caption_size: int, speaker: String = "DIRECTOR") -> void:
 	visible = not action.is_empty() or not speech.is_empty()
 	_touch.visible = _touch_enabled and not action.is_empty()
-	if _action == action and _speech == speech and _caption_size == caption_size:
+	if _action == action and _speech == speech and _caption_size == caption_size and _speaker == speaker:
 		return
+	_speaker = speaker
 	_action = action
 	_speech = speech
 	_caption_size = caption_size
@@ -155,5 +157,5 @@ func _draw() -> void:
 			draw_rect(cap, Color("#3d5364"), false, 1.3)
 			draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
 	if has_speech:
-		draw_string(font, Vector2(14, center_y + 5), "DIRECTOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
+		draw_string(font, Vector2(14, center_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
 		draw_string(font, Vector2(13, size.y - 12), _speech, HORIZONTAL_ALIGNMENT_LEFT, size.x - 25, _caption_size, PAPER)
