@@ -1,5 +1,5 @@
 extends "res://scenes/greybox_room.gd"
-## Silent observer's view of the dock. Only the reading hold accepts player input.
+## Silent observer's view of the dock. The camera follows WOLF until he clears the doorway.
 
 signal finished
 
@@ -44,7 +44,6 @@ const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
 var elapsed := 0.0
-var acknowledged := false
 var ended := false
 var reduced_motion := false
 var _last_framing := -1.0
@@ -53,7 +52,7 @@ var _carrier := 0.0
 var _voice := 0.0
 
 
-## Hold the final picture and subtitle indefinitely until acknowledged. The actor never waits
+## Follow the autonomous performance. The actor never waits
 ## for a command to wake, refuse, or walk. Scene handoff emits exactly once.
 func _physics_process(delta: float) -> void:
 	if ended:
@@ -82,9 +81,7 @@ func _physics_process(delta: float) -> void:
 	elif elapsed >= RADIO_ON and beat == Beat.DOCKED:
 		beat = Beat.ORDER
 		$Intercom.play()
-	if Input.is_action_just_pressed("ui_accept"):
-		interact()
-	if beat == Beat.AT_EXIT and acknowledged:
+	if beat == Beat.AT_EXIT:
 		ended = true
 		finished.emit()
 		return
@@ -125,16 +122,9 @@ func _update_exposure() -> void:
 	$StoryMark.visible = title_alpha > 0.0
 
 
-## Acknowledge only the Director's order; WOLF completes the same autonomous route.
-func interact() -> void:
-	if beat != Beat.DOCKED:
-		acknowledged = true
-
-
-## Keep the Director's order available until the reader acknowledges it.
+## Display the spoken line through the refusal, then clear the frame for the exit.
 func update_prompt(prompt: RoomPrompt) -> void:
-	var action := "Continue" if beat >= Beat.ORDER and not acknowledged else ""
-	prompt.present(action, "WOLF. Kill the witness.", caption_size)
+	prompt.present("", "WOLF. Kill the witness." if beat in [Beat.ORDER, Beat.REFUSE] else "", caption_size)
 
 
 ## Stage the machinery behind the actor and the cage mesh in front of him.

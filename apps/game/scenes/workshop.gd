@@ -15,7 +15,7 @@ var wolf_x := 874.0
 const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
 var door_wait := 0.0
-var release_age := 0.0
+signal control_ready
 var rest_pose := 0.0
 var glance := 0.0
 var stride := 0.0
@@ -26,6 +26,8 @@ var stay_age := 0.0
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
 func _physics_process(delta: float) -> void:
 	var direction := clampf(Input.get_axis("ui_left", "ui_right") + touch_axis, -1.0, 1.0)
+	if rest_pose < 1.0:
+		direction = 0.0
 	var previous_x := engineer_x
 	engineer_x = clampf(engineer_x + direction * 190.0 * delta, 75.0, 870.0)
 	boot_distance += absf(engineer_x - previous_x)
@@ -51,6 +53,8 @@ func _physics_process(delta: float) -> void:
 		glance = smoothstep(1.08, 1.60, stay_age) * (1.0 - smoothstep(1.95, 2.54, stay_age))
 		var previous_rest := rest_pose
 		rest_pose = smoothstep(2.4, 3.5, stay_age)
+		if previous_rest < 1.0 and rest_pose == 1.0:
+			control_ready.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
 	$TravelAudio.track(wolf_x * 0.13)

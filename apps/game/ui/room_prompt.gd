@@ -45,7 +45,8 @@ func enable_touch(enabled: bool) -> void:
 ## Room scripts supply their visible cue and caption size in reference pixels.
 ## An empty action removes the entire surface. The game controls when an action is accepted.
 func present(action: String, speech: String, caption_size: int) -> void:
-	visible = not action.is_empty()
+	visible = not action.is_empty() or not speech.is_empty()
+	_touch.visible = _touch_enabled and not action.is_empty()
 	if _action == action and _speech == speech and _caption_size == caption_size:
 		return
 	_action = action
@@ -86,7 +87,7 @@ func _input(event: InputEvent) -> void:
 ## Size the type against physical window pixels independently of the letterboxed room.
 ## In portrait, place the prompt just below the set rather than across the actors.
 func _fit() -> void:
-	if _action.is_empty():
+	if _action.is_empty() and _speech.is_empty():
 		return
 	var view := get_viewport_rect().size
 	var pixels := Vector2(get_window().size)
@@ -127,7 +128,7 @@ func _fit() -> void:
 ## Render the keycap or controller face buttons alongside the action, with a separate
 ## dialogue row only while speech is present. All dimensions below are local UI pixels.
 func _draw() -> void:
-	if _action.is_empty():
+	if _action.is_empty() and _speech.is_empty():
 		return
 	var font := get_theme_default_font()
 	var has_speech := not _speech.is_empty()
@@ -139,19 +140,20 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), PLATE)
 	draw_rect(Rect2(0, 0, 3, size.y), LIGHT)
-	var text_width := font.get_string_size(_action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size).x
-	var cap_width := 29.0 if _controller else 45.0
-	var action_x := size.x - 13.0 - text_width - 9.0 - cap_width if has_speech else (size.x - text_width - 9.0 - cap_width) * 0.5
 	var center_y := minf(18.0, size.y * 0.22) if has_speech else size.y * 0.5
-	draw_string(font, Vector2(action_x + cap_width + 9, center_y + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size, PAPER)
-	if _controller:
-		var center := Vector2(action_x + cap_width * 0.5, center_y)
-		for direction in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-			draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
-	elif not _touch_hint:
-		var cap := Rect2(action_x, center_y - 10, cap_width, 21)
-		draw_rect(cap, Color("#3d5364"), false, 1.3)
-		draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
+	if not _action.is_empty():
+		var text_width := font.get_string_size(_action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size).x
+		var cap_width := 29.0 if _controller else 45.0
+		var action_x := size.x - 13.0 - text_width - 9.0 - cap_width if has_speech else (size.x - text_width - 9.0 - cap_width) * 0.5
+		draw_string(font, Vector2(action_x + cap_width + 9, center_y + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size, PAPER)
+		if _controller:
+			var center := Vector2(action_x + cap_width * 0.5, center_y)
+			for direction in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
+				draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
+		elif not _touch_hint:
+			var cap := Rect2(action_x, center_y - 10, cap_width, 21)
+			draw_rect(cap, Color("#3d5364"), false, 1.3)
+			draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
 	if has_speech:
 		draw_string(font, Vector2(14, center_y + 5), "DIRECTOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
 		draw_string(font, Vector2(13, size.y - 12), _speech, HORIZONTAL_ALIGNMENT_LEFT, size.x - 25, _caption_size, PAPER)

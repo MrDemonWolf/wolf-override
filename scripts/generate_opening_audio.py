@@ -145,7 +145,21 @@ def ident(t, n):
     return sound + 0.1 * decay(t, 0.023, 0.10) * n
 
 
+def title_theme(t, _noise):
+    """Sixteen-second D-minor phrase with felt keys and a bowed fifth, in seconds."""
+    bass = (73.416, 58.270, 87.307, 65.406)[int(t // 4) % 4]
+    age = t % 4
+    bed = sin(pi * age / 4) ** 2 * (tone(bass, age) + 0.42 * tone(2 * bass, age))
+    melody = 0.0
+    for onset, hz in ((0.5, 293.665), (2, 349.228), (3, 329.628), (5, 220),
+                      (7, 261.626), (8.5, 349.228), (10, 440), (12, 392), (14, 293.665)):
+        note = (t - onset) % 16
+        melody += decay(note, 0.018, 0.82) * (tone(hz, note) + 0.24 * tone(2.002 * hz, note))
+    return 0.34 * bed + melody
+
+
 if __name__ == "__main__":
+    write("title-theme", 16, -17, title_theme, (100, 800), 5012, loop=True)
     write("bay-bed", 6, -27, bay, (60, 1000), 5001, loop=True)
     write("workshop-bed", 6, -33, workshop, (95, 630), 5002, loop=True)
     write("cutoff", 0.24, -12, cutoff, (320, 5200), 5003)

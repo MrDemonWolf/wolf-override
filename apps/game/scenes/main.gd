@@ -30,7 +30,7 @@ func _ready() -> void:
 	_bind_face_button(&"ui_cancel", JOY_BUTTON_B)
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
-	_prompt.touch_requested.connect(_touch_use)
+
 	preferences.restore()
 	_show_title()
 
@@ -48,6 +48,7 @@ func _bind_face_button(action: StringName, index: JoyButton) -> void:
 ## Enter the preloaded first room directly from the title. Repeated presses are ignored.
 func start_opening() -> void:
 	if screen == &"title":
+		$MenuMusic.stop()
 		_enter_room(charging_bay)
 
 
@@ -111,12 +112,6 @@ func _touch_direction(direction: float) -> void:
 		room.set_touch_direction(direction)
 
 
-## The visible action surfaces and physical Use input call the same authored room interaction.
-func _touch_use() -> void:
-	if screen == &"play" and is_instance_valid(room):
-		room.interact()
-
-
 ## A phone interruption releases held movement before it can return to the suspended game.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
@@ -133,6 +128,8 @@ func _enter_room(scene: PackedScene) -> void:
 	if scene == charging_bay:
 		room.connect("finished", _enter_room.bind(workshop), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		room.call("set_reduced_motion", preferences.reduced_motion)
+	elif touch_enabled:
+		room.control_ready.connect(func() -> void: _touch.present(true), CONNECT_ONE_SHOT)
 	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
@@ -144,13 +141,15 @@ func _play() -> void:
 	screen = &"play"
 	_prompt.enable_touch(touch_enabled)
 	if touch_enabled:
-		_touch.present(room.has_method("set_touch_direction"))
+		_touch.present(room.has_method("set_touch_direction") and room.rest_pose >= 1.0)
 	get_tree().paused = false
 
 
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
 	_discard_room()
+	if not $MenuMusic.playing:
+		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
 	_button("Begin", start_opening).grab_focus()
 	_button("Settings", show_settings)

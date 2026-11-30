@@ -22,6 +22,8 @@ func _run() -> void:
 	root.size = Vector2i(960, 540)
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
+	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
+	_expect(music.playing and music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Title music plays and loops")
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	await _check_layout()
@@ -169,6 +171,7 @@ func _check_bay() -> bool:
 	await _tap(KEY_ENTER)
 	if not _expect(_room_is("charging_bay"), "Begin cuts directly to the resident charging bay"):
 		return false
+	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
 	await _check_bay_title(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
@@ -190,12 +193,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
 	if not await _check_crossing(bay, door):
 		return false
-	await _frames(180)
-	_expect(_room_is("charging_bay"), "A reader can wait at the end of the caption")
-	await _check_prompt("Continue", bay.FLOOR)
-	await _tap_button(JOY_BUTTON_A)
-	_expect(shell.get_node("%RoomPrompt")._controller, "South face button changes the interaction glyph")
-	return _expect(await _wait_room("workshop"), "Acknowledging the order hands off to the workshop")
+	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
 
 
 ## Observe each threshold in the normal walk so a fully open final pose cannot mask a late door.
@@ -213,8 +211,7 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 	var wide_scale := minf(view.x / bay.STAGE_SIZE.x, view.y / bay.STAGE_SIZE.y)
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "The shot is wide before WOLF crosses the open door")
 	_expect(crossing and is_equal_approx(door.openness, 1.0), "WOLF enters through the open doorway")
-	var at_exit := await _until(func() -> bool: return bay.beat == bay.Beat.AT_EXIT)
-	return _expect(at_exit and bay.wolf_cleared_exit(), "WOLF finishes crossing before the workshop handoff")
+	return await _until(func() -> bool: return bay.wolf_cleared_exit())
 
 
 ## Read the title on the live dock and compare both camera choices without advancing the actor.
@@ -244,18 +241,16 @@ func _check_workshop() -> void:
 	var engineer_start: float = workshop.engineer_x
 
 	Input.action_press(&"ui_left")
-	# SceneTree emits physics_frame before the actors run. Observe the result after that same tick.
-	await physics_frame
-	await process_frame
-	Input.action_release(&"ui_left")
-	_expect(workshop.engineer_x < engineer_start, "Engineer can move immediately on arriving")
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
-	_expect(not shell.get_node("%RoomPrompt").visible, "The workshop has no cable prompt")
+	_expect(is_equal_approx(workshop.engineer_x, engineer_start), "Held movement waits for the entire cinematic")
+	await _frames(3)
+	Input.action_release(&"ui_left")
+	_expect(workshop.engineer_x < engineer_start, "Engineer control begins after WOLF settles")
 
 
 ## Drive a fresh mobile run entirely with native touch events, including menu routing.
@@ -285,15 +280,18 @@ func _check_touch_route() -> void:
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
 	_expect(deck.visible and not deck.left.visible, "Only Pause is exposed before engineer control")
+	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
 	if not _expect(await _until(func() -> bool: return bay.beat == bay.Beat.ORDER), "The touch player can listen to the order"):
 		return
 	await _frames(2)
-	await _touch_tap(prompt.get_global_rect().get_center())
-	_expect(bay.acknowledged, "Tapping the Director caption acknowledges the order")
-	if not _expect(await _until(func() -> bool: return _room_is("workshop")), "Touch acknowledgement allows the full handoff"):
+	_expect(prompt.visible, "The Director has subtitles on touch")
+	if not await _until(func() -> bool: return _room_is("workshop")):
+		_expect(false, "The cutscene crosses rooms automatically")
 		return
 	var shop: Node = shell.room
+	_expect(not deck.left.visible, "Touch arrows wait until the cinematic ends")
+	await _until(func() -> bool: return shop.rest_pose >= 1.0)
 	var start_x: float = shop.engineer_x
 	_touch_finger(deck.left.position, true, 0)
 	await _frames(2)

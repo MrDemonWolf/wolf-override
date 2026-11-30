@@ -4,7 +4,7 @@ PR #155 merged the reset. Nathanial has begun exploring the opening in conversat
 
 ## First opening playtest
 
-Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Begin** at the cover menu to see the game title over the bay. Settings and Credits are available from the title and pause menus. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space acknowledges the transmission. On a phone, tap the caption to continue and use the arrows to walk. Escape pauses or returns to the menu. Returning to the title allows another run.
+Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Begin** at the cover menu to see the game title over the bay. Settings and Credits are available from the title and pause menus. The opening plays through WOLF’s choice to stay in the workshop. After he settles, move the engineer with Left and Right or the touch arrows. Escape pauses or returns to the menu. Returning to the title allows another run.
 
 Supported playtest targets and input instructions are in the [player guide](../apps/docs/content/docs/get-game.mdx).
 
