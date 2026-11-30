@@ -207,6 +207,7 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 	_expect(bay.wolf_feet().x > bay.PAD_X and bay.wolf_leading_x() < door.position.x, "The shutter starts opening on WOLF's approach")
 	var clear := await _until(func() -> bool: return is_equal_approx(door.openness, 1.0))
 	_expect(clear and bay.wolf_leading_x() < door.position.x, "The entire shutter clears before WOLF's muzzle reaches the threshold")
+	_expect(not bay.pad_charging(), "The wireless pad switches off as WOLF walks away")
 	var crossing := await _until(func() -> bool: return bay.wolf_leading_x() >= door.position.x)
 	var view := root.get_visible_rect().size
 	var wide_scale := minf(view.x / bay.STAGE_SIZE.x, view.y / bay.STAGE_SIZE.y)
@@ -222,7 +223,7 @@ func _check_bay_title(bay: Node) -> void:
 	var initial_frame: Transform2D = bay.transform
 	var visible_title := await _until(func() -> bool: return mark.visible and mark.modulate.a > 0.9)
 	_expect(visible_title and mark.get_parsed_text() == "WOLF//\nOVERRIDE", "The live dock carries the cover wordmark")
-	_expect(bay.charger_connected() and bay.beat == bay.Beat.DOCKED, "The sleeping wolf is still on charge under the title")
+	_expect(bay.pad_charging() and bay.beat == bay.Beat.DOCKED, "The sleeping wolf is still on charge under the title")
 	_expect(bay.reduced_motion == shell.preferences.reduced_motion, "The bay receives the saved camera preference")
 	if bay.reduced_motion:
 		_expect(bay.transform.is_equal_approx(initial_frame), "Reduced motion holds the wide frame through the opening")
@@ -252,38 +253,9 @@ func _check_workshop() -> void:
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
-	_expect(await _until(func() -> bool: return workshop.settled >= 1.0), "WOLF initiates the offer while the engineer waits")
-	Input.action_press(&"ui_right")
-	var in_reach: bool = await _until(workshop.can_release)
-	Input.action_release(&"ui_right")
-	if not _expect(in_reach, "Approaching the offered shoulder puts the connector in reach"):
-		return
-	await _check_prompt("Unclip lead", workshop.FLOOR_Y)
-	Input.action_press(&"ui_left")
-	await _frames(30)
-	Input.action_release(&"ui_left")
-	await _tap(KEY_SPACE)
-	_expect(is_equal_approx(door.openness, 1.0), "Stepping away leaves the passage clear")
-	_expect(not workshop.can_release() and not workshop.released, "Pressing Use after stepping away leaves the lead attached")
-	await _frames(180)
-	Input.action_press(&"ui_right")
-	var returned: bool = await _until(workshop.can_release)
-	Input.action_release(&"ui_right")
-	_expect(is_equal_approx(door.openness, 1.0), "The passage stays clear on return")
-	if not _expect(returned, "WOLF holds the offer until the engineer comes back"):
-		return
-	await _tap(KEY_SPACE)
-	_expect(workshop.released and not workshop.can_release(), "Space releases the lead once")
-	_expect(not shell.get_node("%RoomPrompt")._controller, "Keyboard use restores the Enter keycap")
-	_expect(workshop.rest_pose < 1.0, "There is a separate beat between unclipping and settling")
-	var release_x: float = workshop.engineer_x
-	Input.action_press(&"ui_left")
-	await _frames(2)
-	Input.action_release(&"ui_left")
-	_expect(workshop.engineer_x < release_x, "The engineer stays mobile during the aftermath")
-	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to settle without another input")
-	await _frames(120)
-	_expect(_room_is("workshop") and workshop.rest_pose >= 1.0, "The playable pass ends with WOLF staying")
+	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
+	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	_expect(not shell.get_node("%RoomPrompt").visible, "The workshop has no cable prompt")
 
 
 ## Drive a fresh mobile run entirely with native touch events, including menu routing.
@@ -341,88 +313,20 @@ func _check_touch_route() -> void:
 	await _touch_menu("Resume")
 	root.size = Vector2i(932, 430)
 	await _frames(3)
-	if not _expect(await _until(func() -> bool: return shop.settled >= 1.0), "WOLF independently offers the shoulder on mobile"):
-		return
-	_touch_finger(deck.right.position, true, 0)
-	var approached := await _until(shop.can_release)
-	_touch_finger(deck.right.position, false, 0)
-	if not _expect(approached, "The right arrow reaches the offered shoulder"):
-		return
-	await _frames(2)
-	var phone_fraction := 0.0
-	for pixels: Vector2i in [Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(844, 390), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(768, 1024)]:
+	for pixels: Vector2i in [Vector2i(932, 430), Vector2i(2796, 1290)]:
 		root.size = pixels
 		await _frames(3)
-		var bounds := prompt.get_global_rect()
-		var view := root.get_visible_rect()
-		if pixels.x >= 932 and pixels.y < pixels.x and pixels.x > 2 * pixels.y:
-			var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
-			_expect(is_equal_approx(room_width, view.size.x), "The workshop fills the phone width at %s" % pixels)
-			var fraction := bounds.size.y / view.size.y
-			if phone_fraction > 0.0:
-				_expect(is_equal_approx(fraction, phone_fraction), "The action keeps its point size on the Retina display")
-			phone_fraction = fraction
-		_expect(view.encloses(bounds), "Touch action fits the mobile viewport at %s" % pixels)
-		for key: TouchScreenButton in [deck.left, deck.right, deck.pause_button]:
-			var hit := Rect2(key.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)
-			_expect(view.encloses(hit) and not hit.intersects(bounds), "Touch target %s fits beside the action at %s" % [key.name, pixels])
+		var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
+		_expect(is_equal_approx(room_width, root.get_visible_rect().size.x), "Workshop fills the phone width at %s" % pixels)
+	_touch_finger(deck.right.position, true, 0)
+	await _frames(35)
+	_touch_finger(deck.right.position, false, 0)
+	var approached_x: float = shop.engineer_x
 	_touch_finger(deck.left.position, true, 0)
-	await _frames(25)
+	await _frames(30)
 	_touch_finger(deck.left.position, false, 0)
-	await _frames(2)
-	await _touch_tap(shop.lead_touch_position())
-	_expect(not shop.released, "A tap on the shoulder while out of reach leaves the lead attached")
-	_expect(not shop.can_release() and not prompt.visible, "Stepping away hides the touch action")
-	_touch_finger(deck.right.position, true, 0)
-	if not _expect(await _until(shop.can_release), "A return on touch restores the lead offer"):
-		_touch_finger(deck.right.position, false, 0)
-		return
-	await _frames(1)
-	var clasp: Vector2 = shop.lead_touch_position()
-	_touch_finger(clasp, true, 1)
-	await _frames(1)
-	_touch_finger(deck.right.position, false, 0)
-	_touch_finger(clasp, false, 1)
-	_expect(shop.released, "A second finger can unclip the actual clasp while the movement arrow is held")
-	await _check_free_plug(shop)
-	# Replay the same room to check the alternate thumb action with fresh one-shot state.
-	shell._enter_room(shell.workshop)
-	shop = shell.room
-	await _until(func() -> bool: return shop.settled >= 1.0)
-	_touch_finger(deck.right.position, true, 0)
-	var in_reach := await _until(shop.can_release)
-	_touch_finger(deck.right.position, false, 0)
-	await _frames(2)
-	if not _expect(in_reach, "The alternate thumb action is reachable"):
-		return
-	await _touch_tap(prompt.get_global_rect().get_center())
-	_expect(shop.released, "The thumb action also releases the clasp")
-	# Stop with the extracted head directly over the opening: the glove must lift it clear.
-	var grip_start: float = shop.engineer_x
-	_touch_finger(deck.right.position, true, 0)
-	await _until(func() -> bool: return shop.engineer_x >= grip_start + 25.0)
-	_touch_finger(deck.right.position, false, 0)
-	await _until(func() -> bool: return shop.release_age >= 0.50)
-	var clearance: Vector2 = shop.offered_socket() - shop.lead_plug_position()
-	_expect(absf(clearance.x) < 8 and clearance.y > 15, "Walking through the release lifts the wrist above the open socket")
-	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "The touch route finishes with WOLF staying")
-
-
-## Sample the physical release in room pixels using the same timing as the glove and foley.
-func _check_free_plug(shop: Node) -> void:
-	await _until(func() -> bool: return shop.release_age >= shop.HANDOFF_SECONDS - 0.05)
-	var grip: Vector2 = shop.lead_plug_position()
-	_expect(grip.distance_to(shop.offered_socket()) > 15.0, "The fitting visibly clears the shoulder in the glove")
-	await _until(func() -> bool: return shop.release_age >= shop.DROP_SECONDS)
-	var floor_contact: Vector2 = shop.lead_plug_position()
-	_expect(floor_contact.y > grip.y + 30.0 and floor_contact.y >= shop.FLOOR_Y, "The loose fitting reaches the floor below the paw")
-	await _frames(20)
-	var at_rest: Vector2 = shop.lead_plug_position()
-	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
-	_touch_finger(deck.left.position, true, 0)
-	await _frames(40)
-	_touch_finger(deck.left.position, false, 0)
-	_expect(shop.lead_plug_position().is_equal_approx(at_rest), "The dropped plug stays on the floor as the engineer walks away")
+	_expect(shop.engineer_x < approached_x, "Touch lets the engineer approach and step back")
+	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "WOLF chooses to stay on the touch route")
 
 
 ## Use screen-space positions and real Input dispatch so Godot performs the usual GUI mouse emulation.

@@ -4,11 +4,11 @@ PR #155 merged the reset. Nathanial has begun exploring the opening in conversat
 
 ## First opening playtest
 
-Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Begin** at the cover menu to see the game title over the bay. Settings and Credits are available from the title and pause menus. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space interacts. On a phone, use the arrows to walk and tap the offered shoulder or **Unclip lead** when in reach. Escape pauses or returns to the menu. Returning to the title allows another run.
+Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Begin** at the cover menu to see the game title over the bay. Settings and Credits are available from the title and pause menus. The charging bay is an observer scene. The engineer becomes playable as soon as the workshop appears. Left and Right move. Enter or Space acknowledges the transmission. On a phone, tap the caption to continue and use the arrows to walk. Escape pauses or returns to the menu. Returning to the title allows another run.
 
 Supported playtest targets and input instructions are in the [player guide](../apps/docs/content/docs/get-game.mdx).
 
-PR #157 builds on the original workshop greybox. The playtest ends after WOLF offers the connector and settles. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
+PR #157 builds on the original workshop greybox. WOLF charges wirelessly inside the cage. The playtest ends after he looks back at the open workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 
 ## Lessons for the next playable scene
 

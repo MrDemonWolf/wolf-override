@@ -32,7 +32,7 @@
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
       "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions.",
-      "implementation_status": "The studio, charging bay and workshop use these eleven sounds. Paw contacts and cable friction follow visible travel. The clasp and floor impact follow separate release beats."
+      "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
     },
     {
       "asset_id": "opening-workshop-painting",
@@ -202,7 +202,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 2: falling to the side: 291x283 RGBA cut to its painted outline at 6 px per world px (48.5 x 47.2 world px at that density); registration shift [0, 0] sheet px, offset from the guide box [0.0, 0.67] world px. Copied unchanged (SHA-256 329b41a92571bb501c5372baa3cbabab780dfca292095f96037a5c4206b9fb97); the Godot import generates mipmaps.",
-      "implementation_status": "Restored for the workshop. The engineer kneels and withdraws the charging plug, with the painted shoulder and glove moving towards its actual position. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "implementation_status": "Retained for reference from the earlier tethered playtest."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1313,7 +1313,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, safety-yellow solenoid guard lock on the lock pilaster, hook bolt shot into the lead leaf's keeper: 111x176 RGBA at 6.0 px per world px (18.5 x 29.3 world px); registration shift [-2, 0] sheet px; offset from the guide box [0.5, 0.17] world px; copied unchanged (SHA-256 e66dabf2ac681d2000d8f30e2a9ed6c68a3a865ef7f7401502a032694ea5c4aa).",
-      "implementation_status": "Restored for both opening rooms. The shoulder coupling uses the painted yellow enamel housing and its bolts, sampled from the original lock. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's guard lock while it holds (DockBay); its lens is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Retained for reference from the prototype and the earlier tethered playtest."
     },
     {
       "asset_id": "cage-lock-torn",

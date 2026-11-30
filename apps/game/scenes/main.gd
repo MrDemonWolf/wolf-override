@@ -99,17 +99,6 @@ func _input(event: InputEvent) -> void:
 		go_back()
 
 
-## Accept a tap on the offered clasp after HUD buttons have had first use of the event.
-## The world hit radius matches the thumb controls, independently of the camera scale.
-func _unhandled_input(event: InputEvent) -> void:
-	if not touch_enabled or screen != &"play" or not event is InputEventScreenTouch or not event.pressed:
-		return
-	if room.has_method("lead_touch_position") and room.can_release():
-		if event.position.distance_to(room.lead_touch_position()) <= _touch.side * 0.56:
-			room.interact()
-			get_viewport().set_input_as_handled()
-
-
 ## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(_delta: float) -> void:
 	if screen == &"play":

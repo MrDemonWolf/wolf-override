@@ -35,9 +35,8 @@ APP = f"{EXE}.app"
 # The export can report success even when it omits scripts loaded from another script.
 REQUIRED_IN_PACK = [
     "scenes/studio_logo.tscn.remap", "ui/credits.tscn.remap", "assets/brand/studio-logo-boot.png",
-    "assets/brand/mrdemonwolf-studio-mark.png.import", "assets/props/cage-lock.png.import",
-    "assets/characters/eng-collapse-1.png.import", "assets/characters/eng-collapse-2.png.import",
-    "assets/audio/cable-drag.wav.import", "assets/audio/wolf-paw.wav.import",
+    "assets/brand/mrdemonwolf-studio-mark.png.import",
+    "assets/audio/wolf-paw.wav.import",
     "assets/audio/studio-ident.wav.import", "assets/audio/workshop-bed.wav.import",
     "project.binary", "assets/changelog.txt", "assets/fonts/Montserrat-OFL.txt",
     "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",

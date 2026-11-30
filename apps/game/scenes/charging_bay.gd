@@ -35,9 +35,9 @@ const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.
 @export var lead_leaf: Texture2D
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
-## These two marks coincide with the forepaw and the detachable end of the physical lead.
+## Stage coordinates of the refusal paddle and the wireless pad’s indicator.
 const PADDLE_HINGE := Vector2(245, 334)
-const SUPPLY_SOCKET := Vector2(464, 363)
+const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
 var elapsed := 0.0
@@ -58,9 +58,9 @@ func _physics_process(delta: float) -> void:
 	var previous_cut := paddle_down()
 	var previous_gap: float = $WorkshopPassage.openness
 	elapsed = minf(REACH_EXIT, elapsed + delta)
-	# The charging winding falls out of the room tone after the supply plug pulls free.
+	# The charging winding falls out of the room tone once WOLF leaves the pad.
 	var room_tone: AudioStreamPlayer = $RoomTone
-	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if charger_connected() else -3.0, delta * 7.5)
+	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if pad_charging() else -3.0, delta * 7.5)
 	# Travel is timed to his approach. The pocket is clear before his nose reaches the jamb.
 	$WorkshopPassage.openness = smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
@@ -86,8 +86,7 @@ func _physics_process(delta: float) -> void:
 		finished.emit()
 		return
 	var feet := wolf_feet()
-	var tip := _supply_end(feet, _body_scale_at(feet.x))
-	$TravelAudio.track(tip.x, not charger_connected() and tip.y >= feet.y - 4.0, (feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL, delta)
+	$TravelAudio.track((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL)
 	_update_exposure()
 	if not is_equal_approx(_last_framing, _shot_weight()):
 		_fit_room()
@@ -99,9 +98,9 @@ func paddle_down() -> float:
 	return smoothstep(LIFT_PAW + 0.29, LIFT_PAW + 0.53, elapsed)
 
 
-## The supply remains live while the plug is seated; it loses power as WOLF pulls the lead.
-func charger_connected() -> bool:
-	return wolf_feet().x <= 510.0
+## The wireless pad powers WOLF only while he overlaps its marked footprint.
+func pad_charging() -> bool:
+	return wolf_feet().x <= 472.0
 
 
 ## Live radio, charger and aperture govern reflected light in the same paused scene clock.
@@ -116,7 +115,7 @@ func _update_exposure() -> void:
 	var exposure: ShaderMaterial = $Exposure.material
 	exposure.set_shader_parameter("work_light", _work_light)
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
-	exposure.set_shader_parameter("charger", 1.0 if charger_connected() else 0.0)
+	exposure.set_shader_parameter("charger", 1.0 if pad_charging() else 0.0)
 	exposure.set_shader_parameter("passage", $WorkshopPassage.openness)
 	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(RADIO_ON - 0.78, RADIO_ON - 0.19, elapsed))
 	$StoryMark.modulate.a = title_alpha
@@ -175,9 +174,10 @@ func _draw_set(shut: float) -> void:
 	draw_line(PADDLE_HINGE, lever_end, Color("#a6b2bc"), 4, true)
 	draw_circle(PADDLE_HINGE, 4, Color("#384754"))
 	draw_circle(lever_end, 5, Color("#d59769"))
-	draw_circle(SUPPLY_SOCKET, 5, Color("#111c23"))
-	var pilot := SUPPLY_SOCKET + Vector2(1, -6)
-	if charger_connected():
+	var pilot := PAD_INDICATOR + Vector2(1, -6)
+	if pad_charging():
+		_draw_light(Vector2(365, 376), Vector2(142, 19), Color("#69dfcc66"))
+		draw_line(Vector2(298, 379), Vector2(443, 379), Color("#98efdc"), 2.0, true)
 		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), Color("#98efdc"), 2.0, true)
 		_draw_light(pilot, Vector2(24, 14), Color("#69dfcc80"))
 		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
@@ -259,7 +259,7 @@ func _far_jamb_x() -> float:
 
 
 ## Return WOLF's planted feet in stage pixels. His approach bends into the opening, continues
-## behind the near steel jamb, and ends after the loose supply connector has followed him.
+## behind the near steel jamb, and ends once his body clears the opening.
 func wolf_feet() -> Vector2:
 	var travel := smoothstep(LEAVE_DOCK, REACH_EXIT, elapsed)
 	var x := lerpf(PAD_X, _far_jamb_x() + WOLF_WIDTH * 0.78, travel)
@@ -284,20 +284,13 @@ func wolf_leading_x() -> float:
 	return feet.x + 0.45 * WOLF_WIDTH * _body_scale_at(feet.x) * facing
 
 
-## The loose plug drags behind the tail after the shoulder lead pulls free from its supply.
-func _supply_end(feet: Vector2, body_scale: float) -> Vector2:
-	var pull := smoothstep(510.0, 536.0, feet.x)
-	return SUPPLY_SOCKET.lerp(feet + Vector2(-0.68 * WOLF_WIDTH, -2.0) * body_scale, pull)
-
-
-## True once the entire loose fitting is behind the jamb. It trails farther than the tail.
+## The rear edge of WOLF’s painted body has cleared the far jamb in stage pixels.
 func wolf_cleared_exit() -> bool:
 	var feet := wolf_feet()
-	return _supply_end(feet, _body_scale_at(feet.x)).x - 7.0 >= _far_jamb_x()
+	return feet.x - 0.55 * WOLF_WIDTH * _body_scale_at(feet.x) >= _far_jamb_x()
 
 
-## Lift the ear and eye, lean into the cutoff, then pivot and tug the supply plug out.
-## The shoulder end stays on WOLF; the workshop engineer can see and remove it there.
+## Lift the ear and eye, lean into the cutoff, then pivot and leave the pad.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var turn := smoothstep(TURN_AWAY, LEAVE_DOCK, elapsed)
@@ -309,9 +302,6 @@ func _draw_docked_wolf() -> void:
 		facing_scale = 0.24 if facing_scale >= 0 else -0.24
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, TURN_AWAY, elapsed))
 	var stride := sin((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL) * 5.0
-	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * body_scale, 1.0 - rise,
+	draw_wolf(feet, Vector2(facing_scale, 1) * body_scale, 1.0 - rise,
 			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
 			paddle_down())
-	var cable_end := _supply_end(feet, body_scale)
-	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), feet.y - 3.0)
-	draw_lead(shoulder, sag, cable_end, 5.1 * body_scale)
