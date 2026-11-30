@@ -1,11 +1,10 @@
 extends Control
-## Cold launch restores the original studio mascot and loads the title and both rooms.
+## Cold launch reveals the company mark and loads the title and both rooms.
 ## The progress bar reports Godot's resource load. Elapsed time drives only the ident.
 
 const TITLE_PATH := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
-## Original smirk/grin timing, with the company credit held through the sonic signature.
-const GRIN_AT := 0.45
+## Seconds on the studio card allow the sonic signature to resolve after a fast load.
 const HOLD_UNTIL := 2.15
 const FADE_SECONDS := 0.24
 var elapsed := 0.0
@@ -23,6 +22,8 @@ func _ready() -> void:
 	_fit()
 	get_viewport().size_changed.connect(_fit)
 	resized.connect(_fit)
+	$Stage/Mark.modulate.a = 1.0 if reduced_motion else 0.0
+	$Stage/CompanyName.modulate.a = $Stage/Mark.modulate.a
 	_start_load()
 	$Signature.play()
 
@@ -32,24 +33,25 @@ func _start_load() -> void:
 	$Stage/Status.text = "Loading"
 	$Stage/LoadBar.value = 0.0
 
-## Fit the original mascot as one assembly. The separate credit, status and progress
-## bar retain readable physical sizes even when the entire stage fits in a 320×180 window.
+## Center the mark and name as one lockup inside the display safe area. The loading
+## strip sits below it with a 12 physical pixel text floor for small desktop windows.
 func _fit() -> void:
-	var fit := minf(size.y / 540.0, size.x / 430.0)
+	var safe := OpeningTouchControls.safe_rect(get_viewport())
+	var fit := minf(safe.size.y / 540.0, safe.size.x / 430.0)
+	if fit <= 0:
+		return
 	$Stage.scale = Vector2.ONE * fit
-	$Stage.position = (size - Vector2(960, 540) * fit) * 0.5
-	var pixel_scale := maxf(0.05, fit * get_window().size.x / maxf(1.0, get_viewport_rect().size.x))
-	var compact := pixel_scale < 0.68
-	$Stage/CompanyName.add_theme_font_size_override("font_size", maxi(26, ceili(14.0 / pixel_scale)))
-	$Stage/Status.add_theme_font_size_override("font_size", maxi(16, ceili(12.0 / pixel_scale)))
-	$Stage/CompanyName.position.y = 387.0 if compact else 398.0
-	$Stage/Status.position.y = 441.0 if compact else 450.0
-	var label_width := minf(820.0, size.x / maxf(0.05, fit) - 20.0)
-	$Stage/Status.size.x = label_width
-	$Stage/Status.position.x = (960.0 - label_width) * 0.5
+	$Stage.position = safe.get_center() - Vector2(480, 270) * fit
+	var pixel_scale := fit * get_window().size.x / maxf(1.0, get_viewport_rect().size.x)
+	var name_label: Label = $Stage/CompanyName
+	name_label.add_theme_font_size_override("font_size", maxi(35, ceili(15.0 / pixel_scale)))
+	var status: Label = $Stage/Status
+	status.add_theme_font_size_override("font_size", maxi(17, ceili(12.0 / pixel_scale)))
 	var bar: ProgressBar = $Stage/LoadBar
-	bar.size = Vector2(maxf(182.0, 88.0 / pixel_scale), maxf(5.0, 3.0 / pixel_scale))
-	bar.position = Vector2((960.0 - bar.size.x) * 0.5, 503.0 if compact else 484.0)
+	bar.size = Vector2(maxf(148.0, 82.0 / pixel_scale), maxf(3.0, 2.0 / pixel_scale))
+	bar.position = Vector2(480.0 - bar.size.x * 0.5, 499.0)
+	status.size = Vector2(safe.size.x / fit - 16.0, status.get_minimum_size().y)
+	status.position = Vector2(480.0 - status.size.x * 0.5, bar.position.y - status.size.y - 8.0)
 
 ## Skipping shortens only the performance. The title receives fresh, released input.
 func _input(event: InputEvent) -> void:
@@ -68,10 +70,8 @@ func _input(event: InputEvent) -> void:
 ## A fast load fills the bar immediately. A slow load keeps the finished studio card on screen.
 func _process(delta: float) -> void:
 	elapsed += delta
-	$Stage/Mascot/GrinMouth.visible = elapsed >= GRIN_AT
-	var hop := clampf((elapsed - GRIN_AT) / 0.28, 0.0, 1.0)
-	$Stage/Mascot.position.y = 86.0 if reduced_motion else 86.0 - sin(PI * hop) * 6.0
-	$Stage/CompanyName.modulate.a = smoothstep(0.35, 0.84, elapsed)
+	$Stage/Mark.modulate.a = 1.0 if reduced_motion else smoothstep(0.0, 0.44, elapsed)
+	$Stage/CompanyName.modulate.a = 1.0 if reduced_motion else smoothstep(0.23, 0.74, elapsed)
 	if not title and not load_error:
 		var progress: Array = []
 		var state := ResourceLoader.load_threaded_get_status(TITLE_PATH, progress)
