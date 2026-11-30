@@ -1,8 +1,14 @@
 extends Node2D
 ## Shared stage for the two rooms. Character blocking and drawing use the same feet origin.
 
-## Original workshop composition in world pixels. Empty viewport space goes outside the set.
+## Original workshop composition in world pixels. All movement and reach use this space.
 const STAGE_SIZE := Vector2(960, 540)
+## A landscape phone can trim ceiling and floor while keeping the full walking lane.
+## At the tallest crop, 364 world pixels still include the door track and loose connector.
+const MIN_PHONE_HEIGHT := 364.0
+## Remove mostly ceiling above eye level, leaving wet floor below the feet for the touch controls.
+const PHONE_CEILING_SHARE := 0.78
+var touch_framing := OS.has_feature("mobile")
 const SHELL_COLOR := Color("#9caeb3")
 const JOINT_COLOR := Color("#526168")
 
@@ -18,12 +24,17 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_room)
 	_fit_room()
 
-## Uniformly fit the whole set and center it after a resize without changing reach distances.
+## Fit the full room width on landscape phones, preserving door and workbench at both ends.
+## Desktop and taller screens keep the complete painting. Input remains in room coordinates.
 func _fit_room() -> void:
 	var available := get_viewport_rect().size
-	var fit := minf(available.x / STAGE_SIZE.x, available.y / STAGE_SIZE.y)
+	var height := MIN_PHONE_HEIGHT if touch_framing else STAGE_SIZE.y
+	var fit := minf(available.x / STAGE_SIZE.x, available.y / height)
 	scale = Vector2.ONE * fit
-	position = (available - STAGE_SIZE * fit) * 0.5
+	var margin := available - STAGE_SIZE * fit
+	position = margin * 0.5
+	if margin.y < 0.0:
+		position.y = margin.y * PHONE_CEILING_SHARE
 
 ## The cutouts face right in the source paintings. Metrics are in the workshop's world pixels:
 ## the figure is 135 px tall and the wolf comes just above its waist at the ear.

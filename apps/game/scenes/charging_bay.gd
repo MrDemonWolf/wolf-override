@@ -18,6 +18,9 @@ const CLOSE_UP := 1.75
 ## The first composition fits the charging strip above his ears and the switch beside his paw.
 const STALL_FOCUS := Vector2(354, 300)
 const STALL_ZOOM := 1.9
+## On a wide phone the close shot needs this much height to include both the cage lamp
+## at y=177 and WOLF's paw at y=375, with room below for the Director's subtitle.
+const STALL_MIN_HEIGHT := 272.0
 ## Normalized RMS of the packaged radio line in successive 100 ms windows, from its mono WAV.
 ## The meter follows actual playback time, including its pause between the two phrases.
 const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.0, 0.0,
@@ -221,9 +224,16 @@ func _fit_room() -> void:
 	var fit := scale.x
 	var screen_size := get_viewport_rect().size
 	var wide_origin := position
+	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
+	var close_focus := STALL_FOCUS
+	var close_scale := fit * STALL_ZOOM
+	if wide_origin.y < 0.0:
+		close_scale = minf(close_scale, screen_size.y / STALL_MIN_HEIGHT)
+		# As spare ceiling falls out of the frame, lower the view to keep the paw above captions.
+		close_focus.y += minf(8.0, -wide_origin.y / fit * 0.12)
 	_last_framing = _shot_weight()
-	scale *= lerpf(1.0, STALL_ZOOM, _last_framing)
-	var focus := (STAGE_SIZE * 0.5).lerp(STALL_FOCUS, _last_framing)
+	scale = Vector2.ONE * lerpf(fit, close_scale, _last_framing)
+	var focus := wide_focus.lerp(close_focus, _last_framing)
 	position = screen_size * 0.5 - focus * scale
 	for axis in 2:
 		var margin := screen_size[axis] - STAGE_SIZE[axis] * scale[axis]
@@ -231,7 +241,10 @@ func _fit_room() -> void:
 	var jamb := get_global_transform_with_canvas() * Vector2(_far_jamb_x(), 0.0)
 	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / screen_size.x)
 	$StoryMark.scale = Vector2.ONE * fit / scale
-	$StoryMark.position = (wide_origin + Vector2(623, 51) * fit - position) / scale
+	var title_anchor := wide_origin + Vector2(623, 51) * fit
+	if wide_origin.y < 0.0:
+		title_anchor.y = screen_size.y * (51.0 / STAGE_SIZE.y)
+	$StoryMark.position = (title_anchor - position) / scale
 
 
 ## Right side of the physical aperture in stage pixels; both the walk and the mask use it.
