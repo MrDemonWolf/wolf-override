@@ -78,34 +78,55 @@ def cutoff(t, n):
 
 
 def door_drive(t, n):
-    """Rolling leaf and drive gearing coast into a rubber stop after 0.90 s of travel."""
-    travel = min(t / 0.9, 1)
+    """Motor picks up the weight, rail wheels traverse three seams, then a buffer catches it."""
+    travel = min(t / 0.90, 1)
     speed = sin(pi * travel)
-    # Integrated sinusoidal speed varies pitch continuously without oscillator phase jumps.
-    teeth = tone(122, t + 0.45 * (1 - cos(pi * travel)) / pi)
-    wheel = speed * (0.38 * teeth + n * (0.7 + 0.2 * tone(23, t)))
-    pickup = decay(t, 0.002, 0.037) * (tone(86, t) + n)
-    stop = decay(t - 0.89, 0.003, 0.062) * (0.8 * tone(74, t) + 0.39 * n)
-    return pickup + wheel + stop
+    phase = tau * 112 * (t + 0.48 * (1 - cos(pi * travel)) / pi)
+    # Harmonics follow the same accelerating wheel. They carry its motion on small speakers.
+    gears = 0.32 * sin(phase) + 0.31 * sin(3 * phase) + 0.11 * sin(6 * phase)
+    wheel = speed * (gears + n * (0.56 + 0.13 * tone(19, t)))
+    seams = sum(decay(t - at, 0.002, 0.026) for at in (0.22, 0.47, 0.69))
+    rail = seams * (0.20 * tone(623, t) + 0.21 * n)
+    pickup = decay(t, 0.002, 0.038) * (0.39 * tone(143, t) + 0.46 * tone(408, t) + n)
+    buffer = decay(t - 0.89, 0.003, 0.070) * (0.66 * tone(112, t) + 0.32 * tone(299, t) + 0.4 * n)
+    return pickup + wheel + rail + buffer
 
 
 def boot(t, n):
-    """A boot heel loads the steel deck, then its rubber toe scuffs a few milliseconds later."""
-    impact = decay(t, 0.0018, 0.043) * (tone(79, t) + 0.48 * tone(166, t) + 1.4 * n)
-    sole = decay(t - 0.041, 0.012, 0.032) * n
-    return impact + sole
+    """A weighted heel lands first. The rubber sole rolls onto a shorter, brighter toe."""
+    heel = decay(t, 0.002, 0.044)
+    tread = decay(t - 0.047, 0.006, 0.036)
+    return heel * (0.54 * tone(116, t) + 0.48 * tone(386, t) + 0.28 * tone(615, t) + 1.25 * n) + tread * (0.17 * tone(486, t) + 1.55 * n)
+
+
+def paw(t, n):
+    """Two padded toes touch before the quiet load on a metal joint, without a human heel."""
+    pad = decay(t, 0.003, 0.035) * (0.45 * tone(215, t) + 0.26 * tone(555, t) + n)
+    pin = decay(t - 0.021, 0.0015, 0.023) * (0.32 * tone(1083, t) + 0.22 * n)
+    return pad + pin
 
 
 def clasp(t, n):
-    """A small catch lifts against its spring; the second contact is lighter."""
-    return decay(t, 0.0009, 0.026) * (0.62 * tone(1320, t) + 0.27 * tone(2110, t) + n) + decay(t - 0.028, 0.001, 0.016) * n
+    """A dry spring lifts, the keyed collar rasps out, and the retaining finger clicks clear."""
+    spring = decay(t, 0.0008, 0.022) * (0.54 * tone(1670, t) + 0.21 * tone(2810, t) + n)
+    withdrawal = decay(t - 0.055, 0.028, 0.063) * n * (1 + 0.47 * tone(79, t))
+    clear = decay(t - 0.154, 0.001, 0.021) * (0.25 * tone(970, t) + n)
+    return spring + 0.97 * withdrawal + 0.49 * clear
 
 
 def drop(t, n):
-    """Two diminishing impacts excite the plug shell and the lower deck mode."""
-    body = 0.35 * tone(218, t) + 0.55 * tone(837, t) + 0.21 * tone(1763, t)
-    contact = decay(t, 0.001, 0.068) + 0.3 * decay(t - 0.078, 0.001, 0.043)
-    return contact * body + n * (decay(t, 0.001, 0.022) + 0.17 * decay(t - 0.13, 0.006, 0.038))
+    """One hollow connector shell hits steel, bounces on its rim, then tips flat."""
+    body = decay(t, 0.0015, 0.082) * (0.45 * tone(207, t) + 0.56 * tone(481, t) + 0.27 * tone(762, t))
+    rim = decay(t, 0.001, 0.16) * (0.27 * tone(1131, t) + 0.18 * tone(1864, t))
+    bounce = decay(t - 0.098, 0.001, 0.046) + 0.26 * decay(t - 0.169, 0.002, 0.043)
+    return body + rim + 0.72 * decay(t, 0.001, 0.019) * n + bounce * (0.19 * tone(712, t) + 0.19 * tone(1437, t) + 0.42 * n)
+
+
+def drag(t, n):
+    """Cable jacket on a painted deck. Slow irregular friction and shallow ribs repeat in 2 s."""
+    pressure = 0.55 + 0.21 * tone(1.5, t) + 0.11 * tone(3.5, t) + 0.08 * tone(7, t)
+    ribs = max(0.0, sin(tau * 13 * t + 0.75 * tone(1.5, t))) ** 3
+    return n * pressure * (0.76 + 0.44 * ribs) + 0.08 * ribs * pressure * tone(603, t)
 
 
 def settle(t, n):
@@ -128,9 +149,11 @@ if __name__ == "__main__":
     write("bay-bed", 6, -27, bay, (60, 1000), 5001, loop=True)
     write("workshop-bed", 6, -33, workshop, (95, 630), 5002, loop=True)
     write("cutoff", 0.24, -12, cutoff, (320, 5200), 5003)
-    write("door-drive", 1.17, -14, door_drive, (120, 1750), 5004)
-    write("engineer-boot", 0.28, -16, boot, (120, 1950), 5005)
-    write("lead-clasp", 0.19, -13, clasp, (650, 6200), 5006)
-    write("lead-drop", 0.39, -14, drop, (370, 5100), 5007)
+    write("door-drive", 1.17, -13, door_drive, (240, 2300), 5004)
+    write("engineer-boot", 0.28, -14.5, boot, (270, 2600), 5005)
+    write("lead-clasp", 0.32, -12, clasp, (820, 5600), 5006)
+    write("lead-drop", 0.52, -10.5, drop, (440, 4700), 5007)
     write("settle", 0.51, -25, settle, (110, 830), 5008)
-    write("studio-ident", 1.82, -12, ident, (160, 1380), 5009)
+    write("wolf-paw", 0.22, -22, paw, (330, 1900), 5010)
+    write("cable-drag", 2, -22, drag, (380, 2340), 5011, loop=True)
+    write("studio-ident", 1.82, -14, ident, (160, 1380), 5009)

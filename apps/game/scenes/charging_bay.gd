@@ -11,6 +11,8 @@ const LIFT_PAW := RADIO_ON + 2.5
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
 const REACH_EXIT := LEAVE_DOCK + 3.55
+## A diagonal paw pair swaps support every 36 world pixels crossed in the bay.
+const GAIT_RADIANS_PER_PIXEL := PI / 36.0
 ## Feet positions in the bay's 960x540 framing. The close shot makes the cutoff legible.
 const FLOOR := 375.0
 const PAD_X := 354.0
@@ -83,6 +85,9 @@ func _physics_process(delta: float) -> void:
 		ended = true
 		finished.emit()
 		return
+	var feet := wolf_feet()
+	var tip := _supply_end(feet, _body_scale_at(feet.x))
+	$TravelAudio.track(tip.x, not charger_connected() and tip.y >= feet.y - 4.0, (feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL, delta)
 	_update_exposure()
 	if not is_equal_approx(_last_framing, _shot_weight()):
 		_fit_room()
@@ -303,10 +308,10 @@ func _draw_docked_wolf() -> void:
 	if absf(facing_scale) < 0.24:
 		facing_scale = 0.24 if facing_scale >= 0 else -0.24
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, TURN_AWAY, elapsed))
-	var stride := sin((feet.x - PAD_X) * PI / 36.0) * 5.0
+	var stride := sin((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL) * 5.0
 	var shoulder := draw_wolf(feet, Vector2(facing_scale, 1) * body_scale, 1.0 - rise,
 			0.0, 0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
 			paddle_down())
 	var cable_end := _supply_end(feet, body_scale)
 	var sag := Vector2(lerpf(shoulder.x, cable_end.x, 0.5), feet.y - 3.0)
-	draw_lead(shoulder, sag, cable_end, 4.0 * body_scale / CLOSE_UP)
+	draw_lead(shoulder, sag, cable_end, 5.1 * body_scale)

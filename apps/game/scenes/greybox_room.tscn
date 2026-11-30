@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://audio/travel.gd" id="travel_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/cable-drag.wav" id="drag"]
+[ext_resource type="AudioStream" path="res://assets/audio/wolf-paw.wav" id="paw"]
 [ext_resource type="Script" path="res://scenes/greybox_room.gd" id="room"]
 [ext_resource type="Texture2D" path="res://assets/characters/eng-stand.png" id="engineer_paint"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-stand.png" id="wolf_standing"]
@@ -12,3 +15,12 @@ engineer_paint = ExtResource("engineer_paint")
 wolf_standing = ExtResource("wolf_standing")
 wolf_rising = ExtResource("wolf_rising")
 wolf_resting = ExtResource("wolf_resting")
+
+[node name="TravelAudio" type="Node" parent="."]
+script = ExtResource("travel_audio")
+
+[node name="CableDrag" type="AudioStreamPlayer" parent="TravelAudio"]
+stream = ExtResource("drag")
+
+[node name="Paw" type="AudioStreamPlayer" parent="TravelAudio"]
+stream = ExtResource("paw")
