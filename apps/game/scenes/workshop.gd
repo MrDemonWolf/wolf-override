@@ -49,7 +49,11 @@ func _physics_process(delta: float) -> void:
 		wolf_x = move_toward(wolf_x, STOP_X, 105.0 * delta)
 	if wolf_x == STOP_X:
 		# WOLF takes in the open doorway before lowering his weight on his own.
+		if stay_age == 0.0:
+			$ShutterDrive.play()
+			$Announcement.play()
 		stay_age += delta
+		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, stay_age)
 		glance = smoothstep(1.08, 1.60, stay_age) * (1.0 - smoothstep(1.95, 2.54, stay_age))
 		var previous_rest := rest_pose
 		rest_pose = smoothstep(2.4, 3.5, stay_age)
@@ -81,9 +85,10 @@ func _draw() -> void:
 	var step := sin(wolf_x * 0.13) * 4.0 if walking else 0.0
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
 	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride)
+	guarded = maxf(guarded, smoothstep(0.05, 0.22, stay_age) * (1.0 - smoothstep(0.5, 1.2, stay_age)))
 	draw_wolf(feet, Vector2.ONE, rest_pose, 0.0, glance, step, 0.0, 1.0, guarded)
 
 
 ## Clear the bay’s caption as soon as the engineer takes over.
 func update_prompt(prompt: RoomPrompt) -> void:
-	prompt.present("", "", caption_size)
+	prompt.present("", "Facility lockdown." if stay_age > 0.0 and stay_age < 2.4 else "", caption_size, "PUBLIC ADDRESS")

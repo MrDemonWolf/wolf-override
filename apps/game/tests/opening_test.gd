@@ -250,6 +250,7 @@ func _check_workshop() -> void:
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	_expect(is_zero_approx(door.openness), "Lockdown seals the passage before control begins")
 	_expect(is_equal_approx(workshop.engineer_x, engineer_start), "Held movement waits for the entire cinematic")
 	await _frames(3)
 	Input.action_release(&"ui_left")

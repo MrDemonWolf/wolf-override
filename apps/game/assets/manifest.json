@@ -12,12 +12,12 @@
     {
       "asset_id": "opening-bay-intercom",
       "path": "apps/game/assets/audio/bay-radio.wav",
-      "published_copy": ["apps/game/assets/audio/bay-engineer.wav"],
+      "published_copy": ["apps/game/assets/audio/bay-engineer.wav", "apps/game/assets/audio/lockdown.wav"],
       "source_or_tool": "Original draft lines synthesized with the eSpeak NG native en-us formant voice; no voice recordings or MBROLA data.",
       "source_reference": "https://github.com/espeak-ng/espeak-ng",
       "terms_reference": "https://sourceforge.net/p/espeak/discussion/538920/thread/c6944a60/",
       "rights_review_status": "Native synthesized output can be redistributed per eSpeak author Jonathan Duddington. Only the rendered WAV is packaged.",
-      "modifications": "Director rate 145, pitch 37, band-limited and padded to 3.6 seconds per caption. Engineer rate 150, pitch 58. Mono PCM at 22050 Hz.",
+      "modifications": "Director rate 148, pitch 37, band-limited and padded to 3.6 seconds per caption. Engineer rate 148, pitch 58. Mono PCM at 22050 Hz.",
       "implementation_status": "Workshop playtest radio voice placeholder."
     },
     {

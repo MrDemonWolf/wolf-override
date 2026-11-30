@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE story reset
 
-The current playtest opens on the engineer checking the wireless pad. The engineer leaves through the workshop passage. Once the door closes, the Director speaks over the intercom. The engineer witnessed the Director’s team ignore WOLF’s shutdown while he was in pain. The Director believes the engineer will report it and orders WOLF to kill them. WOLF refuses in private. On the next playthrough, check whether the engineer’s departure makes the change in the room clear.
+The full game targets roughly three hours. The opening establishes WOLF as a rescue project, the council chair as the Director’s political target and the engineer as the person who intends to warn her. The Director redirects WOLF to kill the engineer. WOLF refuses and finds the engineer before the facility locks down. The emergency radio is the next proposed playable objective.
 
 ## First opening playtest
 
@@ -8,7 +8,7 @@ Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio id
 
 Supported playtest targets and input instructions are in the [player guide](../apps/docs/content/docs/get-game.mdx).
 
-PR #157 builds on the original workshop greybox. WOLF charges wirelessly inside the cage. The playtest ends after he looks back at the open workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
+PR #157 builds on the original workshop greybox. WOLF charges wirelessly inside the cage. The playtest ends after he looks back at the closing workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 
 ## Lessons for the next playable scene
 

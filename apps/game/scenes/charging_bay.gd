@@ -8,12 +8,13 @@ enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
 const TITLE_END := 2.5
 const REASSURE := 3.0
-const FINISH_CHECK := 6.3
-const CLEAR_BAY := 10.2
+const FINISH_CHECK := REASSURE + 18.0
+const CLEAR_BAY := FINISH_CHECK + 3.9
 const RADIO_ON := CLEAR_BAY + 1.0
 const RADIO_CUE_SECONDS := 3.6
-const RADIO_LINES := ["You asked us to stop. We didn’t.", "The engineer saw you in pain.", "They’re going to report it.", "Kill the engineer."]
-const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 4
+const REPAIR_LINES := ["I built this for rescue.", "Why is the council chair a target?", "She voted against my appointment.", "Erase her file.", "I'm going to warn her."]
+const RADIO_LINES := ["The engineer knows.", "Target change.", "WOLF. Kill the engineer."]
+const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 3
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
 const REACH_EXIT := LEAVE_DOCK + 3.55
@@ -135,7 +136,8 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		var cue := clampi(floori((elapsed - RADIO_ON) / RADIO_CUE_SECONDS), 0, RADIO_LINES.size() - 1)
 		speech = RADIO_LINES[cue]
 	if elapsed >= REASSURE and elapsed < FINISH_CHECK:
-		prompt.present("", "Say stop and I stop.", caption_size, "ENGINEER")
+		var cue := clampi(floori((elapsed - REASSURE) / RADIO_CUE_SECONDS), 0, REPAIR_LINES.size() - 1)
+		prompt.present("", REPAIR_LINES[cue], caption_size, "DIRECTOR" if cue in [2, 3] else "ENGINEER")
 	else:
 		prompt.present("", speech, caption_size)
 
@@ -154,6 +156,12 @@ func _draw() -> void:
 			draw_rect(Rect2(box, Vector2(34, 12)), Color("#bd7d4e"))
 			draw_line(box + Vector2(5, 1), box + Vector2(26, -7), Color("#bcd2d9"), 3.0)
 			draw_rect(Rect2(box + Vector2(14, 4), Vector2(6, 3)), Color("#d1b79c"))
+		# A work tablet in the toolbox shows the portrait selected in the target record.
+		if elapsed >= REASSURE + RADIO_CUE_SECONDS and elapsed < FINISH_CHECK:
+			draw_rect(Rect2(513, FLOOR - 40, 31, 32), Color("#1b2934"))
+			draw_rect(Rect2(516, FLOOR - 37, 25, 26), Color("#85adba"))
+			draw_circle(Vector2(528, FLOOR - 29), 5, Color("#324553"))
+			draw_arc(Vector2(528, FLOOR - 12), 9, PI, TAU, 12, Color("#324553"), 5)
 		# The engineer crosses behind the passage jamb after the check.
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
 		var x := lerpf(487.0, 916.0, travel)

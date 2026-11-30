@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://assets/audio/lockdown.wav" id="announcement"]
+[ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="shutter"]
 [ext_resource type="AudioStream" path="res://assets/audio/workshop-bed.wav" id="audio_RoomTone"]
 [ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
 [ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
@@ -29,6 +31,12 @@ scale = Vector2(0.93233083, 0.88372093)
 [node name="RoomTone" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("audio_RoomTone")
 autoplay = true
+
+[node name="Announcement" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("announcement")
+
+[node name="ShutterDrive" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shutter")
 
 [node name="Boot" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("audio_Boot")
