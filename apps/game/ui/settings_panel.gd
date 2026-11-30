@@ -8,14 +8,17 @@ var _room: Node
 
 
 ## Initialise control state without emitting changes, then give the physical fader first focus.
-func configure(settings: Preferences, room: Node) -> void:
+func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_settings = settings
 	_room = room
+	if touch_enabled:
+		for target: Control in [%MasterLevel, %CaptionSize, %Motion, %Fullscreen, %Back]:
+			target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT
 	%MasterLevel.set_value_no_signal(settings.volume)
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
-	%Fullscreen.visible = settings.supports_fullscreen()
+	%Fullscreen.visible = not touch_enabled and settings.supports_fullscreen()
 	%Readout.text = "%d%%" % int(settings.volume)
 	_sync_sample()
 	%MasterLevel.grab_focus()

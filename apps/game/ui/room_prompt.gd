@@ -6,6 +6,7 @@ signal touch_requested
 var _touch := TouchScreenButton.new()
 var _touch_enabled := false
 var _touch_hint := false
+var _action_plate := StyleBoxFlat.new()
 
 const PAPER := OpeningTouchControls.PAPER
 const LIGHT := OpeningTouchControls.LIGHT
@@ -22,6 +23,10 @@ static func caption_pixels(large: bool) -> int:
 
 
 func _ready() -> void:
+	_action_plate.bg_color = Color("#122c38f0")
+	_action_plate.border_color = Color("#93bbcd")
+	_action_plate.set_border_width_all(1)
+	_action_plate.set_corner_radius_all(24)
 	add_child(_touch)
 	_touch.hide()
 	_touch.pressed.connect(_tap)
@@ -88,6 +93,9 @@ func _fit() -> void:
 	if view.x <= 0 or pixels.x <= 0:
 		return
 	var physical_scale := clampf(minf(pixels.x / 960.0, pixels.y / 540.0), 0.76, 1.6)
+	if _touch_enabled:
+		# A native 3× window and its point-sized preview must keep the same line lengths.
+		physical_scale = minf(pixels.x, pixels.y) / (440.0 if maxf(view.aspect(), 1.0 / view.aspect()) >= 1.85 else 540.0)
 	var units := physical_scale * view.x / pixels.x
 	scale = Vector2.ONE * units
 	var safe := OpeningTouchControls.safe_rect(get_viewport()) if _touch_enabled else get_viewport_rect()
@@ -97,17 +105,21 @@ func _fit() -> void:
 	var speech_height := 62.0 if short_window else 78.0
 	var height := speech_height if not _speech.is_empty() else 46.0
 	if _touch_enabled:
-		height = maxf(height, 46.0 / physical_scale)
+		height = maxf(height, OpeningTouchControls.target_side(get_viewport()) / units)
 	var width := 590.0 if not _speech.is_empty() else (223.0 if large else 198.0)
+	if _touch_enabled and _speech.is_empty():
+		width = 173.0 if large else 147.0
 	size = Vector2(minf(width, available_width), height)
 	var room_height := minf(view.x * 540.0 / 960.0, view.y)
 	var lower_margin := minf(22.0 * units, view.y * 0.027)
+	if _touch_enabled and _speech.is_empty():
+		lower_margin = OpeningTouchControls.target_side(get_viewport()) * 0.22
 	var bottom_limit := safe.end.y - lower_margin - height * units
 	var below_room := (view.y + room_height) * 0.5 + 12.0 * units
 	position = Vector2(safe.get_center().x - size.x * units * 0.5, minf(below_room, bottom_limit))
 	if _touch_enabled:
 		if _speech.is_empty():
-			position = Vector2(safe.end.x - (size.x + 10) * units, bottom_limit)
+			position = Vector2(safe.end.x - size.x * units - lower_margin, bottom_limit)
 		OpeningTouchControls.fit_target(_touch, size * 0.5, size)
 	queue_redraw()
 
@@ -121,6 +133,10 @@ func _draw() -> void:
 	var has_speech := not _speech.is_empty()
 	var large := _caption_size > 24
 	var action_size := (18 if has_speech else 22) if large else (15 if has_speech else 18)
+	if _touch_hint and not has_speech:
+		draw_style_box(_action_plate, Rect2(Vector2.ZERO, size))
+		draw_string(font, Vector2(0, size.y * 0.5 + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_CENTER, size.x, action_size, PAPER)
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), PLATE)
 	draw_rect(Rect2(0, 0, 3, size.y), LIGHT)
 	var text_width := font.get_string_size(_action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size).x
@@ -132,10 +148,10 @@ func _draw() -> void:
 		var center := Vector2(action_x + cap_width * 0.5, center_y)
 		for direction in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
 			draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
-	else:
+	elif not _touch_hint:
 		var cap := Rect2(action_x, center_y - 10, cap_width, 21)
 		draw_rect(cap, Color("#3d5364"), false, 1.3)
-		draw_string(font, cap.position + Vector2(0, 16), "Tap" if _touch_hint else "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
+		draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
 	if has_speech:
 		draw_string(font, Vector2(14, center_y + 5), "DIRECTOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
 		draw_string(font, Vector2(13, size.y - 12), _speech, HORIZONTAL_ALIGNMENT_LEFT, size.x - 25, _caption_size, PAPER)

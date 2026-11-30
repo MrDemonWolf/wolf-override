@@ -60,7 +60,7 @@ func show_settings() -> void:
 	var panel := settings_panel.instantiate()
 	_menu.add_child(panel)
 	panel.back_requested.connect(go_back)
-	panel.configure(preferences, room)
+	panel.configure(preferences, room, touch_enabled)
 
 
 ## Escape or the controller Back action unwinds just one menu level.
@@ -99,6 +99,17 @@ func _input(event: InputEvent) -> void:
 		go_back()
 
 
+## Accept a tap on the offered clasp after HUD buttons have had first use of the event.
+## The world hit radius matches the thumb controls, independently of the camera scale.
+func _unhandled_input(event: InputEvent) -> void:
+	if not touch_enabled or screen != &"play" or not event is InputEventScreenTouch or not event.pressed:
+		return
+	if room.has_method("lead_touch_position") and room.can_release():
+		if event.position.distance_to(room.lead_touch_position()) <= _touch.side * 0.56:
+			room.interact()
+			get_viewport().set_input_as_handled()
+
+
 ## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(_delta: float) -> void:
 	if screen == &"play":
@@ -127,6 +138,7 @@ func _notification(what: int) -> void:
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
 	room = scene.instantiate()
+	room.touch_framing = touch_enabled
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
 	if scene == charging_bay:
@@ -204,7 +216,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	button.name = caption
 	button.text = caption
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	button.custom_minimum_size.y = 42
+	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 42.0
 	_menu.add_child(button)
 	if command.is_valid():
 		button.pressed.connect(command)

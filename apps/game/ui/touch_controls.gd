@@ -9,6 +9,8 @@ signal pause_requested
 ## Shared pale type and illuminated steel colors from the opening console.
 const PAPER := Color("#eaf4f8")
 const LIGHT := Color("#99d7ee")
+## A 56-unit menu row at the 540-unit reference height is 44.6 points on the target phone.
+const MENU_ROW_HEIGHT := 56.0
 
 var side := 0.0
 @onready var left: TouchScreenButton = $Left
@@ -53,11 +55,18 @@ static func fit_target(button: TouchScreenButton, center: Vector2, extent: Vecto
 	button.position = center
 
 
+## Hold the same relative thumb size at logical and native Retina resolutions.
+## A 430-point phone screen gives a roughly 54-point target before safe-area insets.
+static func target_side(viewport: Viewport) -> float:
+	var safe := safe_rect(viewport)
+	var units := viewport.get_visible_rect().size.x / maxi(1, viewport.get_window().size.x)
+	return maxf(46.0 * units, minf(safe.size.x, safe.size.y) * 0.125)
+
+
 ## Place the thumb pair at lower left and Pause away from the moving characters.
 func _fit() -> void:
 	var safe := safe_rect(get_viewport())
-	var units := get_viewport_rect().size.x / maxi(1, get_window().size.x)
-	side = maxf(46.0 * units, minf(safe.size.x, safe.size.y) * 0.125)
+	side = target_side(get_viewport())
 	var inset := side * 0.72
 	var left_center := Vector2(safe.position.x + inset, safe.end.y - inset)
 	fit_target(left, left_center, Vector2.ONE * side)
@@ -76,10 +85,9 @@ func _draw() -> void:
 	for button: TouchScreenButton in [left, right, pause_button]:
 		if not button.visible:
 			continue
-		var rect := Rect2(button.position - Vector2.ONE * side * 0.5, Vector2.ONE * side)
 		var active := button.is_pressed()
-		draw_rect(rect, Color("#12344af2") if active else Color("#09131ecf"))
-		draw_rect(rect, LIGHT if active else Color("#6b8999"), false, side * 0.024)
+		draw_circle(button.position, side * 0.46, Color("#164863ef") if active else Color("#091520c9"), true, -1.0, true)
+		draw_circle(button.position, side * 0.46, LIGHT if active else Color("#77919ecf"), false, side * 0.022, true)
 		var center := button.position
 		if button == pause_button:
 			for dx: float in [-0.12, 0.04]:

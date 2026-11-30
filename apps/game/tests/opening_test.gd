@@ -1,5 +1,5 @@
 extends SceneTree
-## Runs the configured entry scene with real keyboard events on an isolated Godot user directory.
+## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
 ## scripts/check-game.sh fixes both the physics and render cadence at 60 frames/second.
 
 var main: PackedScene
@@ -41,6 +41,7 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
+	_expect(studio.get_node("Background").color == Color.BLACK and studio.get_node("Stage/Mark").texture != null, "Cold launch presents the company mark on black")
 	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading", "Cold launch shows the studio's loading bar")
 	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
 	if touch_launch:
@@ -69,12 +70,16 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
 func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 	var status: Label = studio.get_node("Stage/Status")
-	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(960, 540)]:
+	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(960, 540)]:
 		root.size = dimensions
 		await process_frame
 		await process_frame
 		var bounds := root.get_visible_rect().grow(1.0)
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
+		var mark: TextureRect = studio.get_node("Stage/Mark")
+		var company: Label = studio.get_node("Stage/CompanyName")
+		_expect(bounds.encloses(mark.get_global_rect()) and mark.get_global_rect().end.y <= company.get_global_rect().position.y, "The full mark sits above the company name at %s" % dimensions)
+		_expect(company.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the logo at %s" % dimensions)
 		var scale_y := status.get_screen_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
@@ -293,6 +298,8 @@ func _check_touch_route() -> void:
 	if not _expect(shell.screen == &"settings", "A touch opens settings"):
 		return
 	var toggle: Button = shell.find_child("CaptionSize", true, false)
+	_expect(toggle.custom_minimum_size.y >= OpeningTouchControls.MENU_ROW_HEIGHT, "Mobile settings use full-height touch rows")
+	_expect(not shell.get_node("%Menu/SettingsPanel").get_node("%Fullscreen").visible, "The touch menu contains mobile display settings")
 	var before := toggle.button_pressed
 	await _touch_tap(toggle.get_global_rect().get_center())
 	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
@@ -332,7 +339,7 @@ func _check_touch_route() -> void:
 	await _touch_menu("Credits")
 	await _touch_menu("Back")
 	await _touch_menu("Resume")
-	root.size = Vector2i(844, 390)
+	root.size = Vector2i(932, 430)
 	await _frames(3)
 	if not _expect(await _until(func() -> bool: return shop.settled >= 1.0), "WOLF independently offers the shoulder on mobile"):
 		return
@@ -342,11 +349,19 @@ func _check_touch_route() -> void:
 	if not _expect(approached, "The right arrow reaches the offered shoulder"):
 		return
 	await _frames(2)
-	for pixels: Vector2i in [Vector2i(844, 390), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(768, 1024)]:
+	var phone_fraction := 0.0
+	for pixels: Vector2i in [Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(844, 390), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(768, 1024)]:
 		root.size = pixels
 		await _frames(3)
 		var bounds := prompt.get_global_rect()
 		var view := root.get_visible_rect()
+		if pixels.x >= 932 and pixels.y < pixels.x and pixels.x > 2 * pixels.y:
+			var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
+			_expect(is_equal_approx(room_width, view.size.x), "The workshop fills the phone width at %s" % pixels)
+			var fraction := bounds.size.y / view.size.y
+			if phone_fraction > 0.0:
+				_expect(is_equal_approx(fraction, phone_fraction), "The action keeps its point size on the Retina display")
+			phone_fraction = fraction
 		_expect(view.encloses(bounds), "Touch action fits the mobile viewport at %s" % pixels)
 		for key: TouchScreenButton in [deck.left, deck.right, deck.pause_button]:
 			var hit := Rect2(key.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)
@@ -355,16 +370,51 @@ func _check_touch_route() -> void:
 	await _frames(25)
 	_touch_finger(deck.left.position, false, 0)
 	await _frames(2)
+	await _touch_tap(shop.lead_touch_position())
+	_expect(not shop.released, "A tap on the shoulder while out of reach leaves the lead attached")
 	_expect(not shop.can_release() and not prompt.visible, "Stepping away hides the touch action")
 	_touch_finger(deck.right.position, true, 0)
 	if not _expect(await _until(shop.can_release), "A return on touch restores the lead offer"):
 		_touch_finger(deck.right.position, false, 0)
 		return
 	await _frames(1)
-	await _touch_tap(prompt.get_global_rect().get_center(), 1)
+	var clasp: Vector2 = shop.lead_touch_position()
+	_touch_finger(clasp, true, 1)
+	await _frames(1)
 	_touch_finger(deck.right.position, false, 0)
-	_expect(shop.released, "A second finger unclips the charging lead while the movement arrow is held")
+	_touch_finger(clasp, false, 1)
+	_expect(shop.released, "A second finger can unclip the actual clasp while the movement arrow is held")
+	await _check_free_plug(shop)
+	# Replay the same room to check the alternate thumb action with fresh one-shot state.
+	shell._enter_room(shell.workshop)
+	shop = shell.room
+	await _until(func() -> bool: return shop.settled >= 1.0)
+	_touch_finger(deck.right.position, true, 0)
+	var in_reach := await _until(shop.can_release)
+	_touch_finger(deck.right.position, false, 0)
+	await _frames(2)
+	if not _expect(in_reach, "The alternate thumb action is reachable"):
+		return
+	await _touch_tap(prompt.get_global_rect().get_center())
+	_expect(shop.released, "The thumb action also releases the clasp")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "The touch route finishes with WOLF staying")
+
+
+## Sample the physical release in room pixels using the same timing as the glove and foley.
+func _check_free_plug(shop: Node) -> void:
+	await _until(func() -> bool: return shop.release_age >= shop.HANDOFF_SECONDS - 0.05)
+	var grip: Vector2 = shop.lead_plug_position()
+	_expect(grip.distance_to(shop.offered_socket()) > 15.0, "The fitting visibly clears the shoulder in the glove")
+	await _until(func() -> bool: return shop.release_age >= shop.DROP_SECONDS)
+	var floor_contact: Vector2 = shop.lead_plug_position()
+	_expect(floor_contact.y > grip.y + 30.0 and floor_contact.y >= shop.FLOOR_Y, "The loose fitting reaches the floor below the paw")
+	await _frames(20)
+	var at_rest: Vector2 = shop.lead_plug_position()
+	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
+	_touch_finger(deck.left.position, true, 0)
+	await _frames(40)
+	_touch_finger(deck.left.position, false, 0)
+	_expect(shop.lead_plug_position().is_equal_approx(at_rest), "The dropped plug stays on the floor as the engineer walks away")
 
 
 ## Use screen-space positions and real Input dispatch so Godot performs the usual GUI mouse emulation.
