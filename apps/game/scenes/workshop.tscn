@@ -10,9 +10,14 @@
 [ext_resource type="Script" path="res://scenes/workshop.gd" id="1"]
 
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/characters/eng-collapse-1.png" id="bend"]
+
+[ext_resource type="Texture2D" path="res://assets/characters/eng-collapse-2.png" id="kneel"]
 
 [node name="Workshop" instance=ExtResource("room")]
 script = ExtResource("1")
+engineer_bending = ExtResource("bend")
+engineer_kneeling = ExtResource("kneel")
 
 [node name="WorkshopPainting" type="TextureRect" parent="."]
 show_behind_parent = true

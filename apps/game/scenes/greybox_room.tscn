@@ -9,8 +9,11 @@
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-rise.png" id="wolf_rising"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="wolf_resting"]
 
+[ext_resource type="Texture2D" path="res://assets/props/cage-lock.png" id="coupler"]
+
 [node name="Room" type="Node2D"]
 script = ExtResource("room")
+coupler_paint = ExtResource("coupler")
 engineer_paint = ExtResource("engineer_paint")
 wolf_standing = ExtResource("wolf_standing")
 wolf_rising = ExtResource("wolf_rising")

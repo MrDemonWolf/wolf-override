@@ -16,6 +16,7 @@
       "asset_id": "opening-synthesized-sound",
       "path": "apps/game/assets/audio/bay-bed.wav",
       "published_copy": [
+        "apps/game/assets/audio/cable-drag.wav",
         "apps/game/assets/audio/cutoff.wav",
         "apps/game/assets/audio/door-drive.wav",
         "apps/game/assets/audio/engineer-boot.wav",
@@ -23,6 +24,7 @@
         "apps/game/assets/audio/lead-drop.wav",
         "apps/game/assets/audio/settle.wav",
         "apps/game/assets/audio/studio-ident.wav",
+        "apps/game/assets/audio/wolf-paw.wav",
         "apps/game/assets/audio/workshop-bed.wav"
       ],
       "source_or_tool": "Original deterministic project synthesis using Python math, seeded noise and PCM. No recorded samples.",
@@ -30,7 +32,7 @@
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
       "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions.",
-      "implementation_status": "The studio ident, charging bay and workshop use these nine sounds."
+      "implementation_status": "The studio, charging bay and workshop use these eleven sounds. Paw contacts and cable friction follow visible travel. The clasp and floor impact follow separate release beats."
     },
     {
       "asset_id": "opening-workshop-painting",
@@ -190,7 +192,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 1: hit, knees giving: 147x357 RGBA cut to its painted outline at 6 px per world px (24.5 x 59.5 world px at that density); registration shift [0, 2] sheet px, offset from the guide box [-0.17, 0.17] world px. Copied unchanged (SHA-256 35c2f8071c09f09ac5bbe685294998bebd2d5bb56f87c1c931bc15f0121f1598); the Godot import generates mipmaps.",
-      "implementation_status": "In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "implementation_status": "Restored for the workshop. The engineer bends their knees on the way down to the clasp and back up after opening their hand. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
     },
     {
       "asset_id": "eng-collapse-2",
@@ -200,7 +202,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 2: falling to the side: 291x283 RGBA cut to its painted outline at 6 px per world px (48.5 x 47.2 world px at that density); registration shift [0, 0] sheet px, offset from the guide box [0.0, 0.67] world px. Copied unchanged (SHA-256 329b41a92571bb501c5372baa3cbabab780dfca292095f96037a5c4206b9fb97); the Godot import generates mipmaps.",
-      "implementation_status": "In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "implementation_status": "Restored for the workshop. The engineer kneels and withdraws the charging plug, with the painted shoulder and glove moving towards its actual position. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1171,7 +1173,7 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "Rendered from the closed-mouth SVG at 702x702 px, then trimmed to the bounds both mascot SVGs share (288x600+192+45) with Pillow 12.3 and NumPy 2.5, so the smirk and the grin line up pixel for pixel. 288x600 RGBA, 90,175 B; imported with mipmaps (shown at 144x300 in the 960x540 view, so 1:1 at 1080p and on a 1080-pixel-high phone).",
-      "implementation_status": "Restored from b4d15656 for cold launch on November 29, with a live resource progress bar and a synthesized signature. Original implementation: In use since 2026-10-12 as the mascot on the studio logo screen (scenes/studio_logo.tscn Mascot), the game's first scene."
+      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
     },
     {
       "asset_id": "mrdemonwolf-mascot-grin-mouth",
@@ -1181,17 +1183,27 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "The grin is drawn as a patch over the smirk. Both SVGs rendered at 702x702 and trimmed to the same 288x600 bounds; the open-mouth render differs from the smirk by more than 25% only around the mouth (elsewhere at most 24/255, sub-pixel outline offsets between the two files), so the grin frame takes the open-mouth pixels inside a 112x68 box at (64, 180) on a 4 px grid, blended over 3 px towards its edge and equal to the smirk on its 1 px outer ring, and keeps the smirk everywhere else. Every patch pixel is opaque, so drawing it over the smirk gives that grin frame exactly; the composed grin differs from the smirk in 2,703 pixels, all inside the box. 112x68 RGBA, 7,554 B; imported with mipmaps.",
-      "implementation_status": "Restored from b4d15656 for cold launch on November 29, with a live resource progress bar and a synthesized signature. Original implementation: In use since 2026-10-12 on the studio logo screen (scenes/studio_logo.tscn Mascot/GrinMouth), shown when the smirk breaks into the grin."
+      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
+    },
+    {
+      "asset_id": "mrdemonwolf-studio-mark",
+      "path": "apps/game/assets/brand/mrdemonwolf-studio-mark.png",
+      "source_or_tool": "MrDemonWolf, Inc. official blue wolf head mark from the company website.",
+      "source_reference": "https://www.mrdemonwolf.com/wp-content/uploads/2022/12/cropped-logo-white-border.png",
+      "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
+      "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
+      "modifications": "Original 512 by 512 PNG, copied unchanged.",
+      "implementation_status": "The mark appears above the company name on cold launch."
     },
     {
       "asset_id": "studio-logo-boot-splash",
       "path": "apps/game/assets/brand/studio-logo-boot.png",
-      "source_or_tool": "Rendered from scenes/studio_logo.tscn at t = 0 (mascot smirk, game navy #091533 with a soft #2e568c glow, no name yet) at a 1920x1080 window through tools/render/render.sh (Godot 4.7.2, Mesa llvmpipe), using the MrDemonWolf, Inc. mascot frames above",
-      "source_reference": "Viewport capture of the logo scene's first frame by a render.sh capture driver; it matches the scene's real first frame captured the same way at 1920x1080 and inside a 2340x1080 window with 0 differing pixels",
+      "source_or_tool": "Solid black RGB field authored with ImageMagick for the native launch frame.",
+      "source_reference": "apps/game/scenes/studio_logo.tscn and application/boot_splash/bg_color in project.godot.",
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
-      "modifications": "Saved as an opaque 1920x1080 RGB PNG with Pillow (lossless), 195,104 B. Imported as Keep File so it ships once as the engine's boot splash and is not also compressed as a texture. Re-render it whenever the logo scene's first frame changes.",
-      "implementation_status": "Restored from b4d15656 for cold launch on November 29, with a live resource progress bar and a synthesized signature. Original implementation: In use since 2026-10-12 as application/boot_splash/image (stretch mode Keep, black bg_color to match the black bars Godot draws beside the 16:9 view, linear filter), so launch shows the logo screen's first frame from the start."
+      "modifications": "Opaque black 64 by 64 PNG. Uniform pixels match every native display aspect. Imported as Keep File for the platform launchers.",
+      "implementation_status": "Starts the native launch on the same black field as the studio reveal."
     },
     {
       "asset_id": "dock-mid",
@@ -1301,7 +1313,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, safety-yellow solenoid guard lock on the lock pilaster, hook bolt shot into the lead leaf's keeper: 111x176 RGBA at 6.0 px per world px (18.5 x 29.3 world px); registration shift [-2, 0] sheet px; offset from the guide box [0.5, 0.17] world px; copied unchanged (SHA-256 e66dabf2ac681d2000d8f30e2a9ed6c68a3a865ef7f7401502a032694ea5c4aa).",
-      "implementation_status": "In use since 2026-10-19 (dock bay PR 2): the cage's guard lock while it holds (DockBay); its lens is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Restored for both opening rooms. The shoulder coupling uses the painted yellow enamel housing and its bolts, sampled from the original lock. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's guard lock while it holds (DockBay); its lens is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-lock-torn",
