@@ -36,7 +36,10 @@ const VOICE_ENVELOPE: Array[float] = [0.23, 0.92, 0.51, 0.20, 0.03, 0.0, 0.0, 0.
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
 ## Stage coordinates of the refusal paddle and the wireless pad’s indicator.
-const PADDLE_HINGE := Vector2(245, 334)
+## Atlas regions in pixels from the archived painted breaker. The grip ends at the paw mark.
+const SWITCH_FACE := Rect2(228, 270, 74, 104)
+const SWITCH_WELL := Rect2(71, 64, 50, 100)
+const SWITCH_ARM := Rect2(72, 78, 46, 76)
 const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
@@ -162,7 +165,6 @@ func _draw_set(shut: float) -> void:
 	_draw_light(Vector2(329, 183), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
-	draw_texture_rect(switch_plate, Rect2(211, 289, 54, 88), false)
 	# The receiver keeps a quiet carrier lamp after the words finish, until his paw cuts it.
 	draw_rect(Rect2(148, 263, 6, 3), Color("#303e42").lerp(Color("#f6bc77"), _carrier))
 	for row in 4:
@@ -179,31 +181,15 @@ func _draw_set(shut: float) -> void:
 		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
 
 
-## Paint the cutoff in stage pixels. The paddle face stays under the forepaw’s
-## existing contact point for the entire stroke, and the slot stays fixed to the cabinet.
+## Composite the painted cabinet, dark recess and moving steel arm from the same atlas.
+## The fixed cross-pin holds its position as the grip travels from y=316 to y=346.
 func _draw_cutoff(travel: float) -> void:
-	var hinge := PADDLE_HINGE
-	var tip := hinge + Vector2(19, lerpf(-18.0, 12.0, travel))
-	var mount := Rect2(hinge - Vector2(10, 25), Vector2(20, 50))
-	draw_rect(Rect2(mount.position + Vector2(2, 2), mount.size), Color("#10161b"))
-	draw_rect(mount, Color("#35444d"))
-	draw_line(mount.position, mount.position + Vector2(mount.size.x, 0), Color("#8c9ca3"), 1)
-	draw_rect(Rect2(hinge - Vector2(4, 17), Vector2(9, 34)), Color("#111a20"))
-	for offset: float in [-21.0, 21.0]:
-		draw_circle(hinge + Vector2(-5, offset), 1.5, Color("#a3afb2"), true, -1, true)
-	draw_line(hinge + Vector2(0, 2), tip + Vector2(0, 2), Color("#11171b"), 7, true)
-	draw_line(hinge, tip, Color("#5d707a"), 5, true)
-	draw_line(hinge - Vector2(0, 1), tip - Vector2(0, 1), Color("#a2b2b9"), 1, true)
-	draw_circle(hinge, 4.5, Color("#202c34"), true, -1, true)
-	draw_circle(hinge, 2.4, Color("#6c7e87"), true, -1, true)
-
-	# A broad ribbed tread and dark sidewall give the paw a flat surface to push.
-	var tread := Rect2(tip - Vector2(9, 5), Vector2(18, 8))
-	draw_rect(Rect2(tread.position + Vector2(0, 3), tread.size), Color("#483323"))
-	draw_rect(tread, Color("#bd864c"))
-	draw_line(tread.position, tread.position + Vector2(tread.size.x, 0), Color("#e1b783"), 1)
-	for rib: float in [-5.0, 0.0, 5.0]:
-		draw_line(tip + Vector2(rib, -3), tip + Vector2(rib, 1), Color("#765032"), 1)
+	draw_texture_rect(switch_plate, SWITCH_FACE, false)
+	var atlas_scale := SWITCH_FACE.size / switch_plate.get_size()
+	var recess := Rect2(SWITCH_FACE.position + SWITCH_WELL.position * atlas_scale, SWITCH_WELL.size * atlas_scale)
+	draw_texture_rect_region(switch_plate, recess, Rect2(78, 65, 37, 12))
+	var arm := Rect2(Vector2(255, 302), Vector2(18, lerpf(16.0, 47.0, travel)))
+	draw_texture_rect_region(switch_plate, arm, SWITCH_ARM)
 
 
 ## Slide four mesh leaves into their pockets on the left. The closed mesh is in front of WOLF;
