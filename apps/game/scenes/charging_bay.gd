@@ -169,11 +169,7 @@ func _draw_set(shut: float) -> void:
 		var level := 7.0 + 22.0 * clampf(_voice * 1.6 - row * 0.17, 0.0, 1.0)
 		var signal_color := Color("#36444a").lerp(Color("#e0a871"), _carrier * 0.16 + _voice * 0.84)
 		draw_line(Vector2(150, 273 + row * 6), Vector2(150 + level, 273 + row * 6), signal_color, 2)
-	var lever_end := PADDLE_HINGE + Vector2(19, lerpf(-18.0, 12.0, shut))
-	draw_line(PADDLE_HINGE, lever_end, Color("#15202a"), 8, true)
-	draw_line(PADDLE_HINGE, lever_end, Color("#a6b2bc"), 4, true)
-	draw_circle(PADDLE_HINGE, 4, Color("#384754"))
-	draw_circle(lever_end, 5, Color("#d59769"))
+	_draw_cutoff(shut)
 	var pilot := PAD_INDICATOR + Vector2(1, -6)
 	if pad_charging():
 		_draw_light(Vector2(365, 376), Vector2(142, 19), Color("#69dfcc66"))
@@ -181,6 +177,33 @@ func _draw_set(shut: float) -> void:
 		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), Color("#98efdc"), 2.0, true)
 		_draw_light(pilot, Vector2(24, 14), Color("#69dfcc80"))
 		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
+
+
+## Paint the cutoff in stage pixels. The paddle face stays under the forepaw’s
+## existing contact point for the entire stroke, and the slot stays fixed to the cabinet.
+func _draw_cutoff(travel: float) -> void:
+	var hinge := PADDLE_HINGE
+	var tip := hinge + Vector2(19, lerpf(-18.0, 12.0, travel))
+	var mount := Rect2(hinge - Vector2(10, 25), Vector2(20, 50))
+	draw_rect(Rect2(mount.position + Vector2(2, 2), mount.size), Color("#10161b"))
+	draw_rect(mount, Color("#35444d"))
+	draw_line(mount.position, mount.position + Vector2(mount.size.x, 0), Color("#8c9ca3"), 1)
+	draw_rect(Rect2(hinge - Vector2(4, 17), Vector2(9, 34)), Color("#111a20"))
+	for offset: float in [-21.0, 21.0]:
+		draw_circle(hinge + Vector2(-5, offset), 1.5, Color("#a3afb2"), true, -1, true)
+	draw_line(hinge + Vector2(0, 2), tip + Vector2(0, 2), Color("#11171b"), 7, true)
+	draw_line(hinge, tip, Color("#5d707a"), 5, true)
+	draw_line(hinge - Vector2(0, 1), tip - Vector2(0, 1), Color("#a2b2b9"), 1, true)
+	draw_circle(hinge, 4.5, Color("#202c34"), true, -1, true)
+	draw_circle(hinge, 2.4, Color("#6c7e87"), true, -1, true)
+
+	# A broad ribbed tread and dark sidewall give the paw a flat surface to push.
+	var tread := Rect2(tip - Vector2(9, 5), Vector2(18, 8))
+	draw_rect(Rect2(tread.position + Vector2(0, 3), tread.size), Color("#483323"))
+	draw_rect(tread, Color("#bd864c"))
+	draw_line(tread.position, tread.position + Vector2(tread.size.x, 0), Color("#e1b783"), 1)
+	for rib: float in [-5.0, 0.0, 5.0]:
+		draw_line(tip + Vector2(rib, -3), tip + Vector2(rib, 1), Color("#765032"), 1)
 
 
 ## Slide four mesh leaves into their pockets on the left. The closed mesh is in front of WOLF;
