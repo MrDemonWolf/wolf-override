@@ -70,6 +70,8 @@ export const facts: [label: string, value: string][] = [
  */
 export const assetTerms = [
   `You may use these files to write about, stream, review or promote ${gameName.name}, in print, video or online, with the credit "${creditLine}".`,
+  'For creator thumbnails, you may add your own episode title in the open space beneath the logo.',
+  `For permission to publish your own monetized streams, videos and clips, see ${siteUrl}/docs/creators/.`,
   'Do not change the logo or the wolf mark: no stretching, recolouring, effects, cropping or redrawing. Use the files as they are.',
   `The logo is provisional and was made with AI assistance (details: ${siteUrl}/docs/credits/). It may change before release.`,
   `All other rights are reserved by ${studioName}; these files are not covered by the GPL licence of the game's code.`,
@@ -121,7 +123,12 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 ]);
 
 /** Every file in the press kit except the three generated text files, in zip order. */
-export const pressFiles: PressFile[] = logoFiles;
+export const creatorThumbnail = '/press/rescue-crew-thumbnail.jpg';
+export const pressFiles: PressFile[] = [
+  ...logoFiles,
+  { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
+  { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },
+];
 
 /** The zip's text files, in zip order: what each is called and what it holds. */
 export const pressTextFiles = [

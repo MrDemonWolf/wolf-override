@@ -3,6 +3,16 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "rescue-crew-creator-thumbnail",
+      "path": "apps/docs/public/press/rescue-crew-thumbnail.svg",
+      "published_copy": ["apps/docs/public/press/rescue-crew-thumbnail.jpg"],
+      "source_or_tool": "Composed from the existing provisional corridor key art and the studio’s stacked game logo. ImageMagick resized the corridor, librsvg rendered the layout.",
+      "source_reference": "Asset register entries title-corridor-key-art-provisional and wolf-override-logo.",
+      "rights_review_status": "Creator use under the press-kit asset terms. The source art retains its provisional status.",
+      "modifications": "1280×720 SVG with an embedded corridor image and intact vector logo; space beneath the logo for episode lettering.",
+      "implementation_status": "Creator template and ready-to-use JPEG in the press kit."
+    },
+    {
       "asset_id": "portrait-directory-cover",
       "path": "art/press/wolf-override-cover.jpg",
       "source_or_tool": "OpenAI image generation using the provisional corridor key art as the reference.",

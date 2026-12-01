@@ -8,6 +8,7 @@ import { bulletList, card, chipLink, inlineLink, landingRoot, landingWidth, sect
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
+  creatorThumbnail,
   assetTerms,
   creatorCredit,
   creditLine,
@@ -62,6 +63,7 @@ function sizeOf(source: string): string {
 
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
+  ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
   ['logo/png/', 'Logo and wolf mark, PNG'],
 ] as const;
@@ -165,7 +167,7 @@ export default function DesignSystemPage() {
             <li><strong className="text-text">The short rule:</strong> use the files as they are, and credit &ldquo;{creditLine}&rdquo;.</li>
           </ul>
           <DownloadButton />
-          <p className="mt-3 text-caption text-muted">Logo files, the wolf mark, project facts and credits.</p>
+          <p className="mt-3 text-caption text-muted">Creator thumbnail, editable artwork, logos, project facts and credits.</p>
           <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2">
             {sections.map(([id, title]) => (
               <a key={id} href={`#${id}`} className={chipLink}>
@@ -311,7 +313,10 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="imagery" index={5} title="Image credits" tldr="Credit the studio when you use its mark.">
+        <Section id="imagery" index={5} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
+          <img src={creatorThumbnail} alt="The engineer and WOLF beside a steel door, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
+          <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
           <p className={sectionCopy}>{creditLine}</p>
           <h3 className={subHeading}>AI disclosure</h3>
           {/* The approved text (lib/press-kit.ts aiDisclosure); press may quote it as it is, as stores will. */}
