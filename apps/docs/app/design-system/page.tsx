@@ -63,6 +63,7 @@ function sizeOf(source: string): string {
 
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
+  ['screenshots/', 'Gameplay screenshot'],
   ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
   ['logo/png/', 'Logo and wolf mark, PNG'],
@@ -333,7 +334,7 @@ export default function DesignSystemPage() {
           <p className={sectionCopy}>{aiDisclosure}</p>
         </Section>
 
-        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, creator thumbnail, credits and usage terms together, or pick individual files below.">
+        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
           <DownloadButton />
           <h3 className={subHeading}>What is in the zip</h3>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">

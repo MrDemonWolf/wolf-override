@@ -53,11 +53,17 @@ export const pressContact = [
   { label: 'mrdemonwolf.com', url: publisherUrl, note: 'The studio site, with its own contact options.' },
 ];
 
+/** Spoiler-free description and approved screenshot shared by the website and press download. */
+export const openingDescription = 'A charging-bay repair brings an engineer and a mechanical wolf together. Play as the engineer when WOLF reaches the workshop doorway.';
+export const openingStill = '/press/workshop-opening.webp';
+
 /** Current project facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
   ['Developer and publisher', studioName],
   ['Created by', 'Nathanial Henniges'],
+  ['About the game', openingDescription],
+  ['Creator permission', `${siteUrl}/docs/creators/`],
   ['Status', 'In story development. The source build has a playable charging bay and workshop.'],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
@@ -125,6 +131,7 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 /** Every file in the press kit except the three generated text files, in zip order. */
 export const pressFiles: PressFile[] = [
   ...logoFiles,
+  { zipPath: 'screenshots/workshop-opening.webp', source: `public${openingStill}`, title: 'Workshop gameplay (WebP, 932×430)' },
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
   { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },
 ];

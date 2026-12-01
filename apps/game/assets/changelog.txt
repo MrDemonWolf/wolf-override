@@ -37,6 +37,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 - The themed settings panel groups audio, display and controls. Adjust master, music, dialogue and effects levels independently. Preferences apply across save slots.
 
 -- Website --
+- The homepage shows the playable workshop. The press kit includes a gameplay screenshot, studio credits and a link to streaming permissions.
 - Terms, privacy and creator permissions explain local storage and how to stream and monetize gameplay videos.
 - The current site and press kit restore the cover’s two-slash title, WOLF//OVERRIDE.
 - The project guide describes the reset and links to the prototype archive.

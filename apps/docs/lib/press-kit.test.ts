@@ -40,7 +40,8 @@ for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? co
 // Keep the same disclosure in the press kit and the restored game credits.
 assert.ok(readFileSync(path.join(process.cwd(), '../game/ui/credits.tscn'), 'utf8').includes(aiDisclosure), 'Game and press kit AI disclosures differ');
 assert.deepEqual(pressFiles.filter((file) => !file.zipPath.startsWith('logo/')).map((file) => file.zipPath), [
+  'screenshots/workshop-opening.webp',
   'creator/rescue-crew-thumbnail.jpg',
   'creator/rescue-crew-thumbnail.svg',
-], 'Only the current creator template and its export accompany the logos');
+], 'Current gameplay and creator files accompany the logos');
 console.log(`Press kit data checks passed (${pressFiles.length} files, ${colours.length} colours).`);

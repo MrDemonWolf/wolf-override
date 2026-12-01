@@ -3,6 +3,13 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "press-workshop-opening",
+      "path": "apps/docs/public/press/workshop-opening.webp",
+      "source_or_tool": "Godot container renderer. Frame from the playable workshop at revision cac3249b, converted to WebP.",
+      "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
+      "implementation_status": "Homepage and downloadable press kit."
+    },
+    {
       "asset_id": "director-receiver-feed",
       "path": "apps/game/assets/props/director-feed.png",
       "source_or_tool": "OpenAI ImageGen, original fictional Director portrait cropped for the charging bay receiver.",
