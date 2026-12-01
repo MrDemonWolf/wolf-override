@@ -62,6 +62,7 @@ func _show_slots() -> void:
 	_button("Back", go_back)
 
 
+## Create a save only when the player selects an empty row.
 func _choose_slot(slot: int) -> void:
 	_selected_slot = slot
 	_save_error = ""
@@ -74,7 +75,15 @@ func _choose_slot(slot: int) -> void:
 			return
 		_start_slot(state)
 		return
-	_page(&"slot", "Slot %d" % slot, Saves.LABELS[state.checkpoint])
+	_show_slot_actions(state)
+
+
+## An occupied slot retains its identity while the player chooses Continue, Delete or Back.
+func _show_slot_actions(state: Dictionary) -> void:
+	if state.is_empty():
+		_show_slots()
+		return
+	_page(&"slot", "Slot %d" % _selected_slot, Saves.LABELS[state.checkpoint])
 	if state.checkpoint != Saves.UNREADABLE:
 		_primary_button("Continue", _continue_slot)
 	else:
@@ -94,6 +103,7 @@ func _continue_slot() -> void:
 	_start_slot(state)
 
 
+## The confirmation names the slot. Back and the initially focused button both preserve it.
 func _confirm_delete() -> void:
 	_page(&"delete", "Delete slot %d?" % _selected_slot, "Its saved progress will be lost.")
 	_primary_button("Keep save", go_back)
@@ -139,6 +149,7 @@ func _arrive_workshop(bay: Node) -> void:
 		_save_progress()
 
 
+## Write the playable checkpoint as soon as WOLF settles, even if the engineer stands still.
 func _control_ready() -> void:
 	_checkpoint = Saves.CONTROL
 	_save_progress()
@@ -166,10 +177,7 @@ func go_back() -> void:
 		&"slot":
 			_show_slots()
 		&"delete":
-			if Saves.read_slot(_selected_slot).is_empty():
-				_show_slots()
-			else:
-				_choose_slot(_selected_slot)
+			_show_slot_actions(Saves.read_slot(_selected_slot))
 		&"settings":
 			if _settings_parent == &"pause":
 				_show_pause()

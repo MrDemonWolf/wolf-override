@@ -4,6 +4,8 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 const VERSION := 1
+## A checkpoint holds at most four scalars. Bound reads before parsing damaged files.
+const MAX_BYTES := 4096
 const BAY := "bay"
 const ARRIVAL := "arrival"
 const CONTROL := "control"
@@ -21,7 +23,7 @@ static func read_slot(slot: int) -> Dictionary:
 		return {}
 	var input := FileAccess.open(path, FileAccess.READ)
 	var unreadable := {"checkpoint": UNREADABLE}
-	if input == null or input.get_length() > 4096:
+	if input == null or input.get_length() > MAX_BYTES:
 		return unreadable
 	var json := JSON.new()
 	if json.parse(input.get_as_text()) != OK or not json.data is Dictionary:
