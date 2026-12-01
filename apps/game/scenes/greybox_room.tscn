@@ -20,4 +20,5 @@ wolf_resting = ExtResource("wolf_resting")
 script = ExtResource("travel_audio")
 
 [node name="Paw" type="AudioStreamPlayer" parent="TravelAudio"]
+bus = &"Effects"
 stream = ExtResource("paw")

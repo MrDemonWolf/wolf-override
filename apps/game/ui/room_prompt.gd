@@ -14,6 +14,7 @@ const PLATE := Color("#09131eee")
 var _action := ""
 var _speech := ""
 var _caption_size := 24
+var _speech_height := 0.0
 var _speaker := ""
 var _controller := false
 
@@ -112,7 +113,13 @@ func _fit() -> void:
 	var width := 590.0 if not _speech.is_empty() else (223.0 if large else 198.0)
 	if _touch_enabled and _speech.is_empty():
 		width = 173.0 if large else 147.0
-	size = Vector2(minf(width, available_width), height)
+	width = minf(width, available_width)
+	if not _speech.is_empty():
+		# Shape and paint with the same font and width so larger captions can wrap on a phone.
+		_speech_height = get_theme_default_font().get_multiline_string_size(
+				_speech, HORIZONTAL_ALIGNMENT_LEFT, width - 26.0, _caption_size).y
+		height = maxf(height, 33.0 + _speech_height)
+	size = Vector2(width, height)
 	var room_height := minf(view.x * 540.0 / 960.0, view.y)
 	var lower_margin := minf(22.0 * units, view.y * 0.027)
 	if _touch_enabled and _speech.is_empty():
@@ -158,4 +165,6 @@ func _draw() -> void:
 			draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
 	if has_speech:
 		draw_string(font, Vector2(14, center_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
-		draw_string(font, Vector2(13, size.y - 12), _speech, HORIZONTAL_ALIGNMENT_LEFT, size.x - 25, _caption_size, PAPER)
+		var baseline := size.y - 8.0 - _speech_height + font.get_ascent(_caption_size)
+		draw_multiline_string(font, Vector2(13, baseline), _speech, HORIZONTAL_ALIGNMENT_LEFT,
+				size.x - 26.0, _caption_size, -1, PAPER)

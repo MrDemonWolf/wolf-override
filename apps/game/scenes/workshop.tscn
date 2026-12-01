@@ -29,17 +29,22 @@ position = Vector2(775, 162)
 scale = Vector2(0.93233083, 0.88372093)
 
 [node name="RoomTone" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_RoomTone")
 autoplay = true
 
 [node name="Announcement" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
 stream = ExtResource("announcement")
 
 [node name="ShutterDrive" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("shutter")
 
 [node name="Boot" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_Boot")
 
 [node name="Settle" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_Settle")

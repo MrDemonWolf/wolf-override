@@ -38,6 +38,8 @@ func _layout() -> void:
 	size = view / density
 	var pad := minf(60.0, size.x * 0.065)
 	var scroll: ScrollContainer = %Scroll
+	var stack := scroll.get_child(0) as VBoxContainer
+	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page == &"settings" else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
@@ -99,7 +101,8 @@ func _keep_menu_reachable(scroll: ScrollContainer) -> void:
 func _layout_workbench(scroll: ScrollContainer) -> void:
 	var edge := 7.0 if _compact else minf(24.0, size.x * 0.045)
 	var width := size.x - 2.0 * edge if _portrait or _compact else minf(500.0, size.x * 0.49)
-	var height := minf(size.y - 2.0 * edge, 490.0)
+	var wanted := clampf(size.y * 0.57, 525.0, 585.0) if _portrait else 490.0
+	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
 	var inset := 12.0 if _compact else 23.0
@@ -138,8 +141,8 @@ func _draw_instrument() -> void:
 	var line_y := p.y + (18.0 if _compact else 29.0)
 	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), Color("#314957"), 1)
 	var light := Rect2(p.x + 14.0, p.y + (7.0 if _compact else 11.0), 15, 3)
-	draw_rect(light, Color("#eab479"))
-	draw_string(ThemeDB.fallback_font, p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, Color("#b5c8d0"))
+	draw_rect(light, get_theme_color("amber", "Console"))
+	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
 			draw_circle(Vector2(x, y), 2.1, Color("#5b6b74"), true, -1, true)

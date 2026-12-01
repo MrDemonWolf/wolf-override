@@ -59,6 +59,7 @@ texture = SubResource("WallCrop")
 expand_mode = 1
 
 [node name="Intercom" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
 stream = ExtResource("2")
 volume_db = -3.0
 
@@ -68,16 +69,20 @@ position = Vector2(738, 160)
 openness = 0.0
 
 [node name="RoomTone" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_RoomTone")
 autoplay = true
 
 [node name="EngineerVoice" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
 stream = ExtResource("engineer_voice")
 
 [node name="Cutoff" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_Cutoff")
 
 [node name="DoorDrive" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("audio_DoorDrive")
 
 

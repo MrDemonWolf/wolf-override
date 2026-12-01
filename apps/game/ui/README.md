@@ -1,0 +1,38 @@
+# WOLF//OVERRIDE interface
+
+The menus use the same visual language as the painted workshop. Cold steel frames the controls, cyan shows focus or a live level, and amber marks the selected section. Keep the cover painting visible on the title and use the workbench on Settings.
+
+## Use the shared theme
+
+Godot loads [dock_console.tres](dock_console.tres) as the project theme. Add a native control and choose its `theme_type_variation` in the Inspector. A new screen inherits the fonts, surfaces and focus outlines automatically.
+
+| Control or variation | Use |
+| --- | --- |
+| `Button` | A menu command with normal, hover, pressed, disabled and focused states. |
+| `PrimaryAction` | The first action to recommend, such as Play or Continue. |
+| `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
+| `UtilityAction` | A compact navigation command, such as Back beside the tabs. |
+| `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |
+| `MenuHeading`, `SecondaryText` | Screen title and supporting information. |
+| `InstrumentLabel`, `MeterValue` | Small amber labels and numeric readings. |
+| `CaptionGlass` | Dark panel for a caption preview. Use the active caption size from `RoomPrompt.caption_pixels()`. |
+
+Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings can read the theme palette with `get_theme_color("signal", "Console")`; paper, secondary, amber, recess, rim and grip_off are available alongside signal.
+
+## Layout and input
+
+- Let [dock_console.gd](dock_console.gd) position the scroll area and crop the art. Keep controls inside the display safe area and allow vertical scrolling when rows exceed the available height.
+- Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
+- Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.
+- State should survive the loss of color. The switch moves and displays On or Off. A fader shows its percentage. A disabled action remains labelled.
+- Use the shared [cover wordmark](cover_wordmark.tscn) for the title. Keep essential text in Godot controls so it can scale independently of the painting.
+
+## Add a sound
+
+1. Route the player to Music for score, Dialogue for voices, or Effects for room tone, mechanisms and footsteps. [The bus layout](../default_bus_layout.tres) sends all three through Master.
+2. Set the player’s relative gain on its scene node. The player's audio preferences adjust the bus independently.
+3. Use [mixer_fader.tscn](mixer_fader.tscn) for a labelled, accessible volume control. [opening_settings.gd](opening_settings.gd) persists levels and display preferences separately from save slots.
+
+## Check a change
+
+Run `scripts/check-game.sh` from the repository root. Check a short landscape window, a tall phone, a tablet and a desktop through the [container renderer](../../../tools/render/README.md). Look at the normal, focused, selected and disabled states. Check that large captions wrap, that the active controls fit, and that the intended section can be reached by keyboard, controller and touch.

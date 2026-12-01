@@ -1,38 +1,76 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/settings_panel.gd" id="settings"]
+[ext_resource type="PackedScene" path="res://ui/mixer_fader.tscn" id="fader"]
 [ext_resource type="Script" path="res://ui/panel_switch.gd" id="switch"]
 
-[sub_resource type="StyleBoxFlat" id="CaptionGlass"]
-bg_color = Color(0.025, 0.053, 0.079, 1)
-border_width_left = 3
-border_color = Color(0.90, 0.62, 0.34, 1)
-content_margin_left = 13.0
-content_margin_right = 8.0
-content_margin_top = 5.0
-content_margin_bottom = 7.0
+[sub_resource type="ButtonGroup" id="Sections"]
 
 [node name="SettingsPanel" type="VBoxContainer"]
-theme_override_constants/separation = 5
+theme_override_constants/separation = 10
 script = ExtResource("settings")
 
-[node name="VolumeRow" type="HBoxContainer" parent="."]
-[node name="MasterLabel" type="Label" parent="VolumeRow"]
+[node name="Tabs" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 3
+
+[node name="AudioTab" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+theme_type_variation = &"SettingsTab"
 size_flags_horizontal = 3
-text = "Master volume"
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Audio"
+button_pressed = true
 
-[node name="Readout" type="Label" parent="VolumeRow"]
+[node name="DisplayTab" type="Button" parent="Tabs"]
 unique_name_in_owner = true
-theme_override_colors/font_color = Color(0.52, 0.87, 0.95, 1)
-horizontal_alignment = 2
+theme_type_variation = &"SettingsTab"
+size_flags_horizontal = 3
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Display"
 
-[node name="MasterLevel" type="HSlider" parent="."]
+[node name="ControlsTab" type="Button" parent="Tabs"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-accessibility_name = "Master volume"
-step = 5.0
+theme_type_variation = &"SettingsTab"
+size_flags_horizontal = 3
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Controls"
 
-[node name="CaptionSize" type="Button" parent="."]
+[node name="Back" type="Button" parent="Tabs"]
+unique_name_in_owner = true
+theme_type_variation = &"UtilityAction"
+custom_minimum_size = Vector2(58, 40)
+text = "Back"
+
+[node name="Audio" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Master" parent="Audio" instance=ExtResource("fader")]
+unique_name_in_owner = true
+bus = &"Master"
+
+[node name="Dialogue" parent="Audio" instance=ExtResource("fader")]
+unique_name_in_owner = true
+bus = &"Dialogue"
+
+[node name="Music" parent="Audio" instance=ExtResource("fader")]
+unique_name_in_owner = true
+bus = &"Music"
+
+[node name="Effects" parent="Audio" instance=ExtResource("fader")]
+unique_name_in_owner = true
+bus = &"Effects"
+
+[node name="Display" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 6
+
+[node name="CaptionSize" type="Button" parent="Display"]
 unique_name_in_owner = true
 theme_type_variation = &"PanelSwitch"
 toggle_mode = true
@@ -40,24 +78,23 @@ alignment = 0
 text = "Large captions"
 script = ExtResource("switch")
 
-[node name="CaptionGlass" type="PanelContainer" parent="."]
-theme_override_styles/panel = SubResource("CaptionGlass")
+[node name="CaptionGlass" type="PanelContainer" parent="Display"]
+theme_type_variation = &"CaptionGlass"
 mouse_filter = 2
 
-[node name="CaptionStack" type="VBoxContainer" parent="CaptionGlass"]
+[node name="CaptionStack" type="VBoxContainer" parent="Display/CaptionGlass"]
 theme_override_constants/separation = 0
 
-[node name="PreviewTitle" type="Label" parent="CaptionGlass/CaptionStack"]
-theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.87, 0.69, 0.47, 1)
+[node name="PreviewTitle" type="Label" parent="Display/CaptionGlass/CaptionStack"]
+theme_type_variation = &"InstrumentLabel"
 text = "CAPTION PREVIEW"
 
-[node name="CaptionSample" type="Label" parent="CaptionGlass/CaptionStack"]
+[node name="CaptionSample" type="Label" parent="Display/CaptionGlass/CaptionStack"]
 unique_name_in_owner = true
 text = "Can you hear me?"
 autowrap_mode = 3
 
-[node name="Motion" type="Button" parent="."]
+[node name="Motion" type="Button" parent="Display"]
 unique_name_in_owner = true
 theme_type_variation = &"PanelSwitch"
 toggle_mode = true
@@ -65,7 +102,7 @@ alignment = 0
 text = "Reduced motion"
 script = ExtResource("switch")
 
-[node name="Fullscreen" type="Button" parent="."]
+[node name="Fullscreen" type="Button" parent="Display"]
 unique_name_in_owner = true
 theme_type_variation = &"PanelSwitch"
 toggle_mode = true
@@ -73,15 +110,62 @@ alignment = 0
 text = "Fullscreen"
 script = ExtResource("switch")
 
-[node name="Back" type="Button" parent="."]
+[node name="KeepAwake" type="Button" parent="Display"]
 unique_name_in_owner = true
-size_flags_horizontal = 0
-custom_minimum_size = Vector2(112, 40)
-text = "Back"
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Keep screen awake"
+script = ExtResource("switch")
+
+[node name="Controls" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Keyboard" type="VBoxContainer" parent="Controls"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Device" type="Label" parent="Controls/Keyboard"]
+theme_type_variation = &"InstrumentLabel"
+text = "KEYBOARD"
+
+[node name="Bindings" type="Label" parent="Controls/Keyboard"]
+theme_type_variation = &"ControlReference"
+autowrap_mode = 3
+text = "Arrow keys to walk or navigate. Enter or Space selects. Esc pauses or goes back."
+
+[node name="Controller" type="VBoxContainer" parent="Controls"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Device" type="Label" parent="Controls/Controller"]
+theme_type_variation = &"InstrumentLabel"
+text = "CONTROLLER"
+
+[node name="Bindings" type="Label" parent="Controls/Controller"]
+theme_type_variation = &"ControlReference"
+autowrap_mode = 3
+text = "Left stick or D-pad to walk or navigate. The south button selects. The east button pauses or goes back."
+
+[node name="Touch" type="VBoxContainer" parent="Controls"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Device" type="Label" parent="Controls/Touch"]
+theme_type_variation = &"InstrumentLabel"
+text = "TOUCH"
+
+[node name="Bindings" type="Label" parent="Controls/Touch"]
+theme_type_variation = &"ControlReference"
+autowrap_mode = 3
+text = "Hold an arrow to walk. Tap a menu option to select it. Tap the pause symbol to open the menu."
 
 [node name="StorageError" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
+theme_type_variation = &"SecondaryText"
 autowrap_mode = 3
 text = "Settings apply for this session. The file could not be saved."
 

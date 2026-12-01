@@ -80,4 +80,5 @@ theme_override_styles/background = SubResource("Track")
 theme_override_styles/fill = SubResource("Fill")
 
 [node name="Signature" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
 stream = ExtResource("chime")

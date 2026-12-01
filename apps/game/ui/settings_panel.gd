@@ -7,49 +7,56 @@ var _settings: Preferences
 var _room: Node
 
 
-## Initialise control state without emitting changes, then give the physical fader first focus.
+## Configure all sections without emitting changes. Music, speech and Foley can be auditioned
+## independently. The first focus remains on the master fader for keyboard and controller users.
 func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_settings = settings
 	_room = room
-	if touch_enabled:
-		for target: Control in [%MasterLevel, %CaptionSize, %Motion, %Fullscreen, %Back]:
+	for channel in %Audio.get_children():
+		channel.configure(settings.levels[channel.bus], touch_enabled)
+	for target: Button in [%CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab, %Back]:
+		if touch_enabled:
 			target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT
-	%MasterLevel.set_value_no_signal(settings.volume)
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
 	%Fullscreen.visible = not touch_enabled and settings.supports_fullscreen()
-	%Readout.text = "%d%%" % int(settings.volume)
+	%KeepAwake.set_pressed_no_signal(settings.keep_screen_awake)
+	%KeepAwake.visible = touch_enabled
+	%Touch.visible = touch_enabled
+	if touch_enabled:
+		%Controls.move_child(%Touch, 0)
 	_sync_sample()
-	%MasterLevel.grab_focus()
+	%Master.slider.grab_focus()
 
 
 func _ready() -> void:
-	%MasterLevel.draw.connect(_draw_fader)
-	%MasterLevel.value_changed.connect(_change_volume)
+	for channel in %Audio.get_children():
+		channel.adjusted.connect(_change_volume)
+	for section: Control in [%Audio, %Display, %Controls]:
+		var tab: Button = %Tabs.get_node(String(section.name) + "Tab")
+		tab.pressed.connect(_show_section.bind(section))
 	%CaptionSize.toggled.connect(_change_captions)
 	%Motion.toggled.connect(_change_motion)
 	%Fullscreen.toggled.connect(_change_fullscreen)
+	%KeepAwake.toggled.connect(_change_screen_awake)
 	%Back.pressed.connect(back_requested.emit)
 	%Monitor.stream = _reference_tone()
 
 
-## Draw the fader's etched graduation marks and keyboard focus on top of its native slider.
-func _draw_fader() -> void:
-	var slider: HSlider = %MasterLevel
-	for mark in 11:
-		var x := lerpf(8.0, slider.size.x - 8.0, mark / 10.0)
-		slider.draw_line(Vector2(x, slider.size.y - 5), Vector2(x, slider.size.y - (10 if mark % 5 == 0 else 8)), Color("#698394"), 1)
-	if slider.has_focus():
-		slider.draw_style_box(get_theme_stylebox("focus", "Button"), Rect2(Vector2.ZERO, slider.size))
+## Switch the contents of the instrument without leaving Settings or stealing tab focus.
+func _show_section(selected: Control) -> void:
+	for section: Control in [%Audio, %Display, %Controls]:
+		section.visible = section == selected
 
 
-## The fader plays a short reference through Master. While dragging, change gain
-## on the sounding note rather than retriggering a voice for each pointer event.
-func _change_volume(value: float) -> void:
-	_settings.volume = value
-	_settings.apply_volume()
-	%Readout.text = "%d%%" % int(value)
+## Route a brief reference tone through the adjusted bus. Continuing a drag changes its
+## level without restarting it on each input event.
+func _change_volume(bus: StringName, value: float) -> void:
+	_settings.set_level(bus, value)
+	if %Monitor.bus != bus:
+		%Monitor.stop()
+		%Monitor.bus = bus
 	if value > 0.0 and not %Monitor.playing:
 		%Monitor.play()
 	_save()
@@ -94,6 +101,14 @@ func _change_motion(value: bool) -> void:
 
 func _change_fullscreen(value: bool) -> void:
 	_settings.fullscreen = value
+	_settings.apply_display()
+	_save()
+
+
+## Keep the phone awake only while this app owns the screen. Older preference files use
+## Godot's normal handheld default until the player changes it here.
+func _change_screen_awake(value: bool) -> void:
+	_settings.keep_screen_awake = value
 	_settings.apply_display()
 	_save()
 

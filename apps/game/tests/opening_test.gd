@@ -143,6 +143,14 @@ func _check_settings() -> void:
 	var master := AudioServer.get_bus_index("Master")
 	_expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(master)), new_volume / 100.0), "The master mixer matches the slider")
 	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	# The font file starts at weight 100. Read the shaped font RID to catch variation
+	# keys silently ignored by the resource importer, even when the declared value looks valid.
+	var server := TextServerManager.get_primary_interface()
+	var body_font: Font = volume.get_theme_default_font()
+	var command_font: Font = volume.get_theme_font("font", "Button")
+	_expect(server.font_get_variation_coordinates(body_font.get_rids()[0]).get("weight") == 500.0
+			and server.font_get_variation_coordinates(command_font.get_rids()[0]).get("weight") == 600.0,
+			"Live body and command fonts select readable weights")
 	var dialogue: HSlider = panel.get_node("%Dialogue").slider
 	dialogue.grab_focus()
 	await _tap(KEY_LEFT)
