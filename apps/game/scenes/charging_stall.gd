@@ -17,7 +17,7 @@ const NEAR_TOP := 219.0
 const FAR_TOP := 195.0
 const NEAR_FLOOR := 388.0
 const FAR_FLOOR := 354.0
-## Each articulated course has twelve world pixels of mesh and a folded metal hem.
+## The rolling grille has fifteen world pixels between folded hems.
 ## Crop inside the archived grille to omit its rigid outer door frame.
 const COURSE_HEIGHT := 15.0
 const WIRE := Rect2(14, 26, 118, 32)
@@ -50,8 +50,10 @@ func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
 		var far_high := lerpf(FAR_TOP, bottom_far, upper / height)
 		var far_low := lerpf(FAR_TOP, bottom_far, lower / height)
 		var fraction := (lower - upper) / COURSE_HEIGHT
-		var mesh := Rect2(WIRE.position.x, WIRE.end.y - WIRE.size.y * fraction, WIRE.size.x, WIRE.size.y * fraction)
-		_end_surface(canvas, end_grille, mesh, near_high, far_high, NEAR_TOP + lower, far_low, Color(0.81, 0.87, 0.92))
+		var source_height := WIRE.size.y * fraction
+		var mesh := Rect2(WIRE.position.x, WIRE.end.y - source_height, WIRE.size.x, source_height)
+		_end_surface(canvas, end_grille, mesh, near_high, far_high, NEAR_TOP + lower, far_low,
+				Color(0.81, 0.87, 0.92))
 		if fraction > 0.2:
 			_end_surface(canvas, end_grille, HEM, NEAR_TOP + lower - 1.6, far_low - 1.6,
 					NEAR_TOP + lower, far_low, Color(0.88, 0.93, 0.97))
@@ -62,7 +64,6 @@ func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
 	var strike_center := Vector2(NEAR_X, bottom_near).lerp(Vector2(FAR_X, bottom_far), 0.56)
 	canvas.draw_texture_rect_region(striker, Rect2(strike_center - Vector2(4.6, 8), Vector2(9.2, 9)),
 			STRIKER_FACE, Color(0.83, 0.73, 0.56))
-
 
 
 ## Map a painted rectangular atlas cut to the short return. Top and floor heights at
