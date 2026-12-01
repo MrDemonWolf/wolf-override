@@ -42,7 +42,7 @@ REQUIRED_IN_PACK = [
     "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",
     "assets/title-corridor-key-art-provisional.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
-    "ui/opening_settings.gdc", "scenes/greybox_room.gdc",
+    "storage/opening_saves.gdc", "ui/opening_settings.gdc", "ui/mixer_fader.gdc", "scenes/greybox_room.gdc",
     "scenes/workshop_passage.tscn.remap", "assets/doors/workshop-slide.png.import",
 ]
 FORBIDDEN_IN_PACK = re.compile(

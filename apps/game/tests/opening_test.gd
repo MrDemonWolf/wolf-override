@@ -2,6 +2,8 @@ extends SceneTree
 ## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
 ## scripts/check-game.sh fixes both the physics and render cadence at 60 frames/second.
 
+const Saves := preload("res://storage/opening_saves.gd")
+
 var main: PackedScene
 var shell: Node
 var failures: PackedStringArray = []
@@ -33,6 +35,7 @@ func _run() -> void:
 		_finish()
 		return
 	await _check_workshop()
+	await _check_saved_run()
 	await _check_touch_route()
 	_finish()
 
@@ -140,6 +143,15 @@ func _check_settings() -> void:
 	var master := AudioServer.get_bus_index("Master")
 	_expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(master)), new_volume / 100.0), "The master mixer matches the slider")
 	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	var dialogue: HSlider = panel.get_node("%Dialogue").slider
+	dialogue.grab_focus()
+	await _tap(KEY_LEFT)
+	var new_dialogue := dialogue.value
+	var voice_bus := AudioServer.get_bus_index(&"Dialogue")
+	_expect(new_dialogue < 100 and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)), new_dialogue / 100.0), "Dialogue has a separate live mixer channel")
+	_expect(is_equal_approx(volume.value, new_volume) and shell.get_node("MenuMusic").bus == &"Music", "Changing dialogue preserves master and the music route")
+	_button("Display").grab_focus()
+	await _tap_button(JOY_BUTTON_A)
 	var preview: Label = panel.get_node("%CaptionSample")
 	var normal_px := preview.get_theme_font_size("font_size")
 	var captions := _button("Large captions")
@@ -155,21 +167,26 @@ func _check_settings() -> void:
 	motion.grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	_expect(motion.button_pressed, "The controller can toggle reduced motion")
+	_button("Controls").grab_focus()
+	await _tap(KEY_ENTER)
+	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
-	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume), "Relaunch restores the fader, caption size and reduced motion")
+	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume) and is_equal_approx(shell.preferences.levels[&"Dialogue"], new_dialogue), "Relaunch restores the mixer channels, caption size and reduced motion")
 
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
 func _check_bay() -> bool:
-	var begin := _button("Begin")
-	if begin == null:
+	await _press_menu("Play")
+	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
 		return false
-	begin.grab_focus()
-	await _tap(KEY_ENTER)
-	if not _expect(_room_is("charging_bay"), "Begin cuts directly to the resident charging bay"):
+	for slot in range(1, 4):
+		_expect(_button("Slot %d · Empty" % slot) != null, "Fresh slot %d is empty" % slot)
+	await _press_menu("Slot 1 · Empty")
+	if not _expect(_room_is("charging_bay") and Saves.read_slot(1).get("checkpoint") == Saves.BAY,
+			"Starting slot 1 saves the charging bay"):
 		return false
 	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
@@ -242,6 +259,7 @@ func _check_workshop() -> void:
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
 	var engineer_start: float = workshop.engineer_x
+	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
 	Input.action_press(&"ui_left")
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
@@ -257,6 +275,65 @@ func _check_workshop() -> void:
 	_expect(workshop.engineer_x < engineer_start, "Engineer control begins after WOLF settles")
 
 
+## Resume on a fresh launch with the same foot mark, closed shutter and settled companion.
+## A second occupied slot must survive cancelling or confirming the deletion of the first.
+func _check_saved_run() -> void:
+	await _frames(2)
+	var x: float = shell.room.engineer_x
+	var direction: float = shell.room.facing
+	var saved := Saves.read_slot(1)
+	if not _expect(saved.get("checkpoint") == Saves.CONTROL and is_equal_approx(saved.get("engineer_x", -1.0), x), "Stopped engineer movement is saved"):
+		return
+	shell.free()
+	await _launch(true)
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Continue")
+	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
+		return
+	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
+			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
+			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	await _tap(KEY_ESCAPE)
+	await _press_menu("Return to title")
+	await _press_menu("Return to title")
+	await _press_menu("Play")
+	await _press_menu("Slot 3 · Empty")
+	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
+	await _tap(KEY_ESCAPE)
+	await _press_menu("Return to title")
+	await _press_menu("Return to title")
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Delete save")
+	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
+	await _tap_button(JOY_BUTTON_B)
+	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
+	await _press_menu("Delete save")
+	await _press_menu("Delete save")
+	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
+			"Confirmed deletion clears exactly the selected slot")
+	await _tap(KEY_ESCAPE)
+	await _check_newer_slot()
+
+
+## Keep a checkpoint written by a newer game occupied until its owner confirms deletion.
+func _check_newer_slot() -> void:
+	var future := FileAccess.open(Saves._path(1), FileAccess.WRITE)
+	future.store_string(JSON.stringify({"version": Saves.VERSION + 1, "checkpoint": "future"}))
+	future.close()
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Unreadable save")
+	_expect(shell.screen == &"slot" and root.gui_get_focus_owner() == _button("Back"), "An unreadable slot cannot be silently overwritten")
+	await _press_menu("Delete save")
+	await _press_menu("Keep save")
+	_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "Keeping an unreadable save preserves it")
+	await _press_menu("Delete save")
+	await _press_menu("Delete save")
+	_expect(Saves.read_slot(1).is_empty(), "A confirmed deletion can reclaim the unreadable slot")
+	await _tap(KEY_ESCAPE)
+
+
 ## Drive a fresh mobile run entirely with native touch events, including menu routing.
 ## The host remains headless; enabling the mobile feature branch simulates the exported target.
 func _check_touch_route() -> void:
@@ -268,9 +345,12 @@ func _check_touch_route() -> void:
 	await _touch_menu("Settings")
 	if not _expect(shell.screen == &"settings", "A touch opens settings"):
 		return
+	await _touch_menu("Display")
 	var toggle: Button = shell.find_child("CaptionSize", true, false)
 	_expect(toggle.custom_minimum_size.y >= OpeningTouchControls.MENU_ROW_HEIGHT, "Mobile settings use full-height touch rows")
 	_expect(not shell.get_node("%Menu/SettingsPanel").get_node("%Fullscreen").visible, "The touch menu contains mobile display settings")
+	var awake: Button = shell.get_node("%Menu/SettingsPanel").get_node("%KeepAwake")
+	_expect(awake.is_visible_in_tree(), "The handheld display setting is available instead of fullscreen")
 	var before := toggle.button_pressed
 	await _touch_tap(toggle.get_global_rect().get_center())
 	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
@@ -278,8 +358,9 @@ func _check_touch_route() -> void:
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
 	await _touch_menu("Back")
-	await _touch_menu("Begin")
-	if not _expect(await _wait_room("charging_bay"), "A touch on Begin enters the charging bay"):
+	await _touch_menu("Play")
+	await _touch_menu("Slot 2 · Empty")
+	if not _expect(await _wait_room("charging_bay"), "A touch on an empty slot enters the charging bay"):
 		return
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
@@ -367,6 +448,14 @@ func _check_prompt(action: String, floor_y: float) -> void:
 		var floor_pos: Vector2 = shell.room.to_global(Vector2(0, floor_y))
 		_expect(prompt.visible and prompt.accessibility_name.contains(action), "%s cue is visible at %s" % [action, pixels])
 		_expect(root.get_visible_rect().encloses(bounds) and bounds.position.y >= floor_pos.y, "%s clears the actors and fits at %s" % [action, pixels])
+
+
+## Move real keyboard focus to a command, then send the same press as a player.
+func _press_menu(caption: String) -> void:
+	var button := _button(caption)
+	if button:
+		button.grab_focus()
+		await _tap(KEY_ENTER)
 
 
 ## Look up the active menu's button by the text a player sees.

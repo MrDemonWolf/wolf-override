@@ -16,6 +16,11 @@ const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
 var door_wait := 0.0
 signal control_ready
+signal walk_stopped
+## The engineer can reach both ends of the workbench lane in room pixels.
+const WALK_MIN := 75.0
+const WALK_MAX := 870.0
+const SETTLED_AT := 3.5
 var rest_pose := 0.0
 var glance := 0.0
 var stride := 0.0
@@ -29,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	if rest_pose < 1.0:
 		direction = 0.0
 	var previous_x := engineer_x
-	engineer_x = clampf(engineer_x + direction * 190.0 * delta, 75.0, 870.0)
+	engineer_x = clampf(engineer_x + direction * 190.0 * delta, WALK_MIN, WALK_MAX)
 	boot_distance += absf(engineer_x - previous_x)
 	if boot_distance >= STEP_LENGTH:
 		boot_distance = fmod(boot_distance, STEP_LENGTH)
@@ -39,8 +44,9 @@ func _physics_process(delta: float) -> void:
 	if not is_zero_approx(direction):
 		facing = signf(direction)
 		stride += absf(direction) * 10.0 * delta
-	else:
+	elif stride != 0.0:
 		stride = 0.0
+		walk_stopped.emit()
 	if wolf_x > DOOR_X:
 		wolf_x = move_toward(wolf_x, DOOR_X, 105.0 * delta)
 	elif door_wait < DOOR_HOLD:
@@ -56,12 +62,25 @@ func _physics_process(delta: float) -> void:
 		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, stay_age)
 		glance = smoothstep(1.08, 1.60, stay_age) * (1.0 - smoothstep(1.95, 2.54, stay_age))
 		var previous_rest := rest_pose
-		rest_pose = smoothstep(2.4, 3.5, stay_age)
+		rest_pose = smoothstep(2.4, SETTLED_AT, stay_age)
 		if previous_rest < 1.0 and rest_pose == 1.0:
 			control_ready.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
 	$TravelAudio.track(wolf_x * 0.13)
+	queue_redraw()
+
+
+## Restore the controllable checkpoint after the shutter closes. Cues belong to the original
+## passage and settle; resuming places both actors in their finished poses without replaying them.
+func restore_control(saved_x: float, saved_facing: float) -> void:
+	engineer_x = clampf(saved_x, WALK_MIN, WALK_MAX)
+	facing = saved_facing
+	wolf_x = STOP_X
+	door_wait = DOOR_HOLD
+	stay_age = SETTLED_AT
+	rest_pose = 1.0
+	$WorkshopPassage.openness = 0.0
 	queue_redraw()
 
 

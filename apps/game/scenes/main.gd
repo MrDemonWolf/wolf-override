@@ -7,12 +7,17 @@ extends Node
 @export var workshop: PackedScene
 @export var credit_roll: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
+const Saves := preload("res://storage/opening_saves.gd")
 
 @export var settings_panel: PackedScene
 
 var room: Node
 var screen: StringName
 var preferences := Preferences.new()
+var _selected_slot := 1
+var _checkpoint := ""
+var _last_saved: Dictionary = {}
+var _save_error := ""
 var _credits_parent: StringName
 var _settings_parent: StringName
 var touch_enabled := OS.has_feature("mobile")
@@ -45,11 +50,100 @@ func _bind_face_button(action: StringName, index: JoyButton) -> void:
 		InputMap.action_add_event(action, button)
 
 
-## Enter the preloaded first room directly from the title. Repeated presses are ignored.
-func start_opening() -> void:
-	if screen == &"title":
-		$MenuMusic.stop()
-		_enter_room(charging_bay)
+## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
+func _show_slots() -> void:
+	_page(&"slots", "Save slots", _save_error)
+	for slot in range(1, Saves.SLOT_COUNT + 1):
+		var state := Saves.read_slot(slot)
+		var caption := "Slot %d · %s" % [slot, Saves.LABELS[state.get("checkpoint", "")]]
+		var row := _button(caption, _choose_slot.bind(slot))
+		if slot == _selected_slot:
+			row.grab_focus()
+	_button("Back", go_back)
+
+
+func _choose_slot(slot: int) -> void:
+	_selected_slot = slot
+	_save_error = ""
+	var state := Saves.read_slot(slot)
+	if state.is_empty():
+		state = {"checkpoint": Saves.BAY}
+		if Saves.write_slot(slot, state) != OK:
+			_save_error = "Could not create this save. Check the available storage and try again."
+			_show_slots()
+			return
+		_start_slot(state)
+		return
+	_page(&"slot", "Slot %d" % slot, Saves.LABELS[state.checkpoint])
+	if state.checkpoint != Saves.UNREADABLE:
+		_primary_button("Continue", _continue_slot)
+	else:
+		_note.text = "This save could not be read."
+	_button("Delete save", _confirm_delete)
+	var back := _button("Back", go_back)
+	if state.checkpoint == Saves.UNREADABLE:
+		back.grab_focus()
+
+
+## Re-read before resuming so a replaced or unreadable save never starts a new run.
+func _continue_slot() -> void:
+	var state := Saves.read_slot(_selected_slot)
+	if state.is_empty() or state.checkpoint == Saves.UNREADABLE:
+		_show_slots()
+		return
+	_start_slot(state)
+
+
+func _confirm_delete() -> void:
+	_page(&"delete", "Delete slot %d?" % _selected_slot, "Its saved progress will be lost.")
+	_primary_button("Keep save", go_back)
+	_button("Delete save", _delete_slot)
+
+
+func _delete_slot() -> void:
+	if Saves.erase(_selected_slot) != OK:
+		_save_error = "Could not delete this save. Try again."
+	_show_slots()
+
+
+## Both new games and resumed checkpoints enter through the preloaded scene route.
+func _start_slot(state: Dictionary) -> void:
+	_last_saved = state
+	_checkpoint = state.checkpoint
+	$MenuMusic.stop()
+	_enter_room(charging_bay if _checkpoint == Saves.BAY else workshop)
+
+
+## Only store a changed checkpoint. Movement autosaves when the engineer stops or play pauses.
+func _save_progress() -> void:
+	if _checkpoint.is_empty() or not is_instance_valid(room):
+		return
+	var state := {"checkpoint": _checkpoint}
+	if _checkpoint == Saves.CONTROL:
+		state["engineer_x"] = room.engineer_x
+		state["facing"] = room.facing
+	if state == _last_saved:
+		return
+	if Saves.write_slot(_selected_slot, state) == OK:
+		_last_saved = state
+		_save_error = ""
+	else:
+		_save_error = "Progress could not be saved. Check the available storage."
+
+
+## Only the current bay can advance its slot when a deferred scene handoff arrives.
+func _arrive_workshop(bay: Node) -> void:
+	if room == bay:
+		_checkpoint = Saves.ARRIVAL
+		_enter_room(workshop)
+		_save_progress()
+
+
+func _control_ready() -> void:
+	_checkpoint = Saves.CONTROL
+	_save_progress()
+	if touch_enabled:
+		_touch.present(true)
 
 
 ## Open the same settings form from the title or from a frozen room.
@@ -67,6 +161,15 @@ func show_settings() -> void:
 ## Escape or the controller Back action unwinds just one menu level.
 func go_back() -> void:
 	match screen:
+		&"slots":
+			_show_title()
+		&"slot":
+			_show_slots()
+		&"delete":
+			if Saves.read_slot(_selected_slot).is_empty():
+				_show_slots()
+			else:
+				_choose_slot(_selected_slot)
 		&"settings":
 			if _settings_parent == &"pause":
 				_show_pause()
@@ -114,6 +217,8 @@ func _touch_direction(direction: float) -> void:
 
 ## A phone interruption releases held movement before it can return to the suspended game.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and screen == &"play":
+		_save_progress()
 	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
 		_show_pause()
 
@@ -126,10 +231,14 @@ func _enter_room(scene: PackedScene) -> void:
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
 	if scene == charging_bay:
-		room.connect("finished", _enter_room.bind(workshop), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 		room.call("set_reduced_motion", preferences.reduced_motion)
-	elif touch_enabled:
-		room.control_ready.connect(func() -> void: _touch.present(true), CONNECT_ONE_SHOT)
+	else:
+		room.walk_stopped.connect(_save_progress)
+		if _checkpoint == Saves.CONTROL:
+			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
+		else:
+			room.control_ready.connect(_control_ready, CONNECT_ONE_SHOT)
 	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
@@ -147,18 +256,24 @@ func _play() -> void:
 
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
+	_checkpoint = ""
+	_last_saved = {}
 	_discard_room()
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
-	_button("Begin", start_opening).grab_focus()
+	_primary_button("Play", _show_slots)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
+	if OS.has_feature("pc") and not touch_enabled:
+		_button("Quit", get_tree().quit)
 
 
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
-	_page(&"pause", "Paused", "" if touch_enabled else "← →  Move     Enter / Space  Interact     Esc  Pause")
+	_save_progress()
+	var note := "" if touch_enabled else "← →  Move     Enter / Space  Interact     Esc  Pause"
+	_page(&"pause", "Paused", _save_error if not _save_error.is_empty() else note)
 	_button("Resume", go_back).grab_focus()
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
@@ -173,9 +288,11 @@ func _show_credits() -> void:
 	_menu.add_child(credit_roll.instantiate())
 
 
-## Give the default focus to continuing the room because returning loses the current run.
+## Keep playing is the safe default; identify the active slot and any storage failure.
 func _confirm_title() -> void:
-	_page(&"confirm", "Return to title?", "The next play starts in the charging bay.")
+	_save_progress()
+	var note := "Continue from slot %d." % _selected_slot
+	_page(&"confirm", "Return to title?", _save_error if not _save_error.is_empty() else note)
 	_button("Keep playing", _play).grab_focus()
 	_button("Return to title", _show_title)
 
@@ -209,6 +326,13 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	if command.is_valid():
 		button.pressed.connect(command)
 	return button
+
+
+## Style and focus the primary action after it enters the menu tree.
+func _primary_button(caption: String, command: Callable) -> void:
+	var button := _button(caption, command)
+	button.theme_type_variation = &"PrimaryAction"
+	button.grab_focus()
 
 
 ## Disable immediately, then let Godot disconnect viewport signals when the room leaves the tree.

@@ -1,0 +1,74 @@
+extends RefCounted
+## The three opening checkpoints live in separate versioned files. Prototype saves and
+## display preferences have their own paths and formats.
+
+const SLOT_COUNT := 3
+const VERSION := 1
+const BAY := "bay"
+const ARRIVAL := "arrival"
+const CONTROL := "control"
+const UNREADABLE := "unreadable"
+const LABELS := {BAY: "Charging bay", ARRIVAL: "Workshop doorway", CONTROL: "Workshop",
+	UNREADABLE: "Unreadable save", "": "Empty"}
+
+
+## Read a numbered slot. An empty dictionary means it is available for a new game.
+## A damaged or newer file stays occupied until the player explicitly deletes it.
+static func read_slot(slot: int) -> Dictionary:
+	assert(slot >= 1 and slot <= SLOT_COUNT)
+	var path := _path(slot)
+	if not FileAccess.file_exists(path):
+		return {}
+	var input := FileAccess.open(path, FileAccess.READ)
+	var unreadable := {"checkpoint": UNREADABLE}
+	if input == null or input.get_length() > 4096:
+		return unreadable
+	var json := JSON.new()
+	if json.parse(input.get_as_text()) != OK or not json.data is Dictionary:
+		return unreadable
+	var data: Dictionary = json.data
+	if data.get("version") != VERSION or data.get("checkpoint") not in [BAY, ARRIVAL, CONTROL]:
+		return unreadable
+	if data.checkpoint == CONTROL:
+		var x: Variant = data.get("engineer_x")
+		var facing: Variant = data.get("facing")
+		if typeof(x) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(x)):
+			return unreadable
+		if typeof(facing) not in [TYPE_INT, TYPE_FLOAT] or absf(float(facing)) != 1.0:
+			return unreadable
+		return {"checkpoint": CONTROL, "engineer_x": float(x), "facing": float(data.facing)}
+	return {"checkpoint": data.checkpoint}
+
+
+## Atomically publish a whole checkpoint. A failed write leaves the previous slot available.
+static func write_slot(slot: int, checkpoint: Dictionary) -> Error:
+	assert(slot >= 1 and slot <= SLOT_COUNT)
+	var path := _path(slot)
+	var temporary := path + ".%d.tmp" % OS.get_process_id()
+	var payload := checkpoint.duplicate()
+	payload["version"] = VERSION
+	var output := FileAccess.open(temporary, FileAccess.WRITE)
+	if output == null:
+		return FileAccess.get_open_error()
+	var success := output.store_string(JSON.stringify(payload, "", true, true))
+	output.flush()
+	var error := output.get_error()
+	output.close()
+	if success and error == OK:
+		error = DirAccess.rename_absolute(temporary, path)
+	elif error == OK:
+		error = ERR_FILE_CANT_WRITE
+	if error != OK:
+		DirAccess.remove_absolute(temporary)
+	return error
+
+
+## Delete only the confirmed slot. Retrying after a successful deletion is harmless.
+static func erase(slot: int) -> Error:
+	assert(slot >= 1 and slot <= SLOT_COUNT)
+	var path := _path(slot)
+	return DirAccess.remove_absolute(path) if FileAccess.file_exists(path) else OK
+
+
+static func _path(slot: int) -> String:
+	return ProjectSettings.globalize_path("user://opening_slot_%d.json" % slot)

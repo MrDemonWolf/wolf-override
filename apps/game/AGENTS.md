@@ -1,7 +1,7 @@
 # Godot project
 
-Read the [current handoff](../../docs/next-session.md) before story or gameplay work. Cold launch runs `scenes/studio_logo.tscn`. It loads the title shell and both rooms. Begin opens the charging bay.
+Read the [current handoff](../../docs/next-session.md) before story or gameplay work. Cold launch runs `scenes/studio_logo.tscn`. It loads the title shell and both rooms. Play opens three local save slots. An empty slot starts the charging bay.
 
 - Keep the [asset register](assets/manifest.json) and licence texts for the retired prototype. Historical paths resolve at commit `b4d15656`.
-- Keep the existing player save files intact. The opening stores its preferences separately and writes no story progress.
+- Keep the existing player save files intact. The opening uses separate files for its three versioned checkpoints and for preferences. A confirmed deletion clears only the selected opening slot.
 - Use the pinned Godot version. Run `scripts/check-game.sh` from the repository root to check startup headlessly. Nathanial handles hands-on play and device checks.
