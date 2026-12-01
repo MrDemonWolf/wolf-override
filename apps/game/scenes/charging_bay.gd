@@ -50,6 +50,8 @@ const REPAIR_MIN_HEIGHT := 272.0
 const SWITCH_FACE := Rect2(210, 293, 40, 77)
 const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
+## Centre of the light diffuser under the service roof, in bay pixels.
+const STALL_LAMP := Vector2(329, 220)
 const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
@@ -136,6 +138,7 @@ func _update_exposure() -> void:
 		var cue_time := fmod(elapsed - RADIO_ON, RADIO_CUE_SECONDS)
 		_voice = smoothstep(0.0, 0.18, cue_time) * (1.0 - smoothstep(2.6, 3.2, cue_time))
 	var exposure: ShaderMaterial = $Exposure.material
+	exposure.set_shader_parameter("lamp_px", STALL_LAMP)
 	exposure.set_shader_parameter("work_light", _work_light)
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
 	exposure.set_shader_parameter("charger", 1.0 if pad_charging() else 0.0)
@@ -209,8 +212,8 @@ func _draw_set(shut: float) -> void:
 
 	stall.draw_interior(self)
 	# The roof light and its falloff trace the fitting painted just under the track.
-	draw_line(Vector2(298, 180), Vector2(360, 180), Color("#203039").lerp(Color("#bfe6f5"), _work_light), 2)
-	_draw_light(Vector2(329, 183), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
+	draw_line(STALL_LAMP - Vector2(31, 0), STALL_LAMP + Vector2(31, 0), Color("#203039").lerp(Color("#bfe6f5"), _work_light), 2)
+	_draw_light(STALL_LAMP + Vector2(0, 3), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
 	# The receiver keeps a quiet carrier lamp after the words finish, until his paw cuts it.

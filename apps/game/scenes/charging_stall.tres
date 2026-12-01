@@ -6,9 +6,12 @@
 [ext_resource type="Texture2D" path="res://assets/props/cage-leaf-lead.png" id="end"]
 [ext_resource type="Texture2D" path="res://assets/props/cage-frame.png" id="steel"]
 
+[ext_resource type="Texture2D" path="res://assets/props/cage-lock.png" id="striker"]
+
 [resource]
 script = ExtResource("script")
 interior = ExtResource("interior")
 service_side = ExtResource("front")
 end_grille = ExtResource("end")
 lower_rail = ExtResource("steel")
+striker = ExtResource("striker")

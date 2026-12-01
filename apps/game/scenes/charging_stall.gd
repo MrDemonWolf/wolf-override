@@ -6,19 +6,25 @@ extends Resource
 @export var service_side: Texture2D
 @export var end_grille: Texture2D
 @export var lower_rail: Texture2D
+@export var striker: Texture2D
 
 ## The plates share the working master's origin and three texture pixels per world pixel.
 const FOOTPRINT := Rect2(124, 140, 400, 258)
 ## The short end faces the workshop. Its far sill recedes 34 px above its near sill.
 const NEAR_X := 474.0
 const FAR_X := 514.0
-const NEAR_TOP := 179.0
-const FAR_TOP := 155.0
+const NEAR_TOP := 219.0
+const FAR_TOP := 195.0
 const NEAR_FLOOR := 388.0
 const FAR_FLOOR := 354.0
-## Inset atlas cuts exclude the translucent borders of the painted end leaf and steel beam.
-const GATE_FACE := Rect2(4, 15, 144, 305)
+## Each articulated course has twelve world pixels of mesh and a folded metal hem.
+## Crop inside the archived grille to omit its rigid outer door frame.
+const COURSE_HEIGHT := 15.0
+const WIRE := Rect2(14, 26, 118, 32)
+const HEM := Rect2(10, 9, 130, 5)
 const CATCHER := Rect2(4, 2, 646, 37)
+## The worn yellow casing on the original lock becomes the moving shoe on the bottom rail.
+const STRIKER_FACE := Rect2(34, 52, 74, 118)
 
 
 ## Put the rear columns, roof and induction plate behind the animal, in bay pixels.
@@ -31,19 +37,32 @@ func draw_service_side(canvas: CanvasItem) -> void:
 	canvas.draw_texture_rect(service_side, FOOTPRINT, false)
 
 
-## Project the end grille from shut (0) to lifted (1). One course slides behind the header
-## at a time, so the mesh openings and catcher keep a rigid shape throughout the lift.
+## Roll the right-end grille into its visible drum. Cropping the topmost course makes
+## the mesh and its solid hems keep their dimensions as the linked courses wind up.
 func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
-	var bottom_near := lerpf(NEAR_FLOOR - 3, NEAR_TOP + 3, openness)
-	var bottom_far := lerpf(FAR_FLOOR - 3, FAR_TOP + 3, openness)
+	var bottom_near := lerpf(NEAR_FLOOR - 3.0, NEAR_TOP + 2.0, openness)
+	var bottom_far := lerpf(FAR_FLOOR - 3.0, FAR_TOP + 2.0, openness)
 	var height := bottom_near - NEAR_TOP
-	if height > 4.0:
-		var source_height := GATE_FACE.size.y * height / (NEAR_FLOOR - NEAR_TOP)
-		var face := Rect2(GATE_FACE.position.x, GATE_FACE.end.y - source_height, GATE_FACE.size.x, source_height)
-		_end_surface(canvas, end_grille, face, NEAR_TOP, FAR_TOP, bottom_near, bottom_far,
-				Color(0.83, 0.91, 0.96))
+	for course in ceili(height / COURSE_HEIGHT):
+		var lower := height - course * COURSE_HEIGHT
+		var upper := maxf(0.0, lower - COURSE_HEIGHT)
+		var near_high := NEAR_TOP + upper
+		var far_high := lerpf(FAR_TOP, bottom_far, upper / height)
+		var far_low := lerpf(FAR_TOP, bottom_far, lower / height)
+		var fraction := (lower - upper) / COURSE_HEIGHT
+		var mesh := Rect2(WIRE.position.x, WIRE.end.y - WIRE.size.y * fraction, WIRE.size.x, WIRE.size.y * fraction)
+		_end_surface(canvas, end_grille, mesh, near_high, far_high, NEAR_TOP + lower, far_low, Color(0.81, 0.87, 0.92))
+		if fraction > 0.2:
+			_end_surface(canvas, end_grille, HEM, NEAR_TOP + lower - 1.6, far_low - 1.6,
+					NEAR_TOP + lower, far_low, Color(0.88, 0.93, 0.97))
 	_end_surface(canvas, lower_rail, CATCHER, bottom_near - 5, bottom_far - 5, bottom_near, bottom_far,
 			Color(0.80, 0.88, 0.92))
+	# The striker rides the bottom bar into its sloped floor receiver, then climbs
+	# away from it. Its short ochre face makes that motion readable on a phone.
+	var strike_center := Vector2(NEAR_X, bottom_near).lerp(Vector2(FAR_X, bottom_far), 0.56)
+	canvas.draw_texture_rect_region(striker, Rect2(strike_center - Vector2(4.6, 8), Vector2(9.2, 9)),
+			STRIKER_FACE, Color(0.83, 0.73, 0.56))
+
 
 
 ## Map a painted rectangular atlas cut to the short return. Top and floor heights at

@@ -22,9 +22,9 @@
         "apps/game/assets/props/charging-stall-front.png"
       ],
       "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
-      "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf and cage-leaf-lead. See art/props/README.md for the editable files and export instructions.",
+      "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions.",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
-      "implementation_status": "Interior and service-side plates of the charging bay. The end gate moves separately between its tracks."
+      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. The articulated end grille winds into its overhead housing as WOLF leaves."
     },
     {
       "asset_id": "opening-field-kit",
@@ -1392,7 +1392,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, safety-yellow solenoid guard lock on the lock pilaster, hook bolt shot into the lead leaf's keeper: 111x176 RGBA at 6.0 px per world px (18.5 x 29.3 world px); registration shift [-2, 0] sheet px; offset from the guide box [0.5, 0.17] world px; copied unchanged (SHA-256 e66dabf2ac681d2000d8f30e2a9ed6c68a3a865ef7f7401502a032694ea5c4aa).",
-      "implementation_status": "Retained for reference from the prototype and the earlier tethered playtest."
+      "implementation_status": "The worn latch face supplies the moving striker on the charging stall’s lower rail."
     },
     {
       "asset_id": "cage-lock-torn",

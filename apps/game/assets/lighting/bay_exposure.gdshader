@@ -7,6 +7,7 @@ uniform float work_light : hint_range(0.0, 1.0) = 0.0;
 uniform float charger : hint_range(0.0, 1.0) = 1.0;
 uniform float speaker : hint_range(0.0, 1.0) = 0.0;
 uniform float passage : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 lamp_px;
 varying vec2 room_px;
 
 void vertex() {
@@ -21,7 +22,7 @@ float spill(vec2 source, vec2 radius) {
 
 void fragment() {
 	vec3 exposure = mix(vec3(0.18, 0.23, 0.31), vec3(0.79, 0.86, 0.94), work_light);
-	float rail = spill(vec2(329.0, 255.0), vec2(120.0, 125.0));
+	float rail = spill(lamp_px + vec2(0.0, 52.0), vec2(110.0, 92.0));
 	float deck = spill(vec2(335.0, 382.0), vec2(112.0, 21.0));
 	exposure += (rail + 0.34 * deck) * vec3(0.20, 0.25, 0.28) * work_light;
 
