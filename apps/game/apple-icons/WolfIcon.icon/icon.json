@@ -1,0 +1,44 @@
+{
+  "fill": {
+    "automatic-gradient": "extended-srgb:0.045,0.105,0.195,1.000"
+  },
+  "groups": [
+    {
+      "name": "Signal ring",
+      "layers": [
+        {
+          "image-name": "Signal-ring.svg",
+          "name": "Signal ring"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Wolf armour",
+      "layers": [
+        {
+          "image-name": "Wolf-armour.svg",
+          "name": "Wolf armour"
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

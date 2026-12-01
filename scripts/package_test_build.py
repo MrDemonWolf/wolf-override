@@ -103,6 +103,8 @@ def prepare_macos_template(stock: Path, destination: Path) -> None:
         with zipfile.ZipFile(stock) as source, zipfile.ZipFile(ready, "w") as output:
             if not names.issubset(source.namelist()):
                 fail("missing the stock macOS debug or release universal executable")
+            icons = GAME_LICENSE.parent / "apps/game/apple-icons/macos"
+            output.write(icons / "Assets.car", "macos_template.app/Contents/Resources/Assets.car")
             for info in source.infolist():
                 data = source.read(info)
                 if info.filename in names:
