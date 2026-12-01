@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/bay-bed.wav" id="audio_RoomTone"]
+[ext_resource type="AudioStream" path="res://assets/audio/lead-clasp.wav" id="gate_latch"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="audio_Cutoff"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="audio_DoorDrive"]
 [ext_resource type="Shader" path="res://assets/doors/passage_occlusion.gdshader" id="occlusion"]
@@ -80,6 +81,11 @@ stream = ExtResource("engineer_voice")
 [node name="Cutoff" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
 stream = ExtResource("audio_Cutoff")
+
+[node name="GateLatch" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("gate_latch")
+pitch_scale = 0.8
 
 [node name="DoorDrive" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

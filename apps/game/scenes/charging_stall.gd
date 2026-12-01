@@ -66,6 +66,22 @@ func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
 			STRIKER_FACE, Color(0.83, 0.73, 0.56))
 
 
+## A crossbolt on the near jamb pins one mesh course at shoulder height. The dark
+## guide stays fixed while the steel tongue slides back inside its ochre housing.
+func draw_latch(canvas: CanvasItem, release: float, openness: float) -> void:
+	var jamb := Vector2(NEAR_X, NEAR_FLOOR - 3.0 - COURSE_HEIGHT * 6.0)
+	canvas.draw_rect(Rect2(jamb + Vector2(-19, -9), Vector2(29, 19)), Color("#182028"))
+	# The keeper travels with the grille, disappearing under the drum lip at the top.
+	var keeper := jamb + Vector2(17, -4 - openness * (NEAR_FLOOR - NEAR_TOP - 5))
+	if keeper.y > NEAR_TOP - 10:
+		canvas.draw_rect(Rect2(keeper, Vector2(7, 14)), Color("#75818a"))
+		canvas.draw_rect(Rect2(keeper + Vector2(0, 3), Vector2(7, 8)), Color("#152027"))
+	var reach := lerpf(25.0, 2.0, release)
+	canvas.draw_texture_rect_region(lower_rail, Rect2(jamb, Vector2(reach, 6)), CATCHER)
+	canvas.draw_line(jamb + Vector2(0, 1), jamb + Vector2(reach, 1), Color("#b5c3c7"), 1.5)
+	canvas.draw_texture_rect_region(striker, Rect2(jamb + Vector2(-17, -7), Vector2(20, 15)), STRIKER_FACE)
+
+
 ## Map a painted rectangular atlas cut to the short return. Top and floor heights at
 ## each end follow the two sloped tracks as the independent grille and catcher rise.
 func _end_surface(canvas: CanvasItem, atlas: Texture2D, cut: Rect2,

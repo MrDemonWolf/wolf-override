@@ -224,12 +224,16 @@ func _check_bay() -> bool:
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"play", "East face button resumes from pause")
+	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
+	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
 	var lifting := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
-	_expect(lifting and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
+	_expect(bay.call_strength() > 0.99, "The Director remains on the wall screen as the gate lifts")
+	_expect(lifting and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "The end gate clears the lane before WOLF walks")
+	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
 		return false
 	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")

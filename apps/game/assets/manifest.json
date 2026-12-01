@@ -3,6 +3,13 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "director-receiver-feed",
+      "path": "apps/game/assets/props/director-feed.png",
+      "source_or_tool": "OpenAI ImageGen, original fictional Director portrait cropped for the charging bay receiver.",
+      "rights_review_status": "Generated artwork for this prototype. Final likeness pending art review.",
+      "implementation_status": "Still image on the in-world call monitor."
+    },
+    {
       "asset_id": "apple-composer-icon",
       "path": "apps/game/apple-icons/WolfIcon.icon/icon.json",
       "published_copy": [

@@ -19,6 +19,10 @@ const RECORD_REVEAL := REASSURE + RADIO_CUE_SECONDS
 const REPAIR_LINES := ["Same as the test, WOLF. You say stop, I stop.", "A kill order for the council chair? We built you for rescue.", "She has the votes to block my appointment.", "Erase the order. Nobody else has seen it.", "I'm calling the chair. She deserves a warning."]
 const RADIO_LINES := ["The engineer's going for the radio.", "If the council hears about this, I'm finished.", "WOLF. Kill the engineer."]
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 3
+## The final radio cue starts the bolt stroke. The motor waits for the pin to clear.
+const RELEASE_START := LIFT_PAW - RADIO_CUE_SECONDS
+const BOLT_CLEAR := RELEASE_START + 0.75
+const MOTOR_START := BOLT_CLEAR + 0.35
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
 const REACH_EXIT := LEAVE_DOCK + 3.55
@@ -52,6 +56,9 @@ const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
 ## Centre of the light diffuser under the service roof, in bay pixels.
 const STALL_LAMP := Vector2(329, 220)
+## The receiver sits at WOLF's eye level, just left of the service post.
+const CALL_SCREEN := Rect2(122, 244, 74, 46)
+const DIRECTOR_FEED := preload("res://assets/props/director-feed.png")
 const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
@@ -82,6 +89,10 @@ func _physics_process(delta: float) -> void:
 	var service_gap := smoothstep(CLEAR_BAY - 2.1, CLEAR_BAY - 1.35, elapsed) * (1.0 - smoothstep(CLEAR_BAY, RADIO_ON - 0.35, elapsed))
 	$WorkshopPassage.openness = service_gap + smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
+		$DoorDrive.play()
+	if previous_time < BOLT_CLEAR and elapsed >= BOLT_CLEAR:
+		$GateLatch.play()
+	if previous_time < MOTOR_START and elapsed >= MOTOR_START:
 		$DoorDrive.play()
 	if previous_cut < 0.5 and paddle_down() >= 0.5:
 		$Cutoff.play()
@@ -168,9 +179,10 @@ func _draw() -> void:
 	_draw_docked_wolf()
 	stall.draw_end_gate(self, gate_openness())
 	stall.draw_service_side(self)
+	stall.draw_latch(self, bolt_release(), gate_openness())
 	if elapsed < CLEAR_BAY:
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
-		var x := lerpf(487.0, 916.0, travel)
+		var x := lerpf(487.0, 916.0, smoothstep(0.0, 1.0, travel))
 		if elapsed < FINISH_CHECK - 0.35:
 			_draw_service_check(x)
 		else:
@@ -216,12 +228,7 @@ func _draw_set(shut: float) -> void:
 	_draw_light(STALL_LAMP + Vector2(0, 3), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
-	# The receiver keeps a quiet carrier lamp after the words finish, until his paw cuts it.
-	draw_rect(Rect2(148, 263, 6, 3), Color("#303e42").lerp(Color("#f6bc77"), _carrier))
-	for row in 4:
-		var level := 7.0 + 22.0 * clampf(_voice * 1.6 - row * 0.17, 0.0, 1.0)
-		var signal_color := Color("#36444a").lerp(Color("#e0a871"), _carrier * 0.16 + _voice * 0.84)
-		draw_line(Vector2(150, 273 + row * 6), Vector2(150 + level, 273 + row * 6), signal_color, 2)
+	_draw_call_screen()
 	_draw_cutoff(shut)
 	var pilot := PAD_INDICATOR + Vector2(1, -6)
 	if pad_charging():
@@ -230,6 +237,27 @@ func _draw_set(shut: float) -> void:
 		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), Color("#98efdc"), 2.0, true)
 		_draw_light(pilot, Vector2(24, 14), Color("#69dfcc80"))
 		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
+
+
+## Show the Director during the earlier exchange and again on the private order.
+## The second connection stays live until the paddle breaks contact.
+func call_strength() -> float:
+	var reply := REASSURE + 2.0 * RADIO_CUE_SECONDS
+	var engineer_reply := REASSURE + 4.0 * RADIO_CUE_SECONDS
+	var first_call := smoothstep(reply - 0.35, reply + 0.2, elapsed) * (1.0 - smoothstep(engineer_reply, engineer_reply + 0.4, elapsed))
+	var order_call := smoothstep(RADIO_ON - 0.35, RADIO_ON + 0.2, elapsed) * (1.0 - smoothstep(0.40, 0.55, paddle_down()))
+	return maxf(first_call, order_call)
+
+
+## Fit the caller inside the receiver bezel. The same light spills onto its steel surround.
+func _draw_call_screen() -> void:
+	var strength := call_strength()
+	draw_texture_rect_region(stall.lower_rail, CALL_SCREEN.grow(4), stall.CATCHER)
+	draw_rect(CALL_SCREEN.grow(2), Color("#10171c"))
+	draw_rect(CALL_SCREEN, Color("#19262b"))
+	if strength > 0.0:
+		_draw_light(CALL_SCREEN.get_center(), CALL_SCREEN.size * 1.5, Color(0.37, 0.69, 0.76, 0.16 * strength))
+		draw_texture_rect(DIRECTOR_FEED, CALL_SCREEN, false, Color(0.85, 0.93, 0.96, strength))
 
 
 ## Composite the painted cabinet, dark recess and moving steel arm from the same atlas.
@@ -248,7 +276,12 @@ func _draw_cutoff(travel: float) -> void:
 ## The Director releases the stall during his final radio command. WOLF has a clear
 ## path before he decides to silence the intercom.
 func gate_openness() -> float:
-	return smoothstep(LIFT_PAW - RADIO_CUE_SECONDS, LIFT_PAW - RADIO_CUE_SECONDS * 0.5, elapsed)
+	return smoothstep(MOTOR_START, LIFT_PAW - 0.55, elapsed)
+
+
+## Fraction of the deadbolt withdrawn from the grille, independent of gate height.
+func bolt_release() -> float:
+	return smoothstep(RELEASE_START, BOLT_CLEAR, elapsed)
 
 
 ## Fit the shared radial falloff to a light or reflection in stage pixels.
@@ -270,7 +303,7 @@ func _shot_weight() -> float:
 	if elapsed < FINISH_CHECK:
 		var lean_in := smoothstep(RECORD_REVEAL - 0.8, RECORD_REVEAL, elapsed)
 		return lean_in * (1.0 - smoothstep(FINISH_CHECK - 1.8, FINISH_CHECK - 0.35, elapsed))
-	return smoothstep(CLEAR_BAY, RADIO_ON, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.67, LEAVE_DOCK, elapsed))
+	return smoothstep(CLEAR_BAY - 0.35, RADIO_ON + 1.35, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.85, LEAVE_DOCK + 0.45, elapsed))
 
 
 ## Frame the room in viewport units without moving gameplay marks. Keep the title in the dark
