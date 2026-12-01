@@ -32,7 +32,6 @@ window/stretch/aspect="expand"
 
 [gui]
 
-theme/custom="res://ui/dock_console.tres"
 theme/default_font_multichannel_signed_distance_field=true
 
 [rendering]

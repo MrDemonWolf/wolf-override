@@ -9,6 +9,9 @@ signal pause_requested
 ## A 56-unit menu row at the 540-unit reference height is 44.6 points on the target phone.
 const MENU_ROW_HEIGHT := 56.0
 
+## These drawn Node2D targets use the same theme resource as the menu controls.
+@export var console_theme: Theme
+
 var side := 0.0
 @onready var left: TouchScreenButton = $Left
 @onready var right: TouchScreenButton = $Right
@@ -79,9 +82,8 @@ func _move() -> void:
 
 
 func _draw() -> void:
-	var theme := ThemeDB.get_project_theme()
-	var paper := theme.get_color("paper", "Console")
-	var signal_color := theme.get_color("signal", "Console")
+	var paper := console_theme.get_color("paper", "Console")
+	var signal_color := console_theme.get_color("signal", "Console")
 	for button: TouchScreenButton in [left, right, pause_button]:
 		if not button.visible:
 			continue

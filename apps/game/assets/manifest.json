@@ -1140,7 +1140,7 @@
       "terms_reference": "GPL-3.0-or-later, the repository code licence (see LICENSE)",
       "rights_review_status": "Original project code with no third-party material; covered by the code licence.",
       "modifications": "Original file: button, card, panel and label styles (style boxes, colours, margins), the Terminal* variations and the default fonts.",
-      "implementation_status": "In use as the project-wide UI theme (theme/custom in project.godot): the raised menu buttons, cards and panels, and the Terminal* variations that only Settings uses."
+      "implementation_status": "Retired prototype at b4d15656: this was its project-wide theme for raised menu buttons, cards, panels and the Terminal* settings variations. The current opening attaches apps/game/ui/dock_console.tres to its UI roots."
     },
     {
       "asset_id": "roboto-regular-variation",

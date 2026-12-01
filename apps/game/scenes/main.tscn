@@ -32,6 +32,7 @@ layer = 100
 unique_name_in_owner = true
 visible = false
 script = ExtResource("touch")
+console_theme = ExtResource("3")
 
 [node name="Left" type="TouchScreenButton" parent="Interface/TouchControls"]
 passby_press = true
@@ -45,6 +46,7 @@ passby_press = true
 unique_name_in_owner = true
 visible = false
 mouse_filter = 2
+theme = ExtResource("3")
 script = ExtResource("prompt")
 
 [node name="Console" type="Control" parent="Interface"]

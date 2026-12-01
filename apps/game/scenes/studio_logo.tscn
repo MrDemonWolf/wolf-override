@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
 [ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="2_mark"]
+[ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="FontVariation" path="res://assets/fonts/Montserrat-Bold.tres" id="4_display"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
 
@@ -17,6 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("theme")
 script = ExtResource("1_logo")
 
 [node name="Background" type="ColorRect" parent="."]

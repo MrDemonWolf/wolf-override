@@ -4,7 +4,7 @@ The menus use the same visual language as the painted workshop. Cold steel frame
 
 ## Use the shared theme
 
-Godot loads [dock_console.tres](dock_console.tres) as the project theme. Add a native control and choose its `theme_type_variation` in the Inspector. A new screen inherits the fonts, surfaces and focus outlines automatically.
+Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its child controls inherit the fonts, surfaces and focus outlines. Choose a control’s `theme_type_variation` in the Inspector. Scene-level loading lets Godot import the fonts before it needs the theme on a fresh checkout.
 
 | Control or variation | Use |
 | --- | --- |
