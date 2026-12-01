@@ -13,7 +13,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 
 -- Art --
 - The Director appears on the bay wall receiver during the repair and the private order.
-- A visible steel bolt retracts into the cage post before the grille rolls up.
+- The cage has a glazed observation window and a glass door that swings outward after its bolt clears. WOLF lifts his paws, and the engineer shifts weight with each step.
 - The Mac and iOS app icons use a layered wolf emblem with a separate cyan signal ring.
 - WOLF’s charging cage has a lower roof and a lifting end gate. The engineer works from a painted toolbox with a removable file reader.
 - The camera moves closer when the engineer opens a work file. Reduced motion keeps the wide view.

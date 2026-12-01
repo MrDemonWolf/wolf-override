@@ -6,6 +6,8 @@ const FLOOR_Y := 375.0
 const STOP_X := 550.0
 # One contact per half gait cycle: walking speed is 190 world px/s and stride advances 10 rad/s.
 const STEP_LENGTH := 190.0 * PI / 10.0
+## The engineer reaches walking speed in one eighth of a second. Release plants the boots.
+var walk_speed := 0.0
 var boot_distance := STEP_LENGTH * 0.5
 var left_boot := false
 var touch_axis := 0.0
@@ -35,16 +37,19 @@ func _physics_process(delta: float) -> void:
 	if wolf_x > DOOR_X:
 		direction = 0.0
 	var previous_x := engineer_x
-	engineer_x = clampf(engineer_x + direction * 190.0 * delta, WALK_MIN, WALK_MAX)
+	if direction * walk_speed < 0.0:
+		walk_speed = 0.0
+	walk_speed = move_toward(walk_speed, direction * 190.0, 1520.0 * delta) if direction != 0.0 else 0.0
+	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, WALK_MAX)
 	boot_distance += absf(engineer_x - previous_x)
 	if boot_distance >= STEP_LENGTH:
 		boot_distance = fmod(boot_distance, STEP_LENGTH)
 		left_boot = not left_boot
 		$Boot.pitch_scale = 0.96 if left_boot else 1.04
 		$Boot.play()
-	if not is_zero_approx(direction):
-		facing = signf(direction)
-		stride += absf(direction) * 10.0 * delta
+	if not is_equal_approx(engineer_x, previous_x):
+		facing = signf(engineer_x - previous_x)
+		stride += absf(engineer_x - previous_x) * PI / STEP_LENGTH
 	elif stride != 0.0:
 		stride = 0.0
 		walk_stopped.emit()

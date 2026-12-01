@@ -130,7 +130,10 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 			point += Vector2(8, 5) * ear * guarded
 			var leg := smoothstep(0.56, 0.97, uv.y)
 			# Front and rear pairs exchange support during each step.
-			point.x += stride * leg * cos((uv.x - 0.23) * PI * 5.0)
+			var support := cos((uv.x - 0.23) * PI * 5.0)
+			point.x += stride * leg * support * 1.6
+			point.y -= maxf(0.0, stride * support) * leg * 0.85
+			point.y += absf(stride) * (1.0 - leg) * 0.16
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
@@ -141,6 +144,8 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, offer: float, gl
 	if piece == wolf_resting:
 		eye_uv = Vector2(0.903, 0.418)
 	var eye := _wolf_point(eye_uv, size_px, offer, guarded)
+	if piece == wolf_standing:
+		eye.y += absf(stride) * 0.16
 	if awake > 0.0:
 		draw_circle(eye, 1.2, Color(0.45, 0.98, 1.0, awake))
 	draw_set_transform(Vector2.ZERO)
@@ -170,6 +175,10 @@ func draw_engineer(feet: Vector2, facing: float, stride: float) -> void:
 		var uv := paint_uv[idx]
 		var leg := smoothstep(0.59, 0.98, uv.y)
 		var step := sin(stride) * lerpf(-1.0, 1.0, smoothstep(0.37, 0.57, uv.x))
-		points[idx] = (uv - origin) * size_px + Vector2(step * 6.5, -maxf(0.0, step) * 2.5) * leg
+		var swing := sin(stride)
+		var upper := 1.0 - leg
+		var arm := smoothstep(0.27, 0.55, uv.y) * upper
+		var weight := Vector2(-step * arm * 3.2, -absf(swing) * upper * 1.65)
+		points[idx] = (uv - origin) * size_px + weight + Vector2(step * 9.5, -maxf(0.0, step) * 4.0) * leg
 	_paint(engineer_paint, points, feet)
 	draw_set_transform(Vector2.ZERO)

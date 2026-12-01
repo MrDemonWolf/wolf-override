@@ -31,7 +31,7 @@
       "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
       "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions.",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
-      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. The articulated end grille winds into its overhead housing as WOLF leaves."
+      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. The glazed right door swings around its rear hinges after the bolt clears."
     },
     {
       "asset_id": "opening-field-kit",
@@ -1389,7 +1389,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, the lead mesh leaf: as cage-leaf plus the latch stile with the keeper the guard lock bolts into and a pull handle: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 192210ca0781a2f96acb888f228debfff57f357220a999ae1d940a3c8129c2d6).",
-      "implementation_status": "Painted moving grille in the end gate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Archived painted grille from the previous end gate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-lock",

@@ -201,17 +201,17 @@ func update_prompt(prompt: RoomPrompt) -> void:
 func _draw() -> void:
 	var shut := paddle_down()
 	_draw_set(shut)
-	_draw_docked_wolf()
 	stall.draw_end_gate(self, gate_openness())
+	_draw_docked_wolf()
 	stall.draw_service_side(self)
-	stall.draw_latch(self, bolt_release(), gate_openness())
+	stall.draw_latch(self, bolt_release())
 	if elapsed < CLEAR_BAY:
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
 		var x := lerpf(487.0, 916.0, smoothstep(0.0, 1.0, travel))
 		if elapsed < FINISH_CHECK - 0.35:
 			_draw_service_check(x)
 		else:
-			draw_engineer(Vector2(x, FLOOR + 8), 1.0, travel * 12.0 * PI)
+			draw_engineer(Vector2(x, FLOOR + 8), 1.0, (x - 487.0) * 0.085)
 
 
 ## Keep the inspector's glove on the hand tool until they turn to take the reader. The
@@ -306,7 +306,7 @@ func gate_openness() -> float:
 	return smoothstep(MOTOR_START, LIFT_PAW - 0.55, elapsed)
 
 
-## Fraction of the deadbolt withdrawn from the grille, independent of gate height.
+## Fraction of the deadbolt withdrawn from the keeper, independent of door angle.
 func bolt_release() -> float:
 	return smoothstep(RELEASE_START, BOLT_CLEAR, elapsed)
 
