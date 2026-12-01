@@ -1,6 +1,6 @@
 import type { BreadcrumbItem } from 'fumadocs-core/breadcrumb';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
-import { publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
+import { creatorThumbnail, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 /*
@@ -61,7 +61,7 @@ export function homeStructuredData(): JsonLdObject {
         alternateName: ['WOLF OVERRIDE', 'Wolf Override'],
         description: siteDescription,
         url: `${siteUrl}/`,
-        image: `${siteUrl}/brand/wolf-override-stacked-1500x1000-for-dark-bg.png`,
+        image: `${siteUrl}${creatorThumbnail}`,
         inLanguage: 'en',
         author: { '@id': ids.author },
         creator: { '@id': ids.author },

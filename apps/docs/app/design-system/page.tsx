@@ -8,7 +8,6 @@ import { bulletList, card, chipLink, inlineLink, landingRoot, landingWidth, sect
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
-  creatorThumbnail,
   assetTerms,
   creatorCredit,
   creditLine,
@@ -23,7 +22,7 @@ import {
   pressTextFiles,
   studioDescription,
 } from '@/lib/press-kit';
-import { pageMetadata, repoUrl } from '@/lib/seo';
+import { creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
 
 /*
  * /design-system/: the public brand guide and press kit. Every word of copy, every file and every
@@ -351,7 +350,7 @@ export default function DesignSystemPage() {
               </section>
             ))}
           </div>
-          <h3 className={subHeading}>How you may use these files</h3>
+          <h3 id="terms" className={subHeading}>How you may use these files</h3>
           <ul className={`${bulletList} max-w-[70ch]`}>
             {assetTerms.map((term) => <li key={term}>{term}</li>)}
           </ul>

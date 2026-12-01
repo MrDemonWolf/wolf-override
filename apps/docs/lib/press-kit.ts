@@ -1,4 +1,4 @@
-import { publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
+import { creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
 
 /** Shared public brand facts and press-kit licensing, used by the page and its ZIP. */
 
@@ -123,7 +123,6 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 ]);
 
 /** Every file in the press kit except the three generated text files, in zip order. */
-export const creatorThumbnail = '/press/rescue-crew-thumbnail.jpg';
 export const pressFiles: PressFile[] = [
   ...logoFiles,
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },

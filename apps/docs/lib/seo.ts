@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+export const creatorThumbnail = '/press/rescue-crew-thumbnail.jpg';
 export const siteUrl = 'https://wolfoverride.mrdemonwolf.dev';
 /** The public source repository on GitHub: the game, this website and their history. */
 export const repoUrl = 'https://github.com/MrDemonWolf/wolf-override';
@@ -25,7 +26,7 @@ export const publisherProfiles = publisherProfileLinks.map((profile) => profile.
  * The landing page's search snippet and the game's JSON-LD description. Kept under the about 155
  * characters Google shows before it trims a snippet (SEO plan, 2026-10-16).
  */
-export const siteDescription = 'WOLF//OVERRIDE is returning to story development. Find the Godot project, prototype history and credits for the game by Nathanial Henniges and MrDemonWolf, Inc.';
+export const siteDescription = 'Meet WOLF and the engineer in the playable opening of WOLF//OVERRIDE. Find test builds, controls and the creator kit from MrDemonWolf, Inc.';
 
 /**
  * How a page title reads in the browser tab and search results: the root layout's title template,
@@ -52,7 +53,7 @@ export function pageMetadata(
 ): Metadata {
   const url = `${siteUrl}${path}`;
   // Use the site-owned brand asset so link previews remain independent of the game runtime.
-  const image = { url: `${siteUrl}/brand/wolf-override-stacked-1500x1000-for-dark-bg.png`, width: 1500, height: 1000, alt: 'The WOLF//OVERRIDE logo.' };
+  const image = { url: `${siteUrl}${creatorThumbnail}`, width: 1280, height: 720, alt: 'WOLF and the engineer beside a lit steel door under the WOLF//OVERRIDE logo.' };
   const cardTitle = guide ? titleTemplate.replace('%s', title) : title;
   const card = { siteName: 'WOLF//OVERRIDE', title: cardTitle, description, url, locale: 'en_US', images: [image] };
   return {
