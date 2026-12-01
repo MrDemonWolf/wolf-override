@@ -8,8 +8,6 @@ var _touch_enabled := false
 var _touch_hint := false
 var _action_plate := StyleBoxFlat.new()
 
-const PAPER := OpeningTouchControls.PAPER
-const LIGHT := OpeningTouchControls.LIGHT
 const PLATE := Color("#09131eee")
 var _action := ""
 var _speech := ""
@@ -140,31 +138,33 @@ func _draw() -> void:
 	if _action.is_empty() and _speech.is_empty():
 		return
 	var font := get_theme_default_font()
+	var paper := get_theme_color("paper", "Console")
+	var signal_color := get_theme_color("signal", "Console")
 	var has_speech := not _speech.is_empty()
 	var large := _caption_size > 24
 	var action_size := (18 if has_speech else 22) if large else (15 if has_speech else 18)
 	if _touch_hint and not has_speech:
 		draw_style_box(_action_plate, Rect2(Vector2.ZERO, size))
-		draw_string(font, Vector2(0, size.y * 0.5 + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_CENTER, size.x, action_size, PAPER)
+		draw_string(font, Vector2(0, size.y * 0.5 + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_CENTER, size.x, action_size, paper)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), PLATE)
-	draw_rect(Rect2(0, 0, 3, size.y), LIGHT)
+	draw_rect(Rect2(0, 0, 3, size.y), signal_color)
 	var center_y := minf(18.0, size.y * 0.22) if has_speech else size.y * 0.5
 	if not _action.is_empty():
 		var text_width := font.get_string_size(_action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size).x
 		var cap_width := 29.0 if _controller else 45.0
 		var action_x := size.x - 13.0 - text_width - 9.0 - cap_width if has_speech else (size.x - text_width - 9.0 - cap_width) * 0.5
-		draw_string(font, Vector2(action_x + cap_width + 9, center_y + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size, PAPER)
+		draw_string(font, Vector2(action_x + cap_width + 9, center_y + action_size * 0.35), _action, HORIZONTAL_ALIGNMENT_LEFT, -1, action_size, paper)
 		if _controller:
 			var center := Vector2(action_x + cap_width * 0.5, center_y)
 			for direction in [Vector2.UP, Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN]:
-				draw_circle(center + direction * 6.0, 3.0, LIGHT if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
+				draw_circle(center + direction * 6.0, 3.0, signal_color if direction == Vector2.DOWN else Color("#6e8799"), direction == Vector2.DOWN, -1.0 if direction == Vector2.DOWN else 1.2, true)
 		elif not _touch_hint:
 			var cap := Rect2(action_x, center_y - 10, cap_width, 21)
 			draw_rect(cap, Color("#3d5364"), false, 1.3)
-			draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, PAPER)
+			draw_string(font, cap.position + Vector2(0, 16), "Enter", HORIZONTAL_ALIGNMENT_CENTER, cap_width, 14, paper)
 	if has_speech:
-		draw_string(font, Vector2(14, center_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, LIGHT)
+		draw_string(font, Vector2(14, center_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, signal_color)
 		var baseline := size.y - 8.0 - _speech_height + font.get_ascent(_caption_size)
 		draw_multiline_string(font, Vector2(13, baseline), _speech, HORIZONTAL_ALIGNMENT_LEFT,
-				size.x - 26.0, _caption_size, -1, PAPER)
+				size.x - 26.0, _caption_size, -1, paper)

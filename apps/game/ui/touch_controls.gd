@@ -6,9 +6,6 @@ extends Node2D
 signal direction_changed(value: float)
 signal pause_requested
 
-## Shared pale type and illuminated steel colors from the opening console.
-const PAPER := Color("#eaf4f8")
-const LIGHT := Color("#99d7ee")
 ## A 56-unit menu row at the 540-unit reference height is 44.6 points on the target phone.
 const MENU_ROW_HEIGHT := 56.0
 
@@ -82,18 +79,21 @@ func _move() -> void:
 
 
 func _draw() -> void:
+	var theme := ThemeDB.get_project_theme()
+	var paper := theme.get_color("paper", "Console")
+	var signal_color := theme.get_color("signal", "Console")
 	for button: TouchScreenButton in [left, right, pause_button]:
 		if not button.visible:
 			continue
 		var active := button.is_pressed()
 		draw_circle(button.position, side * 0.46, Color("#164863ef") if active else Color("#091520c9"), true, -1.0, true)
-		draw_circle(button.position, side * 0.46, LIGHT if active else Color("#77919ecf"), false, side * 0.022, true)
+		draw_circle(button.position, side * 0.46, signal_color if active else Color("#77919ecf"), false, side * 0.022, true)
 		var center := button.position
 		if button == pause_button:
 			for dx: float in [-0.12, 0.04]:
-				draw_rect(Rect2(center + Vector2(dx, -0.16) * side, Vector2(0.08, 0.32) * side), PAPER)
+				draw_rect(Rect2(center + Vector2(dx, -0.16) * side, Vector2(0.08, 0.32) * side), paper)
 		else:
 			var sign_x := -1.0 if button == left else 1.0
 			var tip := center + Vector2(sign_x * 0.12, 0) * side
 			var back := center - Vector2(sign_x * 0.10, 0) * side
-			draw_polyline(PackedVector2Array([back - Vector2(0, side * 0.16), tip, back + Vector2(0, side * 0.16)]), PAPER, side * 0.055, true)
+			draw_polyline(PackedVector2Array([back - Vector2(0, side * 0.16), tip, back + Vector2(0, side * 0.16)]), paper, side * 0.055, true)

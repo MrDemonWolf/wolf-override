@@ -42,6 +42,7 @@ REQUIRED_IN_PACK = [
     "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",
     "assets/title-corridor-key-art-provisional.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
+    "default_bus_layout.tres.remap", "ui/mixer_fader.tscn.remap",
     "storage/opening_saves.gdc", "ui/opening_settings.gdc", "ui/mixer_fader.gdc", "scenes/greybox_room.gdc",
     "scenes/workshop_passage.tscn.remap", "assets/doors/workshop-slide.png.import",
 ]

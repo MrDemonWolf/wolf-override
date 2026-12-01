@@ -57,7 +57,7 @@ func supports_fullscreen() -> bool:
 	return OS.has_feature("pc")
 
 
-## Apply the selected desktop mode without changing a headless runner's window state.
+## Apply the handheld wake preference or the desktop window mode on a real display.
 func apply_display() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
