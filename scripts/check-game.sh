@@ -34,8 +34,10 @@ check_runtime() {
     return 1
   fi
 }
-# Allow the cold-launch worker to finish before testing process shutdown.
-# Fixed FPS advances the studio hold even on the unthrottled headless display.
-check_runtime boot --fixed-fps 60 --quit-after 3600
-WOLF_TEST_USER_ROOT="$work/home" check_runtime opening --fixed-fps 60 --script res://tests/opening_test.gd
+# The first process starts the configured main scene, waits for title music, then gives
+# the real-time mixer its shutdown callbacks. The second process runs the interactive route.
+export WOLF_TEST_USER_ROOT="$work/home"
+runtime_args=(--fixed-fps 60 --script res://tests/opening_test.gd)
+check_runtime boot "${runtime_args[@]}" -- --boot-only
+check_runtime opening "${runtime_args[@]}"
 echo "Passed headless import, startup, opening route and changelog checks."

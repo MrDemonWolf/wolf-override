@@ -1,9 +1,10 @@
 extends SceneTree
 ## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
-## scripts/check-game.sh fixes both the physics and render cadence at 60 frames/second.
+## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
 
+var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
 var shell: Node
 var failures: PackedStringArray = []
@@ -26,6 +27,9 @@ func _run() -> void:
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
 	_expect(music.playing and music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Title music plays and loops")
+	if boot_only:
+		await _finish()
+		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	await _check_layout()
@@ -40,7 +44,7 @@ func _run() -> void:
 	_finish()
 
 
-## Start a new instance so preferences have to come from disk just as they do on relaunch.
+## Start the configured main scene and wait for the title. Use a fresh instance on every relaunch.
 func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	var studio: Control = main.instantiate()
 	root.add_child(studio)
@@ -53,7 +57,7 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 		await _touch_tap(root.get_visible_rect().get_center())
 	elif skip_ident:
 		await _tap(KEY_ENTER)
-	else:
+	elif not boot_only:
 		await _check_studio_sizes(studio, bar)
 	var deadline := Time.get_ticks_msec() + 12000
 	var loaded := false
@@ -553,10 +557,13 @@ func _expect(condition: bool, description: String) -> bool:
 ## Release the scene and return an exit status that scripts/check-game.sh can enforce.
 func _finish() -> void:
 	shell.free()
-	# The audio mixer frees finished intercom playbacks on real-time callbacks even at fixed FPS.
+	# The mixer releases stopped studio, title and room streams on real callbacks, even at fixed FPS.
 	for _mix in 6:
 		OS.delay_msec(25)
 		await process_frame
 	if failures.is_empty():
-		print("Opening route, input, settings navigation and viewport checks passed.")
+		if boot_only:
+			print("Configured startup reached the title with looping music and released the scene.")
+		else:
+			print("Opening route, input, settings navigation and viewport checks passed.")
 	quit(0 if failures.is_empty() else 1)
