@@ -31,14 +31,14 @@ static func read_slot(slot: int) -> Dictionary:
 	var data: Dictionary = json.data
 	if data.get("version") != VERSION or data.get("checkpoint") not in [BAY, ARRIVAL, CONTROL]:
 		return unreadable
-	if data.checkpoint == CONTROL:
+	if data.checkpoint == CONTROL or (data.checkpoint == ARRIVAL and data.has("engineer_x")):
 		var x: Variant = data.get("engineer_x")
 		var facing: Variant = data.get("facing")
 		if typeof(x) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(x)):
 			return unreadable
 		if typeof(facing) not in [TYPE_INT, TYPE_FLOAT] or absf(float(facing)) != 1.0:
 			return unreadable
-		return {"checkpoint": CONTROL, "engineer_x": float(x), "facing": float(data.facing)}
+		return {"checkpoint": data.checkpoint, "engineer_x": float(x), "facing": float(data.facing)}
 	return {"checkpoint": data.checkpoint}
 
 

@@ -295,14 +295,20 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
+	_expect(workshop.engineer_x < engineer_start, "Engineer steps back during the doorway pause")
+	Input.action_release(&"ui_left")
+	Input.action_press(&"ui_right")
+	var backed_away: float = workshop.engineer_x
+	await _frames(12)
+	Input.action_release(&"ui_right")
+	await _frames(2)
+	_expect(is_equal_approx(Saves.read_slot(1).engineer_x, workshop.engineer_x), "Stopping during the doorway pause saves the engineer position")
+	_expect(workshop.engineer_x > backed_away, "Engineer can return before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
-	_expect(is_zero_approx(door.openness), "Lockdown seals the passage before control begins")
-	_expect(is_equal_approx(workshop.engineer_x, engineer_start), "Held movement waits for the entire cinematic")
-	await _frames(3)
-	Input.action_release(&"ui_left")
-	_expect(workshop.engineer_x < engineer_start, "Engineer control begins after WOLF settles")
+	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
+
 
 
 ## Resume on a fresh launch with the same foot mark, closed shutter and settled companion.
@@ -406,7 +412,8 @@ func _check_touch_route() -> void:
 		return
 	var shop: Node = shell.room
 	_expect(not deck.left.visible, "Touch arrows wait until the cinematic ends")
-	await _until(func() -> bool: return shop.rest_pose >= 1.0)
+	await _until(func() -> bool: return deck.left.visible)
+	_expect(shop.rest_pose == 0.0, "Touch movement appears before WOLF settles")
 	var start_x: float = shop.engineer_x
 	_touch_finger(deck.left.position, true, 0)
 	await _frames(2)

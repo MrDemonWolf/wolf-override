@@ -28,7 +28,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 - Hear the door run on its rail and WOLF’s paws cross the threshold. The pad’s hum falls away as he leaves.
 
 -- Accessibility --
-- Touch players can pause during the opening and walk once WOLF settles.
+- Touch players can pause during the opening and walk as soon as WOLF pauses in the workshop doorway.
 - Reduced motion holds the camera steady during the bay reveal.
 - Captions and interaction prompts adapt to the window size and show the last keyboard or controller input used.
 

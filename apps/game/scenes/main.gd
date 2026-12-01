@@ -129,7 +129,7 @@ func _save_progress() -> void:
 	if _checkpoint.is_empty() or not is_instance_valid(room):
 		return
 	var state := {"checkpoint": _checkpoint}
-	if _checkpoint == Saves.CONTROL:
+	if _checkpoint in [Saves.CONTROL, Saves.ARRIVAL]:
 		state["engineer_x"] = room.engineer_x
 		state["facing"] = room.facing
 	if state == _last_saved:
@@ -150,9 +150,13 @@ func _arrive_workshop(bay: Node) -> void:
 
 
 ## Write the playable checkpoint as soon as WOLF settles, even if the engineer stands still.
-func _control_ready() -> void:
+func _on_wolf_settled() -> void:
 	_checkpoint = Saves.CONTROL
 	_save_progress()
+
+
+## Reveal the movement arrows when WOLF first pauses in the doorway.
+func _on_control_ready() -> void:
 	if touch_enabled:
 		_touch.present(true)
 
@@ -246,7 +250,11 @@ func _enter_room(scene: PackedScene) -> void:
 		if _checkpoint == Saves.CONTROL:
 			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
 		else:
-			room.control_ready.connect(_control_ready, CONNECT_ONE_SHOT)
+			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
+				room.engineer_x = clampf(_last_saved.engineer_x, room.WALK_MIN, room.WALK_MAX)
+				room.facing = _last_saved.facing
+			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
+			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
 	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
@@ -258,7 +266,7 @@ func _play() -> void:
 	screen = &"play"
 	_prompt.enable_touch(touch_enabled)
 	if touch_enabled:
-		_touch.present(room.has_method("set_touch_direction") and room.rest_pose >= 1.0)
+		_touch.present(room.has_method("set_touch_direction") and room.wolf_x <= room.DOOR_X)
 	get_tree().paused = false
 
 

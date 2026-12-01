@@ -16,6 +16,7 @@ const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
 var door_wait := 0.0
 signal control_ready
+signal settled
 signal walk_stopped
 ## The engineer can reach both ends of the workbench lane in room pixels.
 const WALK_MIN := 75.0
@@ -31,7 +32,7 @@ var stay_age := 0.0
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
 func _physics_process(delta: float) -> void:
 	var direction := clampf(Input.get_axis("ui_left", "ui_right") + touch_axis, -1.0, 1.0)
-	if rest_pose < 1.0:
+	if wolf_x > DOOR_X:
 		direction = 0.0
 	var previous_x := engineer_x
 	engineer_x = clampf(engineer_x + direction * 190.0 * delta, WALK_MIN, WALK_MAX)
@@ -49,6 +50,8 @@ func _physics_process(delta: float) -> void:
 		walk_stopped.emit()
 	if wolf_x > DOOR_X:
 		wolf_x = move_toward(wolf_x, DOOR_X, 105.0 * delta)
+		if wolf_x == DOOR_X:
+			control_ready.emit()
 	elif door_wait < DOOR_HOLD:
 		door_wait += delta
 	else:
@@ -64,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		var previous_rest := rest_pose
 		rest_pose = smoothstep(2.4, SETTLED_AT, stay_age)
 		if previous_rest < 1.0 and rest_pose == 1.0:
-			control_ready.emit()
+			settled.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
 	$TravelAudio.track(wolf_x * 0.13)

@@ -4,7 +4,7 @@ The full game targets roughly three hours. The opening establishes WOLF as a res
 
 ## First opening playtest
 
-Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Play** at the cover menu, then an empty slot to see the game title over the bay. Settings and Credits are available from the title and pause menus. The opening plays through WOLF’s choice to stay in the workshop. After he settles, move the engineer with Left and Right or the touch arrows. Escape pauses or returns to the menu.
+Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Play** at the cover menu, then an empty slot to see the game title over the bay. Settings and Credits are available from the title and pause menus. The opening plays through WOLF’s choice to stay in the workshop. When WOLF pauses in the doorway, move the engineer with Left and Right or the touch arrows. Escape pauses or returns to the menu.
 
 The selected slot saves at the start of the bay, at the workshop doorway and when control begins. Once you can walk, stopping or pausing saves the engineer’s position. Select an occupied slot and choose **Continue** to resume. **Delete save** asks for confirmation and clears that slot.
 
