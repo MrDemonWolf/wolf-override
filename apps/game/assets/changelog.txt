@@ -2,6 +2,7 @@
 WOLF//OVERRIDE is returning to story development. The prototype changelog records earlier work after 0.15.0.
 
 -- Gameplay --
+- The repair conversation explains why the engineer leaves for the radio and why the Director changes targets.
 - Start or continue one of three local checkpoint saves from Play. Removing a slot asks for confirmation.
 - A discovery during the repair sends WOLF and the engineer to the workshop as the facility locks down.
 - The engineer checks the wireless charger and leaves before the Director speaks. A larger game title opens the scene.

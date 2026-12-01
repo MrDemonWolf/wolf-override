@@ -10,14 +10,14 @@ enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
 const TITLE_END := 2.5
 const REASSURE := 3.0
-const FINISH_CHECK := REASSURE + 18.0
+const RADIO_CUE_SECONDS := 4.4
+const FINISH_CHECK := REASSURE + 5 * RADIO_CUE_SECONDS
 const CLEAR_BAY := FINISH_CHECK + 3.9
 const RADIO_ON := CLEAR_BAY + 1.0
-const RADIO_CUE_SECONDS := 3.6
 ## The second spoken repair cue is when the engineer opens the target record.
 const RECORD_REVEAL := REASSURE + RADIO_CUE_SECONDS
-const REPAIR_LINES := ["I built this for rescue.", "Why is the council chair a target?", "She voted against my appointment.", "Erase her file.", "I'm going to warn her."]
-const RADIO_LINES := ["The engineer knows.", "Target change.", "WOLF. Kill the engineer."]
+const REPAIR_LINES := ["Same as the test, WOLF. You say stop, I stop.", "A kill order for the council chair? We built you for rescue.", "She has the votes to block my appointment.", "Erase the order. Nobody else has seen it.", "I'm calling the chair. She deserves a warning."]
+const RADIO_LINES := ["The engineer's going for the radio.", "If the council hears about this, I'm finished.", "WOLF. Kill the engineer."]
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 3
 const TURN_AWAY := LIFT_PAW + 1.35
 const LEAVE_DOCK := TURN_AWAY + 0.85
