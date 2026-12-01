@@ -242,7 +242,7 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 	return await _until(func() -> bool: return bay.wolf_cleared_exit())
 
 
-## Read the title on the live dock and compare both camera choices without advancing the actor.
+## Compare the wide opening and the file insert on the normal timeline with both camera settings.
 func _check_bay_title(bay: Node) -> void:
 	var mark: RichTextLabel = bay.get_node("StoryMark")
 	var initial_frame: Transform2D = bay.transform
@@ -259,6 +259,11 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	await _until(func() -> bool: return not mark.visible)
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
+	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.1)
+	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
+	bay.set_reduced_motion(false)
+	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
+	bay.set_reduced_motion(shell.preferences.reduced_motion)
 
 
 ## Check the doorway pause, the choice to stay and movement after the cinematic.

@@ -12,6 +12,8 @@ const FINISH_CHECK := REASSURE + 18.0
 const CLEAR_BAY := FINISH_CHECK + 3.9
 const RADIO_ON := CLEAR_BAY + 1.0
 const RADIO_CUE_SECONDS := 3.6
+## The second spoken repair cue is when the engineer opens the target record.
+const RECORD_REVEAL := REASSURE + RADIO_CUE_SECONDS
 const REPAIR_LINES := ["I built this for rescue.", "Why is the council chair a target?", "She voted against my appointment.", "Erase her file.", "I'm going to warn her."]
 const RADIO_LINES := ["The engineer knows.", "Target change.", "WOLF. Kill the engineer."]
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 3
@@ -30,6 +32,10 @@ const STALL_ZOOM := 1.9
 ## On a wide phone the close shot needs this much height to include both the cage lamp
 ## at y=177 and WOLF's paw at y=375, with room below for the Director's subtitle.
 const STALL_MIN_HEIGHT := 272.0
+## The work insert frames the engineer's hands and the case at floor level. Its lower
+## center leaves caption space beneath the tools on the 932×430 landscape phone.
+const REPAIR_FOCUS := Vector2(451, 333)
+const REPAIR_ZOOM := 1.85
 ## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var service_pose: Texture2D
@@ -258,10 +264,14 @@ func set_reduced_motion(enabled: bool) -> void:
 	_fit_room()
 
 
-## Hold the cutoff close until WOLF finishes pressing it. The wide shot is ready as he leaves.
+## Ease into the file when the dialogue names its subject, and back out before the engineer
+## stands. The second close shot belongs to WOLF reaching the cutoff. Both use the scene clock.
 func _shot_weight() -> float:
 	if reduced_motion:
 		return 0.0
+	if elapsed < FINISH_CHECK:
+		var lean_in := smoothstep(RECORD_REVEAL - 0.8, RECORD_REVEAL, elapsed)
+		return lean_in * (1.0 - smoothstep(FINISH_CHECK - 1.8, FINISH_CHECK - 0.35, elapsed))
 	return smoothstep(CLEAR_BAY, RADIO_ON, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.67, LEAVE_DOCK, elapsed))
 
 
@@ -273,8 +283,9 @@ func _fit_room() -> void:
 	var screen_size := get_viewport_rect().size
 	var wide_origin := position
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
-	var close_focus := STALL_FOCUS
-	var close_scale := fit * STALL_ZOOM
+	var inspecting := elapsed < FINISH_CHECK
+	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
+	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
 	if wide_origin.y < 0.0:
 		close_scale = minf(close_scale, screen_size.y / STALL_MIN_HEIGHT)
 		# As spare ceiling falls out of the frame, lower the view to keep the paw above captions.

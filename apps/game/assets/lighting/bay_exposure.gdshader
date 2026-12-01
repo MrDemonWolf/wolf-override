@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_mul;
 
-// A single lighting pass covers the painted metal, character, loose cable and wet deck.
+// A single lighting pass covers the painted metal, characters, tools and wet deck.
 // Positions below use the same 960x540 room coordinates as their physical fittings.
 uniform float work_light : hint_range(0.0, 1.0) = 0.0;
 uniform float charger : hint_range(0.0, 1.0) = 1.0;
@@ -25,7 +25,7 @@ void fragment() {
 	float deck = spill(vec2(335.0, 382.0), vec2(112.0, 21.0));
 	exposure += (rail + 0.34 * deck) * vec3(0.20, 0.25, 0.28) * work_light;
 
-	// The live socket grazes his armour and leaves a low reflection behind the lead.
+	// The induction pad lights the underside of his armour and reflects along the wet deck.
 	float charge = spill(vec2(405.0, 349.0), vec2(145.0, 48.0));
 	charge += 0.55 * spill(vec2(465.0, 383.0), vec2(41.0, 18.0));
 	exposure += charger * charge * vec3(0.20, 0.41, 0.45);
