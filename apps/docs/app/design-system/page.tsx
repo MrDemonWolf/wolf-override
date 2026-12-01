@@ -43,7 +43,8 @@ const sections = [
   ['logo', 'Logo'],
   ['colours', 'Colours'],
   ['type', 'Type'],
-  ['imagery', 'Imagery'],
+  ['interface', 'Game menus'],
+  ['imagery', 'Creator thumbnail'],
   ['download', 'Asset pack'],
   ['contact', 'Press contact'],
 ] as const;
@@ -312,7 +313,17 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="imagery" index={5} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
+        <Section id="interface" index={5} title="Game menus" tldr="Frame the title with the corridor artwork. Build settings around the instruments on the workshop bench.">
+          <img src="/press/workshop-settings.webp" alt="In-game audio settings beside the painted workshop bench. Cyan and amber distinguish the focused tab and selected section." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <ul className={bulletList}>
+            <li><strong className="text-text">Actions.</strong> Use one primary button per decision. When deleting a save, give initial focus to Keep save.</li>
+            <li><strong className="text-text">Instrument controls.</strong> A switch shows On or Off and moves its contact. A volume fader shows a percentage beside the channel name.</li>
+            <li><strong className="text-text">Small screens.</strong> Keep the controls inside the safe area and allow the panel to scroll. Touch rows use a 56-unit minimum in the game’s menu coordinate system.</li>
+          </ul>
+          <p className={sectionCopy}>Contributors can reuse the named control styles and colours from <code>apps/game/ui/dock_console.tres</code> in Godot.</p>
+        </Section>
+
+        <Section id="imagery" index={6} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
           <img src={creatorThumbnail} alt="The engineer and WOLF beside a steel door, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
@@ -322,7 +333,7 @@ export default function DesignSystemPage() {
           <p className={sectionCopy}>{aiDisclosure}</p>
         </Section>
 
-        <Section id="download" index={6} title="Asset pack" tldr="One zip with everything on this page. Or pick single files below.">
+        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, creator thumbnail, credits and usage terms together, or pick individual files below.">
           <DownloadButton />
           <h3 className={subHeading}>What is in the zip</h3>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
@@ -359,7 +370,7 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="contact" index={7} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
+        <Section id="contact" index={8} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             {pressContact.map((contact) => (
               <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-6 py-5 hover-always:text-accent`}>

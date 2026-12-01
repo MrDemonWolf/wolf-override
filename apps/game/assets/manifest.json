@@ -3,6 +3,14 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "workshop-settings-guide",
+      "path": "apps/docs/public/press/workshop-settings.webp",
+      "source_or_tool": "Game screenshot from the repository container renderer; ImageMagick WebP export.",
+      "source_reference": "apps/game/ui/settings_panel.tscn",
+      "rights_review_status": "Captured game UI, including the registered provisional workshop art and bundled fonts.",
+      "implementation_status": "Game menu example on the design system page."
+    },
+    {
       "asset_id": "rescue-crew-creator-thumbnail",
       "path": "apps/docs/public/press/rescue-crew-thumbnail.svg",
       "published_copy": ["apps/docs/public/press/rescue-crew-thumbnail.jpg"],
