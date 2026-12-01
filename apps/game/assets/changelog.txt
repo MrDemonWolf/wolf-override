@@ -2,6 +2,7 @@
 WOLF//OVERRIDE is returning to story development. The prototype changelog records earlier work after 0.15.0.
 
 -- Gameplay --
+- Repairing the charging contact reveals the Director’s order in the fault log. His wall portrait speaks in time with the call.
 - The charging gate opens during the Director’s command, before WOLF reaches for the intercom.
 - The repair conversation explains why the engineer leaves for the radio and why the Director changes targets.
 - Start or continue one of three local checkpoint saves from Play. Removing a slot asks for confirmation.

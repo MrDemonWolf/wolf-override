@@ -7,7 +7,7 @@
       "path": "apps/game/assets/props/director-feed.png",
       "source_or_tool": "OpenAI ImageGen, original fictional Director portrait cropped for the charging bay receiver.",
       "rights_review_status": "Generated artwork for this prototype. Final likeness pending art review.",
-      "implementation_status": "Still image on the in-world call monitor."
+      "implementation_status": "Painted portrait with speech-driven jaw motion on the in-world call monitor."
     },
     {
       "asset_id": "apple-composer-icon",
@@ -94,7 +94,7 @@
       "source_reference": "https://github.com/espeak-ng/espeak-ng",
       "terms_reference": "https://sourceforge.net/p/espeak/discussion/538920/thread/c6944a60/",
       "rights_review_status": "Native synthesized output can be redistributed per eSpeak author Jonathan Duddington. Only the rendered WAV is packaged.",
-      "modifications": "Director rate 148, pitch 37, band-limited and padded to 4.4 seconds per caption. Engineer rate 148, pitch 58. Mono PCM at 22050 Hz.",
+      "modifications": "Director rate 148, pitch 37, band-limited and padded to 4.4 seconds per caption. Repair exchange rate 155, engineer pitch 58 and Director pitch 37. Mono PCM at 22050 Hz.",
       "implementation_status": "Workshop playtest radio voice placeholder."
     },
     {

@@ -11,12 +11,13 @@ enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 const TITLE_END := 2.5
 const REASSURE := 3.0
 const RADIO_CUE_SECONDS := 4.4
-const FINISH_CHECK := REASSURE + 5 * RADIO_CUE_SECONDS
+const REPAIR_LINES := ["Your charge keeps cutting out. Let me reseat this contact.", "Power's back. Fault log shows a blocked command.", "Lethal force. Target: council chair. Signed by the Director.", "She has the votes to block my appointment.", "Delete that log. You're the only one who's seen it.", "I'll warn her. There's a radio in the workshop."]
+const DIRECTOR_REPLY := 3
+const FINISH_CHECK := REASSURE + 6 * RADIO_CUE_SECONDS
 const CLEAR_BAY := FINISH_CHECK + 3.9
 const RADIO_ON := CLEAR_BAY + 1.0
 ## The second spoken repair cue is when the engineer opens the target record.
 const RECORD_REVEAL := REASSURE + RADIO_CUE_SECONDS
-const REPAIR_LINES := ["Same as the test, WOLF. You say stop, I stop.", "A kill order for the council chair? We built you for rescue.", "She has the votes to block my appointment.", "Erase the order. Nobody else has seen it.", "I'm calling the chair. She deserves a warning."]
 const RADIO_LINES := ["The engineer's going for the radio.", "If the council hears about this, I'm finished.", "WOLF. Kill the engineer."]
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS * 3
 ## The final radio cue starts the bolt stroke. The motor waits for the pin to clear.
@@ -58,7 +59,7 @@ const SWITCH_ARM := Rect2(72, 78, 46, 76)
 const STALL_LAMP := Vector2(329, 220)
 ## The receiver sits at WOLF's eye level, just left of the service post.
 const CALL_SCREEN := Rect2(122, 244, 74, 46)
-const DIRECTOR_FEED := preload("res://assets/props/director-feed.png")
+
 const PAD_INDICATOR := Vector2(464, 363)
 
 var beat := Beat.DOCKED
@@ -69,6 +70,10 @@ var _last_framing := -1.0
 var _work_light := 0.0
 var _carrier := 0.0
 var _voice := 0.0
+## Cache PCM once because AudioStreamWAV.data returns a copy. The scene clock also
+## drives the muted and paused performances, independent of the output mixer.
+@onready var repair_pcm: PackedByteArray = $EngineerVoice.stream.data
+@onready var order_pcm: PackedByteArray = $Intercom.stream.data
 
 
 ## Follow the autonomous performance. The actor never waits
@@ -115,7 +120,7 @@ func _physics_process(delta: float) -> void:
 	var feet := wolf_feet()
 	$TravelAudio.track((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL)
 	_update_exposure()
-	if not is_equal_approx(_last_framing, _shot_weight()):
+	if not is_equal_approx(_last_framing, _shot_weight()) or (not reduced_motion and elapsed >= REASSURE + DIRECTOR_REPLY * RADIO_CUE_SECONDS - 0.9 and elapsed < FINISH_CHECK):
 		_fit_room()
 	queue_redraw()
 
@@ -148,6 +153,16 @@ func _update_exposure() -> void:
 	if _carrier > 0 and $Intercom.playing:
 		var cue_time := fmod(elapsed - RADIO_ON, RADIO_CUE_SECONDS)
 		_voice = smoothstep(0.0, 0.18, cue_time) * (1.0 - smoothstep(2.6, 3.2, cue_time))
+	var feed: Sprite2D = $DirectorFeed
+	var strength := call_strength()
+	feed.visible = strength > 0.0
+	feed.modulate.a = strength
+	if feed.visible:
+		var order := elapsed >= RADIO_ON
+		var voice_time := elapsed - (RADIO_ON if order else REASSURE)
+		var talking := order or floori(voice_time / RADIO_CUE_SECONDS) in [DIRECTOR_REPLY, DIRECTOR_REPLY + 1]
+		var jaw := _speech_level(order_pcm if order else repair_pcm, voice_time) if talking else 0.0
+		(feed.material as ShaderMaterial).set_shader_parameter("jaw", jaw)
 	var exposure: ShaderMaterial = $Exposure.material
 	exposure.set_shader_parameter("lamp_px", STALL_LAMP)
 	exposure.set_shader_parameter("work_light", _work_light)
@@ -159,6 +174,16 @@ func _update_exposure() -> void:
 	$StoryMark.visible = title_alpha > 0.0
 
 
+## Measure a 36 ms window of mono 22.05 kHz speech. Silence closes the lips,
+## while stressed vowels lower the jaw even when Dialogue volume is turned down.
+func _speech_level(pcm: PackedByteArray, seconds: float) -> float:
+	var start := maxi(0, floori(seconds * 22050)) * 2
+	var peak := 0
+	for offset in range(start, mini(start + 1588, pcm.size() - 1), 18):
+		peak = maxi(peak, absi(pcm.decode_s16(offset)))
+	return smoothstep(350.0, 7500.0, float(peak))
+
+
 ## Display the spoken line through the refusal, then clear the frame for the exit.
 func update_prompt(prompt: RoomPrompt) -> void:
 	var speech := ""
@@ -167,7 +192,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		speech = RADIO_LINES[cue]
 	if elapsed >= REASSURE and elapsed < FINISH_CHECK:
 		var cue := clampi(floori((elapsed - REASSURE) / RADIO_CUE_SECONDS), 0, REPAIR_LINES.size() - 1)
-		prompt.present("", REPAIR_LINES[cue], caption_size, "DIRECTOR" if cue in [2, 3] else "ENGINEER")
+		prompt.present("", REPAIR_LINES[cue], caption_size, "DIRECTOR" if cue in [DIRECTOR_REPLY, DIRECTOR_REPLY + 1] else "ENGINEER")
 	else:
 		prompt.present("", speech, caption_size)
 
@@ -201,7 +226,7 @@ func _draw_service_check(x: float) -> void:
 	if turn < 0.5:
 		# These landmarks match the near glove in the 291x283 kneeling painting.
 		var glove := feet + Vector2(-0.19 * check_size.x, -0.22 * check_height)
-		var working := 0.0 if elapsed > REASSURE and elapsed < REASSURE + 1.7 else sin(elapsed * 8.0)
+		var working := sin(elapsed * 8.0)
 		var tip := glove + Vector2(-26, -7 + working * 1.5)
 		draw_line(glove, tip, Color("#566773"), 2.4, true)
 		draw_line(glove + Vector2(-4, -1), tip, Color("#b7c7cb"), 1.05, true)
@@ -232,9 +257,12 @@ func _draw_set(shut: float) -> void:
 	_draw_cutoff(shut)
 	var pilot := PAD_INDICATOR + Vector2(1, -6)
 	if pad_charging():
+		# The service pilot recovers when the engineer seats the contact.
+		var fixed_contact := smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
+		var pilot_color := Color("#ca8345").lerp(Color("#98efdc"), fixed_contact)
 		_draw_light(Vector2(365, 376), Vector2(142, 19), Color("#69dfcc66"))
 		draw_line(Vector2(298, 379), Vector2(443, 379), Color("#98efdc"), 2.0, true)
-		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), Color("#98efdc"), 2.0, true)
+		draw_line(pilot + Vector2(-4, 0), pilot + Vector2(4, 0), pilot_color, 2.0, true)
 		_draw_light(pilot, Vector2(24, 14), Color("#69dfcc80"))
 		_draw_light(Vector2(pilot.x, 383), Vector2(27, 11), Color("#76cdc448"))
 
@@ -242,8 +270,8 @@ func _draw_set(shut: float) -> void:
 ## Show the Director during the earlier exchange and again on the private order.
 ## The second connection stays live until the paddle breaks contact.
 func call_strength() -> float:
-	var reply := REASSURE + 2.0 * RADIO_CUE_SECONDS
-	var engineer_reply := REASSURE + 4.0 * RADIO_CUE_SECONDS
+	var reply := REASSURE + DIRECTOR_REPLY * RADIO_CUE_SECONDS
+	var engineer_reply := REASSURE + (DIRECTOR_REPLY + 2) * RADIO_CUE_SECONDS
 	var first_call := smoothstep(reply - 0.35, reply + 0.2, elapsed) * (1.0 - smoothstep(engineer_reply, engineer_reply + 0.4, elapsed))
 	var order_call := smoothstep(RADIO_ON - 0.35, RADIO_ON + 0.2, elapsed) * (1.0 - smoothstep(0.40, 0.55, paddle_down()))
 	return maxf(first_call, order_call)
@@ -257,7 +285,6 @@ func _draw_call_screen() -> void:
 	draw_rect(CALL_SCREEN, Color("#19262b"))
 	if strength > 0.0:
 		_draw_light(CALL_SCREEN.get_center(), CALL_SCREEN.size * 1.5, Color(0.37, 0.69, 0.76, 0.16 * strength))
-		draw_texture_rect(DIRECTOR_FEED, CALL_SCREEN, false, Color(0.85, 0.93, 0.96, strength))
 
 
 ## Composite the painted cabinet, dark recess and moving steel arm from the same atlas.
@@ -316,6 +343,12 @@ func _fit_room() -> void:
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
 	var inspecting := elapsed < FINISH_CHECK
 	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
+	if inspecting:
+		# Follow the engineer’s attention from the raised reader to the caller,
+		# then give the departing engineer the frame during their final line.
+		var reply := REASSURE + DIRECTOR_REPLY * RADIO_CUE_SECONDS
+		var call_frame := smoothstep(reply - 0.9, reply + 0.5, elapsed) * (1.0 - smoothstep(reply + 8.5, reply + 10.0, elapsed))
+		close_focus = close_focus.lerp(Vector2(215, 273), call_frame)
 	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
 	if wide_origin.y < 0.0:
 		close_scale = minf(close_scale, screen_size.y / (REPAIR_MIN_HEIGHT if inspecting else STALL_MIN_HEIGHT))

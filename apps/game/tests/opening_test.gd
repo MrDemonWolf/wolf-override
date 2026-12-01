@@ -281,6 +281,9 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(false)
 	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	var display: Sprite2D = bay.get_node("DirectorFeed")
+	_expect(await _until(func() -> bool: return display.visible and float(display.material.get_shader_parameter("jaw")) > 0.55), "The Director visibly speaks on the repair call")
+	_expect(await _until(func() -> bool: return display.visible and is_zero_approx(float(display.material.get_shader_parameter("jaw")))), "His mouth closes between spoken sounds")
 
 
 ## Check the doorway pause, the choice to stay and movement after the cinematic.
