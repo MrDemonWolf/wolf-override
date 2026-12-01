@@ -1,0 +1,22 @@
+extends Node2D
+## A field reader docks inside the lid of the illustrated service case. The bay owns the pose
+## clock so skipping to a checkpoint or pausing preserves the position of every part.
+
+## Offsets from the centre of the case footprint, in bay pixels. In the raised pose the left
+## corner passes behind the engineer's near glove while their other hand steadies the edge.
+const CRADLE := Vector2(0, -34)
+const IN_HAND := Vector2(-17, -33)
+
+## Lift and opening are normalized distances. The screen powers down before the lid closes.
+func pose(lift: float, screen_power: float, opening: float) -> void:
+	$Slate.position = CRADLE.lerp(IN_HAND, lift) + Vector2(0, -3.4 * sin(lift * PI))
+	$Slate.rotation = lerpf(0.0, -0.18, lift)
+	$Slate.scale = Vector2.ONE * lerpf(0.088, 0.13, lift)
+	$Slate/File.modulate.a = screen_power
+	$Slate.visible = opening > 0.55
+	$RaisedLid.scale.y = 0.182 * maxf(0.01, opening)
+	$ClosedCase.visible = opening < 0.45
+	$ClosedCase.modulate.a = 1.0 - smoothstep(0.0, 0.45, opening)
+	$RaisedLid.visible = opening > 0.0
+	$TrayAndTools.visible = opening > 0.0
+	$CaseAndLatches.visible = opening > 0.0

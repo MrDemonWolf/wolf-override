@@ -3,6 +3,8 @@ extends "res://scenes/greybox_room.gd"
 
 signal finished
 
+const ChargingStall := preload("res://scenes/charging_stall.gd")
+
 enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
 
 ## Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
@@ -27,27 +29,25 @@ const FLOOR := 375.0
 const PAD_X := 354.0
 const CLOSE_UP := 1.75
 ## The first composition fits the charging strip above his ears and the switch beside his paw.
-const STALL_FOCUS := Vector2(354, 300)
-const STALL_ZOOM := 1.9
+const STALL_FOCUS := Vector2(356, 286)
+const STALL_ZOOM := 1.74
 ## On a wide phone the close shot needs this much height to include both the cage lamp
-## at y=177 and WOLF's paw at y=375, with room below for the Director's subtitle.
-const STALL_MIN_HEIGHT := 272.0
+## and far rail at y=145, with caption space below his planted paw at y=375.
+const STALL_MIN_HEIGHT := 306.0
 ## The work insert frames the engineer's hands and the case at floor level. Its lower
 ## center leaves caption space beneath the tools on the 932×430 landscape phone.
 const REPAIR_FOCUS := Vector2(451, 333)
 const REPAIR_ZOOM := 1.85
-## Painted pieces from the archived dock set. Its charger, moveable leaves and near jamb
+const REPAIR_MIN_HEIGHT := 272.0
+## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var service_pose: Texture2D
-@export var charger: Texture2D
-@export var cage: Texture2D
-@export var gate_leaf: Texture2D
-@export var lead_leaf: Texture2D
+@export var stall: ChargingStall
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
 ## Stage coordinates of the refusal paddle and the wireless pad’s indicator.
 ## Atlas regions in pixels from the archived painted breaker. The grip ends at the paw mark.
-const SWITCH_FACE := Rect2(228, 270, 74, 104)
+const SWITCH_FACE := Rect2(210, 293, 40, 77)
 const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
 const PAD_INDICATOR := Vector2(464, 363)
@@ -117,8 +117,18 @@ func pad_charging() -> bool:
 	return wolf_feet().x <= 472.0
 
 
-## Live radio, charger and aperture govern reflected light in the same paused scene clock.
+## The file handoff and reflected light follow the paused bay clock. Stow the reader before
+## the inspector stands so its lid and screen do not disappear between poses.
 func _update_exposure() -> void:
+	var settle_back := smoothstep(FINISH_CHECK - 1.5, FINISH_CHECK - 0.85, elapsed)
+	var pick_up := smoothstep(RECORD_REVEAL - 0.28, RECORD_REVEAL + 0.56, elapsed)
+	var file_lift := pick_up * (1.0 - settle_back)
+	var screen_light := smoothstep(RECORD_REVEAL - 0.1, RECORD_REVEAL + 0.18, elapsed) * (1.0 - settle_back)
+	var lid_open := 1.0 - smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.46, elapsed)
+	# The reader passes behind the kneeling glove. After the case is stowed it sits on
+	# the nearer floor plane, hiding passing boots and paws behind its front edge.
+	$FieldKit.show_behind_parent = elapsed < FINISH_CHECK - 0.35
+	$FieldKit.pose(file_lift, screen_light, lid_open)
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
@@ -153,37 +163,37 @@ func _draw() -> void:
 	var shut := paddle_down()
 	_draw_set(shut)
 	_draw_docked_wolf()
-	_draw_gate()
+	stall.draw_end_gate(self, gate_openness())
+	stall.draw_service_side(self)
 	if elapsed < CLEAR_BAY:
-		# The open toolbox stays beside the engineer while they check WOLF.
-		if elapsed < FINISH_CHECK:
-			var box := Vector2(515, FLOOR - 3)
-			draw_rect(Rect2(box + Vector2(0, -13), Vector2(34, 13)), Color("#795236"))
-			draw_rect(Rect2(box, Vector2(34, 12)), Color("#bd7d4e"))
-			draw_line(box + Vector2(5, 1), box + Vector2(26, -7), Color("#bcd2d9"), 3.0)
-			draw_rect(Rect2(box + Vector2(14, 4), Vector2(6, 3)), Color("#d1b79c"))
-		# A work tablet in the toolbox shows the portrait selected in the target record.
-		if elapsed >= REASSURE + RADIO_CUE_SECONDS and elapsed < FINISH_CHECK:
-			draw_rect(Rect2(513, FLOOR - 40, 31, 32), Color("#1b2934"))
-			draw_rect(Rect2(516, FLOOR - 37, 25, 26), Color("#85adba"))
-			draw_circle(Vector2(528, FLOOR - 29), 5, Color("#324553"))
-			draw_arc(Vector2(528, FLOOR - 12), 9, PI, TAU, 12, Color("#324553"), 5)
-		# The engineer crosses behind the passage jamb after the check.
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
 		var x := lerpf(487.0, 916.0, travel)
 		if elapsed < FINISH_CHECK - 0.35:
-			var check_height := 82.0 + 2.0 * sin(elapsed * 3.0)
-			var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
-			draw_set_transform(Vector2(x, FLOOR + 8), 0, Vector2(-1, 1))
-			draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
-			draw_set_transform(Vector2.ZERO)
-			# Pause the wrench near the shoulder while the engineer reassures him.
-			if elapsed > TITLE_END and (elapsed < REASSURE or elapsed > REASSURE + 1.7):
-				var wrench := Vector2(x - 42, FLOOR - 45 + sin(elapsed * 14.0) * 2.0)
-				draw_line(wrench, wrench + Vector2(15, 7), Color("#bdcbd0"), 3.0, true)
+			_draw_service_check(x)
 		else:
 			draw_engineer(Vector2(x, FLOOR + 8), 1.0, travel * 12.0 * PI)
 
+
+## Keep the inspector's glove on the hand tool until they turn to take the reader. The
+## near glove crosses the lower left corner of the reader, leaving the file face visible.
+func _draw_service_check(x: float) -> void:
+	var turn := smoothstep(RECORD_REVEAL - 0.65, RECORD_REVEAL - 0.08, elapsed)
+	var around := sin(PI * turn)
+	var check_height := 82.0 + sin(elapsed * 3.0) * (1.0 - turn) - around * 3.0
+	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
+	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
+	var feet := Vector2(x + 6.0 * turn, FLOOR + 8)
+	if turn < 0.5:
+		# These landmarks match the near glove in the 291x283 kneeling painting.
+		var glove := feet + Vector2(-0.19 * check_size.x, -0.22 * check_height)
+		var working := 0.0 if elapsed > REASSURE and elapsed < REASSURE + 1.7 else sin(elapsed * 8.0)
+		var tip := glove + Vector2(-26, -7 + working * 1.5)
+		draw_line(glove, tip, Color("#566773"), 2.4, true)
+		draw_line(glove + Vector2(-4, -1), tip, Color("#b7c7cb"), 1.05, true)
+		draw_line(tip + Vector2(0, 1), tip + Vector2(-4, -1.5), Color("#afb9b8"), 2.9, true)
+	draw_set_transform(feet, 0, Vector2(facing, 1))
+	draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.
@@ -197,11 +207,9 @@ func _draw_set(shut: float) -> void:
 	if gap > 0.0:
 		_draw_light(Vector2(738 + gap * 63, 391), Vector2(188 * gap, 41), Color(0.34, 0.82, 1.0, gap * 0.19))
 
-
-	draw_texture_rect(cage, Rect2(156, 152, 354, 225), false)
-	draw_texture_rect(charger, Rect2(134, 255, 338, 124), false)
+	stall.draw_interior(self)
 	# The roof light and its falloff trace the fitting painted just under the track.
-	draw_line(Vector2(298, 177), Vector2(360, 177), Color("#203039").lerp(Color("#bfe6f5"), _work_light), 2)
+	draw_line(Vector2(298, 180), Vector2(360, 180), Color("#203039").lerp(Color("#bfe6f5"), _work_light), 2)
 	_draw_light(Vector2(329, 183), Vector2(162, 69), Color(0.63, 0.84, 0.96, 0.36 * _work_light))
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
@@ -228,29 +236,16 @@ func _draw_cutoff(travel: float) -> void:
 	var atlas_scale := SWITCH_FACE.size / switch_plate.get_size()
 	var recess := Rect2(SWITCH_FACE.position + SWITCH_WELL.position * atlas_scale, SWITCH_WELL.size * atlas_scale)
 	draw_texture_rect_region(switch_plate, recess, Rect2(78, 65, 37, 12))
+	# An extension bracket lets the paddle project into the stall, clear of the cabinet.
+	draw_texture_rect_region(switch_plate, Rect2(240, 301, 30, 7), Rect2(1, 230, 175, 23))
 	var arm := Rect2(Vector2(255, 302), Vector2(18, lerpf(16.0, 47.0, travel)))
 	draw_texture_rect_region(switch_plate, arm, SWITCH_ARM)
 
 
-## Slide four mesh leaves into their pockets on the left. The closed mesh is in front of WOLF;
-## its clear openings show his sleeping pose, and the fully open gate clears the receiver.
-func _draw_gate() -> void:
-	var open := smoothstep(RADIO_ON, RADIO_ON + 1.4, elapsed)
-	for leaf in 4:
-		var x := lerpf(176.0 + leaf * 77.0, 90.0 + leaf * 2.5, open)
-		var texture := lead_leaf if leaf == 3 else gate_leaf
-		# The face disappears behind the housing as it enters the pocket, clearing the cutoff.
-		var hidden := maxf(0.0, 157.0 - x)
-		var source_x := hidden / 81.0 * texture.get_width()
-		var source := Rect2(source_x, 0, texture.get_width() - source_x, texture.get_height())
-		var face := Rect2(x + hidden, 176, 81 - hidden, 177)
-		# The thin mesh is soft in the foreground; keep the heavy edges solid so the door reads
-		# against WOLF's steel body without darkening his sleeping face.
-		draw_texture_rect_region(texture, face, source, Color(0.83, 0.91, 0.98, 0.29))
-		for edge_y: float in [0.0, 1.0]:
-			var rail := Rect2(face.position.x, face.position.y + edge_y * (face.size.y - 5), face.size.x, 5)
-			var metal := Rect2(source.position.x, edge_y * (source.size.y - 9), source.size.x, 9)
-			draw_texture_rect_region(texture, rail, metal)
+## The end gate lifts when WOLF trips the cutoff. It has cleared his full standing
+## height when he approaches the right-hand track.
+func gate_openness() -> float:
+	return smoothstep(LIFT_PAW + 0.41, LEAVE_DOCK - 0.10, elapsed)
 
 
 ## Fit the shared radial falloff to a light or reflection in stage pixels.
@@ -287,7 +282,7 @@ func _fit_room() -> void:
 	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
 	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
 	if wide_origin.y < 0.0:
-		close_scale = minf(close_scale, screen_size.y / STALL_MIN_HEIGHT)
+		close_scale = minf(close_scale, screen_size.y / (REPAIR_MIN_HEIGHT if inspecting else STALL_MIN_HEIGHT))
 		# As spare ceiling falls out of the frame, lower the view to keep the paw above captions.
 		close_focus.y += minf(8.0, -wide_origin.y / fit * 0.12)
 	_last_framing = _shot_weight()

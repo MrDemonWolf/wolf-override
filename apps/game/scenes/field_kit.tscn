@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/props/field-kit.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/props/service-slate.svg" id="slate"]
+[ext_resource type="Texture2D" path="res://assets/props/target-file.svg" id="screen"]
+[ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="pool"]
+[ext_resource type="Script" path="res://scenes/field_kit.gd" id="move"]
+
+[node name="FieldKit" type="Node2D"]
+script = ExtResource("move")
+
+[node name="ContactShadow" type="Sprite2D" parent="."]
+position = Vector2(0, -0.4)
+scale = Vector2(0.53, 0.063)
+modulate = Color(0.015, 0.024, 0.035, 0.86)
+texture = ExtResource("pool")
+
+[node name="RaisedLid" type="Sprite2D" parent="."]
+position = Vector2(0, -23.7)
+scale = Vector2(0.182, 0.182)
+texture = ExtResource("paint")
+offset = Vector2(0, -65.75)
+region_enabled = true
+region_rect = Rect2(10, 10, 297.5, 131.5)
+
+[node name="TrayAndTools" type="Sprite2D" parent="."]
+position = Vector2(0, -17.75)
+scale = Vector2(0.182, 0.182)
+texture = ExtResource("paint")
+region_enabled = true
+region_rect = Rect2(10, 151, 297.5, 62)
+
+[node name="Slate" type="Node2D" parent="."]
+position = Vector2(-1, -34)
+scale = Vector2(0.088, 0.088)
+
+[node name="Housing" type="Sprite2D" parent="Slate"]
+texture = ExtResource("slate")
+
+[node name="File" type="Sprite2D" parent="Slate"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(-3, -2)
+texture = ExtResource("screen")
+
+[node name="Portrait" type="Sprite2D" parent="Slate/File"]
+position = Vector2(45, 4)
+scale = Vector2(1.18, 1.1)
+region_enabled = true
+region_rect = Rect2(644, 10, 55, 69)
+texture = ExtResource("paint")
+
+[node name="CaseAndLatches" type="Sprite2D" parent="."]
+position = Vector2(0, -6.1)
+scale = Vector2(0.182, 0.182)
+texture = ExtResource("paint")
+region_enabled = true
+region_rect = Rect2(10, 225, 297.5, 68)
+
+[node name="ClosedCase" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -17.9)
+scale = Vector2(0.182, 0.182)
+texture = ExtResource("paint")
+region_enabled = true
+region_rect = Rect2(327, 10, 297.5, 197)

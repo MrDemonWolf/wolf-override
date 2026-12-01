@@ -7,3 +7,5 @@ Read the [current handoff](../../docs/next-session.md) before story or gameplay 
 - Use the pinned Godot version. Run `scripts/check-game.sh` from the repository root to check startup headlessly. Nathanial handles hands-on play and device checks.
 
 Use the [Godot interface guide](ui/README.md) for menu typography, control variants, input focus, display safe areas and audio routing.
+
+The [charging bay prop sources](../../art/props/README.md) include the layered paintings and their export commands. Edit the source as well as supplying the runtime PNGs.

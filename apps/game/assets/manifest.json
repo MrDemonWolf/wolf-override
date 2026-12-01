@@ -3,6 +3,46 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "opening-charging-stall",
+      "path": "art/props/charging-stall.ora",
+      "published_copy": [
+        "apps/game/assets/props/charging-stall-interior.png",
+        "apps/game/assets/props/charging-stall-front.png"
+      ],
+      "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
+      "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf and cage-leaf-lead. See art/props/README.md for the editable files and export instructions.",
+      "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
+      "implementation_status": "Interior and service-side plates of the charging bay. The end gate moves separately between its tracks."
+    },
+    {
+      "asset_id": "opening-field-kit",
+      "path": "art/props/field-kit.ora",
+      "published_copy": [
+        "apps/game/assets/props/field-kit.png"
+      ],
+      "source_or_tool": "OpenAI built-in image generation, 2026-12-01, using the project cover, workshop and engineer as visual references. Selected artwork was cut into separate transparent poses, tools, lid and portrait, then packed into a Godot sprite atlas.",
+      "source_reference": "Portrait directory cover and project character paintings; generated 2172×724 sheet SHA-256 f9f2bf0584c70f2f829e6d55270ab3062501e208dd1d1ea4ad288431fbd98388. The editable source is field-kit.ora.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted artwork for the opening playtest, pending final studio review for commercial release.",
+      "implementation_status": "The engineer works from the open case, reads a digital record and leaves the shut case in the bay."
+    },
+    {
+      "asset_id": "opening-service-slate",
+      "path": "apps/game/assets/props/service-slate.svg",
+      "source_or_tool": "Project-authored SVG for the rubber housing, glass and bezel of the field reader.",
+      "source_reference": "apps/game/scenes/field_kit.tscn",
+      "rights_review_status": "Original project graphic for the opening playtest.",
+      "implementation_status": "The removable reader sits inside the lid of the engineer’s toolbox."
+    },
+    {
+      "asset_id": "opening-target-file",
+      "path": "apps/game/assets/props/target-file.svg",
+      "source_or_tool": "Project-authored SVG for the file tab, display fields and backlight. The Godot scene places the painted portrait over this screen.",
+      "source_reference": "apps/game/scenes/field_kit.tscn and the opening-field-kit portrait.",
+      "rights_review_status": "Original project graphic for the opening playtest.",
+      "implementation_status": "Digital identity record on the service reader."
+    },
+    {
       "asset_id": "workshop-settings-guide",
       "path": "apps/docs/public/press/workshop-settings.webp",
       "source_or_tool": "Game screenshot from the repository container renderer; ImageMagick WebP export.",
@@ -1300,7 +1340,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, WOLF's wireless charging dock: power cabinet with a LARGE blank battery-status window, conduit, a long low inductive floor pad (WOLF lies full length on it) with alignment marks, a flush coil ring of dark unlit steel and a dark light strip on its front lip, and a taller guard post with the clamp hinge at its top: 1155x424 RGBA at 5.5 px per world px (210.0 x 77.1 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, -0.73] world px; copied unchanged (SHA-256 d5629814df5c910dad820e5682bba3c5e05f759263c28e3f061dc31c8536dc6d).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Source for the induction pad and receiver in the interior plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-frame",
@@ -1310,7 +1350,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, containment cage frame and back round the pad: panelled steel back plate (its foot behind the pad), left corner post, 0.3 m lock pilaster with the lock backplate, status lamp socket and conduit, header beam with the leaves' track and a sealed LED fitting: 655x417 RGBA at 4.0 px per world px (163.8 x 104.2 world px); registration shift [0, 0] sheet px; offset from the guide box [-0.25, 0.0] world px; copied unchanged (SHA-256 3bf67eca787f7fb62711991347f65cd4260d87b67fa519076e3ee65e89293801).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Source for the fixed charging stall plates and moving lower rail. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-leaf",
@@ -1320,7 +1360,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, telescoping mesh leaf: steel tube frame, mid rail, black welded mesh (100 mm cells), two track trolleys: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 9dfffea66b6078de1247ac17cd18d1faaa3f5481c6693e4ddc580d802c0451ed).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Source for the mesh in the fixed service-side plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-leaf-lead",
@@ -1330,7 +1370,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, the lead mesh leaf: as cage-leaf plus the latch stile with the keeper the guard lock bolts into and a pull handle: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 192210ca0781a2f96acb888f228debfff57f357220a999ae1d940a3c8129c2d6).",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Painted moving grille in the end gate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-lock",
