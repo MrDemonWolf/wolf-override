@@ -245,10 +245,10 @@ func _draw_cutoff(travel: float) -> void:
 	draw_texture_rect_region(switch_plate, arm, SWITCH_ARM)
 
 
-## The end gate lifts when WOLF trips the cutoff. It has cleared his full standing
-## height when he approaches the right-hand track.
+## The Director releases the stall during his final radio command. WOLF has a clear
+## path before he decides to silence the intercom.
 func gate_openness() -> float:
-	return smoothstep(LIFT_PAW + 0.41, LEAVE_DOCK - 0.10, elapsed)
+	return smoothstep(LIFT_PAW - RADIO_CUE_SECONDS, LIFT_PAW - RADIO_CUE_SECONDS * 0.5, elapsed)
 
 
 ## Fit the shared radial falloff to a light or reflection in stage pixels.
