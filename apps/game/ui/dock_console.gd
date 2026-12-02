@@ -6,6 +6,8 @@ extends Control
 @export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
+@export var engineer_art: Texture2D
+@export var resting_wolf_art: Texture2D
 const INK := Color("#080f1b")
 var _page: StringName
 var _portrait := false
@@ -108,7 +110,7 @@ func _keep_menu_reachable(scroll: ScrollContainer) -> void:
 ## At phone widths the bench sits above the instrument. Very short windows scroll the form.
 func _layout_workbench(scroll: ScrollContainer) -> void:
 	var edge := 7.0 if _compact else minf(24.0, size.x * 0.045)
-	var width := size.x - 2.0 * edge if _portrait or _compact else minf(500.0, size.x * 0.49)
+	var width := size.x - 2.0 * edge if _portrait or _compact else minf(550.0, size.x * 0.53)
 	var wanted := clampf(size.y * 0.57, 525.0, 585.0) if _portrait else 490.0
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
@@ -164,6 +166,8 @@ func _draw() -> void:
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(INK, 0.10))
+		if _page == &"settings" and not _portrait and not _compact:
+			_draw_workbench_characters()
 		_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
@@ -177,6 +181,18 @@ func _draw() -> void:
 		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, INK)
 	else:
 		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(INK, 0.94), true)
+
+
+## Place both characters on the painted workshop floor. Dimensions are console units.
+func _draw_workbench_characters() -> void:
+	var width := _instrument.position.x
+	var floor_y := size.y * 0.90
+	var engineer_height := minf(size.y * 0.43, width * 0.57)
+	var engineer_size := Vector2(engineer_height * engineer_art.get_size().aspect(), engineer_height)
+	var wolf_width := width * 0.33
+	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
+	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.20, floor_y) - engineer_size * Vector2(0.5, 1.0), engineer_size), false)
+	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.44, floor_y + 8.0) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
 
 
 ## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.

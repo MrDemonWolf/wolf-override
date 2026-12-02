@@ -23,12 +23,11 @@ const CREDIT_LINKS := {
 	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
 	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/docs/terms/",
 	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/docs/privacy/",
-	"Full sources and credits": "https://wolfoverride.mrdemonwolf.dev/docs/credits/",
+	"Tools used in production": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#tools-used-in-the-earlier-prototype-and-website",
+	"Research and design references": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#research-references",
 	"Godot engine license": "https://godotengine.org/license/",
 	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
-	"BigSoundBank": "https://bigsoundbank.com/",
-	"La Sonothèque": "https://lasonotheque.org/",
-	"OpenGameArt": "https://opengameart.org/"
+	"Sound recording credits": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#sound-recordings"
 }
 ## Takes a URL and returns OK once the system accepted it. The headless route swaps in a
 ## recorder so a check never opens a browser.
@@ -438,6 +437,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 		button.theme_type_variation = &"UtilityAction"
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 42.0
 	_menu.add_child(button)
 	if command.is_valid():

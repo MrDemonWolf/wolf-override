@@ -124,7 +124,7 @@
       "source_reference": "scripts/generate_opening_audio.py. Recipes build on the archived project SfxBank at b4d15656.",
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
-      "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys and bass.",
+      "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys, bass and a sequenced pulse.",
       "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
     },
     {

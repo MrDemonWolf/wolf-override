@@ -15,6 +15,9 @@
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
 
+[ext_resource type="Texture2D" path="res://assets/characters/eng-stand.png" id="engineer_art"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="resting_wolf_art"]
+
 [ext_resource type="AudioStream" path="res://assets/audio/title-theme.wav" id="music"]
 
 [node name="Opening" type="Node"]
@@ -55,6 +58,8 @@ theme = ExtResource("3")
 script = ExtResource("2")
 key_art = ExtResource("cover")
 workbench_art = ExtResource("workshop_art")
+engineer_art = ExtResource("engineer_art")
+resting_wolf_art = ExtResource("resting_wolf_art")
 
 [node name="CreditsBar" type="HBoxContainer" parent="Interface/Console"]
 unique_name_in_owner = true
@@ -75,6 +80,7 @@ text = "Pause scroll"
 [node name="Scroll" type="ScrollContainer" parent="Interface/Console"]
 unique_name_in_owner = true
 horizontal_scroll_mode = 0
+scroll_deadzone = 10
 follow_focus = true
 
 [node name="Stack" type="VBoxContainer" parent="Interface/Console/Scroll"]

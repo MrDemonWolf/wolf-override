@@ -425,6 +425,22 @@ func _check_touch_route() -> void:
 	var before := toggle.button_pressed
 	await _touch_tap(toggle.get_global_rect().get_center())
 	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
+	var display_scroll: ScrollContainer = shell.get_node("%Scroll")
+	root.size = Vector2i(932, 360)
+	await _frames(3)
+	display_scroll.scroll_vertical = 0
+	var scroll_before := display_scroll.scroll_vertical
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.factor = 1.0
+	wheel.position = root.get_final_transform() * display_scroll.get_global_rect().get_center()
+	Input.parse_input_event(wheel)
+	Input.flush_buffered_events()
+	await _frames(2)
+	_expect(display_scroll.scroll_vertical > scroll_before, "The compact Display page scrolls while the pointer is over its rows")
+	root.size = Vector2i(1024, 1366)
+	await _frames(3)
 	await _touch_menu("Back")
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
