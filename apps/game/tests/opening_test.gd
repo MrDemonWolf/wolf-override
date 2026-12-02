@@ -423,6 +423,16 @@ func _check_touch_route() -> void:
 	await _touch_menu("Back")
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
+	var opened: Array[String] = []
+	shell.open_credit_url = func(url: String) -> Error:
+		opened.append(url)
+		return OK
+	var privacy := _button("Privacy policy")
+	if privacy:
+		shell.get_node("%Scroll").ensure_control_visible(privacy)
+		await _frames(2)
+		await _touch_tap(privacy.get_global_rect().get_center())
+	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/docs/privacy/"], "A touch on a credit link requests the matching browser URL once")
 	await _touch_menu("Back")
 	await _touch_menu("Play")
 	await _touch_menu("Slot 2 · Empty")

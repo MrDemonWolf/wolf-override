@@ -19,6 +19,20 @@ var _checkpoint := ""
 var _last_saved: Dictionary = {}
 var _save_error := ""
 ## Allow time to read the creator billing, then move about one body line per second.
+## Static destinations for the full-width credit links. Each opens in the system browser.
+const CREDIT_LINKS := {
+	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
+	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/docs/terms/",
+	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/docs/privacy/",
+	"Full sources and credits": "https://wolfoverride.mrdemonwolf.dev/docs/credits/",
+	"Godot engine license": "https://godotengine.org/license/",
+	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
+	"BigSoundBank": "https://bigsoundbank.com/",
+	"La Sonothèque": "https://lasonotheque.org/",
+	"OpenGameArt": "https://opengameart.org/"
+}
+var open_credit_url: Callable = OS.shell_open
+
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
 var _credits_playing := false
@@ -325,9 +339,19 @@ func _show_credits() -> void:
 	if preferences.large_captions:
 		roll.add_theme_font_size_override("normal_font_size", 25)
 	_menu.add_child(roll)
+	for label: String in CREDIT_LINKS:
+		_button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
 	_credits_delay = CREDITS_HOLD
 	_set_credits_playing(not preferences.reduced_motion)
 	%CreditsBar.get_node("Playback").grab_focus()
+
+
+## Stop the roll before handing off to the browser so returning preserves the reading position.
+func _open_credit_link(url: String) -> void:
+	_set_credits_playing(false)
+	if open_credit_url.call(url) != OK:
+		%Note.text = "Could not open " + url
+		%Note.show()
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
