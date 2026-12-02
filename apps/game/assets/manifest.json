@@ -44,7 +44,12 @@
       "asset_id": "opening-field-kit",
       "path": "art/props/field-kit.ora",
       "published_copy": [
-        "apps/game/assets/props/field-kit.png"
+        "apps/game/assets/props/field-kit.png",
+        "apps/game/assets/props/field-kit-lid.tres",
+        "apps/game/assets/props/field-kit-tray.tres",
+        "apps/game/assets/props/field-kit-front.tres",
+        "apps/game/assets/props/field-kit-closed.tres",
+        "apps/game/assets/props/field-kit-portrait.tres"
       ],
       "source_or_tool": "OpenAI built-in image generation, 2026-12-01, using the project cover, workshop and engineer as visual references. Selected artwork was cut into separate transparent poses, tools, lid and portrait, then packed into a Godot sprite atlas.",
       "source_reference": "Portrait directory cover and project character paintings; generated 2172×724 sheet SHA-256 f9f2bf0584c70f2f829e6d55270ab3062501e208dd1d1ea4ad288431fbd98388. The editable source is field-kit.ora.",
