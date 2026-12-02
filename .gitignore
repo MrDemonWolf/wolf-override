@@ -1,4 +1,6 @@
 .godot/
+# The Apple silicon macOS export template scripts/export-game.sh builds from the official one.
+/apps/game/.export-templates/
 /node_modules/
 .DS_Store
 

@@ -16,6 +16,7 @@ run/main_scene="res://scenes/studio_logo.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/image="res://assets/brand/studio-logo-boot.png"
+config/windows_native_icon="res://assets/brand/wolf-override.ico"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/WOLF--OVERRIDE"
 config/custom_user_dir_name.linuxbsd="godot/app_userdata/WOLF--OVERRIDE"
@@ -24,9 +25,7 @@ config/quit_on_go_back=false
 
 [display]
 
-window/ios/allow_high_refresh_rate=true
 window/handheld/orientation=4
-
 window/size/viewport_width=960
 window/size/viewport_height=540
 window/size/window_width_override=1280
