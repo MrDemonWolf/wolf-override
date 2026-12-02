@@ -193,7 +193,8 @@ func show_settings() -> void:
 	panel.configure(preferences, room, touch_enabled)
 
 
-## Esc, controller B and Android's system Back unwind just one menu level.
+## Esc, controller B and Android's system Back unwind just one menu level. Closing a page
+## returns focus to the command that opened it, as ui/README.md asks.
 func go_back() -> void:
 	match screen:
 		&"slots":
@@ -202,16 +203,16 @@ func go_back() -> void:
 			_show_slots()
 		&"delete":
 			_show_slot_actions(Saves.read_slot(_selected_slot))
+			_refocus("Delete save")
 		&"settings":
 			if _settings_parent == &"pause":
 				_show_pause()
 			else:
 				_show_title()
-			var previous := _menu.get_node_or_null("Settings") as Button
-			if previous:
-				previous.grab_focus()
+			_refocus("Settings")
 		&"confirm":
 			_show_pause()
+			_refocus("Return to title")
 		&"pause":
 			_play()
 		&"play":
@@ -221,7 +222,16 @@ func go_back() -> void:
 				_show_pause()
 			else:
 				_show_title()
-			(_menu.get_node("Credits") as Button).grab_focus()
+			_refocus("Credits")
+
+
+## Focus the rebuilt menu's row with this caption (rows are named after their captions).
+## A page that no longer has the row, such as a slot emptied meanwhile, keeps the default
+## focus its builder chose.
+func _refocus(caption: String) -> void:
+	var opener := _menu.get_node_or_null(NodePath(caption)) as Button
+	if opener:
+		opener.grab_focus()
 
 
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
