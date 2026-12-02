@@ -5,6 +5,9 @@ extends SceneTree
 const Saves := preload("res://storage/opening_saves.gd")
 const JsonFile := preload("res://storage/json_file.gd")
 const Preferences := preload("res://ui/opening_settings.gd")
+## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
+## b4d15656). The credits may list them under this build only while the file exists.
+const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -42,6 +45,7 @@ func _run() -> void:
 	var accent := wordmark.get_theme_color("accent", "Console").to_html(false)
 	_expect(wordmark.text.contains("[color=#%s]//" % accent), "The title slashes use the theme's brand accent")
 	_check_focus_style()
+	_check_asset_register()
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
@@ -223,6 +227,11 @@ func _check_credits(origin: StringName) -> void:
 	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
 	var words := roll.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	# "Used in this build" may credit only what ships: every synthesized voice the opening
+	# plays, and Kenney's prompt icons only if their font returns to the build.
+	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
+	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("public address"), "Build credits name every synthesized voice")
+	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
 	var playback: Button = shell.get_node("%CreditsBar/Playback")
 	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
@@ -250,6 +259,55 @@ func _check_credits(origin: StringName) -> void:
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "Pushing the stick up moves up the credit links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
+
+
+## Every export preset packs all resources, so anything in res://assets ships whether or not
+## the game loads it. Each packed resource there (imported media, .tres and .gdshader files)
+## must be named, by path or uid, by some other scene, resource, script, shader or the
+## project or export settings; a resource's own uid header does not count. Every file there
+## must be an entry's path, one of its published copies or a licence text its
+## terms_reference cites, not merely mentioned in prose. Every register entry must also
+## record the fields its future_entry_fields list requires. Reads source files only.
+func _check_asset_register() -> void:
+	var sources := {}
+	for path: String in _files_under("res://", ["gd", "tscn", "tres", "gdshader", "godot", "cfg"]):
+		# A test is never the reason an asset ships, so test code cannot keep one alive.
+		if not path.begins_with("res://tests/"):
+			sources[path] = FileAccess.get_file_as_string(path)
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json"))
+	var named := {}
+	var cited := RegEx.create_from_string("apps/game/assets/[^\\s,;)\"']+")
+	for entry: Dictionary in parsed.assets:
+		named[entry.path] = true
+		for copy: String in entry.get("published_copy", []):
+			named[copy] = true
+		for found: RegExMatch in cited.search_all(entry.terms_reference):
+			named[found.get_string()] = true
+	for path: String in _files_under("res://assets", []):
+		if path.get_extension() in ["import", "uid"] or path == "res://assets/manifest.json":
+			continue
+		if FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]:
+			var keys := ['"%s"' % path, '"%s"' % ResourceUID.id_to_text(ResourceLoader.get_resource_uid(path))]
+			var used := sources.keys().any(func(source: String) -> bool:
+				return source != path and keys.any(func(key: String) -> bool: return sources[source].contains(key)))
+			_expect(used, "The game loads %s" % path)
+		_expect(named.has("apps/game/" + path.trim_prefix("res://")), "The asset register names %s" % path)
+	for entry: Dictionary in parsed.assets:
+		var missing: Array = parsed.future_entry_fields.filter(func(field: String) -> bool: return not entry.has(field))
+		_expect(missing.is_empty(), "Register entry %s records every required field (missing: %s)" % [entry.asset_id, ", ".join(missing)])
+
+
+## List files below a res:// folder, depth first, skipping dot folders such as .godot.
+## An empty extension list returns every file; otherwise only files with those extensions.
+func _files_under(folder: String, extensions: Array) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if extensions.is_empty() or file.get_extension() in extensions:
+			found.append(folder.path_join(file))
+	for child: String in DirAccess.get_directories_at(folder):
+		if not child.begins_with("."):
+			found.append_array(_files_under(folder.path_join(child), extensions))
+	return found
 
 
 ## Tests the rectangles Godot assigns after resizing, in physical portrait, 4:3, and ultrawide windows.

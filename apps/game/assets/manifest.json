@@ -6,14 +6,20 @@
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.webp",
       "source_or_tool": "Godot container renderer. Frame from the playable workshop at revision cac3249b, converted to WebP.",
+      "source_reference": "apps/game/scenes/workshop.tscn at revision cac3249b, rendered off-screen at 932×430 by tools/render/render.sh.",
+      "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "implementation_status": "Homepage and downloadable press kit."
+      "modifications": "Converted to WebP: 932×430, 129,522 B, SHA-256 d7e4d41b1647b8933cecf62ea4b629f8c8a2cde02c63c4cdea6bd664010e2625. Rendered in software, so its pixels differ slightly from a GPU capture.",
+      "implementation_status": "Packed as screenshots/workshop-opening.webp in the press kit zip (apps/docs/lib/press-kit.ts, openingStill). The homepage showed it from commit d37740a8 until commit 19cf5b32 (both 2026-12-01) replaced it with the creator thumbnail."
     },
     {
       "asset_id": "director-receiver-feed",
       "path": "apps/game/assets/props/director-feed.png",
-      "source_or_tool": "OpenAI ImageGen, original fictional Director portrait cropped for the charging bay receiver.",
-      "rights_review_status": "Generated artwork for this prototype. Final likeness pending art review.",
+      "source_or_tool": "OpenAI ImageGen through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-12-01: one generation from a text prompt, an original fictional Director portrait, cropped for the charging bay receiver.",
+      "source_reference": "Text prompt only, no reference image; the prompt is kept in the session log outside the repository. Raw 1536×1024 generation SHA-256 f673085ec35118fc3abc0ae0a34a8f954455e9dd13fdb0c817c9c9a1ef2d92e7, kept outside the repository.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted character art for the opening playtest; final likeness pending art review. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
+      "modifications": "Cropped and reduced to a 384×240 RGB texture: 104,053 B, SHA-256 3a5ea1f59bf1262e1d8f73dd0ad1a6f649c280aeb1e65efa49656fedc402a10a. The speaking jaw is the director_feed shader (entry director-feed-shader); no pixels were edited for it.",
       "implementation_status": "Painted portrait with speech-driven jaw motion on the in-world call monitor."
     },
     {
@@ -25,7 +31,9 @@
       ],
       "source_or_tool": "Existing WOLF//OVERRIDE brand vectors separated into signal ring and armour layers. Compiled with Apple actool.",
       "source_reference": "apps/docs/public/brand/wolf-override-mark-for-light-bg.svg",
-      "rights_review_status": "Derived from the registered project brand mark.",
+      "terms_reference": "The wolf mark keeps the terms on entry wolf-override-logo-mark (https://openai.com/policies/terms-of-use/).",
+      "rights_review_status": "Derived from the registered project brand mark. Provisional branding; trademark and final asset-rights review pending, as for the mark. Not covered by the code/docs GPL license.",
+      "modifications": "The mark's paths separated into two SVG layers, Assets/Signal-ring.svg (the #00ACED ring of the for-light-bg mark) and Assets/Wolf-armour.svg, grouped in icon.json with neutral shadows over a dark automatic gradient. Compiled with Apple actool into macos/Assets.car (1,848,040 B, SHA-256 edbd4a17cd2fc43e4efbedaf6d64ef7ca55356b28fc8599f7ded32adb51d4df3) and macos/WolfIcon.icns (74,074 B, SHA-256 404a4fc3245e2705558862729bb9aefc75086052ef54806c0091d5dfb7224374).",
       "implementation_status": "macOS and iOS application icons."
     },
     {
@@ -36,8 +44,10 @@
         "apps/game/assets/props/charging-stall-front.png"
       ],
       "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
-      "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions.",
+      "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions. dock-charger and cage-leaf are retired; their PNGs resolve at b4d15656, and this file keeps the layers made from them.",
+      "terms_reference": "The source pieces keep the terms on their own entries (https://openai.com/policies/terms-of-use/).",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
+      "modifications": "Reassembled on a 1200×774 OpenRaster canvas (1,508,748 B, SHA-256 773e4bc29afa437e0ce2106d5d3e77a22c2652c124171b6e0912cd6e7157461a) in two top-level groups: Service side (seven layers) and Interior (six layers). scripts/export_prop_art.py flattens each group with ImageMagick 7 into a 1200×774 RGBA plate drawn at three texture pixels per world pixel: charging-stall-front.png (303,472 B, SHA-256 0a3a8cdef1851ac6469bf66e33979a2f87e9f42b72f66c7193c234aa492838d9) and charging-stall-interior.png (410,202 B, SHA-256 88248ded0accaf9eee91d84651b52e21b8a6532e533b468e483f574aecdd2d79).",
       "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. Fixed glazing sits on both long faces. The right-end grille rolls up after the bolt clears."
     },
     {
@@ -51,10 +61,11 @@
         "apps/game/assets/props/field-kit-closed.tres",
         "apps/game/assets/props/field-kit-portrait.tres"
       ],
-      "source_or_tool": "OpenAI built-in image generation, 2026-12-01, using the project cover, workshop and engineer as visual references. Selected artwork was cut into separate transparent poses, tools, lid and portrait, then packed into a Godot sprite atlas.",
+      "source_or_tool": "OpenAI built-in image generation through the Codex image_gen tool, 2026-12-01: one generation in Codex sub-agent session 01a225b8-ba44-7dc2-a28b-9b213801e741, working for Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, using the project cover, workshop and engineer as visual references. Selected artwork was cut into separate transparent poses, tools, lid and portrait, then packed into a Godot sprite atlas.",
       "source_reference": "Portrait directory cover and project character paintings; generated 2172×724 sheet SHA-256 f9f2bf0584c70f2f829e6d55270ab3062501e208dd1d1ea4ad288431fbd98388. The editable source is field-kit.ora.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "Provisional AI-assisted artwork for the opening playtest, pending final studio review for commercial release.",
+      "rights_review_status": "Provisional AI-assisted artwork for the opening playtest, pending final studio review for commercial release. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. Not covered by the code/docs GPL license.",
+      "modifications": "Parts of the generated 2172×724 sheet became five named layers on a 595×515 OpenRaster canvas (field-kit.ora, 1,555,219 B, SHA-256 1874db5689ebc6e3bd65590ad0f55d7f40770c65df2d5f0196e3dea316bd113d): raised lid and hinges, tool tray and sockets, case front and catches, closed case and carrying handle, and the digital dossier portrait insert. scripts/export_prop_art.py crops each into a 1440×624 atlas and resizes it with Lanczos to the 720×312 field-kit.png (286,189 B, SHA-256 36ecf7fe65f20f83df4a8c2ee6582bdf164bd910cd373832302896434dec2aeb).",
       "implementation_status": "The engineer works from the open case, reads a digital record and leaves the shut case in the bay."
     },
     {
@@ -62,7 +73,9 @@
       "path": "apps/game/assets/props/service-slate.svg",
       "source_or_tool": "Project-authored SVG for the rubber housing, glass and bezel of the field reader.",
       "source_reference": "apps/game/scenes/field_kit.tscn",
+      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/docs/content/docs/legal.mdx, Artwork and other assets).",
       "rights_review_status": "Original project graphic for the opening playtest.",
+      "modifications": "Original file written as SVG markup in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e (commit c64bebe4, 2026-12-01), AI-assisted like the game code; no image generation and no third-party content. 280×216 px over a 140×108 viewBox with named groups for each editable part; 1,328 B, SHA-256 00cdef7c43db26165c1cad837942dbac3021ff93f9f573f26392adcfe8aa37cf.",
       "implementation_status": "The removable reader sits inside the lid of the engineer’s toolbox."
     },
     {
@@ -70,7 +83,9 @@
       "path": "apps/game/assets/props/target-file.svg",
       "source_or_tool": "Project-authored SVG for the file tab, display fields and backlight. The Godot scene places the painted portrait over this screen.",
       "source_reference": "apps/game/scenes/field_kit.tscn and the opening-field-kit portrait.",
+      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/docs/content/docs/legal.mdx, Artwork and other assets).",
       "rights_review_status": "Original project graphic for the opening playtest.",
+      "modifications": "Original file written as SVG markup in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e (commit c64bebe4, 2026-12-01), AI-assisted like the game code; no image generation and no third-party content. 198×132 px over a 99×66 viewBox with named groups for each editable part; 636 B, SHA-256 92cd1d29fb180a1a813335cf1ff784a2e850514c19a247c0d3adf3e2b00a59a4.",
       "implementation_status": "Digital identity record on the service reader."
     },
     {
@@ -78,7 +93,9 @@
       "path": "apps/docs/public/press/workshop-settings.webp",
       "source_or_tool": "Game screenshot from the repository container renderer; ImageMagick WebP export.",
       "source_reference": "apps/game/ui/settings_panel.tscn",
+      "terms_reference": "GPL-3.0-or-later for the project code and UI shown (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1",
       "rights_review_status": "Captured game UI, including the registered provisional workshop art and bundled fonts.",
+      "modifications": "1280×720 capture converted to WebP with ImageMagick: 94,130 B, SHA-256 40fcec6f6b045088f97bd12e1953fd06a7f428d8d46e230dc24d0c31d2061a15.",
       "implementation_status": "Game menu example on the design system page."
     },
     {
@@ -87,38 +104,40 @@
       "published_copy": ["apps/docs/public/press/rescue-crew-thumbnail.jpg"],
       "source_or_tool": "Composed from the existing provisional corridor key art and the studio’s stacked game logo. ImageMagick resized the corridor, librsvg rendered the layout.",
       "source_reference": "Asset register entries title-corridor-key-art-provisional and wolf-override-logo.",
+      "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
       "rights_review_status": "Creator use under the press-kit asset terms. The source art retains its provisional status.",
       "modifications": "1280×720 SVG with an embedded corridor image and intact vector logo; space beneath the logo for episode lettering.",
-      "implementation_status": "Creator template and ready-to-use JPEG in the press kit."
+      "implementation_status": "Creator template (SVG) and ready-to-use JPEG in the press kit zip (creator/), shown on the design-system page. The JPEG is also the site's link-preview image (og:image, apps/docs/lib/seo.ts), the homepage hero (apps/docs/app/page.tsx) and the VideoGame structured-data image (apps/docs/lib/structured-data.tsx)."
     },
     {
       "asset_id": "portrait-directory-cover",
       "path": "art/press/wolf-override-cover.jpg",
-      "source_or_tool": "OpenAI image generation using the provisional corridor key art as the reference.",
-      "rights_review_status": "Provisional AI-assisted promotional art for owner review.",
-      "implementation_status": "Portrait directory cover and README preview."
+      "source_or_tool": "OpenAI image generation through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-11-30: one generation using the provisional corridor key art as the reference.",
+      "source_reference": "Reference image: apps/game/assets/title-corridor-key-art-provisional.png (entry title-corridor-key-art-provisional). The prompt asked for a portrait 3:4 box cover with the title lettered WOLF// over OVERRIDE; it is kept in the session log outside the repository. Raw 1086×1448 PNG SHA-256 b3d187af8c6669c136949ea366578e8f44ef31ef3fa6326b753c971d6b3e2b41, kept outside the repository.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted promotional art. The title lettering was painted by the image model, not set from the approved logo. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
+      "modifications": "Converted from the generated PNG to JPEG at quality 93 with macOS sips; no pixel edits. 1086×1448, 679,934 B, SHA-256 384be6289b8a0b319b91483139aa875f8c9d0a691184773dc01f7d1719162965.",
+      "implementation_status": "Shown at the top of README.md. Made as a portrait 3:4 directory cover; not used by the game or the website."
     },
     {
       "asset_id": "opening-bay-intercom",
       "path": "apps/game/assets/audio/bay-radio.wav",
       "published_copy": ["apps/game/assets/audio/bay-engineer.wav", "apps/game/assets/audio/lockdown.wav"],
-      "source_or_tool": "Original draft lines synthesized with the eSpeak NG native en-us formant voice; no voice recordings or MBROLA data.",
+      "source_or_tool": "Original draft lines synthesized with the eSpeak NG native en-us formant voice and processed with FFmpeg; no voice recordings or MBROLA data.",
       "source_reference": "https://github.com/espeak-ng/espeak-ng",
       "terms_reference": "https://sourceforge.net/p/espeak/discussion/538920/thread/c6944a60/",
       "rights_review_status": "Native synthesized output can be redistributed per eSpeak author Jonathan Duddington. Only the rendered WAV is packaged.",
-      "modifications": "Director rate 148, pitch 37, band-limited and padded to 4.4 seconds per caption. Repair exchange rate 155, engineer pitch 58 and Director pitch 37. Mono PCM at 22050 Hz.",
-      "implementation_status": "Workshop playtest radio voice placeholder."
+      "modifications": "Director call (bay-radio.wav, 13.2 s): rate 148, pitch 37, band-limited with FFmpeg high-pass and low-pass filters and padded to 4.4 seconds per caption. Repair exchange (bay-engineer.wav, 26.4 s): rate 155, engineer pitch 58 and Director pitch 37; FFmpeg band-limits the Director's lines to 300-3400 Hz, slows any line longer than 4.18 s with atempo and sets volume 0.85, and each line is padded with silence to 4.4 s. Public address (lockdown.wav, 1.9 s): rate 128, pitch 48, eSpeak NG output used without processing. Mono 16-bit PCM at 22050 Hz.",
+      "implementation_status": "Placeholder voices for the playtest: the Director's call and the repair exchange in the charging bay (scenes/charging_bay.tscn) and the public-address lockdown line in the workshop (scenes/workshop.tscn)."
     },
     {
       "asset_id": "opening-synthesized-sound",
       "path": "apps/game/assets/audio/bay-bed.wav",
       "published_copy": [
-        "apps/game/assets/audio/cable-drag.wav",
         "apps/game/assets/audio/cutoff.wav",
         "apps/game/assets/audio/door-drive.wav",
         "apps/game/assets/audio/engineer-boot.wav",
         "apps/game/assets/audio/lead-clasp.wav",
-        "apps/game/assets/audio/lead-drop.wav",
         "apps/game/assets/audio/settle.wav",
         "apps/game/assets/audio/studio-ident.wav",
         "apps/game/assets/audio/wolf-paw.wav",
@@ -130,35 +149,36 @@
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
       "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys, bass and a sequenced pulse.",
-      "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
+      "implementation_status": "The studio ident, title theme, both room beds, footsteps and timed opening cues are in use. lead-clasp.wav keeps its name from the earlier tethered playtest and now plays as the charging stall's gate latch. That playtest's cable-drag.wav and lead-drop.wav lost their last use when the tether was removed (commit b8cbbd0c, 2026-11-29) and were deleted on 2026-12-02; they resolve at commit 582fc027."
     },
     {
       "asset_id": "menu-engineer-seated",
       "path": "apps/game/assets/characters/eng-seated-menu.png",
-      "source_or_tool": "OpenAI ImageGen, AI-assisted character pose derived from the existing engineer painting.",
-      "source_reference": "apps/game/assets/characters/eng-stand.png and apps/game/assets/rooms/workshop.png.",
-      "modifications": "Generated on transparent alpha, trimmed and resized to 524 by 620 pixels.",
-      "rights_review_status": "Provisional AI-assisted game artwork. Final rights review remains open.",
+      "source_or_tool": "OpenAI ImageGen through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-12-01 (05:54 UTC on 2026-12-02): one generation on a transparent background, an AI-assisted seated pose derived from the existing engineer painting.",
+      "source_reference": "apps/game/assets/characters/eng-stand.png, passed as an exact 154×400 reduction, for identity and painted texture; a Display settings preview render over apps/game/assets/rooms/workshop.png for lighting and scale only. Raw 1148×1371 generation SHA-256 6c75cd6b308bc5aa460e54a6472773b78683b1d9476c71d7b3d72b09d550e409, kept outside the repository.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "modifications": "Generated on transparent alpha, trimmed and resized to 524 by 620 pixels: 299,788 B, SHA-256 7879ab9496a9ea9e707444e517c0af81f99a626d672ccfd6ed6c4e242600a150.",
+      "rights_review_status": "Provisional AI-assisted game artwork. Integrated when Nathanial Henniges merged PR #160 on 2026-12-02; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "implementation_status": "Settings menu artwork. Engineer sits in a steel chair beside the workshop bench."
     },
     {
       "asset_id": "opening-workshop-painting",
       "path": "apps/game/assets/rooms/workshop.png",
-      "source_or_tool": "Generated with OpenAI ImageGen for the November 29 opening art pass directed by Nathanial Henniges.",
-      "source_reference": "Style and setting references from the project archive at b4d15656: title-corridor-key-art-provisional and corridor-far. Composition follows the playable workshop staging.",
+      "source_or_tool": "Generated with OpenAI ImageGen (Codex built-in image generation tool, image_gen, edit mode) in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-11-29, for the November 29 opening art pass directed by Nathanial Henniges: one generation.",
+      "source_reference": "Style and setting references from the project archive at b4d15656: title-corridor-key-art-provisional and corridor-far. Composition follows the playable workshop staging. The tool received corridor-far.png and title-corridor-key-art-provisional.png as its two reference images.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "Provisional AI-assisted environment art for playtesting. Final art and commercial rights review pending. Separate from the code and docs licence.",
-      "modifications": "New 1672 x 941 painted workshop with a left-hand test bench, unobstructed floor and lit right doorway. Composed for the existing player and companion positions.",
+      "rights_review_status": "Provisional AI-assisted environment art for playtesting. Final art and commercial rights review pending. Separate from the code and docs licence. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded.",
+      "modifications": "New 1672 x 941 painted workshop with a left-hand test bench, unobstructed floor and lit right doorway. Composed for the existing player and companion positions. The generated PNG is used unchanged: 2,241,294 B, SHA-256 c137c987eacc4ccbb132aa015bf300086504cecd1875f0c7f3c81444584ced22.",
       "implementation_status": "Workshop backdrop for the playable opening."
     },
     {
       "asset_id": "workshop-sliding-leaf",
       "path": "apps/game/assets/doors/workshop-slide.png",
-      "source_or_tool": "Generated with OpenAI ImageGen for the workshop passage in the November 29 opening art pass.",
-      "source_reference": "The industrial door in title-corridor-key-art-provisional at b4d15656 supplied the material and design reference.",
+      "source_or_tool": "Generated with OpenAI ImageGen (Codex built-in image generation tool, image_gen, edit mode, transparent background) in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-11-29, for the workshop passage in the November 29 opening art pass: one generation.",
+      "source_reference": "The industrial door in title-corridor-key-art-provisional at b4d15656 supplied the material and design reference. The tool received title-corridor-key-art-provisional.png as its one reference image. Raw 1024×1536 generation SHA-256 b85b75120208b37aedc30910c9b1720a14d5f0fe39f94d7c99d889c39f843206, kept outside the repository.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "Provisional AI-assisted prop art for playtesting. Final art and commercial rights review pending. Separate from the code and docs licence.",
-      "modifications": "Isolated a single sliding steel leaf, trimmed transparent padding and reduced the texture to 508 x 900 px for the moving passage.",
+      "rights_review_status": "Provisional AI-assisted prop art for playtesting. Final art and commercial rights review pending. Separate from the code and docs licence. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded.",
+      "modifications": "Isolated a single sliding steel leaf, trimmed transparent padding and reduced the texture to 508 x 900 px for the moving passage. 661,668 B, SHA-256 cb9b4bc0ae64ae8b977cbf83e8d78b63d02cb72a3f8564165caf1188e74715ca.",
       "implementation_status": "Moving bay-side leaf in the workshop passage."
     },
     {
@@ -168,7 +188,7 @@
       "source_reference": "November 29 workshop passage staging.",
       "terms_reference": "LICENSE",
       "rights_review_status": "Project code under GPL-3.0-or-later.",
-      "modifications": "Masks WOLF, his trailing cable and their reflection at the jamb as he crosses from the charging bay.",
+      "modifications": "Discards the actor surface past the jamb's screen position, so WOLF and his reflection pass behind the jamb as he crosses from the charging bay. The trailing cable it also masked was removed with the tether on 2026-11-29.",
       "implementation_status": "Charging bay actor surface."
     },
     {
@@ -192,6 +212,26 @@
       "implementation_status": "In use in the charging bay."
     },
     {
+      "asset_id": "opening-bay-exposure",
+      "path": "apps/game/assets/lighting/bay_exposure.gdshader",
+      "source_or_tool": "Project-authored Godot 4.7.2 canvas shader.",
+      "source_reference": "Charging bay lighting pass, first committed in 88750f57 (2026-11-29).",
+      "terms_reference": "LICENSE",
+      "rights_review_status": "Project code under GPL-3.0-or-later.",
+      "modifications": "Multiplies the bay by one exposure: a work light plus elliptical spills from the stall lamp, the induction pad, the speaker and the passage, placed in the room's 960×540 pixel coordinates.",
+      "implementation_status": "In use in the charging bay: the StallLights material on the Exposure node (scenes/charging_bay.tscn); charging_bay.gd sets its lamp position and light levels."
+    },
+    {
+      "asset_id": "director-feed-shader",
+      "path": "apps/game/assets/lighting/director_feed.gdshader",
+      "source_or_tool": "Project-authored Godot 4.7.2 canvas shader.",
+      "source_reference": "Director call staging, first committed in ef0c1cc6 (2026-12-01).",
+      "terms_reference": "LICENSE",
+      "rights_review_status": "Project code under GPL-3.0-or-later.",
+      "modifications": "Opens the lower lip and chin of the 384×240 portrait (entry director-receiver-feed) by a jaw amount from 0 to 1 and darkens the gap, keeping the cheeks and mouth corners fixed.",
+      "implementation_status": "In use in the charging bay: the CallMaterial on the call monitor's portrait (scenes/charging_bay.tscn); charging_bay.gd drives the jaw from the voice track's level."
+    },
+    {
       "asset_id": "wolf-override-logo-mark",
       "path": "apps/game/assets/logo-mark.svg",
       "published_copy": [
@@ -205,7 +245,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
       "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). For the mobile test builds, the original SVG mark was rasterized on a navy background as an opaque 1024 by 1024 launcher icon.",
-      "implementation_status": "Provisional mark used by the game title, README, public landing page and website favicons (SVG, 96 px PNG and 180 px Apple touch icon). The iOS and Android export presets use the mobile PNG."
+      "implementation_status": "Provisional mark used by the website favicons (SVG, 96 px PNG and 180 px Apple touch icon; apps/docs/app/layout.tsx), the design-system page and the press kit zip (apps/docs/lib/press-kit.ts). The iOS and Android export presets use the mobile PNG, and the macOS and iOS app icons derive from it (entry apple-composer-icon). The game copy apps/game/assets/logo-mark.svg was retired with the prototype (commit 19e501cf) and resolves at b4d15656; the game title, the README and the landing page no longer show the standalone mark."
     },
     {
       "asset_id": "wolf-override-logo",
@@ -234,12 +274,12 @@
         "apps/docs/public/brand/wolf-override-stacked-mono-navy.svg",
         "apps/docs/public/brand/wolf-override-stacked-mono-white.svg"
       ],
-      "source_or_tool": "Made by code on 2026-10-18 (a Python build script kept outside the repository with the logo set's notes) from the approved wolf mark (entry wolf-override-logo-mark, apps/docs/public/wolf-override-mark.svg, paths reused unchanged) and the name WOLF OVERRIDE set in Montserrat weight 800, shaped with HarfBuzz and converted to outlined SVG paths, so the files need no font.",
+      "source_or_tool": "Made by code on 2026-10-18 (a Python build script kept outside the repository with the logo set's notes) from the approved wolf mark (entry wolf-override-logo-mark, apps/docs/public/wolf-override-mark.svg, paths reused unchanged) and the name WOLF OVERRIDE set in Montserrat weight 800, shaped with HarfBuzz and converted to outlined SVG paths, so the files need no font. That is the October 18 spelling, kept as history; on 2026-11-29 the exports were rebuilt with the current name, WOLF//OVERRIDE (commit fbe1e4c3; see modifications).",
       "source_reference": "Logo set built and reviewed in scratch on 2026-10-18 (horizontal, stacked, mark and wordmark layouts in for-dark-bg, for-light-bg, mono-white and mono-navy colours); only the files the website uses are kept here. Montserrat: https://fonts.google.com/specimen/Montserrat (same family as entry montserrat-variable-font).",
       "terms_reference": "Montserrat outlines under the SIL Open Font License 1.1 (license text in apps/game/assets/fonts/Montserrat-OFL.txt and apps/docs/app/fonts/Montserrat-OFL.txt); the wolf mark keeps the terms on entry wolf-override-logo-mark (https://openai.com/policies/terms-of-use/).",
       "rights_review_status": "Provisional branding approved by Nathanial Henniges on 2026-10-19. Trademark and final asset-rights review pending, as for the mark. Not covered by the code/docs GPL license.",
-      "modifications": "Horizontal layout: the mark left, the name right under a cyan rule, 25 units of clear space on every side (1620x320 viewBox). for-dark-bg: white name, #8BE3FF rule and ring (4,843 B, SHA-256 cce2dfd41bea23e162501084eddb3747cb5682ea0a048a9e74cfb8cbaae72036). for-light-bg: navy #091533 name, #00ACED rule and ring so they show on light grounds (4,843 B, SHA-256 6fa18c574823be1ad9985e6151f8ca5060f906c97e639efbc872fda480fe8512). Copied unchanged from the logo set. The stacked for-dark-bg layout is baked into apps/docs/public/share-card.jpg (see entry title-corridor-key-art-provisional) and not kept as its own file. Press kit set added 2026-10-19 for the design-system page (apps/docs/app/design-system/page.tsx) and the press kit zip, copied unchanged from the same approved logo set: the stacked layout (1331x647 viewBox) and the horizontal mono-navy and mono-white SVGs; the mark for-light-bg, mono-navy and mono-white SVGs (398x450 viewBox, the approved mark paths with clear space; the dark mark is the existing apps/docs/public/wolf-override-mark.svg, not a second copy); and PNG exports made by the same build with rsvg-convert: stacked 1500x1000, horizontal 1200x400 and mark 512x512, each in for-dark-bg, for-light-bg, mono-navy and mono-white. The 64 px and wordmark exports and the universal variant were left out (no clear space at 64 px; universal dropped in review). On November 29 the horizontal and stacked exports restored the two Montserrat slash outlines. The unlettered wolf mark retains its original geometry. Source glyphs are Montserrat Variable at weight 800, shaped with HarfBuzz 15.2.0. The two slashes retain the original twenty-unit tracking. Transparent PNGs were rendered with librsvg 2.63.4.",
-      "implementation_status": "In use on the website since 2026-10-19 (apps/docs/app/brand-lockup.tsx): the landing header and footer show the for-dark-bg logo (the landing is dark only); the guide's navigation bar shows for-light-bg on the light theme and for-dark-bg on the dark one. Drawn 40 px tall (36 px on phones, 32 px at 360 px wide and below). Checked in headless browser screenshots at 320, 390 and 1440 px wide; no overflow. Not used by the game, whose title keeps the mark and live text. Since 2026-10-19 the full colourway set is shown and offered for download on /design-system/ and packed in apps/docs/public/press/wolf-override-press-kit.zip. The November 29 social card uses the current dark stacked PNG. The earlier composite JPEG is archived at b4d15656."
+      "modifications": "Horizontal layout: the mark left, the name right under a cyan rule, 25 units of clear space on every side (1620x320 viewBox). for-dark-bg: white name, #8BE3FF rule and ring (October 19 file: 4,843 B, SHA-256 cce2dfd41bea23e162501084eddb3747cb5682ea0a048a9e74cfb8cbaae72036). for-light-bg: navy #091533 name, #00ACED rule and ring so they show on light grounds (October 19 file: 4,843 B, SHA-256 6fa18c574823be1ad9985e6151f8ca5060f906c97e639efbc872fda480fe8512). Copied unchanged from the logo set. Until the November 25 reset (commit 19e501cf) the stacked for-dark-bg layout was also baked into apps/docs/public/share-card.jpg (entry title-corridor-key-art-provisional), which resolves at b4d15656. Press kit set added 2026-10-19 for the design-system page (apps/docs/app/design-system/page.tsx) and the press kit zip, copied unchanged from the same approved logo set: the stacked layout (1331x647 viewBox) and the horizontal mono-navy and mono-white SVGs; the mark for-light-bg, mono-navy and mono-white SVGs (398x450 viewBox, the approved mark paths with clear space; the dark mark is the existing apps/docs/public/wolf-override-mark.svg, not a second copy); and PNG exports made by the same build with rsvg-convert: stacked 1500x1000, horizontal 1200x400 and mark 512x512, each in for-dark-bg, for-light-bg, mono-navy and mono-white. The 64 px and wordmark exports and the universal variant were left out (no clear space at 64 px; universal dropped in review). On November 29 (commit fbe1e4c3) the horizontal and stacked exports restored the two Montserrat slash outlines, so the horizontal SVGs now measure 5,082 B each: for-dark-bg SHA-256 26fb71d3f255943105ff658ffd4f135de500ac52d470bd79635cf5fb51c93c06, for-light-bg SHA-256 5a717b884ab5901cb6b6534dc8b0824505721eb7c0cbb5de7d2ea644bc7b0277. The same commit regenerated every other horizontal and stacked export. The unlettered wolf mark retains its original geometry; only the title text inside its SVGs changed to the new name. Source glyphs are Montserrat Variable at weight 800, shaped with HarfBuzz 15.2.0. The two slashes retain the original twenty-unit tracking. Transparent PNGs were rendered with librsvg 2.63.4.",
+      "implementation_status": "In use on the website since 2026-10-19 (apps/docs/app/brand-lockup.tsx): the landing header and footer show the for-dark-bg logo (the landing is dark only); the guide's navigation bar shows for-light-bg on the light theme and for-dark-bg on the dark one. Drawn 40 px tall (36 px on phones, 32 px at 360 px wide and below). Checked in headless browser screenshots at 320, 390 and 1440 px wide; no overflow. Not used by the game, whose title is live text (ui/cover_wordmark.tscn). Since 2026-10-19 the full colourway set is shown and offered for download on /design-system/ and packed in apps/docs/public/press/wolf-override-press-kit.zip. Link previews have used the creator thumbnail (entry rescue-crew-creator-thumbnail) since commit 90ac8bf9 (2026-12-01); the stacked PNGs stay in the press kit. The earlier composite JPEG is archived at b4d15656."
     },
     {
       "asset_id": "wolf-override-cover-provisional",
@@ -299,7 +339,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 1: hit, knees giving: 147x357 RGBA cut to its painted outline at 6 px per world px (24.5 x 59.5 world px at that density); registration shift [0, 2] sheet px, offset from the guide box [-0.17, 0.17] world px. Copied unchanged (SHA-256 35c2f8071c09f09ac5bbe685294998bebd2d5bb56f87c1c931bc15f0121f1598); the Godot import generates mipmaps.",
-      "implementation_status": "Restored for the workshop. The engineer bends their knees on the way down to the clasp and back up after opening their hand. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand. The November 29 workshop briefly reused it for the engineer's bend to the charging lead. That use ended when WOLF began charging wirelessly (commit b8cbbd0c, 2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "eng-collapse-2",
@@ -309,7 +349,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 2: falling to the side: 291x283 RGBA cut to its painted outline at 6 px per world px (48.5 x 47.2 world px at that density); registration shift [0, 0] sheet px, offset from the guide box [0.0, 0.67] world px. Copied unchanged (SHA-256 329b41a92571bb501c5372baa3cbabab780dfca292095f96037a5c4206b9fb97); the Godot import generates mipmaps.",
-      "implementation_status": "Retained for reference from the earlier tethered playtest."
+      "implementation_status": "In use in the charging bay as the engineer's kneeling service pose beside the stall (scenes/charging_bay.tscn service_pose, drawn by charging_bay.gd _draw_service_check). Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1250,7 +1290,7 @@
       "terms_reference": "GPL-3.0-or-later, the repository code licence (see LICENSE); the font it wraps is under SIL Open Font License 1.1",
       "rights_review_status": "Project resource file; the wrapped font keeps its OFL terms (see montserrat-variable-font).",
       "modifications": "Selects weight 700 of the variable font; no font outlines changed.",
-      "implementation_status": "In use as the display font in scenes/main.tscn (titles and headings) and for Settings headings (scripts/game_settings.gd)."
+      "implementation_status": "In use as the heading and display font: the MenuHeading, bold rich text, InstrumentLabel and MeterValue styles of ui/dock_console.tres (the opening's UI theme, used by scenes/main.tscn) and the company name on the cold-launch studio screen (scenes/studio_logo.tscn CompanyName). Earlier prototype use, at b4d15656: the display font in scenes/main.tscn (titles and headings) and for Settings headings (scripts/game_settings.gd)."
     },
     {
       "asset_id": "roboto-ofl-text",
@@ -1280,7 +1320,7 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "Rendered from the closed-mouth SVG at 702x702 px, then trimmed to the bounds both mascot SVGs share (288x600+192+45) with Pillow 12.3 and NumPy 2.5, so the smirk and the grin line up pixel for pixel. 288x600 RGBA, 90,175 B; imported with mipmaps (shown at 144x300 in the 960x540 view, so 1:1 at 1080p and on a 1080-pixel-high phone).",
-      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-12 as the mascot on the studio logo screen (scenes/studio_logo.tscn Mascot), the game's first scene. The November 29 opening briefly restored it; cold launch has shown the company head mark (entry mrdemonwolf-studio-mark) since commit 85e34f2f (2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "mrdemonwolf-mascot-grin-mouth",
@@ -1290,7 +1330,7 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "The grin is drawn as a patch over the smirk. Both SVGs rendered at 702x702 and trimmed to the same 288x600 bounds; the open-mouth render differs from the smirk by more than 25% only around the mouth (elsewhere at most 24/255, sub-pixel outline offsets between the two files), so the grin frame takes the open-mouth pixels inside a 112x68 box at (64, 180) on a 4 px grid, blended over 3 px towards its edge and equal to the smirk on its 1 px outer ring, and keeps the smirk everywhere else. Every patch pixel is opaque, so drawing it over the smirk gives that grin frame exactly; the composed grin differs from the smirk in 2,703 pixels, all inside the box. 112x68 RGBA, 7,554 B; imported with mipmaps.",
-      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-12 on the studio logo screen (scenes/studio_logo.tscn Mascot/GrinMouth), shown when the smirk breaks into the grin. The November 29 opening briefly restored it; cold launch has shown the company head mark (entry mrdemonwolf-studio-mark) since commit 85e34f2f (2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "mrdemonwolf-studio-mark",
@@ -1380,7 +1420,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, WOLF's wireless charging dock: power cabinet with a LARGE blank battery-status window, conduit, a long low inductive floor pad (WOLF lies full length on it) with alignment marks, a flush coil ring of dark unlit steel and a dark light strip on its front lip, and a taller guard post with the clamp hinge at its top: 1155x424 RGBA at 5.5 px per world px (210.0 x 77.1 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, -0.73] world px; copied unchanged (SHA-256 d5629814df5c910dad820e5682bba3c5e05f759263c28e3f061dc31c8536dc6d).",
-      "implementation_status": "Source for the induction pad and receiver in the interior plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand. Its painting was a source for the induction pad and receiver layer of art/props/charging-stall.ora (entry opening-charging-stall), which keeps that layer itself. Nothing loaded the PNG after that rebuild (commit c64bebe4, 2026-12-01), and it was removed on 2026-12-02."
     },
     {
       "asset_id": "cage-frame",
@@ -1390,7 +1430,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, containment cage frame and back round the pad: panelled steel back plate (its foot behind the pad), left corner post, 0.3 m lock pilaster with the lock backplate, status lamp socket and conduit, header beam with the leaves' track and a sealed LED fitting: 655x417 RGBA at 4.0 px per world px (163.8 x 104.2 world px); registration shift [0, 0] sheet px; offset from the guide box [-0.25, 0.0] world px; copied unchanged (SHA-256 3bf67eca787f7fb62711991347f65cd4260d87b67fa519076e3ee65e89293801).",
-      "implementation_status": "Source for the fixed charging stall plates and moving lower rail. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use in the charging bay through scenes/charging_stall.tres (lower_rail): crops of its header beam draw the rolling grille's moving bottom rail and the frame of the Director's call screen. It was also a source for the fixed stall plates in art/props/charging-stall.ora (entry opening-charging-stall). Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-leaf",
@@ -1400,7 +1440,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, telescoping mesh leaf: steel tube frame, mid rail, black welded mesh (100 mm cells), two track trolleys: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 9dfffea66b6078de1247ac17cd18d1faaa3f5481c6693e4ddc580d802c0451ed).",
-      "implementation_status": "Source for the mesh in the fixed service-side plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand. Its mesh was a source for the service-side layers of art/props/charging-stall.ora (entry opening-charging-stall), which keeps those layers itself. Nothing loaded the PNG after that rebuild (commit c64bebe4, 2026-12-01), and it was removed on 2026-12-02."
     },
     {
       "asset_id": "cage-leaf-lead",
@@ -1410,7 +1450,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, the lead mesh leaf: as cage-leaf plus the latch stile with the keeper the guard lock bolts into and a pull handle: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 192210ca0781a2f96acb888f228debfff57f357220a999ae1d940a3c8129c2d6).",
-      "implementation_status": "Archived painted grille from the previous end gate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use in the charging bay through scenes/charging_stall.tres (end_grille): crops of its mesh and folded hems draw each course of the rolling end grille as it winds up. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-lock",
@@ -1483,7 +1523,7 @@
       "implementation_status": "Bundled beside the derived controller prompt font."
     }
   ],
-  "status": "One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered. The November 29 opening restores the original studio mascot at cold launch and adds synthesized audio listed under opening-synthesized-sound.",
+  "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and the mobile launcher icon; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
   "merge_warning": "Preserve this populated provenance register when merging future handoffs.",
   "future_entry_fields": [
     "asset_id",
