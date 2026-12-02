@@ -541,6 +541,15 @@ func _check_touch_route() -> void:
 		await _frames(3)
 		var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
 		_expect(is_equal_approx(room_width, root.get_visible_rect().size.x), "Workshop fills the phone width at %s" % pixels)
+	# Turning a phone to its other landscape side moves a one-sided cutout without a resize.
+	var refits: Array[int] = [0]
+	var count_refit := func() -> void: refits[0] += 1
+	root.size_changed.connect(count_refit)
+	var turned := DisplayServer.get_display_safe_area().grow_individual(-40, 0, 0, 0)
+	shell.display_safe_area = func() -> Rect2i: return turned
+	await _frames(20)
+	root.size_changed.disconnect(count_refit)
+	_expect(refits[0] == 1, "A safe area that moves without a resize refits the touch layouts once")
 	_touch_finger(deck.right.position, true, 0)
 	await _frames(35)
 	_touch_finger(deck.right.position, false, 0)

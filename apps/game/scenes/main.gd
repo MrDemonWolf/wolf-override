@@ -54,6 +54,9 @@ const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resum
 ## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
 ## controls within a glance without a platform call every frame.
 const SAFE_AREA_POLL := 0.25
+## Returns the display safe area in screen pixels. The headless route swaps in a stand-in,
+## because a headless display never moves its safe area.
+var display_safe_area: Callable = DisplayServer.get_display_safe_area
 var _safe_area := Rect2i()
 var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
@@ -76,7 +79,7 @@ func _ready() -> void:
 	%CreditsBar.get_node("Back").pressed.connect(go_back)
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
-	_safe_area = DisplayServer.get_display_safe_area()
+	_safe_area = display_safe_area.call()
 	_show_title()
 
 
@@ -322,7 +325,7 @@ func _watch_safe_area(delta: float) -> void:
 	if _safe_area_wait > 0.0:
 		return
 	_safe_area_wait = SAFE_AREA_POLL
-	var area := DisplayServer.get_display_safe_area()
+	var area: Rect2i = display_safe_area.call()
 	if area != _safe_area:
 		_safe_area = area
 		get_viewport().size_changed.emit()
