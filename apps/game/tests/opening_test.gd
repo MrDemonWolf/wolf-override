@@ -28,6 +28,7 @@ func _run() -> void:
 	if not boot_only:
 		_check_preference_files()
 		_check_save_publish()
+		await _check_studio_retry()
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
@@ -141,6 +142,25 @@ func _check_save_publish() -> void:
 	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
 	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
 			"Deleting a slot removes its backup too")
+
+
+## Fail the studio card's title load once, repair the scene file and press a key: the retry must
+## read the file again. Godot's parse errors for the planted file are muted for this check only.
+func _check_studio_retry() -> void:
+	var broken := "user://broken_title.tscn"
+	_write_text(broken, "[gd_scene format=3]\n[node name=\"Broken\" type=\"Node\"\nnot a scene")
+	Engine.print_error_messages = false
+	var studio: Control = main.instantiate()
+	studio.title_path = broken
+	root.add_child(studio)
+	var failed := await _until(func() -> bool: return studio.load_error)
+	_expect(failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry.", "A failed title load offers a retry")
+	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
+	await _tap(KEY_ENTER)
+	_expect(await _until(func() -> bool: return studio.title != null), "Retry starts a fresh load of the title")
+	Engine.print_error_messages = true
+	studio.free()
+	DirAccess.remove_absolute(broken)
 
 
 ## Replace a user:// file with text, as a player or another program would.

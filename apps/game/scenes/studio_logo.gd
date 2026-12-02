@@ -2,7 +2,8 @@ extends Control
 ## Cold launch reveals the company mark and loads the title and both rooms.
 ## The progress bar reports Godot's resource load. Elapsed time drives only the ident.
 
-const TITLE_PATH := "res://scenes/main.tscn"
+## Scene loaded behind the card. Tests point it at a damaged file before the card enters the tree.
+var title_path := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
 ## Seconds on the studio card allow the sonic signature to resolve after a fast load.
 const HOLD_UNTIL := 2.15
@@ -29,7 +30,7 @@ func _ready() -> void:
 
 ## Thread-load the complete opening before offering Begin, including the adjacent workshop.
 func _start_load() -> void:
-	load_error = ResourceLoader.load_threaded_request(TITLE_PATH, "PackedScene") != OK
+	load_error = ResourceLoader.load_threaded_request(title_path, "PackedScene") != OK
 	$Stage/Status.text = "Loading"
 	$Stage/LoadBar.value = 0.0
 
@@ -74,15 +75,19 @@ func _process(delta: float) -> void:
 	$Stage/CompanyName.modulate.a = 1.0 if reduced_motion else smoothstep(0.23, 0.74, elapsed)
 	if not title and not load_error:
 		var progress: Array = []
-		var state := ResourceLoader.load_threaded_get_status(TITLE_PATH, progress)
+		var state := ResourceLoader.load_threaded_get_status(title_path, progress)
 		if not progress.is_empty():
 			$Stage/LoadBar.value = maxf($Stage/LoadBar.value, float(progress[0]))
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
-			title = ResourceLoader.load_threaded_get(TITLE_PATH) as PackedScene
+			title = ResourceLoader.load_threaded_get(title_path) as PackedScene
 			load_error = title == null
 			$Stage/LoadBar.value = 1.0
 			$Stage/Status.text = "Ready"
 		elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			# Collect a failed request at once. Until load_threaded_get does, Godot answers a new
+			# request for the same path with the failed task, so "Press to retry" never read the file again.
+			if state == ResourceLoader.THREAD_LOAD_FAILED:
+				ResourceLoader.load_threaded_get(title_path)
 			load_error = true
 	if load_error:
 		$Stage/Status.text = "Load failed. Press to retry."
@@ -97,6 +102,6 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	$Signature.stop()
 	if not title and not load_error:
-		var state := ResourceLoader.load_threaded_get_status(TITLE_PATH)
+		var state := ResourceLoader.load_threaded_get_status(title_path)
 		if state in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]:
-			ResourceLoader.load_threaded_get(TITLE_PATH)
+			ResourceLoader.load_threaded_get(title_path)
