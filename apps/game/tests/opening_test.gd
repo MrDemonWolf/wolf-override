@@ -353,7 +353,7 @@ func _check_saved_run() -> void:
 	shell.free()
 	await _launch(true)
 	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Continue")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
@@ -370,7 +370,7 @@ func _check_saved_run() -> void:
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
 	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Delete save")
 	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
 	await _tap_button(JOY_BUTTON_B)

@@ -63,7 +63,7 @@ func _show_slots() -> void:
 	_page(&"slots", "Save slots", _save_error)
 	for slot in range(1, Saves.SLOT_COUNT + 1):
 		var state := Saves.read_slot(slot)
-		var caption := "Slot %d · %s" % [slot, Saves.LABELS[state.get("checkpoint", "")]]
+		var caption := "Slot %d · %s" % [slot, Saves.progress_label(state)]
 		var row := _button(caption, _choose_slot.bind(slot))
 		if slot == _selected_slot:
 			row.grab_focus()
@@ -91,7 +91,7 @@ func _show_slot_actions(state: Dictionary) -> void:
 	if state.is_empty():
 		_show_slots()
 		return
-	_page(&"slot", "Slot %d" % _selected_slot, Saves.LABELS[state.checkpoint])
+	_page(&"slot", "Slot %d" % _selected_slot, Saves.progress_label(state))
 	if state.checkpoint != Saves.UNREADABLE:
 		_primary_button("Continue", _continue_slot)
 	else:

@@ -14,6 +14,16 @@ const LABELS := {BAY: "Charging bay", ARRIVAL: "Workshop doorway", CONTROL: "Wor
 	UNREADABLE: "Unreadable save", "": "Empty"}
 
 
+## Progress through the two checkpoint transitions in the playable opening.
+## Derive it from the saved checkpoint so older slots display the same progress.
+static func progress_label(state: Dictionary) -> String:
+	var checkpoint: String = state.get("checkpoint", "")
+	var percent := {BAY: 0, ARRIVAL: 50, CONTROL: 100}
+	if checkpoint in percent:
+		return "%s · %d%%" % [LABELS[checkpoint], percent[checkpoint]]
+	return LABELS[checkpoint]
+
+
 ## Read a numbered slot. An empty dictionary means it is available for a new game.
 ## A damaged or newer file stays occupied until the player explicitly deletes it.
 static func read_slot(slot: int) -> Dictionary:
