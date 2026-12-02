@@ -567,8 +567,9 @@ func _tap_button(index: JoyButton) -> void:
 ## Use the same frame boundaries for keys and simulated physical gamepad buttons.
 func _tap_event(event: InputEvent) -> void:
 	for down: bool in [true, false]:
-		event.pressed = down
-		Input.parse_input_event(event)
+		var edge := event.duplicate() as InputEvent
+		edge.pressed = down
+		Input.parse_input_event(edge)
 		Input.flush_buffered_events()
 		await physics_frame
 
