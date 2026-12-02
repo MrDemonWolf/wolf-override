@@ -3,6 +3,7 @@ extends SceneTree
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
+const Preferences := preload("res://ui/opening_settings.gd")
 ## Idle frames a resumed credit roll runs before the test reads it: half a second at the fixed 60
 ## frames/second, about 11 px at main.gd's CREDITS_SPEED, so a jump or a restart cannot hide in the
 ## one-frame tolerance.
@@ -219,10 +220,14 @@ func _check_settings() -> void:
 	var reflections: Button = panel.get_node("%Reflections")
 	reflections.grab_focus()
 	await _tap(KEY_ENTER)
-	var restored := preload("res://ui/opening_settings.gd").new()
+	var fullscreen: Button = panel.get_node("%Fullscreen")
+	fullscreen.grab_focus()
+	await _tap(KEY_ENTER)
+	var restored := Preferences.new()
 	restored.restore()
-	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
-	# Reflections stay off, so _check_bay sees the saved choice reach a new room and turns them back on.
+	_expect(restored.frame_limit == 120 and not restored.floor_reflections and restored.fullscreen, "Display choices survive a preferences reload")
+	# Back to a window. Reflections stay off, so _check_bay sees the saved choice reach a new room.
+	await _tap(KEY_ENTER)
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
@@ -527,6 +532,13 @@ func _check_touch_route() -> void:
 	var before := toggle.button_pressed
 	await _touch_tap(toggle.get_global_rect().get_center())
 	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
+	# The switch sits below the fold on this portrait tablet, so bring it into view as a swipe would.
+	shell.get_node("%Scroll").ensure_control_visible(awake)
+	await _frames(2)
+	await _touch_tap(awake.get_global_rect().get_center())
+	var reloaded := Preferences.new()
+	reloaded.restore()
+	_expect(not awake.button_pressed and not reloaded.keep_screen_awake, "The keep-awake switch accepts a tap and survives a preferences reload")
 	var display_scroll: ScrollContainer = shell.get_node("%Scroll")
 	root.size = Vector2i(932, 360)
 	await _frames(3)
