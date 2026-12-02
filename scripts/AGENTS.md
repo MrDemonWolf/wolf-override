@@ -21,3 +21,4 @@
 - Nothing here may open a window. Use `godot --headless`, or `tools/render/render.sh` when pixels are needed.
 - A script that CI runs must fail loudly: `set -euo pipefail`, a non-zero exit and a message that says what to do next.
 - Keep scratch output in the git-ignored `.work/` folder and delete it when the job ends.
+- `export-game.sh` also builds the Apple silicon template the macOS preset reads. An editor export needs it first; see [the Apple icon README](../apps/game/apple-icons/README.md).

@@ -8,6 +8,7 @@
 #   BUILD_COMMIT  the commit named in the zips (default: the checked-out commit)
 #   EXPORT_TIMEOUT seconds an import pass or an export may take (default: 600)
 # Writes wolf-override-{macos,windows,windows-arm64}-debug-<commit>.zip and logs in OUTPUT_DIR/logs/.
+# Also rebuilds apps/game/.export-templates/macos-arm64.zip, the Apple silicon template the macOS preset reads.
 set -euo pipefail
 
 out="${1:?usage: scripts/export-game.sh OUTPUT_DIR}"
@@ -30,9 +31,13 @@ godot_home="${GODOT_HOME:-$work/godot-home}"
 "$root/scripts/get-export-templates.sh" "$godot_home"
 template_dir="$(godot_template_dir "$godot_home")"
 # The arm64 preset expects a .arm64 template binary. Upstream ships both architectures
-# in a single .universal executable. Prepare the Apple slice before Godot signs the app.
+# in a single .universal executable. Prepare the Apple slice, with the Mac icon catalog,
+# before Godot signs the app. The preset reads it from res://.export-templates/, a
+# git-ignored folder Godot's resource scan skips (it starts with a dot) and that, unlike
+# the .godot cache, survives a cache reset; apps/game/apple-icons/README.md explains how an
+# editor export gets it. Rebuilt on every run so it always carries the current Assets.car.
 python3 -I "$root/scripts/package_test_build.py" macos-template "$template_dir/macos.zip" \
-  "$root/apps/game/.godot/desktop-templates/macos-arm64.zip"
+  "$root/apps/game/.export-templates/macos-arm64.zip"
 isolate_godot_home "$godot_home"
 
 notices="$work/notices"

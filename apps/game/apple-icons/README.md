@@ -16,3 +16,17 @@ xcrun actool WolfIcon.icon --compile macos --platform macosx --target-device mac
 ```
 
 The desktop exporter uses these files before signing so Linux CI can package the same Mac icon. The .gdignore keeps the design files outside the game resource pack.
+
+## Mac template for editor exports
+
+The macOS preset builds for Apple silicon only. Godot's official template ships one universal executable, so the preset reads a prepared template instead: `apps/game/.export-templates/macos-arm64.zip`. It holds the arm64 slice and this folder's `macos/Assets.car`. Git ignores it, and it lives outside the `.godot` cache, so clearing the cache keeps it.
+
+- `scripts/export-game.sh` rebuilds it on every run.
+- Without it, an export from the editor stops with "Custom debug template not found".
+- To build only the template, install the official 4.7.2 templates, then run from the repository root:
+
+```sh
+python3 scripts/package_test_build.py macos-template "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable/macos.zip" apps/game/.export-templates/macos-arm64.zip
+```
+
+On Linux the official templates are in `~/.local/share/godot/export_templates/4.7.2.stable/`. Build the template again after rebuilding `Assets.car`.
