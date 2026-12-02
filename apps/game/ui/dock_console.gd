@@ -41,7 +41,8 @@ func _layout() -> void:
 	var stack := scroll.get_child(0) as VBoxContainer
 	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page in [&"settings", &"credits"] else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
-	%CreditsBar.visible = _page == &"credits"
+	%CreditsBar.visible = _page in [&"credits", &"settings"]
+	%CreditsBar.get_node("Playback").visible = _page == &"credits"
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.x < 580.0 and size.y < 320.0
@@ -56,13 +57,12 @@ func _layout() -> void:
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)
 		_keep_menu_reachable(scroll)
-		if _page == &"credits":
-			var bar: HBoxContainer = %CreditsBar
-			bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
-			bar.position = scroll.position
-			var inset := bar.size.y + 10.0
-			scroll.position.y += inset
-			scroll.size.y = maxf(1.0, scroll.size.y - inset)
+		var bar: HBoxContainer = %CreditsBar
+		bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
+		bar.position = scroll.position
+		var inset := bar.size.y + 10.0
+		scroll.position.y += inset
+		scroll.size.y = maxf(1.0, scroll.size.y - inset)
 		queue_redraw()
 		return
 	var art_size := key_art.get_size()

@@ -317,9 +317,9 @@ export default function DesignSystemPage() {
         <Section id="interface" index={5} title="Game menus" tldr="Frame the title with the corridor artwork. Build settings around the instruments on the workshop bench.">
           <img src="/press/workshop-settings.webp" alt="In-game audio settings beside the painted workshop bench. Cyan and amber distinguish the focused tab and selected section." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <ul className={bulletList}>
-            <li><strong className="text-text">Actions.</strong> Use one primary button per decision. When deleting a save, give initial focus to Keep save.</li>
+            <li><strong className="text-text">Actions.</strong> Use the same steel face, edge detail and Montserrat command lettering for the title and pause menus. A brighter cyan edge marks the primary action. When deleting a save, give initial focus to Keep save.</li>
             <li><strong className="text-text">Instrument controls.</strong> A switch shows On or Off and moves its contact. A volume fader shows a percentage beside the channel name.</li>
-            <li><strong className="text-text">Small screens.</strong> Keep the controls inside the safe area and allow the panel to scroll. Touch rows use a 56-unit minimum in the game’s menu coordinate system.</li>
+            <li><strong className="text-text">Small screens.</strong> Keep the controls inside the safe area and allow the panel to scroll. Keep Back fixed on long pages and give credit links their own touch rows. Touch rows use a 56-unit minimum in the game’s menu coordinate system.</li>
           </ul>
           <p className={sectionCopy}>Contributors can reuse the named control styles and colours from <code>apps/game/ui/dock_console.tres</code> in Godot.</p>
         </Section>

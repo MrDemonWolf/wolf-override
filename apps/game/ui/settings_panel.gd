@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## The workshop's setup panel. Preferences apply immediately to the mixer, OS window and active shot.
 
-signal back_requested
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
 var _room: Node
@@ -14,7 +13,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_room = room
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
-	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab, %Back]:
+	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
 		if touch_enabled:
 			target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
@@ -44,7 +43,6 @@ func _ready() -> void:
 	%Motion.toggled.connect(_change_motion)
 	%Fullscreen.toggled.connect(_change_fullscreen)
 	%KeepAwake.toggled.connect(_change_screen_awake)
-	%Back.pressed.connect(back_requested.emit)
 	%Monitor.stream = _reference_tone()
 
 

@@ -191,7 +191,6 @@ func show_settings() -> void:
 	_page(&"settings", "Settings")
 	var panel := settings_panel.instantiate()
 	_menu.add_child(panel)
-	panel.back_requested.connect(go_back)
 	panel.configure(preferences, room, touch_enabled)
 
 

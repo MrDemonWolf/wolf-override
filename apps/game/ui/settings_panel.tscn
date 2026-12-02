@@ -39,12 +39,6 @@ button_group = SubResource("Sections")
 toggle_mode = true
 text = "Controls"
 
-[node name="Back" type="Button" parent="Tabs"]
-unique_name_in_owner = true
-theme_type_variation = &"UtilityAction"
-custom_minimum_size = Vector2(58, 40)
-text = "Back"
-
 [node name="Audio" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 theme_override_constants/separation = 6

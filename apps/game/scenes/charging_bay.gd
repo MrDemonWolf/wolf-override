@@ -204,7 +204,7 @@ func _draw() -> void:
 	stall.draw_end_gate(self, gate_openness())
 	_draw_docked_wolf()
 	stall.draw_service_side(self)
-	stall.draw_latch(self, bolt_release())
+	stall.draw_latch(self, bolt_release(), gate_openness())
 	if elapsed < CLEAR_BAY:
 		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
 		var x := lerpf(487.0, 916.0, smoothstep(0.0, 1.0, travel))

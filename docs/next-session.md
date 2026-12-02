@@ -6,11 +6,11 @@ The full game targets roughly three hours. The opening establishes WOLF as a res
 
 Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Play** at the cover menu, then an empty slot to see the game title over the bay. Settings and Credits are available from the title and pause menus. The opening plays through WOLF’s choice to stay in the workshop. When WOLF pauses in the doorway, move the engineer with Left and Right or the touch arrows. Escape pauses or returns to the menu.
 
-The selected slot saves at the start of the bay, at the workshop doorway and when control begins. Once you can walk, stopping or pausing saves the engineer’s position. Select an occupied slot and choose **Continue** to resume. **Delete save** asks for confirmation and clears that slot.
+The selected slot saves at the start of the bay, at the workshop doorway and when WOLF settles. Once you can walk, stopping or pausing saves the engineer’s position. Select an occupied slot and choose **Continue** to resume. **Delete save** asks for confirmation and clears that slot.
 
 Supported playtest targets and input instructions are in the [player guide](../apps/docs/content/docs/get-game.mdx).
 
-PR #157 builds on the original workshop greybox. WOLF charges wirelessly inside the cage. The playtest ends after he looks back at the closing workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
+PR #157 builds on the original workshop greybox. WOLF charges wirelessly between two fixed glazed walls. The grille at the right end lifts after the crossbolt retracts. Check whether the lock release, open threshold and WOLF’s refusal read as three distinct actions on the phone. The playtest ends after he looks back at the closing workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 
 ## Lessons for the next playable scene
 
