@@ -32,6 +32,7 @@ const bullets = (lines: readonly string[]) => lines.map((line) => `- ${line}`).j
 function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], string> {
   const linkLines = kit.pressLinks.map((link) => `${link.label}: ${link.url}`);
   const contactLines = kit.pressContact.map((contact) => `${contact.label}: ${contact.url} (${contact.note})`);
+  const credits = [kit.creditLine, kit.creatorCredit, '', heading('AI disclosure'), kit.aiDisclosure, ''];
   return {
     'FACTS.txt': [
       heading(`${kit.gameName.name}: facts`),
@@ -44,12 +45,7 @@ function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], st
       contactLines.join('\n'),
       '',
       heading('Credit'),
-      `${kit.creditLine}`,
-      kit.creatorCredit,
-      '',
-      heading('AI disclosure'),
-      kit.aiDisclosure,
-      '',
+      ...credits,
     ].join('\n'),
     'COPY.txt': [
       heading('Name'),
@@ -66,12 +62,7 @@ function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], st
       kit.studioDescription,
       '',
       heading('Credit line'),
-      kit.creditLine,
-      kit.creatorCredit,
-      '',
-      heading('AI disclosure'),
-      kit.aiDisclosure,
-      '',
+      ...credits,
     ].join('\n'),
     'LICENSE-ASSETS.txt': [heading(`${kit.gameName.name} press kit: how you may use these files`), bullets(kit.assetTerms), '', `© ${kit.studioName} All rights reserved except as stated above.`, ''].join('\n'),
   };
