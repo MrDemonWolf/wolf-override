@@ -227,13 +227,14 @@ func go_back() -> void:
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
 ## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
-	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
-		_set_credits_playing(false)
-		var down := event.is_action("ui_down")
-		if not _step_credit_focus(down):
-			%Scroll.scroll_vertical += 52 if down else -52
-		get_viewport().set_input_as_handled()
-		return
+	if screen == &"credits":
+		var down := _menu_step(event, &"ui_down")
+		if down or _menu_step(event, &"ui_up"):
+			_set_credits_playing(false)
+			if not _step_credit_focus(down):
+				%Scroll.scroll_vertical += 52 if down else -52
+			get_viewport().set_input_as_handled()
+			return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
 		_set_credits_playing(false)
 	var back := event.is_action_pressed(&"ui_cancel") and screen != &"title"
@@ -241,6 +242,17 @@ func _input(event: InputEvent) -> void:
 	if back or start:
 		get_viewport().set_input_as_handled()
 		go_back()
+
+
+## True when event is one menu step along action, judged as Viewport judges focus moves
+## (viewport.cpp, 4.7.2): a stick counts once per push, on the sample that first crosses the
+## action's deadzone, while keys and D-pad buttons count on every press and key repeat. The
+## direction must come from the pressed action, since is_action() matches a stick axis
+## whichever way it leans.
+func _menu_step(event: InputEvent, action: StringName) -> bool:
+	if event is InputEventJoypadMotion:
+		return event.is_action_pressed(action) and Input.is_action_just_pressed_by_event(action, event)
+	return event.is_action_pressed(action, true, true)
 
 
 ## Keep contextual cues in sync while the player moves and the companion acts.

@@ -114,6 +114,8 @@ func _check_credits(origin: StringName) -> void:
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
+	await _push_stick(1.0)
+	_expect(scroll.scroll_vertical == stopped + 52, "One stick push scrolls the credits one step")
 	playback.pressed.emit()
 	await _frames(15)
 	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
@@ -123,6 +125,10 @@ func _check_credits(origin: StringName) -> void:
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
+	await _push_stick(1.0)
+	_expect(root.gui_get_focus_owner() == _button("Privacy policy"), "One stick push moves one credit link")
+	await _push_stick(-1.0)
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "Pushing the stick up moves up the credit links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
 
@@ -630,6 +636,21 @@ func _key(code: Key) -> InputEventKey:
 	event.keycode = code
 	event.physical_keycode = code
 	return event
+
+
+## Push the left stick once along Y (direction +1 down, -1 up) the way a real stick reports
+## it: rising samples through the 0.5 deadzone, a hold, then a return to centre. Samples go
+## out between process frames, where a real device's events arrive; inside a physics frame
+## Input dates a new press to the next physics tick, so no sample would read as the push.
+func _push_stick(direction: float) -> void:
+	for travel: float in [0.2, 0.45, 0.55, 0.75, 1.0, 1.0, 0.6, 0.3, 0.0]:
+		await process_frame
+		var event := InputEventJoypadMotion.new()
+		event.axis = JOY_AXIS_LEFT_Y
+		event.axis_value = travel * direction
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await _frames(2)
 
 
 ## Send Android's system Back the way Window does on WINDOW_EVENT_GO_BACK_REQUEST:
