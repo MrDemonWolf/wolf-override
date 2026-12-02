@@ -16,8 +16,9 @@ wolf_standing = ExtResource("wolf_standing")
 wolf_rising = ExtResource("wolf_rising")
 wolf_resting = ExtResource("wolf_resting")
 
-[node name="TravelAudio" type="Node" parent="."]
+[node name="TravelAudio" type="Node" parent="." node_paths=PackedStringArray("contact")]
 script = ExtResource("travel_audio")
+contact = NodePath("Paw")
 
 [node name="Paw" type="AudioStreamPlayer" parent="TravelAudio"]
 bus = &"Effects"

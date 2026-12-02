@@ -20,6 +20,13 @@ const SURROUND: PackedVector2Array = [Vector2(746, 354), Vector2(746, 166),
 	Vector2(908, 138), Vector2(927, 160), Vector2(927, 355), Vector2(904, 356),
 	Vector2(897, 355), Vector2(775, 355)]
 
+## Place the assembly over its own registration in a room plate painted at PAINT_SIZE, so the
+## clear opening lands on PAINT_MOUTH. The workshop uses this; the bay mounts it at 1:1.
+func fit_to_painting() -> void:
+	position = PAINT_MOUTH.position
+	scale = PAINT_MOUTH.size / MOUTH.size
+
+
 ## Fraction of the leaf behind its pocket, from sealed (0) to usable full width (1).
 @export_range(0.0, 1.0) var openness := 1.0:
 	set(value):

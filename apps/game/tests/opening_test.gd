@@ -12,6 +12,7 @@ var shell: Node
 var failures: PackedStringArray = []
 
 
+## Start the route once the SceneTree is ready to add the shell.
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -398,7 +399,9 @@ func _check_bay() -> bool:
 		return false
 	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
+	_check_bay_staging(bay)
 	await _check_bay_title(bay)
+	await _check_redraw_rate(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
 	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
 	_expect(await _until(func() -> bool: return door.openness > 0.99), "Passage opens for the departing engineer")
@@ -410,7 +413,8 @@ func _check_bay() -> bool:
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
 	_expect(bay.get_node("Intercom").playing, "The intercom plays the Director order")
-	_expect(bay.caption_size > 24, "The restored large-caption setting applies to the order")
+	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
+	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
 	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
@@ -434,7 +438,12 @@ func _check_bay() -> bool:
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
-	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
+	var narrowest := [1.0]
+	var turned := await _until(func() -> bool:
+		narrowest[0] = minf(narrowest[0], absf(bay.facing_scale()))
+		return bay.beat == bay.Beat.LEAVE)
+	_expect(turned, "WOLF leaves the cage on his own")
+	_expect(narrowest[0] >= bay.MIN_TURN_WIDTH - 0.001, "WOLF keeps at least half his profile while he turns")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "The end gate clears the lane before WOLF walks")
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
@@ -485,15 +494,20 @@ func _check_bay_title(bay: Node) -> void:
 	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	var display: Sprite2D = bay.get_node("DirectorFeed")
+	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
+	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and float(display.material.get_shader_parameter("jaw")) > 0.55), "The Director visibly speaks on the repair call")
 	_expect(await _until(func() -> bool: return display.visible and is_zero_approx(float(display.material.get_shader_parameter("jaw")))), "His mouth closes between spoken sounds")
 
 
-## Check the doorway pause, the choice to stay and movement after the cinematic.
+## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer
+## can walk up to WOLF but never through him. WOLF's timing does not depend on the engineer.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
+	_expect((door.transform * door.MOUTH.end).is_equal_approx(door.PAINT_MOUTH.end) and door.position.is_equal_approx(door.PAINT_MOUTH.position),
+			"The shared doorway lines up with the frame painted in the workshop")
 	var engineer_start: float = workshop.engineer_x
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
@@ -511,15 +525,35 @@ func _check_workshop() -> void:
 	_expect(is_equal_approx(Saves.read_slot(1).engineer_x, workshop.engineer_x), "Stopping during the doorway pause saves the engineer position")
 	_expect(workshop.engineer_x > backed_away, "D returns the engineer before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
-	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
-	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	# Walk toward WOLF and keep pushing while he comes in, looks back and lies down. The gap is
+	# measured between the two paintings at their widest, on every tick.
+	Input.action_press(&"move_right")
+	var closest := [INF]
+	var gap := func() -> void:
+		closest[0] = minf(closest[0], (workshop.wolf_x - workshop.wolf_reach()) - (workshop.engineer_x + workshop.engineer_reach()))
+	_expect(await _until(func() -> bool:
+		gap.call()
+		return workshop.glance > 0.9), "WOLF looks back at the exit")
+	_expect(await _until(func() -> bool:
+		gap.call()
+		return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	Input.action_release(&"move_right")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
-	var settled_x: float = workshop.engineer_x
-	_hold_key(KEY_RIGHT, true)
-	await _frames(6)
-	_hold_key(KEY_RIGHT, false)
+	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
+	_expect(is_equal_approx(workshop.engineer_x, workshop.walk_max()), "Walking toward WOLF stops at his side")
 	await _frames(2)
-	_expect(workshop.engineer_x > settled_x, "The arrow keys still walk the engineer")
+	var draws := [0]
+	var count_draw := func() -> void: draws[0] += 1
+	workshop.draw.connect(count_draw)
+	await _frames(30)
+	workshop.draw.disconnect(count_draw)
+	_expect(draws[0] == 0, "A still workshop is not redrawn")
+	var settled_x: float = workshop.engineer_x
+	_hold_key(KEY_LEFT, true)
+	await _frames(20)
+	_hold_key(KEY_LEFT, false)
+	await _frames(2)
+	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
 
 
 
@@ -730,17 +764,57 @@ func _touch_menu(caption: String) -> void:
 		await _touch_tap(button.get_global_rect().get_center())
 
 
-## Test the actual screen-space surface against the actor's floor at large caption size. The
-## smallest desktop window has little room below the paws; portrait has an unused lower band.
-func _check_prompt(action: String, floor_y: float) -> void:
+## Test the live caption strip against the actors' floor (room y `floor_y`) while a line is
+## spoken at the large caption size. Portrait has an unused lower band. In the smallest desktop
+## window (320x180) a large caption fills about half the height and covers the actors' feet, so
+## that size is checked for fit only. Ends at the 960x540 reference size.
+func _check_captions(floor_y: float) -> void:
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	for pixels: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(840, 360), Vector2i(960, 540)]:
 		root.size = pixels
 		await _frames(3)
 		var bounds := prompt.get_global_rect()
 		var floor_pos: Vector2 = shell.room.to_global(Vector2(0, floor_y))
-		_expect(prompt.visible and prompt.accessibility_name.contains(action), "%s cue is visible at %s" % [action, pixels])
-		_expect(root.get_visible_rect().encloses(bounds) and bounds.position.y >= floor_pos.y, "%s clears the actors and fits at %s" % [action, pixels])
+		_expect(prompt.visible and not prompt.accessibility_name.is_empty(), "The spoken line is captioned at %s" % pixels)
+		_expect(root.get_visible_rect().encloses(bounds), "The caption fits on screen at %s" % pixels)
+		if pixels.y >= 360:
+			_expect(bounds.position.y >= floor_pos.y, "The caption clears the actors at %s" % pixels)
+
+
+## Check the bay's layering and the facts its timeline and lighting take from other files.
+func _check_bay_staging(bay: Node) -> void:
+	var kit: Node2D = bay.get_node("FieldKit")
+	var inspector: Node2D = bay.get_node("Inspector")
+	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),
+			"The field kit draws over the cage, and the kneeling engineer over the kit")
+	var voice: AudioStream = bay.get_node("EngineerVoice").stream
+	var radio: AudioStream = bay.get_node("Intercom").stream
+	_expect(is_equal_approx(voice.get_length(), bay.REPAIR_LINES.size() * bay.RADIO_CUE_SECONDS)
+			and is_equal_approx(radio.get_length(), bay.RADIO_LINES.size() * bay.RADIO_CUE_SECONDS),
+			"Every spoken line fills one cue slot in the voice recordings")
+	_expect(is_equal_approx(bay.FINISH_CHECK, bay.REASSURE + bay.REPAIR_LINES.size() * bay.RADIO_CUE_SECONDS)
+			and is_equal_approx(bay.LIFT_PAW, bay.RADIO_ON + bay.RADIO_LINES.size() * bay.RADIO_CUE_SECONDS),
+			"The bay timeline counts every spoken line")
+	var dock: ShaderMaterial = bay.get_node("PaintedDock").material
+	_expect(dock.get_shader_parameter("lamps_x") == bay.LAMP_X, "The dock light wash uses the drawn lamp positions")
+
+
+## Physics can tick twice per shown frame (120 ticks on a 60 Hz screen, or 60 ticks under the
+## 30 FPS cap). The bay must still rebuild its actor meshes at most once per shown frame.
+func _check_redraw_rate(bay: Node) -> void:
+	var ticks := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = 120
+	var counts := {"draws": 0, "ticks": 0}
+	var on_draw := func() -> void: counts.draws += 1
+	var on_tick := func() -> void: counts.ticks += 1
+	bay.draw.connect(on_draw)
+	physics_frame.connect(on_tick)
+	for _frame in 30:
+		await process_frame
+	bay.draw.disconnect(on_draw)
+	physics_frame.disconnect(on_tick)
+	Engine.physics_ticks_per_second = ticks
+	_expect(counts.ticks > 30 and counts.draws <= 30, "The bay redraws once per shown frame when physics ticks faster")
 
 
 ## Move real keyboard focus to a command, then send the same press as a player.

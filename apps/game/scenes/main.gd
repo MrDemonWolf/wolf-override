@@ -60,6 +60,9 @@ var display_safe_area: Callable = DisplayServer.get_display_safe_area
 var _safe_area := Rect2i()
 var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
+## True while the last input was a controller button or a stick pushed past half travel; a
+## key press or a screen touch clears it. The Pause legend names this device's controls.
+var _uses_controller := false
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
@@ -74,7 +77,6 @@ var touch_enabled := OS.has_feature("mobile")
 func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
-	_prompt.input_device_changed.connect(_follow_input_device)
 
 	%CreditsBar.get_node("Back").pressed.connect(go_back)
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
@@ -249,6 +251,7 @@ func _refocus(caption: String) -> void:
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
 ## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
+	_track_device(event)
 	if screen == &"credits":
 		var down := _menu_step(event, &"ui_down")
 		if down or _menu_step(event, &"ui_up"):
@@ -335,24 +338,21 @@ func _watch_safe_area(delta: float) -> void:
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
 	room = scene.instantiate()
-	room.floor_reflections = preferences.floor_reflections
 	room.touch_framing = touch_enabled
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
+	room.apply_preferences(preferences)
 	if scene == charging_bay:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-		room.call("set_reduced_motion", preferences.reduced_motion)
 	else:
 		room.walk_stopped.connect(_save_progress)
 		if _checkpoint == Saves.CONTROL:
 			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
-				room.engineer_x = clampf(_last_saved.engineer_x, room.WALK_MIN, room.WALK_MAX)
-				room.facing = _last_saved.facing
+				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
 			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
-	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
 
@@ -398,7 +398,7 @@ func _show_pause() -> void:
 func _pause_note() -> String:
 	if not _save_error.is_empty():
 		return _save_error
-	if _prompt.uses_controller():
+	if _uses_controller:
 		return pause_legend(true)
 	return "" if touch_enabled else pause_legend(false)
 
@@ -411,8 +411,18 @@ func pause_legend(controller: bool) -> String:
 	return "     ".join(PackedStringArray(groups.map(func(group: String) -> String: return group.replace(" ", "\u00a0"))))
 
 
-## Swap the Pause legend when the player picks up another device while it is open.
-func _follow_input_device() -> void:
+## Record the device behind event and swap an open Pause legend when the player picks up
+## another one. This is the game's only input-device tracker; the shell sees every event
+## first in _input, so Start pressed after a key already shows the controller legend.
+func _track_device(event: InputEvent) -> void:
+	var pad := _uses_controller
+	if event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		pad = true
+	elif event is InputEventKey and event.pressed or event is InputEventScreenTouch and event.pressed:
+		pad = false
+	if pad == _uses_controller:
+		return
+	_uses_controller = pad
 	if screen == &"pause":
 		_set_note(_pause_note())
 

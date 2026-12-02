@@ -6,6 +6,17 @@ extends Node2D
 ## corner passes behind the engineer's near glove while their other hand steadies the edge.
 const CRADLE := Vector2(0, -34)
 const IN_HAND := Vector2(-17, -33)
+## Scale from the half-size kit atlas to bay pixels, so each 297.5 px case cel spans 54 bay px
+## beside the kneeling engineer. The cels' atlas regions come from scripts/export_prop_art.py.
+const CASE_SCALE := 0.182
+
+
+## Size the case parts. The lid scales about its hinge, the bottom edge of its cel.
+func _ready() -> void:
+	for part: Sprite2D in [$RaisedLid, $TrayAndTools, $CaseAndLatches, $ClosedCase]:
+		part.scale = Vector2.ONE * CASE_SCALE
+	$RaisedLid.offset.y = -$RaisedLid.texture.get_height() * 0.5
+
 
 ## Lift and opening are normalized distances. The screen powers down before the lid closes.
 func pose(lift: float, screen_power: float, opening: float) -> void:
@@ -14,7 +25,7 @@ func pose(lift: float, screen_power: float, opening: float) -> void:
 	$Slate.scale = Vector2.ONE * lerpf(0.088, 0.13, lift)
 	$Slate/File.modulate.a = screen_power
 	$Slate.visible = opening > 0.55
-	$RaisedLid.scale.y = 0.182 * maxf(0.01, opening)
+	$RaisedLid.scale.y = CASE_SCALE * maxf(0.01, opening)
 	$ClosedCase.visible = opening < 0.45
 	$ClosedCase.modulate.a = 1.0 - smoothstep(0.0, 0.45, opening)
 	$RaisedLid.visible = opening > 0.0

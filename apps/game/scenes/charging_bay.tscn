@@ -62,9 +62,10 @@ texture = SubResource("WallCrop")
 expand_mode = 1
 
 [node name="FieldKit" parent="." instance=ExtResource("kit")]
-show_behind_parent = true
 position = Vector2(542, 383)
 modulate = Color(0.83, 0.84, 0.88, 1)
+
+[node name="Inspector" type="Node2D" parent="."]
 
 [node name="Intercom" type="AudioStreamPlayer" parent="."]
 bus = &"Dialogue"
@@ -101,8 +102,6 @@ stream = ExtResource("audio_DoorDrive")
 
 [node name="DirectorFeed" type="Sprite2D" parent="."]
 visible = false
-position = Vector2(159, 267)
-scale = Vector2(0.19270833, 0.19166667)
 material = SubResource("CallMaterial")
 texture = ExtResource("portrait")
 
