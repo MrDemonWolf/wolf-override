@@ -23,10 +23,11 @@ WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. A m
   [GPL-3.0-or-later](LICENSE).
 - **Fonts:** Roboto, Montserrat and the Noto Sans CJK subsets use the
   SIL Open Font License 1.1, with the license text beside each copy.
-- **Historical art:** the provisional logo, sprites, title art, room plates and
-  station props are separate assets with AI-assisted provenance in
-  [the asset register](apps/game/assets/manifest.json). They are not
-  covered by the GPL, and their final rights review is open.
+- **Art:** the cover image at the top of this page, the opening's paintings
+  and props, the provisional logo and the historical sprites, title art,
+  room plates and station props are separate assets with AI-assisted
+  provenance in [the asset register](apps/game/assets/manifest.json). They
+  are not covered by the GPL, and their final rights review is open.
 - **Design-note images:** the concept art, mock-ups and game captures
   in the design notes (now in git history; see `docs/NOTES.md`) have
   the same status.
