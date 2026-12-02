@@ -16,7 +16,8 @@ description: "How to get a WOLF//OVERRIDE test build or run the source, play the
 | iPhone or iPad | iOS device build through Xcode |
 | Android phone or tablet | Android ARM64 test APK |
 
-- **These are development builds:** unsigned debug builds for testing, kept for 14 days.
+- **These are development builds:** debug builds for testing, not release-signed, kept for 14 days.
+- **Android:** if an older test build is on the device, uninstall it once before installing a build signed with the project's fixed test key. Later builds then install over it.
 - **iPhone and iPad** need Apple development signing in Xcode to run on a device.
 
 ## Get a test build
@@ -48,7 +49,7 @@ Checkpoints save automatically on this device. The three slots share the same se
 
 - **Settings** opens from the title or the pause menu.
 - **Audio:** set the **Master**, **Dialogue**, **Music** and **Effects** levels separately.
-- **Frame limit:** choose 30, 60 or 120 FPS. The device sets the available refresh rate.
+- **Frame limit:** **Match display**, the default, shows one frame per screen refresh. Or cap the game at 30, 60 or 120 FPS. The screen's refresh rate is always the ceiling.
 - **Floor reflections:** switch the characters' reflections on the floor on or off.
 - **Large captions** and **Reduced motion:** turn on as needed.
 - **Fullscreen** is on Mac and Windows; **Keep screen awake** is on phones and tablets.

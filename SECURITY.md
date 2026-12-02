@@ -15,7 +15,7 @@ Godot and other third-party services to those projects.
 | Forks and builds made from other branches | No                                     |
 
 The [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml)
-packages unsigned debug builds of `main` for macOS (Apple silicon),
+packages debug builds of `main`, not release-signed, for macOS (Apple silicon),
 Windows x64 and ARM64, and Android ARM64. GitHub keeps each run's files
 for 14 days. A fix ships in the next test build after it lands on `main`.
 
@@ -61,8 +61,11 @@ There is no bug bounty.
 
 - **Local files.** The game reads and writes its own files in the
   user-data folder: three save slots (`opening_slot_1.json` to
-  `opening_slot_3.json`, parsed as JSON) and the settings file
-  (`opening_settings.cfg`, a Godot ConfigFile). A crafted file in that
+  `opening_slot_3.json`) and the settings file (`opening_settings.json`),
+  each parsed as size-limited JSON with type checks, plus their brief
+  `.tmp` and `.bak` copies. An `opening_settings.cfg` from an earlier
+  build is read once as plain text and never through Godot's ConfigFile,
+  which can run code. A crafted file in that
   folder that crashes the game, runs code or corrupts another slot is in
   scope. The
   [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/) says

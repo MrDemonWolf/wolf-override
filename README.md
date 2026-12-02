@@ -16,8 +16,9 @@ Coming soon. Follow along while it is built.
 - **Three save slots:** checkpoints save automatically, each slot shows
   how far it reached, and deleting one asks for confirmation.
 - **Settings:** separate audio levels, large captions, reduced motion,
-  a 30, 60 or 120 FPS limit, floor reflections, fullscreen on desktop
-  and keep-awake on phones and tablets.
+  a frame limit that matches the display or caps at 30, 60 or 120 FPS,
+  floor reflections, fullscreen on desktop and keep-awake on phones and
+  tablets.
 - **Keyboard, controller and touch:** the menus and the walk work with
   each of them.
 - **Test builds:** Mac (Apple silicon), Windows x64 and ARM64, and

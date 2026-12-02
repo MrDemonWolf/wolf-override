@@ -9,7 +9,7 @@ Nathanial Henniges created the story, characters and game design. MrDemonWolf, I
 
 The source build has a short playable opening. [Art in the playable opening](#art-in-the-playable-opening) says how each of its pictures was made, including every AI-made one.
 
-The opening uses original synthesized room tones, footsteps, machinery, connector sounds and a studio signature. The intercom voice was made with eSpeak NG and filtered with FFmpeg. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how it was made.
+The opening uses original synthesized room tones, footsteps, machinery and a studio signature. The voices of the Director, the engineer and the public address were made with eSpeak NG, and the Director's and the engineer's lines were then processed with FFmpeg. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how each sound was made.
 
 The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-website) down keep the records of the earlier prototype and the website. Where they describe game content, they mean that prototype.
 
@@ -30,7 +30,7 @@ The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-we
 
 ## Art in the playable opening
 
-- **What this is:** every picture the current opening shows, and how it was made.
+- **What this is:** every picture the current opening shows, plus the portrait cover, and how each was made.
 - **Status:** all of it is provisional art for playtests. The final art and rights review is still open.
 - **Per file:** each file's source, terms and review are in the [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json).
 
@@ -38,14 +38,14 @@ The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-we
 | --- | --- |
 | Title background (the corridor key art) | Reused from the earlier prototype: Codex image tool, October 2026 ([details](#provisional-art)) |
 | WOLF standing, charging and getting up; the engineer standing and kneeling | Reused from the earlier prototype: whole pieces painted by the Codex image tool, October 16, 2026 |
-| The charging bay, the cage, its charger and the intercom switch | Reused prototype paintings, cut and reassembled into new layers by project scripts |
+| The charging bay, the cage and its rolling grille, its charger and the intercom switch | Reused prototype paintings, cut and reassembled into new layers by project scripts; Godot rolls the grille up |
 | The workshop background and its sliding steel door | OpenAI image generation, November 29, 2026 |
 | The Director's wall portrait | OpenAI image generation, December 1, 2026; Godot moves his jaw with the recorded dialogue |
 | The engineer's toolbox: its lid, tool tray, case and the portrait on the digital record | OpenAI image generation, December 1, 2026, cut into separate pieces by project scripts |
 | The seated engineer beside Settings | OpenAI image generation, December 1, 2026, from the standing engineer painting |
 | The reader's housing and the record screen | Drawn by the project as SVG |
-| The cage's glass panels and rolling grille, the lights and all character movement | Drawn and animated by Godot |
-| Portrait cover (README and game listings) | OpenAI image generation, November 30, 2026, using the corridor key art as a reference |
+| The cage's glass panels, the lights and all character movement | Drawn and animated by Godot |
+| Portrait cover (README and game listings) | OpenAI image generation, November 30, 2026, using the corridor key art as a reference; on December 2, 2026 the approved logo replaced the title the model had painted |
 
 ## Studio logo
 
@@ -121,7 +121,7 @@ The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps
 | Montserrat | The Montserrat Project Authors | Game and website; a small subset of it draws four symbols Roboto lacks (the touch arrows among them) | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 | Noto Sans JP, KR, SC and TC (Noto Sans CJK 2.004) | Adobe | Game only, cut down to common characters: each draws its own translation (Japanese, Korean, Simplified or Traditional Chinese) and is used only while that language is chosen; plus four tiny cuts for the language list | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
-- **Controller prompt icons:** [Kenney’s CC0 artwork](https://kenney.nl/assets/input-prompts), converted to a font by [univeous under MIT](https://github.com/univeous/Input-Action-Prompt-Icon-Font/tree/a487aade870c1a7e66e9924c77bd8e276cb68f48). Both notices ship with the game.
+- **Controller prompt icons (earlier prototype only; the current opening shows no button icons):** [Kenney’s CC0 artwork](https://kenney.nl/assets/input-prompts), converted to a font by [univeous under MIT](https://github.com/univeous/Input-Action-Prompt-Icon-Font/tree/a487aade870c1a7e66e9924c77bd8e276cb68f48). Both notices ship with the game.
 
 ## Sound
 
