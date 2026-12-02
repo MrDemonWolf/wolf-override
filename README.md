@@ -164,9 +164,11 @@ and its guides stay in the repository's history.
   the design notes (now in git history; see `docs/NOTES.md`) have the
   same status.
 - **Fonts:** Montserrat (game and site) and Roboto (site) use the SIL
-  Open Font License 1.1, with the license text beside each copy. The
-  Roboto and Noto Sans CJK license texts in the game folder belong to
-  fonts the earlier prototype shipped.
+  Open Font License 1.1, with the license text beside each copy; game
+  builds carry Montserrat's. The Roboto and Noto Sans CJK license texts
+  and the controller prompt icons' CC0 and MIT notices in the game
+  folder belong to assets the earlier prototype shipped (see
+  [Fonts in use](https://wolfoverride.mrdemonwolf.dev/docs/credits/#fonts-in-use)).
 - **Sound recordings:** the processed recordings from the earlier
   prototype are CC0, credited on the credits page.
 - **Branding:** the MrDemonWolf, Inc. logo and mascot are the
