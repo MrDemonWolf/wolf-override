@@ -290,7 +290,7 @@ func _show_pause() -> void:
 	_save_progress()
 	var note := "" if touch_enabled else "← →  Move     Enter / Space  Interact     Esc  Pause"
 	_page(&"pause", "Paused", _save_error if not _save_error.is_empty() else note)
-	_button("Resume", go_back).grab_focus()
+	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	_button("Return to title", _confirm_title)
@@ -309,7 +309,7 @@ func _confirm_title() -> void:
 	_save_progress()
 	var note := "Continue from slot %d." % _selected_slot
 	_page(&"confirm", "Return to title?", _save_error if not _save_error.is_empty() else note)
-	_button("Keep playing", _play).grab_focus()
+	_primary_button("Keep playing", _play)
 	_button("Return to title", _show_title)
 
 
@@ -336,6 +336,9 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.name = caption
 	button.text = caption
+	if caption == "Back":
+		button.theme_type_variation = &"UtilityAction"
+		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 42.0
 	_menu.add_child(button)

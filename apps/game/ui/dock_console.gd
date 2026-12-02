@@ -39,7 +39,7 @@ func _layout() -> void:
 	var pad := minf(60.0, size.x * 0.065)
 	var scroll: ScrollContainer = %Scroll
 	var stack := scroll.get_child(0) as VBoxContainer
-	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page == &"settings" else BoxContainer.ALIGNMENT_CENTER
+	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page in [&"settings", &"credits"] else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
@@ -52,7 +52,7 @@ func _layout() -> void:
 	var title_px := clampi(roundi(size.x * 0.146), 46, 69) if poster else 55
 	wordmark.add_theme_font_size_override("normal_font_size", title_px)
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
-	if _page == &"settings":
+	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)
 		_keep_menu_reachable(scroll)
 		queue_redraw()
@@ -153,7 +153,7 @@ func _draw_instrument() -> void:
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
-	if _page == &"settings":
+	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(INK, 0.10))
 		_draw_instrument()
