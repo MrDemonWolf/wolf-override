@@ -7,6 +7,7 @@ Target: apps/game/assets/changelog.txt (committed; scripts/check-game.sh fails w
 Usage:
     python3 scripts/export_changelog.py            # rewrite the committed file
     python3 scripts/export_changelog.py --output P # write the export to P instead
+No environment variables.
 
 Rules (deterministic, standard library only):
 - The MDX front matter and everything before the first "## " heading are dropped, so the

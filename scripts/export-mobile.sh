@@ -93,7 +93,7 @@ else
   mkdir "$stage/ios-project"
   project="$stage/ios-project/WolfOverride.xcodeproj"
   export_preset "$godot_bin" "$timeout_s" iOS "$project" "$export_log"
-  python3 scripts/add_ios_icon.py "$project"
+  python3 -I scripts/add_ios_icon.py "$project"
   build_log="$out/logs/ios/xcodebuild.log"
   if ! bounded "$timeout_s" xcodebuild -project "$project" -scheme WolfOverride -configuration Debug \
       -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$stage/derived" \

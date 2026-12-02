@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export layered opening props. Usage: python3 scripts/export_prop_art.py [field-kit|charging-stall].
 Requires ImageMagick 7 on PATH. Reads the OpenRaster masters in art/props; writes only the game PNGs.
+No environment variables.
 """
 
 import argparse

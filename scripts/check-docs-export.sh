@@ -11,7 +11,8 @@
 # with the game name in its og:title, or llms.txt, llms-full.txt or a guide
 # page's Markdown copy is missing or carries a raw component tag, or when the press kit zip is missing.
 # Also checks the referrer policy and the Content-Security-Policy meta tag, and resolves internal links and fragments with check-docs-links.py.
-# Usage: scripts/check-docs-export.sh   (DOCS_OUT_DIR overrides the export directory)
+# Usage: scripts/check-docs-export.sh
+# DOCS_OUT_DIR overrides the export directory (default apps/docs/out); no other environment variables.
 # Fails when apps/docs/out is missing rather than passing silently.
 set -euo pipefail
 
