@@ -166,7 +166,8 @@ func _check_layout() -> void:
 	await process_frame
 
 
-## Change volume and captions via keyboard, then confirm both survive a game relaunch.
+## Change all four mixer channels, the display choices and captions with keyboard and controller
+## input, then confirm they survive a preferences reload or a game relaunch.
 func _check_settings() -> void:
 	var settings := _button("Settings")
 	if settings == null:
@@ -193,13 +194,18 @@ func _check_settings() -> void:
 	_expect(server.font_get_variation_coordinates(body_font.get_rids()[0]).get("weight") == 500.0
 			and server.font_get_variation_coordinates(command_font.get_rids()[0]).get("weight") == 600.0,
 			"Live body and command fonts select readable weights")
-	var dialogue: HSlider = panel.get_node("%Dialogue").slider
-	dialogue.grab_focus()
-	await _tap(KEY_LEFT)
-	var new_dialogue := dialogue.value
-	var voice_bus := AudioServer.get_bus_index(&"Dialogue")
-	_expect(new_dialogue < 100 and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)), new_dialogue / 100.0), "Dialogue has a separate live mixer channel")
-	_expect(is_equal_approx(volume.value, new_volume) and shell.get_node("MenuMusic").bus == &"Music", "Changing dialogue preserves master and the music route")
+	var levels := {&"Master": new_volume}
+	for bus: StringName in [&"Dialogue", &"Music", &"Effects"]:
+		var fader: HSlider = panel.get_node("%" + String(bus)).slider
+		fader.grab_focus()
+		await _tap(KEY_LEFT)
+		levels[bus] = fader.value
+		_expect(fader.value < 100.0, "Left lowers the %s fader" % bus)
+	# Read every channel after all four moved, so a fader that also changes another channel shows.
+	for bus: StringName in levels:
+		var live := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
+		_expect(is_equal_approx(live, levels[bus] / 100.0), "%s keeps its own live mixer level" % bus)
+	_expect(shell.get_node("MenuMusic").bus == &"Music", "The title score plays through the Music channel")
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
@@ -212,7 +218,7 @@ func _check_settings() -> void:
 	var restored := preload("res://ui/opening_settings.gd").new()
 	restored.restore()
 	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
-	await _tap(KEY_ENTER)
+	# Reflections stay off, so _check_bay sees the saved choice reach a new room and turns them back on.
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
@@ -239,7 +245,8 @@ func _check_settings() -> void:
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
-	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume) and is_equal_approx(shell.preferences.levels[&"Dialogue"], new_dialogue), "Relaunch restores the mixer channels, caption size and reduced motion")
+	var mix_restored := levels.keys().all(func(bus: StringName) -> bool: return is_equal_approx(shell.preferences.levels[bus], levels[bus]))
+	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
 
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
@@ -255,6 +262,7 @@ func _check_bay() -> bool:
 		return false
 	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
+	_expect(not bay.floor_reflections, "Switching reflections off reaches the next room")
 	await _check_bay_title(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
 	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
@@ -272,6 +280,7 @@ func _check_bay() -> bool:
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
+	await _check_live_reflections(bay)
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
@@ -290,6 +299,21 @@ func _check_bay() -> bool:
 	if not await _check_crossing(bay, door):
 		return false
 	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
+
+
+## Turn reflections back on from Pause and confirm the frozen room takes the change at once, then
+## return to Pause. The workshop check confirms the next room keeps them on.
+func _check_live_reflections(room: Node) -> void:
+	await _press_menu("Settings")
+	_button("Display").grab_focus()
+	await _tap(KEY_ENTER)
+	var reflections: Button = shell.get_node("%Menu/SettingsPanel").get_node("%Reflections")
+	reflections.grab_focus()
+	await _tap(KEY_ENTER)
+	_expect(reflections.button_pressed and room.floor_reflections and shell.preferences.floor_reflections,
+			"Reflections switched on from Pause reach the paused room")
+	await _tap(KEY_ESCAPE)
+	_expect(shell.screen == &"pause", "Back from settings returns to Pause")
 
 
 ## Observe each threshold in the normal walk so a fully open final pose cannot mask a late door.
@@ -344,6 +368,7 @@ func _check_workshop() -> void:
 	var workshop: Node = shell.room
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
+	_expect(workshop.floor_reflections, "Reflections turned on in one room stay on in the next")
 	var engineer_start: float = workshop.engineer_x
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
