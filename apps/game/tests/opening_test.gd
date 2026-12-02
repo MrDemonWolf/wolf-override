@@ -704,8 +704,15 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
+	_hold_key(KEY_A, true)
+	await _frames(10)
 	await _system_back()
-	_expect(shell.screen == &"pause" and Saves.read_slot(1) == saved, "Android Back during play opens Pause with the run saved")
+	_hold_key(KEY_A, false)
+	var on_back := Saves.read_slot(1)
+	_expect(shell.screen == &"pause" and is_equal_approx(on_back.get("engineer_x", -1.0), shell.room.engineer_x)
+			and not is_equal_approx(on_back.get("engineer_x", -1.0), saved.engineer_x), "Android Back during play opens Pause with the run saved")
+	saved = on_back
 	await _press_menu("Return to title")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause" and root.gui_get_focus_owner() == _button("Return to title"), "Cancelling Return to title refocuses its Pause row")
