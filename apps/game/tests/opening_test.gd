@@ -7,6 +7,10 @@ const Saves := preload("res://storage/opening_saves.gd")
 ## frames/second, about 11 px at main.gd's CREDITS_SPEED, so a jump or a restart cannot hide in the
 ## one-frame tolerance.
 const RESUME_FRAMES := 30
+## A doorway checkpoint as the game writes one when the engineer stops during WOLF's pause in the
+## doorway: stepped back to 300 world px, left of the workshop's starting mark, and facing left (-1),
+## so a resume that drops either field shows.
+const DOORWAY := {"checkpoint": Saves.ARRIVAL, "engineer_x": 300.0, "facing": -1.0}
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -411,19 +415,16 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
-	await _tap(KEY_ESCAPE)
-	await _press_menu("Return to title")
-	await _press_menu("Return to title")
+	await _return_to_title()
 	await _press_menu("Play")
 	await _press_menu("Slot 3 · Empty")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
-	await _tap(KEY_ESCAPE)
-	await _press_menu("Return to title")
-	await _press_menu("Return to title")
+	await _return_to_title()
 	await _press_menu("Play")
 	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Delete save")
-	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
+	_expect(shell.get_node("%Heading").text == "Delete slot 1?" and root.gui_get_focus_owner() == _button("Keep save"),
+			"Delete names the slot and defaults to keeping it")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
 	await _press_menu("Delete save")
@@ -431,24 +432,79 @@ func _check_saved_run() -> void:
 	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Confirmed deletion clears exactly the selected slot")
 	await _tap(KEY_ESCAPE)
-	await _check_newer_slot()
+	await _check_earlier_checkpoints()
+	await _check_damaged_slots()
 
 
-## Keep a checkpoint written by a newer game occupied until its owner confirms deletion.
-func _check_newer_slot() -> void:
-	var future := FileAccess.open(Saves._path(1), FileAccess.WRITE)
-	future.store_string(JSON.stringify({"version": Saves.VERSION + 1, "checkpoint": "future"}))
-	future.close()
+## Show the 0% and 50% captions while slot 3 holds the charging bay and slot 1 the workshop doorway,
+## then resume each from its row: the bay from the dock, and the doorway with the saved engineer.
+func _check_earlier_checkpoints() -> void:
+	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
+	await _press_menu("Play")
+	_expect(_button("Slot 1 · Workshop doorway · 50%") != null and _button("Slot 3 · Charging bay · 0%") != null,
+			"Slot rows show 50% at the workshop doorway and 0% in the charging bay")
+	await _press_menu("Slot 3 · Charging bay · 0%")
+	await _press_menu("Continue")
+	_expect(_room_is("charging_bay") and shell.room.beat == shell.room.Beat.DOCKED and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
+			"Continue on a charging-bay slot reopens the bay with WOLF docked")
+	await _return_to_title()
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Workshop doorway · 50%")
+	await _press_menu("Continue")
+	if not _expect(_room_is("workshop"), "Continue on a doorway slot reopens the workshop"):
+		return
+	_expect(is_equal_approx(shell.room.engineer_x, DOORWAY.engineer_x) and shell.room.facing == DOORWAY.facing and shell.room.rest_pose == 0.0,
+			"The doorway checkpoint restores the engineer's mark and facing before WOLF settles")
+	await _return_to_title()
+
+
+## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the
+## player confirms deletion, so starting a game in that row can never overwrite them silently.
+func _check_damaged_slots() -> void:
+	var valid := '{"version": %d, "checkpoint": "%s", "engineer_x": 300.0, "facing": 1}' % [Saves.VERSION, Saves.CONTROL]
+	_write_slot_text(1, valid)
+	_expect(Saves.read_slot(1).get("checkpoint") == Saves.CONTROL, "The undamaged sample reads as a workshop checkpoint")
+	# Each sample breaks one rule of the valid file above. 1e999 overflows to infinity, and Godot
+	# prints "WARNING: Exponent too high" for it, which the log check in check-game.sh allows.
+	var damaged := {
+		"a newer game's checkpoint": JSON.stringify({"version": Saves.VERSION + 1, "checkpoint": "future"}),
+		"a write cut off part way": valid.left(valid.length() / 2),
+		"JSON that is not an object": "[1, 2, 3]",
+		"a position written as text": valid.replace("300.0", '"300"'),
+		"an infinite position": valid.replace("300.0", "1e999"),
+		"a half turn": valid.replace('"facing": 1', '"facing": 0.5'),
+		"more than MAX_BYTES": valid + " ".repeat(Saves.MAX_BYTES),
+	}
+	for problem: String in damaged:
+		_write_slot_text(1, damaged[problem])
+		_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "A slot holding %s reads as unreadable" % problem)
+	# The menus treat every unreadable file alike; drive them with the most likely one, a cut-off write.
+	var cut_off: String = damaged["a write cut off part way"]
+	_write_slot_text(1, cut_off)
 	await _press_menu("Play")
 	await _press_menu("Slot 1 · Unreadable save")
 	_expect(shell.screen == &"slot" and root.gui_get_focus_owner() == _button("Back"), "An unreadable slot cannot be silently overwritten")
 	await _press_menu("Delete save")
 	await _press_menu("Keep save")
-	_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "Keeping an unreadable save preserves it")
+	_expect(FileAccess.get_file_as_string(Saves._path(1)) == cut_off, "Keeping an unreadable save leaves its file untouched")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
-	_expect(Saves.read_slot(1).is_empty(), "A confirmed deletion can reclaim the unreadable slot")
+	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Empty") != null, "A confirmed deletion can reclaim the unreadable slot")
 	await _tap(KEY_ESCAPE)
+
+
+## Write raw text where the game keeps a slot, as a damaged disk or a hand edit would leave it.
+func _write_slot_text(slot: int, text: String) -> void:
+	var file := FileAccess.open(Saves._path(slot), FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+
+## Leave play through Pause and confirm "Return to title", the route a player takes.
+func _return_to_title() -> void:
+	await _tap(KEY_ESCAPE)
+	await _press_menu("Return to title")
+	await _press_menu("Return to title")
 
 
 ## Drive a fresh mobile run entirely with native touch events, including menu routing.
