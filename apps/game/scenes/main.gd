@@ -101,10 +101,13 @@ func _ready() -> void:
 
 
 ## Let the title score reach the mixer, then leave through quit_cleanly: with status 0 after printing
-## BOOT_CHECK_PASSED, or with an error and status 1 when the score is not playing.
+## BOOT_CHECK_PASSED, or with an error and status 1 when the mixer never caught up (so the score was
+## never mixed) or the score is not playing.
 func _boot_check() -> void:
-	await MixerSync.catch_up(get_tree())
-	if $MenuMusic.playing:
+	if not await MixerSync.catch_up(get_tree()):
+		push_error("Boot check: the audio mixer ran no callback for %d ms, so the title score was never mixed." % MixerSync.TIMEOUT_MSEC)
+		quit_cleanly(1)
+	elif $MenuMusic.playing:
 		print(BOOT_CHECK_PASSED)
 		quit_cleanly()
 	else:
