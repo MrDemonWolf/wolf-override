@@ -551,18 +551,28 @@ func _check_bay() -> bool:
 	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
 
 
-## Turn reflections back on from Pause and confirm the paused room's flag changes at once, then return
-## to Pause. Only the flag is checked here: the frozen room redraws its floor when play resumes, because
-## each room queues its redraw from _process. The workshop check confirms the next room keeps them on.
+## Turn reflections back on from Pause and confirm the paused room's flag changes at once and its
+## still frame is redrawn while the tree stays paused: the floor_reflections setter in
+## greybox_room.gd queues the redraw, and Godot draws queued canvas items while paused. The room
+## draws nothing before the change, so the redraw counted is the change's own. Then return to
+## Pause. The workshop check confirms the next room keeps them on.
 func _check_live_reflections(room: Node) -> void:
 	await _press_menu("Settings")
 	_button("Display").grab_focus()
 	await _tap(KEY_ENTER)
 	var reflections: Button = shell.get_node("%Menu/SettingsPanel").get_node("%Reflections")
 	reflections.grab_focus()
+	var draws := [0]
+	var count_draw := func() -> void: draws[0] += 1
+	room.draw.connect(count_draw)
+	await _frames(2)
+	var quiet: bool = draws[0] == 0
 	await _tap(KEY_ENTER)
+	await _frames(2)
+	room.draw.disconnect(count_draw)
 	_expect(reflections.button_pressed and room.floor_reflections and shell.preferences.floor_reflections,
 			"Reflections switched on from Pause reach the paused room")
+	_expect(paused and quiet and draws[0] > 0, "The paused room redraws its still frame when reflections change")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Back from settings returns to Pause")
 
