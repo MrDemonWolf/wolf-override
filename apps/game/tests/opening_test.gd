@@ -148,7 +148,8 @@ func _check_save_publish() -> void:
 
 
 ## Fail the studio card's title load once, repair the scene file and press a key: the retry must
-## read the file again. Godot's parse errors for the planted file are muted for this check only.
+## read the file again. Godot's parse errors for the planted file are muted while it loads; muting
+## also hides printerr, so the expectations run after messages are back on.
 func _check_studio_retry() -> void:
 	var broken := "user://broken_title.tscn"
 	_write_text(broken, "[gd_scene format=3]\n[node name=\"Broken\" type=\"Node\"\nnot a scene")
@@ -157,11 +158,13 @@ func _check_studio_retry() -> void:
 	studio.title_path = broken
 	root.add_child(studio)
 	var failed := await _until(func() -> bool: return studio.load_error)
-	_expect(failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry.", "A failed title load offers a retry")
+	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
 	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
 	await _tap(KEY_ENTER)
-	_expect(await _until(func() -> bool: return studio.title != null), "Retry starts a fresh load of the title")
+	var reloaded := await _until(func() -> bool: return studio.title != null)
 	Engine.print_error_messages = true
+	_expect(offered, "A failed title load offers a retry")
+	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
 	DirAccess.remove_absolute(broken)
 
