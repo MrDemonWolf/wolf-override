@@ -352,6 +352,10 @@ func _check_settings() -> void:
 	_button("Controls").grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
+	var keys: String = panel.get_node("%Keyboard/Bindings").text
+	var pad: String = panel.get_node("%Controller/Bindings").text
+	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
+			"The controls reference names the agreed bindings")
 	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
