@@ -181,6 +181,9 @@ jobs:
         env:
           TARGET: ${{ matrix.platform }}
           GODOT_HOME: ${{ runner.temp }}/mobile-godot-home
+          # The one persistent debug key every Android test APK is signed with, so a build installs
+          # over the last and keeps its saves. Never committed; the script header says how to make it.
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [[ "$TARGET" == android ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
           scripts/export-mobile.sh "$TARGET" "$RUNNER_TEMP/mobile-build"
