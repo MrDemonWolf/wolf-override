@@ -42,6 +42,12 @@ var _credits_delay := 0.0
 var _credits_position := 0.0
 var _credits_parent: StringName
 var _settings_parent: StringName
+
+## Pause-screen legend groups in the agreed binding words, each a key and its action. On
+## this screen Esc, B and Start/Menu all resume, so the legend says Resume. A and B are the
+## Xbox labels of the south and east buttons, so Start appears by its Xbox name, Menu.
+const KEYBOARD_LEGEND := ["← → / A D  Move", "Enter / Space  Select", "Esc  Resume"]
+const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resume"]
 var touch_enabled := OS.has_feature("mobile")
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
@@ -53,10 +59,11 @@ var touch_enabled := OS.has_feature("mobile")
 
 ## The opening always starts at the title, independently of previous preference changes.
 ## Every binding lives in project.godot's [input] section: A and B on ui_accept and
-## ui_cancel, and arrows, A/D, D-pad and stick on move_left/move_right.
+## ui_cancel, Start/Menu on pause, and arrows, A/D, D-pad and stick on move_left/move_right.
 func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
+	_prompt.input_device_changed.connect(_follow_input_device)
 
 	%CreditsBar.get_node("Back").pressed.connect(go_back)
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
@@ -218,6 +225,7 @@ func go_back() -> void:
 
 
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
+## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
 	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
 		_set_credits_playing(false)
@@ -228,7 +236,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
 		_set_credits_playing(false)
-	if event.is_action_pressed("ui_cancel") and screen != &"title":
+	var back := event.is_action_pressed(&"ui_cancel") and screen != &"title"
+	var start := event.is_action_pressed(&"pause") and screen in [&"play", &"pause"]
+	if back or start:
 		get_viewport().set_input_as_handled()
 		go_back()
 
@@ -316,13 +326,36 @@ func _show_title() -> void:
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
 	_save_progress()
-	# The opening has no interact action; Enter and Space only select a menu command.
-	var note := "" if touch_enabled else "← →  Move     Enter / Space  Select     Esc  Pause"
-	_page(&"pause", "Paused", _save_error if not _save_error.is_empty() else note)
+	_page(&"pause", "Paused", _pause_note())
 	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	_button("Return to title", _confirm_title)
+
+
+## A storage failure outranks the legend. Otherwise name the controls of the device used
+## last; a touch player already sees the on-screen Pause, so touch shows no legend. The
+## opening has no interact action, so Enter, Space and A only select a menu command.
+func _pause_note() -> String:
+	if not _save_error.is_empty():
+		return _save_error
+	if _prompt.uses_controller():
+		return pause_legend(true)
+	return "" if touch_enabled else pause_legend(false)
+
+
+## The Pause legend for a controller or a keyboard. Groups sit five spaces apart and the
+## spaces inside a group become no-break spaces, so a narrow console wraps only between
+## groups instead of parting a key from its action.
+func pause_legend(controller: bool) -> String:
+	var groups: Array = CONTROLLER_LEGEND if controller else KEYBOARD_LEGEND
+	return "     ".join(PackedStringArray(groups.map(func(group: String) -> String: return group.replace(" ", "\u00a0"))))
+
+
+## Swap the Pause legend when the player picks up another device while it is open.
+func _follow_input_device() -> void:
+	if screen == &"pause":
+		_set_note(_pause_note())
 
 
 ## The original roll remains available from either menu. Back returns to the same place.
@@ -347,8 +380,7 @@ func _show_credits() -> void:
 func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
 	if open_credit_url.call(url) != OK:
-		%Note.text = "Could not open " + url
-		%Note.show()
+		_set_note("Could not open " + url)
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
@@ -412,10 +444,15 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		child.queue_free()
 	_heading.text = title
 	_console.present_page(next)
-	_note.text = note
-	_note.visible = not note.is_empty()
+	_set_note(note)
 	_console.show()
 	%Scroll.scroll_vertical = 0
+
+
+## Show the secondary line under the menu, or hide it when there is nothing to say.
+func _set_note(note: String) -> void:
+	_note.text = note
+	_note.visible = not note.is_empty()
 
 
 ## Each command fills its row so keyboard focus and pointer hit targets agree.

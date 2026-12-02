@@ -251,6 +251,7 @@ func _check_bay() -> bool:
 	_expect(bay.caption_size > 24, "The restored large-caption setting applies to the order")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
 	var paused_at: float = bay.elapsed
@@ -258,6 +259,12 @@ func _check_bay() -> bool:
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"play", "East face button resumes from pause")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"pause" and _note() == shell.pause_legend(true), "Start/Menu pauses and the legend names the controller buttons")
+	await _tap(KEY_DOWN)
+	_expect(_note() == shell.pause_legend(false), "The pause legend follows a switch back to the keyboard")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"play", "Start/Menu resumes from pause")
 	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
 	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
 	var rising := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
@@ -610,6 +617,11 @@ func _key(code: Key) -> InputEventKey:
 	event.keycode = code
 	event.physical_keycode = code
 	return event
+
+
+## The secondary line under the active menu, such as the Pause legend.
+func _note() -> String:
+	return (shell.get_node("%Note") as Label).text
 
 
 ## Dispatch a physical face button through the same InputMap used by a connected controller.
