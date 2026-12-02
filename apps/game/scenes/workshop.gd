@@ -20,8 +20,9 @@ const WALK_ACCEL := WALK_SPEED / 0.125
 const STEP_LENGTH := WALK_SPEED * PI / 10.0
 ## Left end of the engineer's lane in world px, at the workbench.
 const WALK_MIN := 75.0
-## Smallest gap, in world px, kept between the engineer's painting and WOLF's at his mark. Under a
-## sixth of the engineer's 52 px painted width, so they read as standing beside him, never inside him.
+## Smallest gap, in world px, kept between the engineer's painting and WOLF's wherever he stands.
+## Under a sixth of the engineer's 52 px painted width, so they read as standing beside him, never
+## inside him.
 const PERSONAL_SPACE := 8.0
 ## WOLF's wary walk in world px/s, a little over half the engineer's pace. From the doorway mark
 ## to STOP_X (286 px) it takes 2.7 s.
@@ -58,28 +59,14 @@ func _ready() -> void:
 	$WorkshopPassage.fit_to_painting()
 
 
-## Step the engineer from input and WOLF along his fixed doorway, walk-in and settle timeline,
-## in world pixels.
+## Step WOLF along his fixed doorway, walk-in and settle timeline, then the engineer from input,
+## in world pixels. WOLF moves first so the engineer's lane end (walk_max) already includes his
+## step this tick; the other order leaves him up to one tick's walk (1.75 px) inside the gap.
 ## Walking reads the move_left/move_right actions in project.godot (arrows, A/D, D-pad and
 ## left stick), kept apart from ui_left/ui_right so A and D never move menu focus.
 func _physics_process(delta: float) -> void:
-	var direction := clampf(Input.get_axis(&"move_left", &"move_right") + touch_axis, -1.0, 1.0)
-	if wolf_x > DOOR_X:
-		direction = 0.0
-	var previous_x := engineer_x
-	if direction * walk_speed < 0.0:
-		walk_speed = 0.0
-	walk_speed = move_toward(walk_speed, direction * WALK_SPEED, WALK_ACCEL * delta) if direction != 0.0 else 0.0
-	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, walk_max())
-	walked += absf(engineer_x - previous_x)
-	$Footfalls.track(walked * PI / STEP_LENGTH)
-	if not is_equal_approx(engineer_x, previous_x):
-		facing = signf(engineer_x - previous_x)
-		stride += absf(engineer_x - previous_x) * PI / STEP_LENGTH
-	elif stride != 0.0:
-		stride = 0.0
-		walk_stopped.emit()
-	if wolf_x > DOOR_X:
+	var entering := wolf_x > DOOR_X
+	if entering:
 		wolf_x = move_toward(wolf_x, DOOR_X, WOLF_SPEED * delta)
 		if wolf_x == DOOR_X:
 			control_ready.emit()
@@ -101,18 +88,48 @@ func _physics_process(delta: float) -> void:
 			settled.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
+	_walk_engineer(delta, 0.0 if entering else Input.get_axis(&"move_left", &"move_right") + touch_axis)
 	$TravelAudio.track(wolf_x * GAIT_RADIANS_PER_PIXEL)
 	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age])
 
 
-## Rightmost feet position for the engineer, in world px. The lane ends PERSONAL_SPACE short of
-## WOLF's painting at his mark, measured to his longer side because his glance back mirrors him.
-## WOLF only ever walks left toward STOP_X, so he never reaches the engineer either.
+## Walk the engineer for one physics tick of `delta` seconds toward `input` (-1 left to +1 right;
+## keys, stick and touch may add up past 1, so it is clamped). The player has no control while
+## WOLF is still entering. When WOLF walks in toward the engineer, the lane end moves with him and
+## the clamp walks the engineer ahead of him at his pace, turning them to face the way they move.
+## Emits walk_stopped once when a walk ends, which main.gd saves.
+func _walk_engineer(delta: float, input: float) -> void:
+	var direction := clampf(input, -1.0, 1.0)
+	var previous_x := engineer_x
+	if direction * walk_speed < 0.0:
+		walk_speed = 0.0
+	walk_speed = move_toward(walk_speed, direction * WALK_SPEED, WALK_ACCEL * delta) if direction != 0.0 else 0.0
+	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, walk_max())
+	walked += absf(engineer_x - previous_x)
+	$Footfalls.track(walked * PI / STEP_LENGTH)
+	if not is_equal_approx(engineer_x, previous_x):
+		facing = signf(engineer_x - previous_x)
+		stride += absf(engineer_x - previous_x) * PI / STEP_LENGTH
+	elif stride != 0.0:
+		stride = 0.0
+		walk_stopped.emit()
+
+
+## Rightmost feet position for the engineer, in world px, with WOLF where he stands now: the
+## whole room while he waits in the doorway, and beside his mark once he settles.
 func walk_max() -> float:
-	return STOP_X - wolf_reach() - engineer_reach() - PERSONAL_SPACE
+	return lane_end(wolf_x)
 
 
-## Put the engineer on a saved floor mark (world px, clamped to the lane) facing +1 right or -1 left.
+## Rightmost engineer feet position, in world px, with WOLF's feet at `wolf_feet_x` (world px):
+## PERSONAL_SPACE short of his painting, measured to his longer side because his glance back
+## mirrors him. lane_end(STOP_X), about x 438, is where the engineer stands beside him at rest.
+func lane_end(wolf_feet_x: float) -> float:
+	return wolf_feet_x - wolf_reach() - engineer_reach() - PERSONAL_SPACE
+
+
+## Put the engineer on a saved floor mark (world px) facing +1 right or -1 left. A mark inside
+## WOLF's footprint where he stands now, as an older build could save, moves to the lane end.
 func place_engineer(x: float, saved_facing: float) -> void:
 	engineer_x = clampf(x, WALK_MIN, walk_max())
 	facing = saved_facing
@@ -120,9 +137,10 @@ func place_engineer(x: float, saved_facing: float) -> void:
 
 ## Restore the controllable checkpoint after the shutter closes. Cues belong to the original
 ## passage and settle; resuming places both actors in their finished poses without replaying them.
+## WOLF goes to his mark first, so the engineer's saved mark is checked against where he lies.
 func restore_control(saved_x: float, saved_facing: float) -> void:
-	place_engineer(saved_x, saved_facing)
 	wolf_x = STOP_X
+	place_engineer(saved_x, saved_facing)
 	door_wait = DOOR_HOLD
 	stay_age = SETTLED_AT
 	rest_pose = 1.0

@@ -5,6 +5,7 @@ extends SceneTree
 const Saves := preload("res://storage/opening_saves.gd")
 const JsonFile := preload("res://storage/json_file.gd")
 const Preferences := preload("res://ui/opening_settings.gd")
+const Workshop := preload("res://scenes/workshop.gd")
 ## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
 ## b4d15656). The credits may list them under this build only while the file exists.
 const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
@@ -657,7 +658,7 @@ func _check_workshop() -> void:
 	Input.action_press(&"move_right")
 	var closest := [INF]
 	var gap := func() -> void:
-		closest[0] = minf(closest[0], (workshop.wolf_x - workshop.wolf_reach()) - (workshop.engineer_x + workshop.engineer_reach()))
+		closest[0] = minf(closest[0], _actor_gap(workshop))
 	_expect(await _until(func() -> bool:
 		gap.call()
 		return workshop.glance > 0.9), "WOLF looks back at the exit")
@@ -667,7 +668,7 @@ func _check_workshop() -> void:
 	Input.action_release(&"move_right")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
 	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
-	_expect(is_equal_approx(workshop.engineer_x, workshop.walk_max()), "Walking toward WOLF stops at his side")
+	_expect(is_equal_approx(workshop.engineer_x, workshop.lane_end(workshop.STOP_X)), "Walking toward WOLF stops at his side")
 	await _frames(2)
 	var draws := [0]
 	var count_draw := func() -> void: draws[0] += 1
@@ -748,9 +749,28 @@ func _check_earlier_checkpoints() -> void:
 	await _press_menu("Continue")
 	if not _expect(_room_is("workshop"), "Continue on a doorway slot reopens the workshop"):
 		return
-	_expect(is_equal_approx(shell.room.engineer_x, DOORWAY.engineer_x) and shell.room.facing == DOORWAY.facing and shell.room.rest_pose == 0.0,
+	var shop: Node = shell.room
+	_expect(is_equal_approx(shop.engineer_x, DOORWAY.engineer_x) and shop.facing == DOORWAY.facing and shop.rest_pose == 0.0,
 			"The doorway checkpoint restores the engineer's mark and facing before WOLF settles")
+	# The lane follows WOLF, so while he waits in the doorway the engineer can pass the mark where
+	# he will lie, which the whole-scene limit before this build did not allow.
+	_hold_key(KEY_D, true)
+	var passed: bool = await _until(func() -> bool: return shop.engineer_x > shop.lane_end(shop.STOP_X))
+	_hold_key(KEY_D, false)
+	_expect(passed and shop.wolf_x == shop.DOOR_X and shop.door_wait < shop.DOOR_HOLD,
+			"The engineer walks past WOLF's resting mark while he waits in the doorway")
 	await _return_to_title()
+	# A save from an older build can stand where WOLF lies; it resumes beside him at the usual gap,
+	# placed there before the first tick, so the lane end does not walk them out and turn them round.
+	_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": Workshop.STOP_X, "facing": 1.0}) == OK,
+			"A checkpoint inside WOLF's resting place can be written to slot 1")
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Workshop · 100%")
+	await _press_menu("Continue")
+	if _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
+		_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
+				"A save inside WOLF's footprint resumes the engineer beside him, facing as saved")
+		await _return_to_title()
 
 
 ## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the
@@ -996,6 +1016,12 @@ func _check_redraw_rate(bay: Node) -> void:
 	physics_frame.disconnect(on_tick)
 	Engine.physics_ticks_per_second = ticks
 	_expect(counts.ticks > 30 and counts.draws <= 30, "The bay redraws once per shown frame when physics ticks faster")
+
+
+## World px between the engineer's painting and WOLF's at their widest in `room` (a workshop);
+## workshop.gd keeps it at least PERSONAL_SPACE.
+func _actor_gap(room: Node) -> float:
+	return (room.wolf_x - room.wolf_reach()) - (room.engineer_x + room.engineer_reach())
 
 
 ## Move real keyboard focus to a command, then send the same press as a player.
