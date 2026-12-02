@@ -11,7 +11,8 @@
 # and uninstalling deletes the app's save slots and settings). Key material is never committed.
 # The key comes from the first of:
 #   ANDROID_DEBUG_KEYSTORE_BASE64      a keystore file in base64; the builds workflow passes it from the
-#                                      repository secret of that name. Decoded into the stage folder.
+#                                      repository secret of that name. Decoded into the temporary stage
+#                                      folder, which is deleted on exit.
 #   GODOT_ANDROID_KEYSTORE_DEBUG_PATH  a keystore file on this machine
 #   ~/.android/debug.keystore          the Android SDK's standard debug key; keytool creates it with the
 #                                      SDK's usual values when it is missing. Refused in CI (CI=true),
