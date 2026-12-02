@@ -17,14 +17,14 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `InstrumentLabel`, `MeterValue` | Amber section labels and numeric readings. Labels are 16 px: 11 pt on the shortest landscape iPhone (375 pt for 540 units), Apple's minimum. |
 | `CaptionGlass` | Dark panel for a caption preview. Use the active caption size from `RoomPrompt.caption_pixels()`. |
 
-Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings read the theme palette with `get_theme_color("signal", "Console")`. Type no colour literals in UI code; add a `Console` colour to dock_console.tres and list it here.
+Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings read the theme palette with `get_theme_color("signal", "Console")`. Rich text names a token instead, as in `[color={amber}]`, and [console_rich_text.gd](console_rich_text.gd) fills in the colour. Type no colour literals in UI code; add a `Console` colour to dock_console.tres and list it here.
 
 | Token | Use |
 | --- | --- |
 | `paper`, `secondary` | Main and supporting text. |
 | `signal` | Instrument cyan for focus and live levels. |
-| `accent` | Brand cyan (#8BE3FF) from the logo and the site accent, used for the wordmark slashes. |
-| `amber` | Selected section and labels. |
+| `accent` | Brand cyan (#8BE3FF) from the logo and the site accent, used for the wordmark slashes and the credit roll's section headings. |
+| `amber` | Selected section and labels, and the credit roll's opening line. |
 | `ink` | Backdrop behind the art and screw slots. |
 | `face`, `recess`, `rim`, `groove` | Instrument face, recessed housings, steel edges and screws, engraved rules and switch grooves. |
 | `grip_off`, `active` | A control at rest and a pressed touch control. |

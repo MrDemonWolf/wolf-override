@@ -1,14 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
-[ext_resource type="Script" path="res://ui/cover_wordmark.gd" id="script"]
+[ext_resource type="Script" path="res://ui/console_rich_text.gd" id="script"]
 
 [node name="CoverWordmark" type="RichTextLabel"]
 mouse_filter = 2
 theme = ExtResource("theme")
 theme_type_variation = &"CoverWordmark"
 bbcode_enabled = true
-text = "WOLF//\nOVERRIDE"
+text = "WOLF[color={accent}]//[/color]\nOVERRIDE"
 autowrap_mode = 0
 fit_content = true
 scroll_active = false

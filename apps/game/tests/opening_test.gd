@@ -241,6 +241,10 @@ func _check_credits(origin: StringName) -> void:
 	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
 	var words := roll.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	var amber := roll.get_theme_color("amber", "Console").to_html(false)
+	var accent := roll.get_theme_color("accent", "Console").to_html(false)
+	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Used in this build" % accent)
+			and not roll.text.contains("{"), "Credit headings take their amber and cyan from the Console theme")
 	# "Used in this build" may credit only what ships: every synthesized voice the opening
 	# plays, and Kenney's prompt icons only if their font returns to the build.
 	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
