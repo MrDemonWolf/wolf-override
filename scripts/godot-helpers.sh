@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Shared helpers for the scripts that drive the pinned Godot binary headlessly.
-# Source this file from bash (scripts/check-game.sh, export-game.sh, get-godot.sh, get-export-templates.sh); do not run it.
+# Source this file from bash; do not run it. The scripts in this folder source it, and so do the
+# windows-startup and mobile jobs in .github/workflows/builds.yml.
 
 # isolate_godot_home DIR: point Godot's user and editor data at DIR, so a run never touches real saves,
 # editor settings or export templates. Godot resolves them from HOME on macOS and XDG_* on Linux.
@@ -37,9 +38,22 @@ godot_leak_lines='leaked at exit'
 
 # godot_log_failed LOG: succeed (status 0) when LOG holds a Godot error, script error, parse error or leak
 # at exit. Godot can exit with status 0 after any of these, so every runtime check reads its log as well.
-# Used by scripts/check-game.sh and the Windows startup job in .github/workflows/builds.yml.
 godot_log_failed() {
   grep -qE "$godot_error_lines|$godot_leak_lines" "$1"
+}
+
+# godot_run_logged LOG COMMAND...: run COMMAND (a Godot binary and its arguments, optionally wrapped in
+# bounded) with its stdout and stderr in LOG. Returns 1 and prints LOG to stderr when COMMAND exits non-zero
+# or godot_log_failed finds a failure in LOG; returns 0 otherwise. Capture the streams instead of passing
+# --log-file: Godot 4.7.2 closes that file before it reports objects leaked at exit, so the warning reaches
+# stdout but never the file. Used by scripts/check-game.sh and the Windows startup job in builds.yml.
+godot_run_logged() {
+  local log="$1"
+  shift
+  if ! "$@" > "$log" 2>&1 || godot_log_failed "$log"; then
+    cat "$log" >&2
+    return 1
+  fi
 }
 
 # Import apps/game once from the repository root. Print the Godot log on failure
