@@ -35,6 +35,7 @@ func _run() -> void:
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
+	await _check_system_back()
 	if not await _check_bay():
 		_finish()
 		return
@@ -113,6 +114,8 @@ func _check_credits(origin: StringName) -> void:
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
+	await _push_stick(1.0)
+	_expect(scroll.scroll_vertical == stopped + 52, "One stick push scrolls the credits one step")
 	playback.pressed.emit()
 	await _frames(15)
 	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
@@ -122,6 +125,10 @@ func _check_credits(origin: StringName) -> void:
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
+	await _push_stick(1.0)
+	_expect(root.gui_get_focus_owner() == _button("Privacy policy"), "One stick push moves one credit link")
+	await _push_stick(-1.0)
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "Pushing the stick up moves up the credit links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
 
@@ -223,6 +230,17 @@ func _check_settings() -> void:
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume) and is_equal_approx(shell.preferences.levels[&"Dialogue"], new_dialogue), "Relaunch restores the mixer channels, caption size and reduced motion")
 
 
+## Android's Back button and edge swipe reach the game as a window go-back request, not as
+## ui_cancel. Off the title it must step back one level, as Esc does, and never quit.
+func _check_system_back() -> void:
+	await _press_menu("Settings")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Settings"), "Android Back leaves Settings for its title row")
+	await _press_menu("Credits")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Credits"), "Android Back leaves Credits for its title row")
+
+
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
 func _check_bay() -> bool:
 	await _press_menu("Play")
@@ -251,6 +269,7 @@ func _check_bay() -> bool:
 	_expect(bay.caption_size > 24, "The restored large-caption setting applies to the order")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
 	var paused_at: float = bay.elapsed
@@ -258,6 +277,12 @@ func _check_bay() -> bool:
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"play", "East face button resumes from pause")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"pause" and _note() == shell.pause_legend(true), "Start/Menu pauses and the legend names the controller buttons")
+	await _tap(KEY_DOWN)
+	_expect(_note() == shell.pause_legend(false), "The pause legend follows a switch back to the keyboard")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"play", "Start/Menu resumes from pause")
 	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
 	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
 	var rising := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
@@ -328,23 +353,29 @@ func _check_workshop() -> void:
 	var engineer_start: float = workshop.engineer_x
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
-	Input.action_press(&"ui_left")
+	_hold_key(KEY_A, true)
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
-	_expect(workshop.engineer_x < engineer_start, "Engineer steps back during the doorway pause")
-	Input.action_release(&"ui_left")
-	Input.action_press(&"ui_right")
+	_expect(workshop.engineer_x < engineer_start, "A walks the engineer back during the doorway pause")
+	_hold_key(KEY_A, false)
+	_hold_key(KEY_D, true)
 	var backed_away: float = workshop.engineer_x
 	await _frames(12)
-	Input.action_release(&"ui_right")
+	_hold_key(KEY_D, false)
 	await _frames(2)
 	_expect(is_equal_approx(Saves.read_slot(1).engineer_x, workshop.engineer_x), "Stopping during the doorway pause saves the engineer position")
-	_expect(workshop.engineer_x > backed_away, "Engineer can return before WOLF settles")
+	_expect(workshop.engineer_x > backed_away, "D returns the engineer before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
+	var settled_x: float = workshop.engineer_x
+	_hold_key(KEY_RIGHT, true)
+	await _frames(6)
+	_hold_key(KEY_RIGHT, false)
+	await _frames(2)
+	_expect(workshop.engineer_x > settled_x, "The arrow keys still walk the engineer")
 
 
 
@@ -367,7 +398,11 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	await _system_back()
+	_expect(shell.screen == &"pause" and Saves.read_slot(1) == saved, "Android Back during play opens Pause with the run saved")
+	await _press_menu("Return to title")
 	await _tap(KEY_ESCAPE)
+	_expect(shell.screen == &"pause" and root.gui_get_focus_owner() == _button("Return to title"), "Cancelling Return to title refocuses its Pause row")
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
 	await _press_menu("Play")
@@ -382,6 +417,7 @@ func _check_saved_run() -> void:
 	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
+	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Cancelling deletion refocuses Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
 	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
@@ -401,6 +437,7 @@ func _check_newer_slot() -> void:
 	await _press_menu("Delete save")
 	await _press_menu("Keep save")
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "Keeping an unreadable save preserves it")
+	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Keep save returns focus to Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
 	_expect(Saves.read_slot(1).is_empty(), "A confirmed deletion can reclaim the unreadable slot")
@@ -504,6 +541,15 @@ func _check_touch_route() -> void:
 		await _frames(3)
 		var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
 		_expect(is_equal_approx(room_width, root.get_visible_rect().size.x), "Workshop fills the phone width at %s" % pixels)
+	# Turning a phone to its other landscape side moves a one-sided cutout without a resize.
+	var refits: Array[int] = [0]
+	var count_refit := func() -> void: refits[0] += 1
+	root.size_changed.connect(count_refit)
+	var turned := DisplayServer.get_display_safe_area().grow_individual(-40, 0, 0, 0)
+	shell.display_safe_area = func() -> Rect2i: return turned
+	await _frames(20)
+	root.size_changed.disconnect(count_refit)
+	_expect(refits[0] == 1, "A safe area that moves without a resize refits the touch layouts once")
 	_touch_finger(deck.right.position, true, 0)
 	await _frames(35)
 	_touch_finger(deck.right.position, false, 0)
@@ -587,10 +633,54 @@ func _room_is(stem: String) -> bool:
 
 ## Send native key events down and up via the InputMap and focused GUI. Nothing reaches the OS.
 func _tap(code: Key) -> void:
+	await _tap_event(_key(code))
+
+
+## Press or release a key and leave it there, as a held walking key arrives.
+func _hold_key(code: Key, down: bool) -> void:
+	var event := _key(code)
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## A key event with the same logical and physical code, so it matches either kind of binding.
+func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code
-	await _tap_event(event)
+	return event
+
+
+## Push the left stick once along Y (direction +1 down, -1 up) the way a real stick reports
+## it: rising samples through the 0.5 deadzone, a hold, then a return to centre. Samples go
+## out between process frames, where a real device's events arrive; inside a physics frame
+## Input dates a new press to the next physics tick, so no sample would read as the push.
+func _push_stick(direction: float) -> void:
+	for travel: float in [0.2, 0.45, 0.55, 0.75, 1.0, 1.0, 0.6, 0.3, 0.0]:
+		await process_frame
+		var event := InputEventJoypadMotion.new()
+		event.axis = JOY_AXIS_LEFT_Y
+		event.axis_value = travel * direction
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await _frames(2)
+
+
+## Send Android's system Back the way Window does on WINDOW_EVENT_GO_BACK_REQUEST:
+## the notification to every node, then the signal the SceneTree quits on when allowed.
+## With quit_on_go_back on, that signal would end this run with status 0 and no failure
+## reported, so record the failure and leave the signal out instead.
+func _system_back() -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if _expect(not quit_on_go_back, "Android Back is left to the game instead of quitting it"):
+		root.go_back_requested.emit()
+	await _frames(2)
+
+
+## The secondary line under the active menu, such as the Pause legend.
+func _note() -> String:
+	return (shell.get_node("%Note") as Label).text
 
 
 ## Dispatch a physical face button through the same InputMap used by a connected controller.

@@ -1,7 +1,11 @@
 class_name RoomPrompt
 extends Control
 ## Screen-space dialogue and use prompts. On mobile the plate itself is the multi-touch Use target.
+## It is also the game's one record of the input device used last (see uses_controller).
 signal touch_requested
+## Emitted when the last input moves between keyboard, controller and touch, so other
+## surfaces such as the Pause legend follow the same device without tracking input again.
+signal input_device_changed
 
 var _touch := TouchScreenButton.new()
 var _touch_enabled := false
@@ -57,11 +61,14 @@ func present(action: String, speech: String, caption_size: int, speaker: String 
 	_fit()
 
 
+## True while the last input was a controller button or a stick pushed past half travel.
+func uses_controller() -> bool:
+	return _controller
+
+
 ## The native target handles a second finger even while a thumb owns a movement button.
 func _tap() -> void:
-	_controller = false
-	_touch_hint = true
-	queue_redraw()
+	_set_device(false, true)
 	touch_requested.emit()
 
 
@@ -79,10 +86,18 @@ func _input(event: InputEvent) -> void:
 	elif _touch_enabled and event is InputEventScreenTouch and event.pressed:
 		pad = false
 		tap = true
-	if _controller != pad or _touch_hint != tap:
-		_touch_hint = tap
-		_controller = pad
-		queue_redraw()
+	_set_device(pad, tap)
+
+
+## Record the device used last, repaint the cue and announce the change. pad is a
+## controller, tap a touch; both false means the keyboard.
+func _set_device(pad: bool, tap: bool) -> void:
+	if _controller == pad and _touch_hint == tap:
+		return
+	_touch_hint = tap
+	_controller = pad
+	queue_redraw()
+	input_device_changed.emit()
 
 
 ## Size the type against physical window pixels independently of the letterboxed room.

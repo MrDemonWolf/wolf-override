@@ -32,8 +32,10 @@ var stay_age := 0.0
 
 
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
+## Walking reads the move_left/move_right actions in project.godot (arrows, A/D, D-pad and
+## left stick), kept apart from ui_left/ui_right so A and D never move menu focus.
 func _physics_process(delta: float) -> void:
-	var direction := clampf(Input.get_axis("ui_left", "ui_right") + touch_axis, -1.0, 1.0)
+	var direction := clampf(Input.get_axis(&"move_left", &"move_right") + touch_axis, -1.0, 1.0)
 	if wolf_x > DOOR_X:
 		direction = 0.0
 	var previous_x := engineer_x
