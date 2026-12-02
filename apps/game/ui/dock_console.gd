@@ -131,7 +131,11 @@ func _layout_workbench(scroll: ScrollContainer) -> void:
 	if _portrait:
 		crop_w = minf(800.0, ratio * 850.0)
 	var crop_h := crop_w / ratio
-	_source = Rect2(maxf(0.0, 430.0 - crop_w * 0.5), clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
+	# Reframe the narrow landscape shot so the lamp stays behind the chair.
+	var crop_left := maxf(0.0, 430.0 - crop_w * 0.5)
+	if not _portrait:
+		crop_left += 95.0 * (1.0 - smoothstep(1.15, 1.55, ratio))
+	_source = Rect2(crop_left, clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
 
 
 ## Recess the setup controls behind a chamfered steel rim, cut from the same blue steel
@@ -190,7 +194,7 @@ func _draw() -> void:
 ## Place both characters on the painted workshop floor. Dimensions are console units.
 func _draw_workbench_characters() -> void:
 	var width := _instrument.position.x
-	var floor_y := size.y * 0.90
+	var floor_y := size.y * lerpf(0.85, 0.90, smoothstep(1.15, 1.55, size.aspect()))
 	# The bench lip is at y=505 in the workshop painting. The seated sprite's
 	# wrists sit 55% of its height above the chair feet.
 	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
