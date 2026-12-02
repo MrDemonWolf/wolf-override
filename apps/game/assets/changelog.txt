@@ -8,7 +8,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The charging bay opens with a spoken repair scene, and the opening runs on into the workshop without a break. Headless tests only; not played by hand.
 - The cage's end grille rolls up while the call plays, before WOLF reaches the intercom switch. Headless tests and rendered stills only; not played by hand.
 - WOLF charges wirelessly inside the cage. Headless tests only; not played by hand.
-- In the workshop, WOLF pauses in the doorway, then walks in and settles on his own; where the engineer stands does not change what he does. From the doorway pause on, the engineer walks the left part of the room and stops beside the spot where WOLF settles, so they can no longer walk through him. Headless tests and rendered stills only; not played by hand.
+- In the workshop, WOLF pauses in the doorway, then walks in and settles on his own; where the engineer stands does not change what he does. From the doorway pause on, the engineer can walk the whole room while WOLF waits and always stops just short of him; as he walks in, the engineer steps ahead of him, so they can no longer walk through him. A save from an earlier build resumes where it was, or beside WOLF if that spot is inside him. WOLF's walk and settle were checked in headless tests and rendered stills, the walking limit and older saves in headless tests only; not played by hand.
 - Walk with A and D as well as the arrow keys. Headless tests only; not played by hand.
 - Start or Menu on a controller pauses and resumes the game. Headless tests only; not tried with a controller.
 - On Android, Back and the back swipe go back one menu or open Pause instead of closing the game. Back on the title or the studio card still leaves the game. Headless tests only; not tried on an Android device.
@@ -34,6 +34,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The engineer's file reader in the charging bay draws in front of the cage, without dark steps across its screen. Rendered stills only; not played by hand.
 - WOLF keeps at least half his outline while he turns around, instead of thinning to a flat card. Headless test and rendered stills only; the turn has not been played by hand.
 - Touch buttons, the settings panel, the loading bar, the caption plate and the title slashes take their colours from the shared menu palette. Rendered stills only; not played by hand.
+- The credit roll's headings take the brand cyan and the menu amber from the same palette, so its CREATED BY line moves from its own amber (#EFBA78) to the menu's (#EDBD89). Checked by the headless credits test; not seen on a screen.
 - Android test builds have an adaptive launcher icon: the whole wolf mark fits inside every launcher shape instead of being cropped, and the Android 12+ launch screen uses the game's navy. Android 13 themed icons still show Godot's monochrome logo. Checked in the exported APK with simulated launcher masks; not tried on a device.
 - Windows x64 and ARM64 test builds show the wolf mark as their program and window icon instead of Godot's. Checked in the exported .exe files; not run on Windows.
 - The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
@@ -88,7 +89,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The field kit's atlas layout lives only in the art export script, which also writes each part's Godot region. Checked by comparing every region with the old scene values.
 - The bay and workshop take lamp, doorway, receiver and pad positions from one source each, and their timing constants say where they come from. Checked by headless tests that compare each position with its source.
 - Test builds no longer pack seven retired sounds and images (about 0.6 MB). Checked with a headless pack export; not tried on a device.
-- The opening test fails when a packed asset is unused or missing from the asset register, or when a register entry lacks a required field. Checked against the previous build, where it found 22 problems.
+- The opening test fails when a packed asset is unused or missing from the asset register, or when a register entry lacks a required field. Checked against the previous build, where it found 20 problems: seven retired files, two unregistered shaders and eleven incomplete entries.
 - The opening audio generator no longer writes the retired cable and connector-drop sounds. Checked by regenerating the other cues byte for byte.
 - The asset register records the image session, generation count and file hashes for the opening's new art, and registers two lighting shaders and the new app icons. Its status and brand entries match the current build and site. Checked against the files and the image session logs.
 - The README's licence notes say the cover image and the opening's art are not covered by the GPL. Checked against the asset register.
@@ -100,6 +101,9 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The Windows startup check in CI boots the console build and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Checked locally with a real leak; not yet run on Windows runners.
 - The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, one credit step per stick push, exact arrow and D-pad steps, focus after cancelling and the safe-area refit. Checked headlessly; each new check failed against a deliberately broken copy.
 - The opening test also covers all four mixer levels, fullscreen and keep-awake after a reload, floor reflections across rooms, damaged save files, the 0% and 50% save rows and resuming from the charging bay and the doorway. Checked headlessly; each new check failed against a deliberately broken copy.
+- Settings changed from Pause reach the paused room through the same call a room makes as it starts, so a new preference cannot work at the start of a room but not from Pause. Checked by the headless test that switches reflections from Pause.
+- Test builds pack only the licence text of the one font they ship, Montserrat, beside the changelog; the Roboto, Noto Sans CJK and controller prompt notices from the earlier prototype stay in the repository. Checked with a headless Windows pack export.
+- The opening test checks that Android Back saves a run walked since the last save, that the engineer can pass WOLF's resting mark while he waits in the doorway, that an older save inside WOLF resumes beside him, and that a paused room redraws when reflections change. Checked headlessly; each new check failed against a deliberately broken copy.
 
 == 0.15.0 - October 16, 2026 ==
 Summary: real doors in Records Access and the Service Junction, a copied-code check, notes moved to Notion and groundwork for more languages.
