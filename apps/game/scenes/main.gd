@@ -8,6 +8,14 @@ extends Node
 @export var credit_roll: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
 const Saves := preload("res://storage/opening_saves.gd")
+const MixerSync := preload("res://audio/mixer_sync.gd")
+## Debug builds only: given after `--` on the command line, the game leaves through quit_cleanly as
+## soon as the title score is in the mixer, printing BOOT_CHECK_PASSED first. godot_boot_check in
+## scripts/godot-helpers.sh boots with it for scripts/check-game.sh and the Windows startup job in
+## .github/workflows/builds.yml, so their leak check covers the exit a player's Quit takes.
+const BOOT_CHECK_ARG := "--boot-check"
+## The line the boot check prints before it quits. godot_boot_check looks for it; change both together.
+const BOOT_CHECK_PASSED := "Boot check: the title is up with its score playing; quitting cleanly."
 
 @export var settings_panel: PackedScene
 
@@ -18,6 +26,8 @@ var _selected_slot := 1
 var _checkpoint := ""
 var _last_saved: Dictionary = {}
 var _save_error := ""
+## Set by the first quit_cleanly call. From then on nothing may change the screen or start a sound.
+var _quitting := false
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
 	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
@@ -78,6 +88,10 @@ var _uses_controller := false
 ## Every binding lives in project.godot's [input] section: A and B on ui_accept and
 ## ui_cancel, Start/Menu on pause, and arrows, A/D, D-pad and stick on move_left/move_right.
 func _ready() -> void:
+	# Closing the window (or Quit in the Mac menu, which Godot turns into a close request) must save
+	# the run and let the mixer release its sounds first, so _notification hands it to quit_cleanly
+	# instead of the engine quitting on the spot.
+	get_tree().auto_accept_quit = false
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
@@ -86,6 +100,45 @@ func _ready() -> void:
 	preferences.restore()
 	_safe_area = display_safe_area.call()
 	_show_title()
+	if OS.is_debug_build() and BOOT_CHECK_ARG in OS.get_cmdline_user_args():
+		_boot_check()
+
+
+## Let the title score reach the mixer, then leave through quit_cleanly: with status 0 after printing
+## BOOT_CHECK_PASSED, or with an error and status 1 when the score is not playing.
+func _boot_check() -> void:
+	await MixerSync.catch_up(get_tree())
+	if $MenuMusic.playing:
+		print(BOOT_CHECK_PASSED)
+		quit_cleanly()
+	else:
+		push_error("Boot check: the title score is not playing.")
+		quit_cleanly(1)
+
+
+## The game's one way out. The title's Quit, closing the window, Android Back on the title and the boot
+## check all end here. It saves a run in progress, stops the title score, releases the room and its
+## sounds, waits until the mixer has dropped the stopped streams (MixerSync.catch_up), then quits the
+## tree with exit_code. Quitting while a stream is still in the mixer leaks it, and Godot reports that
+## at exit. From the first call on, input and per-frame updates stop and later calls return at once, so
+## nothing can start a sound during the wait and a second close request cannot cut it short. The wait
+## took 0.1 to 0.2 seconds with the headless dummy driver's 93 ms callbacks, and gives up after
+## MixerSync.TIMEOUT_MSEC.
+func quit_cleanly(exit_code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	_save_progress()
+	set_process(false)
+	set_process_input(false)
+	get_viewport().gui_disable_input = true
+	_touch.hide()
+	$MenuMusic.stop()
+	_discard_room()
+	# queue_free() stops the room's players only when this frame's deletions run.
+	await get_tree().process_frame
+	await MixerSync.catch_up(get_tree())
+	get_tree().quit(exit_code)
 
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
@@ -306,19 +359,24 @@ func _touch_direction(direction: float) -> void:
 		room.set_touch_direction(direction)
 
 
+## Closing the window leaves through quit_cleanly, which saves a run in progress first; _ready
+## turns off the engine's own quit on close, so the game ends only when quit_cleanly says so.
 ## A phone interruption releases held movement before it can return to the suspended game.
 ## Android's Back button and edge swipe arrive as a go-back request, never as ui_cancel.
 ## project.godot sets quit_on_go_back=false so the engine leaves that request to us: off the
 ## title it is the same single step as Esc or B, which pauses (and saves) during play. Only
 ## the title, where nothing is unsaved, leaves the app, as an Android root screen should.
+## Once quit_cleanly has begun, nothing here may reopen a page.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and screen == &"play":
-		_save_progress()
+	if _quitting:
+		return
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_cleanly()
 	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
 		_show_pause()
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if screen == &"title":
-			get_tree().quit()
+			quit_cleanly()
 		else:
 			go_back()
 
@@ -382,7 +440,7 @@ func _show_title() -> void:
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	if OS.has_feature("pc") and not touch_enabled:
-		_button("Quit", get_tree().quit)
+		_button("Quit", quit_cleanly)
 
 
 ## Keep movement and story time frozen until the player resumes.
