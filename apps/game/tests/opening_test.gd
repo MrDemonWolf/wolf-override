@@ -3,6 +3,7 @@ extends SceneTree
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
+const JsonFile := preload("res://storage/json_file.gd")
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -23,6 +24,8 @@ func _run() -> void:
 		return
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
 	root.size = Vector2i(960, 540)
+	if not boot_only:
+		_check_save_publish()
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
@@ -74,6 +77,43 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 		quit(1)
 		return
 	await process_frame
+
+
+## Reproduce Godot 4.7.2's Windows replace, which deletes the destination before moving the new
+## file in, and expect the previous checkpoint to survive a failed move. Uses slot 2, then clears it.
+func _check_save_publish() -> void:
+	var previous := {"checkpoint": Saves.ARRIVAL}
+	var newer := {"checkpoint": Saves.CONTROL, "engineer_x": 300.0, "facing": 1.0}
+	var path := Saves._path(2)
+	_expect(Saves.write_slot(2, previous) == OK and Saves.read_slot(2) == previous, "A checkpoint publishes")
+	# The move fails after the delete, and a scanner also takes the new file, so no copy can follow.
+	JsonFile.rename_override = func(from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		DirAccess.remove_absolute(from)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) != OK and Saves.read_slot(2) == previous,
+			"A failed Windows-style replace keeps the previous checkpoint")
+	# Only the move fails; the copy fallback publishes and the backup is cleared.
+	JsonFile.rename_override = func(_from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) == OK and Saves.read_slot(2) == newer, "A blocked move falls back to a copy")
+	JsonFile.rename_override = Callable()
+	_expect(not FileAccess.file_exists(path + JsonFile.BACKUP_SUFFIX) and not FileAccess.file_exists(path + JsonFile.TEMPORARY_SUFFIX),
+			"A finished publish leaves no backup or temporary file")
+	# A crash while copying leaves a partial slot beside the backup of the last good one.
+	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
+	_write_text(path, "{\"checkpoint\": \"con")
+	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
+	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
+			"Deleting a slot removes its backup too")
+
+
+## Replace a user:// file with text, as a player or another program would.
+func _write_text(path: String, text: String) -> void:
+	var output := FileAccess.open(path, FileAccess.WRITE)
+	output.store_string(text)
+	output.close()
 
 
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
