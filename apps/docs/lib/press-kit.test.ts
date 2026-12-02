@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { contrastRatio, readToken, resolveBrandColors } from './brand-colors';
-import { aiDisclosure, logoColourways, logoLightCyan, pressFiles } from './press-kit';
+import { aiDisclosure, creatorCredit, logoColourways, logoLightCyan, pressFiles } from './press-kit';
 
 /*
  * Checks for the design-system page's data (lib/press-kit.ts, lib/brand-colors.ts). The zip itself is
@@ -36,6 +36,10 @@ for (const layout of ['stacked', 'horizontal', 'mark']) {
 }
 // The wolf mark has no lettering, so its captions must not mention any.
 for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? colourway.markNote : colourway.note).includes('lettering'), `Mark caption for ${colourway.id} mentions lettering`);
+
+// The creators page gives the shared credit through <CreditLine />, never a hand-typed variant of it.
+const creatorsPage = readFileSync(path.join(process.cwd(), 'content/docs/creators.mdx'), 'utf8');
+assert.ok(creatorsPage.includes('<CreditLine />') && !creatorsPage.includes(creatorCredit), 'The creators page must use <CreditLine /> for the credit');
 
 // Keep the same disclosure in the press kit and the restored game credits.
 assert.ok(readFileSync(path.join(process.cwd(), '../game/ui/credits.tscn'), 'utf8').includes(aiDisclosure), 'Game and press kit AI disclosures differ');
