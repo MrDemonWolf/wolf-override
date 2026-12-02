@@ -133,6 +133,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
+      # Only the shared Godot helpers are needed from the repository, so check out that one file, from the
+      # commit that was built. Checkout comes first because it clears the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/godot-helpers.sh
+          sparse-checkout-cone-mode: false
       - name: Download the exported game
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -140,20 +148,32 @@ jobs:
           path: package
           merge-multiple: true
           skip-decompress: true
-      - name: Boot the packaged executable on its native CPU
+      - name: Unpack the exported game
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Get-Item package/*.zip
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath game
-          $app = (Get-Item game/WOLF-OVERRIDE.exe).FullName
-          $log = Join-Path $PWD 'boot.log'
-          $process = Start-Process -FilePath $app -ArgumentList '--headless', '--verbose', '--max-fps', '60', '--quit-after', '420', '--log-file', $log -Wait -PassThru
-          $output = Get-Content -Raw $log
-          if ($process.ExitCode -ne 0 -or $output -match '(?m)^ERROR:|SCRIPT ERROR|instances were leaked' -or $output -notmatch "Completed load for: 'res://scenes/main[.]tscn'") {
-            Write-Output $output
-            throw "Packaged game failed to load the opening on ${{ matrix.cpu }}."
-          }
+      # Boot through the console wrapper and capture its output, then judge it with the same shared check as
+      # scripts/check-game.sh (godot_run_logged): a non-zero exit, an error, a parse error or one object leaked
+      # at exit fails the job. --log-file cannot do this: Godot closes that file before it reports leaks at
+      # exit, so the warning only reaches stdout. The wrapper starts WOLF-OVERRIDE.exe with the wrapper's own
+      # output streams and exits with its status. --verbose prints the "Completed load" line checked below.
+      - name: Boot the packaged game on its native CPU and check its output
+        shell: bash
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          source scripts/godot-helpers.sh
+          if ! godot_run_logged boot.log game/WOLF-OVERRIDE.console.exe --headless --verbose --max-fps 60 --quit-after 420; then
+            echo "The packaged game did not boot cleanly on $CPU. Check its output above." >&2
+            exit 1
+          fi
+          if ! grep -q "Completed load for: 'res://scenes/main[.]tscn'" boot.log; then
+            cat boot.log
+            echo "The packaged game never loaded the opening on $CPU. Check its output above." >&2
+            exit 1
+          fi
 
   mobile:
     name: ${{ matrix.platform }} export
