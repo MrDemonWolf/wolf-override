@@ -154,24 +154,22 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $archive = Get-Item package/*.zip
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath game
-      # Boot through the console wrapper and capture its output, then judge it with the same shared check as
-      # scripts/check-game.sh (godot_run_logged): a non-zero exit, an error, a parse error or one object leaked
-      # at exit fails the job. --log-file cannot do this: Godot closes that file before it reports leaks at
-      # exit, so the warning only reaches stdout. The wrapper starts WOLF-OVERRIDE.exe with the wrapper's own
-      # output streams and exits with its status. --verbose prints the "Completed load" line checked below.
+      # Boot through the console wrapper with the same shared check as scripts/check-game.sh
+      # (godot_boot_check): `-- --boot-check` makes the debug build leave through main.gd's quit_cleanly, the
+      # exit a player's Quit takes, once the title score plays. A non-zero exit, an error, a parse error or one
+      # object leaked at exit fails the job, and so does a log without the opening's "Completed load" line or
+      # the boot check's own line.
+      # --quit-after cannot stand in for it: it quits with the score still in the mixer, which leaks it, and
+      # it counts frames, which pass faster than real time on some hosts. The wrapper starts WOLF-OVERRIDE.exe
+      # with the wrapper's own output streams and exits with its status. bounded stops a run that never quits.
       - name: Boot the packaged game on its native CPU and check its output
         shell: bash
         env:
           CPU: ${{ matrix.cpu }}
         run: |
           source scripts/godot-helpers.sh
-          if ! godot_run_logged boot.log game/WOLF-OVERRIDE.console.exe --headless --verbose --max-fps 60 --quit-after 420; then
-            echo "The packaged game did not boot cleanly on $CPU. Check its output above." >&2
-            exit 1
-          fi
-          if ! grep -q "Completed load for: 'res://scenes/main[.]tscn'" boot.log; then
-            cat boot.log
-            echo "The packaged game never loaded the opening on $CPU. Check its output above." >&2
+          if ! godot_boot_check boot.log bounded 180 game/WOLF-OVERRIDE.console.exe; then
+            echo "The packaged game did not boot to the title and quit cleanly on $CPU. Check its output above." >&2
             exit 1
           fi
 
