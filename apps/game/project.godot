@@ -25,6 +25,7 @@ config/quit_on_go_back=false
 [display]
 
 window/ios/allow_high_refresh_rate=true
+window/handheld/orientation=4
 
 window/size/viewport_width=960
 window/size/viewport_height=540

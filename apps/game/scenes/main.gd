@@ -48,6 +48,14 @@ var _settings_parent: StringName
 ## Xbox labels of the south and east buttons, so Start appears by its Xbox name, Menu.
 const KEYBOARD_LEGEND := ["← → / A D  Move", "Enter / Space  Select", "Esc  Resume"]
 const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resume"]
+
+## Seconds between safe-area checks on a handheld. Turning the device between its two
+## landscape sides keeps the window size, so Viewport.size_changed never fires, yet a
+## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
+## controls within a glance without a platform call every frame.
+const SAFE_AREA_POLL := 0.25
+var _safe_area := Rect2i()
+var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
@@ -68,6 +76,7 @@ func _ready() -> void:
 	%CreditsBar.get_node("Back").pressed.connect(go_back)
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
+	_safe_area = DisplayServer.get_display_safe_area()
 	_show_title()
 
 
@@ -267,6 +276,8 @@ func _menu_step(event: InputEvent, action: StringName) -> bool:
 
 ## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(delta: float) -> void:
+	if touch_enabled:
+		_watch_safe_area(delta)
 	if screen == &"play":
 		room.update_prompt(_prompt)
 	elif screen == &"credits" and _credits_playing:
@@ -301,6 +312,20 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 		else:
 			go_back()
+
+
+## Refit every safe-area layout when the display's safe area moves without a resize (see
+## SAFE_AREA_POLL). Each layout script already refits on Viewport.size_changed, so the shell
+## re-announces that signal instead of reaching into each of them. delta is in seconds.
+func _watch_safe_area(delta: float) -> void:
+	_safe_area_wait -= delta
+	if _safe_area_wait > 0.0:
+		return
+	_safe_area_wait = SAFE_AREA_POLL
+	var area := DisplayServer.get_display_safe_area()
+	if area != _safe_area:
+		_safe_area = area
+		get_viewport().size_changed.emit()
 
 
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.
