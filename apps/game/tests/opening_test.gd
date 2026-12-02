@@ -1,11 +1,15 @@
 extends SceneTree
 ## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
+## Every run ends through the game's own exit, main.gd's quit_cleanly: --boot-only by Android Back on the title, the
+## full route by closing the window mid-walk. --skip-mixer-wait (with --boot-only) cuts quit_cleanly's mixer wait out of
+## main.gd before the shell loads, a broken copy that scripts/check-game.sh expects to leak the title score at exit.
 
 const Saves := preload("res://storage/opening_saves.gd")
 const JsonFile := preload("res://storage/json_file.gd")
 const Preferences := preload("res://ui/opening_settings.gd")
 const Workshop := preload("res://scenes/workshop.gd")
+const MixerSync := preload("res://audio/mixer_sync.gd")
 ## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
 ## b4d15656). The credits may list them under this build only while the file exists.
 const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
@@ -19,6 +23,7 @@ const RESUME_FRAMES := 30
 const DOORWAY := {"checkpoint": Saves.ARRIVAL, "engineer_x": 300.0, "facing": -1.0}
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
+var skip_mixer_wait := "--skip-mixer-wait" in OS.get_cmdline_user_args()
 var main: PackedScene
 var shell: Node
 var failures: PackedStringArray = []
@@ -32,8 +37,11 @@ func _initialize() -> void:
 ## Check all screens through the normal menu, scene loader and movement loop.
 func _run() -> void:
 	var isolated_root := OS.get_environment("WOLF_TEST_USER_ROOT")
-	if isolated_root.is_empty() or not OS.get_user_data_dir().begins_with(isolated_root + "/"):
-		printerr("Run scripts/check-game.sh to test settings in a temporary user directory.")
+	if not _expect(not isolated_root.is_empty() and OS.get_user_data_dir().begins_with(isolated_root + "/"),
+			"Run scripts/check-game.sh to test settings in a temporary user directory"):
+		quit(1)
+		return
+	if skip_mixer_wait and not _break_mixer_wait():
 		quit(1)
 		return
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
@@ -46,8 +54,10 @@ func _run() -> void:
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
 	_expect(music.playing and music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Title music plays and loops")
+	var quit_row := _button("Quit")
+	_expect(quit_row != null and quit_row.pressed.is_connected(shell.quit_cleanly), "The title's Quit leaves through quit_cleanly")
 	if boot_only:
-		await _finish()
+		await _finish(_system_back, "Android Back on the title quits the game")
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
@@ -65,7 +75,7 @@ func _run() -> void:
 	await _check_workshop()
 	await _check_saved_run()
 	await _check_touch_route()
-	_finish()
+	await _finish(_close_mid_walk, "Closing the window quits the game")
 
 
 ## Start the configured main scene and wait for the title. Use a fresh instance on every relaunch.
@@ -1180,16 +1190,70 @@ func _expect(condition: bool, description: String) -> bool:
 	return condition
 
 
-## Release the scene and return an exit status that scripts/check-game.sh can enforce.
-func _finish() -> void:
-	shell.free()
-	# The mixer releases stopped studio, title and room streams on real callbacks, even at fixed FPS.
-	for _mix in 6:
-		OS.delay_msec(25)
+## End the run through the game's own exit, main.gd's quit_cleanly, so the leak check in
+## scripts/check-game.sh covers the exit players take. leave is a player's way out that must end the
+## game by itself (Android Back on the title, or closing the window); quits is what that proves. Once a
+## check has failed, or without leave, the shell quits directly instead. The game always quits with
+## status 0, so _finalize reports the result. Returns only if the game was still running two real
+## seconds after leave, having recorded that failure and quit with status 1.
+func _finish(leave := Callable(), quits := "") -> void:
+	if not leave.is_valid() or not failures.is_empty():
+		shell.quit_cleanly()
+		return
+	# Leave just after a mix callback starts, so the next one is a whole callback period away (93 ms
+	# headless): only a quit that waits for the mixer can then release the title score in time.
+	await MixerSync.next_callback(self, Time.get_ticks_msec() + MixerSync.TIMEOUT_MSEC)
+	await leave.call()
+	# quit_cleanly ends the run within MixerSync.TIMEOUT_MSEC; four times that is surely broken.
+	var deadline := Time.get_ticks_msec() + 4 * MixerSync.TIMEOUT_MSEC
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
-	if failures.is_empty():
-		if boot_only:
-			print("Configured startup reached the title with looping music and released the scene.")
-		else:
-			print("Opening route, input, settings navigation and viewport checks passed.")
-	quit(0 if failures.is_empty() else 1)
+	_expect(false, quits)
+	quit(1)
+
+
+## Runs as the tree shuts down, whichever call ended the run: the game's own exit, a failed launch or
+## _finish. Prints the summary, or turns any recorded failure into exit status 1 for
+## scripts/check-game.sh, because the game's exit always asks for status 0.
+func _finalize() -> void:
+	if not failures.is_empty():
+		quit(1)
+	elif skip_mixer_wait:
+		print("Broken copy: quit_cleanly ran without its mixer wait, so the title score should leak at exit.")
+	elif boot_only:
+		print("Configured startup reached the title with looping music, and Android Back there quit cleanly.")
+	else:
+		print("Opening route, input, settings navigation, viewport and window-close checks passed.")
+
+
+## For --skip-mixer-wait: cut the line that waits for the mixer out of quit_cleanly in main.gd's
+## source, and recompile it before the studio card loads the shell, which then uses this copy. Returns
+## false, with the failure recorded, when quit_cleanly no longer has that line, so a renamed wait cannot
+## turn the check into a run that leaks for some other reason.
+func _break_mixer_wait() -> bool:
+	var script: GDScript = load("res://scenes/main.gd")
+	var source := script.source_code
+	var start := source.find("\nfunc quit_cleanly(")
+	var wait_line := "\tawait MixerSync.catch_up(get_tree())\n"
+	var wait := source.find(wait_line, start)
+	if not _expect(start >= 0 and wait >= 0 and wait < source.find("\nfunc ", start + 1), "quit_cleanly waits with MixerSync.catch_up"):
+		return false
+	script.source_code = source.erase(wait, wait_line.length())
+	return _expect(script.reload() == OK, "main.gd recompiles without the mixer wait")
+
+
+## Close the window while the engineer is still walking, so only the close can save his new mark, and
+## expect that saved before the game quits. Sent the way Window sends WINDOW_EVENT_CLOSE_REQUEST: the
+## notification to every node, then the signal the SceneTree quits on when auto_accept_quit is on.
+## With it on, that signal would end this run at once with status 0, so leave the signal out instead.
+func _close_mid_walk() -> void:
+	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
+	var before: float = Saves.read_slot(2).get("engineer_x", -1.0)
+	_touch_finger(deck.left.position, true, 0)
+	await _frames(10)
+	var walked: float = shell.room.engineer_x
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var saved: float = Saves.read_slot(2).get("engineer_x", -1.0)
+	_expect(is_equal_approx(saved, walked) and not is_equal_approx(saved, before), "Closing the window mid-walk saves the run first")
+	if _expect(not auto_accept_quit, "Closing the window is left to the game"):
+		root.close_requested.emit()

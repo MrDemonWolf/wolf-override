@@ -46,12 +46,30 @@ godot_log_failed() {
 # bounded) with its stdout and stderr in LOG. Returns 1 and prints LOG to stderr when COMMAND exits non-zero
 # or godot_log_failed finds a failure in LOG; returns 0 otherwise. Capture the streams instead of passing
 # --log-file: Godot 4.7.2 closes that file before it reports objects leaked at exit, so the warning reaches
-# stdout but never the file. Used by scripts/check-game.sh and the Windows startup job in builds.yml.
+# stdout but never the file. Used by scripts/check-game.sh and godot_boot_check.
 godot_run_logged() {
   local log="$1"
   shift
   if ! "$@" > "$log" 2>&1 || godot_log_failed "$log"; then
     cat "$log" >&2
+    return 1
+  fi
+}
+
+# godot_boot_check LOG COMMAND...: boot the game headlessly with `-- --boot-check`, so main.gd waits until
+# the title score is in the mixer and then leaves through quit_cleanly, the exit a player's Quit takes.
+# COMMAND is a Godot binary with --path, or an exported debug build, plus its arguments, optionally wrapped
+# in bounded. Returns 1, printing LOG to stderr, unless the run passes godot_run_logged (so a leak at exit
+# fails it), loaded res://scenes/main.tscn and printed main.gd's BOOT_CHECK_PASSED line. Used by
+# scripts/check-game.sh and the Windows startup job in builds.yml.
+godot_boot_check() {
+  local log="$1"
+  shift
+  godot_run_logged "$log" "$@" --headless --verbose -- --boot-check || return 1
+  if ! grep -q "Completed load for: 'res://scenes/main[.]tscn'" "$log" ||
+     ! grep -qF "Boot check: the title is up with its score playing; quitting cleanly." "$log"; then
+    cat "$log" >&2
+    echo "The boot check never reached the title with its score playing." >&2
     return 1
   fi
 }

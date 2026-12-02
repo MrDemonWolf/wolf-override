@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Import and exercise the playable opening using headless Godot with isolated user data. A run fails on
-# any Godot error or object leaked at exit, and the script first proves it can see a single leak.
+# any Godot error or object leaked at exit, and the script first proves it can see a single leak and that
+# the game's clean quit needs its wait for the audio mixer.
 # Usage: scripts/check-game.sh
 # GODOT_BIN selects the executable, SUITE_TIMEOUT bounds each command in seconds,
 # and CHECK_LOG_DIR preserves the diagnostics outside the temporary work directory.
@@ -65,10 +66,30 @@ GDSCRIPT
   fi
 }
 check_leak_gate
-# The first process starts the configured main scene, waits for title music, then gives
-# the real-time mixer its shutdown callbacks. The second process runs the interactive route.
 export WOLF_TEST_USER_ROOT="$work/home"
 runtime_args=(--fixed-fps 60 --script res://tests/opening_test.gd)
+# Prove the leak check guards quit_cleanly's wait for the mixer: the boot run with that one line cut out
+# of main.gd (a broken copy the test makes in memory) must leak the title score at exit and fail on
+# nothing else. The test leaves just after a mix callback, so the mixer cannot release the score by luck.
+check_quit_waits_for_mixer() {
+  local log="$logs/quit-without-wait.log"
+  bounded "$limit" "$godot" --headless --verbose --path apps/game "${runtime_args[@]}" -- --boot-only --skip-mixer-wait > "$log" 2>&1 || true
+  if grep -qE 'SCRIPT ERROR|Parse Error|^FAIL' "$log" || ! godot_log_failed "$log" ||
+     ! grep -qF 'Resource still in use: res://assets/audio/title-theme.wav' "$log"; then
+    cat "$log" >&2
+    echo "quit_cleanly without its mixer wait did not leak the title score alone, so the leak check may miss a broken quit. See the log above." >&2
+    return 1
+  fi
+}
+# The boot process starts the configured main scene, checks the title and its music, then leaves by
+# Android Back on the title. The opening process runs the interactive route and ends by closing the window.
+# Both quit through main.gd's quit_cleanly, so a stream it fails to release fails them.
 check_runtime boot "${runtime_args[@]}" -- --boot-only
+check_quit_waits_for_mixer
+# Boot the game itself, without the test script, the way the Windows startup job boots the exported build.
+if ! godot_boot_check "$logs/boot-check.log" bounded "$limit" "$godot" --path apps/game; then
+  echo "The game's own boot check failed. Check the diagnostics above." >&2
+  exit 1
+fi
 check_runtime opening "${runtime_args[@]}"
-echo "Passed headless import, startup, opening route and changelog checks."
+echo "Passed headless import, startup, clean quit, opening route and changelog checks."
