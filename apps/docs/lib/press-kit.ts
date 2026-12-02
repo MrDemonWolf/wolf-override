@@ -64,7 +64,7 @@ export const facts: [label: string, value: string][] = [
   ['Created by', 'Nathanial Henniges'],
   ['About the game', openingDescription],
   ['Creator permission', `${siteUrl}/docs/creators/`],
-  ['Status', 'In story development. The source build has a playable charging bay and workshop.'],
+  ['Status', 'Coming soon. No release date announced. The development build includes the charging bay and workshop.'],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
   ['Press kit and brand guide', `${siteUrl}${designSystemPath}`],
