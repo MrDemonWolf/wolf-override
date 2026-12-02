@@ -4,11 +4,11 @@
   },
   "groups": [
     {
-      "name": "Signal ring",
+      "name": "Wolf armour",
       "layers": [
         {
-          "image-name": "Signal-ring.svg",
-          "name": "Signal ring"
+          "image-name": "Wolf-armour.svg",
+          "name": "Wolf armour"
         }
       ],
       "shadow": {
@@ -21,11 +21,11 @@
       }
     },
     {
-      "name": "Wolf armour",
+      "name": "Signal ring",
       "layers": [
         {
-          "image-name": "Wolf-armour.svg",
-          "name": "Wolf armour"
+          "image-name": "Signal-ring.svg",
+          "name": "Signal ring"
         }
       ],
       "shadow": {
