@@ -3,6 +3,9 @@ extends SceneTree
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
+## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
+## b4d15656). The credits may list them under this build only while the file exists.
+const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -104,6 +107,11 @@ func _check_credits(origin: StringName) -> void:
 	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
 	var words := roll.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	# "Used in this build" may credit only what ships: every synthesized voice the opening
+	# plays, and Kenney's prompt icons only if their font returns to the build.
+	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
+	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("public address"), "Build credits name every synthesized voice")
+	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
 	var playback: Button = shell.get_node("%CreditsBar/Playback")
 	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
