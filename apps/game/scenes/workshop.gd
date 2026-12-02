@@ -20,8 +20,8 @@ const WALK_ACCEL := WALK_SPEED / 0.125
 const STEP_LENGTH := WALK_SPEED * PI / 10.0
 ## Left end of the engineer's lane in world px, at the workbench.
 const WALK_MIN := 75.0
-## Smallest gap, in world px, kept between the engineer's painting and WOLF's at his mark. About
-## a boot's width at this scale: close enough to read as standing beside him, never inside him.
+## Smallest gap, in world px, kept between the engineer's painting and WOLF's at his mark. Under a
+## sixth of the engineer's 52 px painted width, so they read as standing beside him, never inside him.
 const PERSONAL_SPACE := 8.0
 ## WOLF's wary walk in world px/s, a little over half the engineer's pace. From the doorway mark
 ## to STOP_X (286 px) it takes 2.7 s.
