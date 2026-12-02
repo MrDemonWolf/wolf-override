@@ -39,7 +39,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-2xl flex-col items-center py-8 text-center">
           <h1 className="font-heading text-5xl font-bold tracking-tight text-text md:text-6xl"><span className="sr-only">{gameName.name} · </span>Coming soon</h1>
           <p className="mx-auto my-5 max-w-lg text-lg text-muted">{releaseStatus} {buildStatus}</p>
-          <a className={primaryButton} href={mainChannel.url}>Follow on {mainChannel.label}&nbsp;<span aria-hidden="true">↗</span></a>
+          <a className={primaryButton} href={mainChannel.url}>Join the {mainChannel.label} server&nbsp;<span aria-hidden="true">↗</span></a>
           <p className="mt-6 mb-3 text-caption text-muted">Or follow the studio on</p>
           <FollowLinks skip={mainChannel.label} className="justify-center" />
           <Link className={`${textLink} mt-6 inline-flex min-h-11 items-center`} href="/docs/changelog/">Read the development history</Link>
