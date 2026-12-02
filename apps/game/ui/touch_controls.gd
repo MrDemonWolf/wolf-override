@@ -81,15 +81,20 @@ func _move() -> void:
 	queue_redraw()
 
 
+## Draw each visible target as a translucent console disc with its symbol. Colours come from
+## the Console palette; the alphas let the room show through a resting control.
 func _draw() -> void:
 	var paper := console_theme.get_color("paper", "Console")
 	var signal_color := console_theme.get_color("signal", "Console")
+	var resting_fill := Color(console_theme.get_color("recess", "Console"), 0.79)
+	var resting_rim := Color(console_theme.get_color("grip_off", "Console"), 0.81)
+	var pressed_fill := console_theme.get_color("active", "Console")
 	for button: TouchScreenButton in [left, right, pause_button]:
 		if not button.visible:
 			continue
 		var active := button.is_pressed()
-		draw_circle(button.position, side * 0.46, Color("#164863ef") if active else Color("#091520c9"), true, -1.0, true)
-		draw_circle(button.position, side * 0.46, signal_color if active else Color("#77919ecf"), false, side * 0.022, true)
+		draw_circle(button.position, side * 0.46, pressed_fill if active else resting_fill, true, -1.0, true)
+		draw_circle(button.position, side * 0.46, signal_color if active else resting_rim, false, side * 0.022, true)
 		var center := button.position
 		if button == pause_button:
 			for dx: float in [-0.12, 0.04]:

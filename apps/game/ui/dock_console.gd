@@ -9,7 +9,6 @@ const COVER_CROP := Rect2(118, 0, 705, 940)
 const RoomArt := preload("res://scenes/greybox_room.gd")
 @export var engineer_art: Texture2D
 @export var resting_wolf_art: Texture2D
-const INK := Color("#080f1b")
 var _page: StringName
 var _portrait := false
 var _compact := false
@@ -140,13 +139,15 @@ func _layout_workbench(scroll: ScrollContainer) -> void:
 
 ## Recess the setup controls behind a chamfered steel rim, cut from the same blue steel
 ## and cold glass as the oscilloscope on the painted bench. Screws stay outside focus targets.
+## Colours come from the Console palette in dock_console.tres.
 func _draw_instrument() -> void:
+	var rim := get_theme_color("rim", "Console")
 	var edge := _instrument
 	var p := edge.position
 	var q := edge.end
 	var bevel := 10.0
 	var corners := PackedVector2Array([p + Vector2(bevel, 0), Vector2(q.x - bevel, p.y), Vector2(q.x, p.y + bevel), q - Vector2(0, bevel), q - Vector2(bevel, 0), Vector2(p.x + bevel, q.y), Vector2(p.x, q.y - bevel), p + Vector2(0, bevel)])
-	draw_colored_polygon(corners, Color("#101e29f9"))
+	draw_colored_polygon(corners, get_theme_color("face", "Console"))
 	# Sample the unlettered, scuffed wall under the centre strip light. Low contrast
 	# keeps the metal visible at the bezel without introducing noise behind text.
 	var uv := PackedVector2Array()
@@ -155,9 +156,9 @@ func _draw_instrument() -> void:
 		uv.append(paint_px / workbench_art.get_size())
 	draw_polygon(corners, PackedColorArray([Color(0.58, 0.66, 0.72, 0.24)]), uv, workbench_art)
 	corners.append(corners[0])
-	draw_polyline(corners, Color("#567080"), 1.4, true)
+	draw_polyline(corners, rim, 1.4, true)
 	var line_y := p.y + (18.0 if _compact else 29.0)
-	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), Color("#314957"), 1)
+	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), get_theme_color("groove", "Console"), 1)
 	var light := Rect2(p.x + 14.0, p.y + (7.0 if _compact else 11.0), 15, 3)
 	draw_rect(light, get_theme_color("amber", "Console"))
 	# The nameplate matches the section labels (InstrumentLabel); short desktop windows use the
@@ -166,32 +167,33 @@ func _draw_instrument() -> void:
 	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
-			draw_circle(Vector2(x, y), 2.1, Color("#5b6b74"), true, -1, true)
-			draw_line(Vector2(x - 0.9, y + 0.9), Vector2(x + 0.9, y - 0.9), INK, 0.8, true)
+			draw_circle(Vector2(x, y), 2.1, rim, true, -1, true)
+			draw_line(Vector2(x - 0.9, y + 0.9), Vector2(x + 0.9, y - 0.9), get_theme_color("ink", "Console"), 0.8, true)
 
 
 ## Paint the original pixels, then tint just the text zones. A single source image
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), INK)
+	var ink := get_theme_color("ink", "Console")
+	draw_rect(Rect2(Vector2.ZERO, size), ink)
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
-		draw_rect(_art_rect, Color(INK, 0.10))
+		draw_rect(_art_rect, Color(ink, 0.10))
 		if _page == &"settings" and not _portrait:
 			_draw_workbench_characters()
 		_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
-	var clear := Color(INK, 0.0)
+	var clear := Color(ink, 0.0)
 	if _compact and size.x < 750.0:
-		draw_rect(_art_rect, Color(INK, 0.85))
+		draw_rect(_art_rect, Color(ink, 0.85))
 	elif _portrait:
 		if %CoverSpace.visible:
-			_shade(Rect2(0, 0, size.x, _art_rect.size.y * 0.42), Color(INK, 0.96), clear)
+			_shade(Rect2(0, 0, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
 		var fade := _art_rect.size.y * 0.30
-		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, INK)
+		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
 	else:
-		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(INK, 0.94), true)
+		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(ink, 0.94), true)
 
 
 ## Place both characters on the painted workshop floor. Dimensions are console units.

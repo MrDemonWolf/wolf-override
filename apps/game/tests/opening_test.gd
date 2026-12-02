@@ -38,6 +38,8 @@ func _run() -> void:
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var accent := wordmark.get_theme_color("accent", "Console").to_html(false)
+	_expect(wordmark.text.contains("[color=#%s]//" % accent), "The title slashes use the theme's brand accent")
 	_check_focus_style()
 	await _check_layout()
 	await _check_credits(&"title")
