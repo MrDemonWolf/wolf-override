@@ -133,6 +133,15 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
+      # Only the shared log check is needed from the repository, so check out that one file (from the
+      # commit that was built) and judge the boot log with the same pattern as scripts/check-game.sh.
+      # Checkout comes first because it clears the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/godot-helpers.sh
+          sparse-checkout-cone-mode: false
       - name: Download the exported game
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -149,11 +158,23 @@ jobs:
           $app = (Get-Item game/WOLF-OVERRIDE.exe).FullName
           $log = Join-Path $PWD 'boot.log'
           $process = Start-Process -FilePath $app -ArgumentList '--headless', '--verbose', '--max-fps', '60', '--quit-after', '420', '--log-file', $log -Wait -PassThru
-          $output = Get-Content -Raw $log
-          if ($process.ExitCode -ne 0 -or $output -match '(?m)^ERROR:|SCRIPT ERROR|instances were leaked' -or $output -notmatch "Completed load for: 'res://scenes/main[.]tscn'") {
-            Write-Output $output
-            throw "Packaged game failed to load the opening on ${{ matrix.cpu }}."
+          if ($process.ExitCode -ne 0) {
+            Get-Content -Raw $log
+            throw "Packaged game exited with status $($process.ExitCode) on ${{ matrix.cpu }}."
           }
+      # Git Bash runs the shared check, so a Godot error, parse error or a single leaked object fails
+      # here exactly as it does in scripts/check-game.sh.
+      - name: Check the boot log for errors, leaks and the loaded opening
+        shell: bash
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          source scripts/godot-helpers.sh
+          if godot_log_failed boot.log || ! grep -q "Completed load for: 'res://scenes/main[.]tscn'" boot.log; then
+            cat boot.log
+            echo "Packaged game failed to load the opening on $CPU. Check the boot log above." >&2
+            exit 1
+          fi
 
   mobile:
     name: ${{ matrix.platform }} export
