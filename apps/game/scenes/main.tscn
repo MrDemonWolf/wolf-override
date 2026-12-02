@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
 
-[ext_resource type="Texture2D" path="res://assets/characters/eng-stand.png" id="engineer_art"]
+[ext_resource type="Texture2D" path="res://assets/characters/eng-seated-menu.png" id="engineer_art"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="resting_wolf_art"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/title-theme.wav" id="music"]
@@ -70,6 +70,13 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(80, 56)
 theme_type_variation = &"UtilityAction"
 text = "Back"
+
+[node name="SettingsTitle" type="Label" parent="Interface/Console/CreditsBar"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 28
+text = "Settings"
 
 [node name="Playback" type="Button" parent="Interface/Console/CreditsBar"]
 custom_minimum_size = Vector2(0, 56)

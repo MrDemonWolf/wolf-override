@@ -438,7 +438,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 42.0
+	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 48.0
 	_menu.add_child(button)
 	if command.is_valid():
 		button.pressed.connect(command)

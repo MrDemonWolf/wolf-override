@@ -134,6 +134,8 @@ func _check_layout() -> void:
 		await process_frame
 		var area := root.get_visible_rect().grow(1)
 		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
+		if shell.screen == &"settings":
+			heading_path = "%SettingsTitle"
 		for path in [heading_path, "%Scroll", "%Menu"]:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])

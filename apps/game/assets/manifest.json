@@ -128,6 +128,15 @@
       "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
     },
     {
+      "asset_id": "menu-engineer-seated",
+      "path": "apps/game/assets/characters/eng-seated-menu.png",
+      "source_or_tool": "OpenAI ImageGen, AI-assisted character pose derived from the existing engineer painting.",
+      "source_reference": "apps/game/assets/characters/eng-stand.png and apps/game/assets/rooms/workshop.png.",
+      "modifications": "Generated on transparent alpha, trimmed and resized to 524 by 620 pixels.",
+      "rights_review_status": "Provisional AI-assisted game artwork. Final rights review remains open.",
+      "implementation_status": "Settings menu artwork. Engineer sits in a steel chair beside the workshop bench."
+    },
+    {
       "asset_id": "opening-workshop-painting",
       "path": "apps/game/assets/rooms/workshop.png",
       "source_or_tool": "Generated with OpenAI ImageGen for the November 29 opening art pass directed by Nathanial Henniges.",
