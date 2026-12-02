@@ -67,25 +67,46 @@ GDSCRIPT
 }
 check_leak_gate
 export WOLF_TEST_USER_ROOT="$work/home"
+# The ident run uses ident_args in real time; the others fix simulation at 60 frames per second.
+ident_args=(--script res://tests/opening_test.gd -- --close-at-ident)
 runtime_args=(--fixed-fps 60 --script res://tests/opening_test.gd)
-# Prove the leak check guards quit_cleanly's wait for the mixer: the boot run with that one line cut out
-# of main.gd (a broken copy the test makes in memory) must leak the title score at exit and fail on
-# nothing else. The test leaves just after a mix callback, so the mixer cannot release the score by luck.
+# check_quit_waits_for_mixer NAME SOUND ARGS...: prove the leak check guards the game's wait for the mixer.
+# The test run ARGS gets --skip-mixer-wait, a broken copy of MixerSync.stop_sounds_and_quit (made in memory)
+# that quits without that wait. Its exit must leak SOUND, a stream and its playback, and nothing else: any
+# script error, failed expectation, other ERROR line or other resource fails this check. The test leaves
+# just after a mix callback, so the mixer cannot release the sound by luck. The filters after a pipe read
+# all their input (no -q), so pipefail never sees an early reader's SIGPIPE.
 check_quit_waits_for_mixer() {
-  local log="$logs/quit-without-wait.log"
-  bounded "$limit" "$godot" --headless --verbose --path apps/game "${runtime_args[@]}" -- --boot-only --skip-mixer-wait > "$log" 2>&1 || true
-  if grep -qE 'SCRIPT ERROR|Parse Error|^FAIL' "$log" || ! godot_log_failed "$log" ||
-     ! grep -qF 'Resource still in use: res://assets/audio/title-theme.wav' "$log"; then
+  local log="$logs/$1-without-wait.log" sound="res://assets/audio/$2"
+  shift 2
+  bounded "$limit" "$godot" --headless --verbose --path apps/game "$@" --skip-mixer-wait > "$log" 2>&1 || true
+  if grep -qE 'SCRIPT ERROR|Parse Error|^FAIL' "$log" ||
+     grep -E '^ERROR:' "$log" | grep -vxF 'ERROR: 1 resources still in use at exit.' > /dev/null ||
+     grep -E '^Resource still in use:' "$log" | grep -vxF "Resource still in use: $sound (AudioStreamWAV)" > /dev/null ||
+     grep -E '^Leaked instance:' "$log" | grep -vE '^Leaked instance: AudioStream(PlaybackWAV|WAV):' > /dev/null ||
+     ! grep -qF 'WARNING: 2 ObjectDB instances were leaked at exit' "$log" ||
+     ! grep -qxF "Resource still in use: $sound (AudioStreamWAV)" "$log"; then
     cat "$log" >&2
-    echo "quit_cleanly without its mixer wait did not leak the title score alone, so the leak check may miss a broken quit. See the log above." >&2
+    echo "Quitting without the mixer wait did not leak $sound alone, so the leak check may miss a broken quit. See the log above." >&2
     return 1
   fi
 }
 # The boot process starts the configured main scene, checks the title and its music, then leaves by
-# Android Back on the title. The opening process runs the interactive route and ends by closing the window.
-# Both quit through main.gd's quit_cleanly, so a stream it fails to release fails them.
+# Android Back on the title. The settings process closes the window in Settings while its test tone plays,
+# in a user directory of its own: moving a fader saves the preferences, and the opening run expects none.
+# The ident process closes the window on the studio card once the title has loaded; it runs without
+# --fixed-fps, because fixed frames would end the card's real-time hold first. The opening process runs
+# the interactive route and ends by closing the window mid-walk. All of them quit through
+# MixerSync.stop_sounds_and_quit, so a sound it fails to release fails them.
 check_runtime boot "${runtime_args[@]}" -- --boot-only
-check_quit_waits_for_mixer
+(
+  isolate_godot_home "$work/settings-home"
+  export WOLF_TEST_USER_ROOT="$work/settings-home"
+  check_runtime settings "${runtime_args[@]}" -- --boot-only --close-in-settings
+)
+check_quit_waits_for_mixer boot title-theme.wav "${runtime_args[@]}" -- --boot-only
+check_runtime ident "${ident_args[@]}"
+check_quit_waits_for_mixer ident studio-ident.wav "${ident_args[@]}"
 # Boot the game itself, without the test script, the way the Windows startup job boots the exported build.
 if ! godot_boot_check "$logs/boot-check.log" bounded "$limit" "$godot" --path apps/game; then
   echo "The game's own boot check failed. Check the diagnostics above." >&2

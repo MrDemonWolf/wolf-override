@@ -1,9 +1,12 @@
 extends SceneTree
 ## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
-## Every run ends through the game's own exit, main.gd's quit_cleanly: --boot-only by Android Back on the title, the
-## full route by closing the window mid-walk. --skip-mixer-wait (with --boot-only) cuts quit_cleanly's mixer wait out of
-## main.gd before the shell loads, a broken copy that scripts/check-game.sh expects to leak the title score at exit.
+## Every run ends through the game's own exit, a quit_cleanly that ends in MixerSync.stop_sounds_and_quit: --boot-only
+## by Android Back on the title, --boot-only --close-in-settings by closing the window in Settings while its test tone
+## plays, the full route by closing the window mid-walk, and --close-at-ident by closing the window on the studio card.
+## check-game.sh runs --close-at-ident in real time, without --fixed-fps, so the card holds for its real HOLD_UNTIL.
+## --skip-mixer-wait cuts the mixer wait out of stop_sounds_and_quit before the studio card loads, a broken copy that
+## scripts/check-game.sh expects to leak the sound playing at the exit.
 
 const Saves := preload("res://storage/opening_saves.gd")
 const JsonFile := preload("res://storage/json_file.gd")
@@ -24,6 +27,8 @@ const DOORWAY := {"checkpoint": Saves.ARRIVAL, "engineer_x": 300.0, "facing": -1
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var skip_mixer_wait := "--skip-mixer-wait" in OS.get_cmdline_user_args()
+var close_at_ident := "--close-at-ident" in OS.get_cmdline_user_args()
+var close_in_settings := "--close-in-settings" in OS.get_cmdline_user_args()
 var main: PackedScene
 var shell: Node
 var failures: PackedStringArray = []
@@ -46,6 +51,9 @@ func _run() -> void:
 		return
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
 	root.size = Vector2i(960, 540)
+	if close_at_ident:
+		await _check_close_at_ident()
+		return
 	if not boot_only:
 		_check_preference_files()
 		_check_save_publish()
@@ -56,6 +64,12 @@ func _run() -> void:
 	_expect(music.playing and music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Title music plays and loops")
 	var quit_row := _button("Quit")
 	_expect(quit_row != null and quit_row.pressed.is_connected(shell.quit_cleanly), "The title's Quit leaves through quit_cleanly")
+	if boot_only and close_in_settings:
+		if await _open_settings():
+			await _finish(_close_with_test_tone, "Closing the window in Settings quits the game")
+		else:
+			await _finish()
+		return
 	if boot_only:
 		await _finish(_system_back, "Android Back on the title quits the game")
 		return
@@ -391,15 +405,22 @@ func _check_label_points(label: Label) -> void:
 	await _frames(2)
 
 
+## Open Settings from the current menu with Enter on its row, which leaves keyboard focus on the master
+## fader. Returns true once Settings shows.
+func _open_settings() -> bool:
+	var settings := _button("Settings")
+	if settings == null:
+		return false
+	settings.grab_focus()
+	await _tap(KEY_ENTER)
+	return _expect(shell.screen == &"settings", "Settings opens with keyboard input")
+
+
 ## Change all four mixer channels, the display choices and captions with keyboard and controller
 ## input, then confirm they survive a preferences reload or a game relaunch.
 func _check_settings() -> void:
-	var settings := _button("Settings")
-	if settings == null:
+	if not await _open_settings():
 		return
-	settings.grab_focus()
-	await _tap(KEY_ENTER)
-	_expect(shell.screen == &"settings", "Settings opens with keyboard input")
 	await _check_layout()
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
@@ -1190,21 +1211,21 @@ func _expect(condition: bool, description: String) -> bool:
 	return condition
 
 
-## End the run through the game's own exit, main.gd's quit_cleanly, so the leak check in
-## scripts/check-game.sh covers the exit players take. leave is a player's way out that must end the
-## game by itself (Android Back on the title, or closing the window); quits is what that proves. Once a
-## check has failed, or without leave, the shell quits directly instead. The game always quits with
+## End the run through the game's own exit, a quit_cleanly, so the leak check in scripts/check-game.sh
+## covers the exit players take. leave is a player's way out that must end the game by itself (Android
+## Back on the title, or closing the window); quits is what that proves. Once a check has failed, or
+## without leave, the current scene's quit_cleanly runs directly instead. The game always quits with
 ## status 0, so _finalize reports the result. Returns only if the game was still running two real
 ## seconds after leave, having recorded that failure and quit with status 1.
 func _finish(leave := Callable(), quits := "") -> void:
 	if not leave.is_valid() or not failures.is_empty():
-		shell.quit_cleanly()
+		current_scene.quit_cleanly()
 		return
 	# Leave just after a mix callback starts, so the next one is a whole callback period away (93 ms
-	# headless): only a quit that waits for the mixer can then release the title score in time.
+	# headless): only a quit that waits for the mixer can then release the stopped sounds in time.
 	await MixerSync.next_callback(self, Time.get_ticks_msec() + MixerSync.TIMEOUT_MSEC)
 	await leave.call()
-	# quit_cleanly ends the run within MixerSync.TIMEOUT_MSEC; four times that is surely broken.
+	# stop_sounds_and_quit ends the run within MixerSync.TIMEOUT_MSEC; four times that is surely broken.
 	var deadline := Time.get_ticks_msec() + 4 * MixerSync.TIMEOUT_MSEC
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
@@ -1219,41 +1240,91 @@ func _finalize() -> void:
 	if not failures.is_empty():
 		quit(1)
 	elif skip_mixer_wait:
-		print("Broken copy: quit_cleanly ran without its mixer wait, so the title score should leak at exit.")
+		print("Broken copy: the game quit without its mixer wait, so the sound it stopped should leak at exit.")
+	elif close_at_ident:
+		print("Closing the window on the studio card stopped the ident and quit cleanly.")
+	elif close_in_settings:
+		print("Closing the window in Settings stopped the test tone and the title score and quit cleanly.")
 	elif boot_only:
 		print("Configured startup reached the title with looping music, and Android Back there quit cleanly.")
 	else:
 		print("Opening route, input, settings navigation, viewport and window-close checks passed.")
 
 
-## For --skip-mixer-wait: cut the line that waits for the mixer out of quit_cleanly in main.gd's
-## source, and recompile it before the studio card loads the shell, which then uses this copy. Returns
-## false, with the failure recorded, when quit_cleanly no longer has that line, so a renamed wait cannot
-## turn the check into a run that leaks for some other reason.
+## For --skip-mixer-wait: in MixerSync.stop_sounds_and_quit's source, swap the mixer wait for a claim
+## that the mixer caught up, and recompile it before the studio card loads, so every quit_cleanly then
+## uses this copy. Returns false, with the failure recorded, when stop_sounds_and_quit no longer has
+## that line, so a renamed wait cannot turn the check into a run that leaks for some other reason.
 func _break_mixer_wait() -> bool:
-	var script: GDScript = load("res://scenes/main.gd")
+	var script: GDScript = MixerSync
 	var source := script.source_code
-	var start := source.find("\nfunc quit_cleanly(")
-	var wait_line := "\tawait MixerSync.catch_up(get_tree())\n"
+	var start := source.find("\nstatic func stop_sounds_and_quit(")
+	var next := RegEx.create_from_string("\\n(static )?func ").search(source, start + 1)
+	var end := next.get_start() if next else source.length()
+	var wait_line := "\tvar released := await catch_up(tree)\n"
 	var wait := source.find(wait_line, start)
-	if not _expect(start >= 0 and wait >= 0 and wait < source.find("\nfunc ", start + 1), "quit_cleanly waits with MixerSync.catch_up"):
+	if not _expect(start >= 0 and wait >= 0 and wait < end, "stop_sounds_and_quit waits with catch_up"):
 		return false
-	script.source_code = source.erase(wait, wait_line.length())
-	return _expect(script.reload() == OK, "main.gd recompiles without the mixer wait")
+	script.source_code = source.erase(wait, wait_line.length()).insert(wait, "\tvar released := true\n")
+	return _expect(script.reload() == OK, "mixer_sync.gd recompiles without the mixer wait")
+
+
+## For --close-at-ident: start the studio card and let it finish loading the title, so joining a load
+## still running cannot hold the quit open long enough for the mixer by luck. Then close the window
+## while the card still holds. check-game.sh runs this without --fixed-fps: fixed frames would spend the
+## card's 2.15 s HOLD_UNTIL in a fraction of a real second and hand over to the title first.
+func _check_close_at_ident() -> void:
+	var studio: Control = main.instantiate()
+	root.add_child(studio)
+	current_scene = studio
+	var loaded := await _until(func() -> bool: return studio.title != null)
+	var ident: AudioStreamPlayer = studio.get_node("Signature")
+	if not ident.playing:
+		# A load slower than the 1.82 s ident: replay it so a sound is in the mixer when the window closes.
+		ident.play()
+	_expect(loaded and current_scene == studio, "The studio card still holds once the title has loaded")
+	await _finish(_close_window, "Closing the window on the studio card quits the game")
+
+
+## Close the window the way Window sends WINDOW_EVENT_CLOSE_REQUEST: the notification to every node,
+## then the signal the SceneTree quits on when auto_accept_quit is on. With it on, that signal would end
+## this run at once with status 0, so leave the signal out instead. Expects every sound player in the
+## tree stopped as the close arrives, wherever it sits, because a sound still in the mixer at exit leaks.
+func _close_window() -> void:
+	_expect(not _sounds_playing().is_empty(), "A sound plays as the window closes")
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var playing := _sounds_playing()
+	_expect(playing.is_empty(), "Closing the window stops every sound at once%s" % ("" if playing.is_empty() else ", but %s still plays" % playing[0].get_path()))
+	if _expect(not auto_accept_quit, "Closing the window is left to the game"):
+		root.close_requested.emit()
+
+
+## The sound players in the tree that are playing right now.
+func _sounds_playing() -> Array[Node]:
+	return MixerSync.sound_players(self).filter(func(player: Node) -> bool: return player.playing)
+
+
+## For --close-in-settings, with Settings open from the title and focus on the master fader: move the
+## fader one step down and back, so its 180 ms test tone plays and the saved level stays as it was, then
+## close the window at once, with the tone and the title score both playing. The tone's player sits in
+## the Settings page, outside any room, so only an exit that stops every sound, not just the title score
+## and the room, stops it at once.
+func _close_with_test_tone() -> void:
+	var monitor: AudioStreamPlayer = shell.find_child("Monitor", true, false)
+	await _tap(KEY_LEFT)
+	await _tap(KEY_RIGHT)
+	_expect(monitor != null and monitor.playing, "The Settings test tone plays as the window closes")
+	_close_window()
 
 
 ## Close the window while the engineer is still walking, so only the close can save his new mark, and
-## expect that saved before the game quits. Sent the way Window sends WINDOW_EVENT_CLOSE_REQUEST: the
-## notification to every node, then the signal the SceneTree quits on when auto_accept_quit is on.
-## With it on, that signal would end this run at once with status 0, so leave the signal out instead.
+## expect that saved before the game quits.
 func _close_mid_walk() -> void:
 	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
 	var before: float = Saves.read_slot(2).get("engineer_x", -1.0)
 	_touch_finger(deck.left.position, true, 0)
 	await _frames(10)
 	var walked: float = shell.room.engineer_x
-	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_close_window()
 	var saved: float = Saves.read_slot(2).get("engineer_x", -1.0)
 	_expect(is_equal_approx(saved, walked) and not is_equal_approx(saved, before), "Closing the window mid-walk saves the run first")
-	if _expect(not auto_accept_quit, "Closing the window is left to the game"):
-		root.close_requested.emit()

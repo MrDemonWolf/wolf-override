@@ -5,6 +5,7 @@ extends Control
 ## Scene loaded behind the card. Tests point it at a damaged file before the card enters the tree.
 var title_path := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
+const MixerSync := preload("res://audio/mixer_sync.gd")
 ## Seconds on the studio card allow the sonic signature to resolve after a fast load.
 const HOLD_UNTIL := 2.15
 const FADE_SECONDS := 0.24
@@ -14,9 +15,11 @@ var skip_requested := false
 var reduced_motion := false
 var title: PackedScene
 var load_error := false
-## Leaves the app when Android Back reaches this card; empty means SceneTree.quit. The
-## headless route records the call instead, because quitting would end the test run.
+## Leaves the app when Android Back or a window close reaches this card; empty means quit_cleanly.
+## The headless route records the call instead, because quitting would end the test run.
 var quit_app := Callable()
+## Set by the first quit_cleanly call, which later calls then ignore.
+var _quitting := false
 
 ## Apply saved audio/display preferences before the sonic ident plays.
 func _ready() -> void:
@@ -104,10 +107,23 @@ func _process(delta: float) -> void:
 ## Android's Back button and back swipe arrive as a go-back request. project.godot sets
 ## quit_on_go_back=false so the title shell can step back one menu at a time, which leaves
 ## this card, the app's root screen with nothing to save, to quit on its own. Without it a
-## player stuck on "Load failed" could leave only through Home or Recents.
+## player stuck on "Load failed" could leave only through Home or Recents. project.godot also
+## sets auto_accept_quit=false, from this first scene on, so closing the window (or Quit in the
+## Mac menu, which Godot turns into a close request) must quit here too.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		(quit_app if quit_app.is_valid() else get_tree().quit).call()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		(quit_app if quit_app.is_valid() else quit_cleanly).call()
+
+## The card's way out, before the title shell loads; main.gd's quit_cleanly takes over from there.
+## MixerSync.stop_sounds_and_quit stops this card's processing, so the card cannot hand over to the
+## title during the wait, stops the ident, waits for the mixer to release it and quits with exit_code.
+## Quitting with the ident still in the mixer leaks it. _exit_tree then joins a load still running.
+## Later calls return at once.
+func quit_cleanly(exit_code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	await MixerSync.stop_sounds_and_quit(self, exit_code)
 
 ## An early quit can arrive while the loader still owns resources. Join it before engine shutdown.
 func _exit_tree() -> void:

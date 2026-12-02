@@ -9,8 +9,12 @@ extends RefCounted
 ## two mixes, because the dummy driver it uses mixes 4096 audio frames at a time, every 93 ms at 44.1 kHz
 ## (audio_driver_dummy.h). So this reads when the last mix callback started, from
 ## AudioServer.get_time_since_last_mix().
-## scenes/main.gd's quit_cleanly waits with it; tests/opening_test.gd times its exit checks with it.
+## Every exit ends in stop_sounds_and_quit: the quit_cleanly of scenes/studio_logo.gd and scenes/main.gd call it.
+## tests/opening_test.gd times its exit checks with next_callback.
 
+## The node classes that play a stream, which sound_players looks for. They share no base class that
+## plays sound, so each is named.
+const PLAYER_TYPES: Array[String] = ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]
 ## Audio frames that mix callbacks starting after a catch_up call must finish: two of AudioServer's fixed
 ## 512-frame mix steps (buffer_size in audio_server.cpp, 4.7.2). When the call comes, at most 512 frames of an
 ## earlier step are left to hand out, so 1024 more include a whole step that began after the call. That
@@ -24,6 +28,40 @@ const TIMEOUT_MSEC := 500
 ## callback. Each reading subtracts two clock reads taken microseconds apart, so it drifts by that much;
 ## real callbacks start at least 2.6 ms apart (128 frames at 48 kHz, a small hardware buffer).
 const NEW_CALLBACK_USEC := 1000
+
+
+## The game's one way out, shared by the studio card and the title shell. scene (the current scene)
+## stops processing and taking input and the GUI ignores clicks, so nothing starts a sound or changes the
+## screen during the wait. Then every sound player in the tree stops (sound_players, wherever it sits:
+## a room, the title score, the Settings test tone or the studio ident), the mixer catches up so it
+## releases them, and the tree quits with exit_code. Without that wait the stopped streams leak at exit,
+## and debug builds report them. When the mixer stalls (catch_up gives up after TIMEOUT_MSEC), it warns
+## and quits anyway. Callers save their own state first and let only their first call through, so a
+## second close request during the wait cannot save or stop anything twice.
+static func stop_sounds_and_quit(scene: Node, exit_code: int = 0) -> void:
+	var tree := scene.get_tree()
+	scene.set_process(false)
+	scene.set_process_input(false)
+	tree.root.gui_disable_input = true
+	for player in sound_players(tree):
+		player.stop()
+	# A player taken out of the tree and queue_freed this frame (main.gd's _page does that to the previous
+	# page) is out of reach above. Its deletion at the end of this frame is what stops it, so let that run
+	# before waiting for the mixer.
+	await tree.process_frame
+	var released := await catch_up(tree)
+	if not released:
+		push_warning("Quitting before the audio mixer released the stopped sounds: it ran no callback for %d ms." % TIMEOUT_MSEC)
+	tree.quit(exit_code)
+
+
+## Every node in tree that plays a stream (PLAYER_TYPES), playing or not, including nodes added from code,
+## which have no owner. stop_sounds_and_quit stops them; tests/opening_test.gd checks they stopped.
+static func sound_players(tree: SceneTree) -> Array[Node]:
+	var players: Array[Node] = []
+	for type in PLAYER_TYPES:
+		players.append_array(tree.root.find_children("*", type, true, false))
+	return players
 
 
 ## Returns once mix callbacks that started after this call have finished CATCH_UP_FRAMES, plus one frame

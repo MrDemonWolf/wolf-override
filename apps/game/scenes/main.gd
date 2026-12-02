@@ -88,10 +88,6 @@ var _uses_controller := false
 ## Every binding lives in project.godot's [input] section: A and B on ui_accept and
 ## ui_cancel, Start/Menu on pause, and arrows, A/D, D-pad and stick on move_left/move_right.
 func _ready() -> void:
-	# Closing the window (or Quit in the Mac menu, which Godot turns into a close request) must save
-	# the run and let the mixer release its sounds first, so _notification hands it to quit_cleanly
-	# instead of the engine quitting on the spot.
-	get_tree().auto_accept_quit = false
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
@@ -116,29 +112,21 @@ func _boot_check() -> void:
 		quit_cleanly(1)
 
 
-## The game's one way out. The title's Quit, closing the window, Android Back on the title and the boot
-## check all end here. It saves a run in progress, stops the title score, releases the room and its
-## sounds, waits until the mixer has dropped the stopped streams (MixerSync.catch_up), then quits the
-## tree with exit_code. Quitting while a stream is still in the mixer leaks it, and Godot reports that
-## at exit. From the first call on, input and per-frame updates stop and later calls return at once, so
-## nothing can start a sound during the wait and a second close request cannot cut it short. The wait
-## took 0.1 to 0.2 seconds with the headless dummy driver's 93 ms callbacks, and gives up after
-## MixerSync.TIMEOUT_MSEC.
+## The shell's way out, from the title onward. The title's Quit, closing the window, Android Back on the
+## title and the boot check all end here; the studio card has its own quit_cleanly before this shell
+## loads. It saves a run in progress and releases the room, then hands over to
+## MixerSync.stop_sounds_and_quit, which stops every sound, waits for the mixer to release them (0.1 to
+## 0.2 s with the headless dummy driver, at most MixerSync.TIMEOUT_MSEC) and quits the tree with
+## exit_code. Later calls return at once, so a second close request cannot cut the wait short and
+## _notification opens no page meanwhile.
 func quit_cleanly(exit_code: int = 0) -> void:
 	if _quitting:
 		return
 	_quitting = true
 	_save_progress()
-	set_process(false)
-	set_process_input(false)
-	get_viewport().gui_disable_input = true
 	_touch.hide()
-	$MenuMusic.stop()
 	_discard_room()
-	# queue_free() stops the room's players only when this frame's deletions run.
-	await get_tree().process_frame
-	await MixerSync.catch_up(get_tree())
-	get_tree().quit(exit_code)
+	await MixerSync.stop_sounds_and_quit(self, exit_code)
 
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
@@ -359,8 +347,8 @@ func _touch_direction(direction: float) -> void:
 		room.set_touch_direction(direction)
 
 
-## Closing the window leaves through quit_cleanly, which saves a run in progress first; _ready
-## turns off the engine's own quit on close, so the game ends only when quit_cleanly says so.
+## Closing the window leaves through quit_cleanly, which saves a run in progress first. project.godot
+## sets auto_accept_quit=false, so the engine never quits on a close request by itself.
 ## A phone interruption releases held movement before it can return to the suspended game.
 ## Android's Back button and edge swipe arrive as a go-back request, never as ui_cancel.
 ## project.godot sets quit_on_go_back=false so the engine leaves that request to us: off the
