@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { gameName } from '@/lib/brand';
 
 /*
  * The approved horizontal WOLF//OVERRIDE logo (wolf mark plus the name in Montserrat 800 outlines,
@@ -28,7 +29,7 @@ export default function BrandLockup({
   prefetch?: boolean;
 }) {
   return (
-    <Link href="/" aria-label="WOLF//OVERRIDE home" prefetch={prefetch} className={`inline-flex flex-none items-center ${className}`}>
+    <Link href="/" aria-label={`${gameName.name} home`} prefetch={prefetch} className={`inline-flex flex-none items-center ${className}`}>
       {themed && <img src="/brand/wolf-override-horizontal-for-light-bg.svg" alt="" {...logoSize} className={`${logoClass} dark:hidden`} />}
       <img
         src="/brand/wolf-override-horizontal-for-dark-bg.svg"
