@@ -4,10 +4,11 @@
   "assets": [
     {
       "asset_id": "press-workshop-opening",
-      "path": "apps/docs/public/press/workshop-opening.webp",
-      "source_or_tool": "Godot container renderer. Frame from the playable workshop at revision cac3249b, converted to WebP.",
+      "path": "apps/docs/public/press/workshop-opening.jpg",
+      "source_or_tool": "Godot 4.7.2 container renderer (tools/render/render.sh), 1920x1080 desktop window with touch controls off: the workshop as WOLF walks in from the doorway, captured at revision 582fc027 on 2026-12-02.",
+      "modifications": "ImageMagick JPEG export at quality 90 with metadata stripped. Replaces the 932x430 phone capture (WebP, revision cac3249b) that showed the touch buttons.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "implementation_status": "Homepage and downloadable press kit."
+      "implementation_status": "Downloadable press kit and the design-system page's gameplay section."
     },
     {
       "asset_id": "director-receiver-feed",

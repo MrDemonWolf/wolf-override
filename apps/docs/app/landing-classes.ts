@@ -35,6 +35,13 @@ export const bulletList = 'flex list-disc flex-col gap-2 pl-5 leading-[1.6] text
 /** Link inside running copy: accent colour, underlined. For a link that closes a section use inlineLink. */
 export const textLink = 'text-accent underline underline-offset-4';
 
+/**
+ * The page's one filled call to action: the press kit download and the landing page's main follow
+ * link. 48px tall, above the 44px touch minimum, so it outranks the outlined chips beside it.
+ */
+export const primaryButton =
+  'inline-flex min-h-12 items-center gap-3 rounded-control bg-accent px-5 py-3 font-heading font-bold text-ink transition-[background-color] duration-180 ease-[ease] hover-always:bg-text motion-reduce:transition-none';
+
 /** Small outlined pill link (on-page section links, off-site "follow" links); 44px tall touch target. */
 export const chipLink =
   'inline-flex min-h-11 items-center rounded-control border border-line-strong px-4 hover-always:border-accent hover-always:text-accent';

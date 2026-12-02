@@ -1,24 +1,19 @@
+import { gameName, studioName } from '@/lib/brand';
 import { creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
 
 /** Shared public brand facts and press-kit licensing, used by the page and its ZIP. */
 
-/** The game's name, and the rules for writing it (Nathanial's decision, November 29, 2026). */
-export const gameName = {
-  /** The name everywhere: two forward slashes and no spaces, all capitals. */
-  name: 'WOLF//OVERRIDE',
-  /** Acceptable in running text where all capitals are not allowed (a headline style guide, a store field). */
-  titleCase: 'Wolf//Override',
-  /** The spelling used from October 17 until November 29, 2026; only for listings' alternative names and quotes of history. */
-  former: 'WOLF OVERRIDE',
-};
-
-/** The studio, as it is credited everywhere. */
-export const studioName = 'MrDemonWolf, Inc.';
+/** The names live in lib/brand.ts (see there for why); the press page and its zip read them from here. */
+export { gameName, studioName };
 
 /** The one-line credit to put under the logo or at the end of an article. */
 export const creditLine = `${gameName.name} by ${studioName}`;
 
-/** The creator credit the site's footer and the game's credits carry. */
+/**
+ * The creator credit: the site footer, the creators page (`<CreditLine />`), the design-system page
+ * and the press kit's text files read it from here. The game's title screen and credits still word it
+ * their own way; matching them is a change to the game's text, not to this line.
+ */
 export const creatorCredit = 'Original concept, core story and creative vision: Nathanial Henniges.';
 
 /** Approved studio description (the IGDB company entry, October 17, 2026; game name updated November 29). */
@@ -26,10 +21,13 @@ export const studioDescription =
   'MrDemonWolf, Inc. is the one-person studio of Nathanial Henniges, a software developer since 2012 based in Beloit, Wisconsin. He builds web apps, macOS apps, WordPress sites and open-source tools like FluffBoost, WolfWave and ConPaws, streams live coding on Twitch, makes videos on YouTube, and is now building his next game, WOLF//OVERRIDE.';
 
 /**
- * The AI disclosure, word for word as Nathanial Henniges approved it on 2026-10-19 (docs/decisions.md,
- * AI-01). The one home of the text on the site: the Credits page (app/docs/ai-disclosure.tsx), the
- * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, and store pages
- * should paste it as it is. Changes require a new approval.
+ * The AI disclosure as Nathanial Henniges approved it on 2026-10-19 (AI-01, now in
+ * docs/archive/prototype-decisions.md), with one change: the game's name follows his November 29,
+ * 2026 decision to write it WOLF//OVERRIDE (docs/decisions.md). Every other word is as approved.
+ * The one home of the text on the site: the Credits page (app/docs/approved-copy.tsx), the
+ * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, the game's
+ * credits carry it word for word (lib/press-kit.test.ts checks), and store pages should paste it as
+ * it is. Any other change requires a new approval.
  */
 export const aiDisclosure =
   'WOLF//OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.';
@@ -53,18 +51,31 @@ export const pressContact = [
   { label: 'mrdemonwolf.com', url: publisherUrl, note: 'The studio site, with its own contact options.' },
 ];
 
-/** Spoiler-free description and approved screenshot shared by the website and press download. */
-export const openingDescription = 'A charging-bay repair brings an engineer and a mechanical wolf together. Play as the engineer when WOLF reaches the workshop doorway.';
-export const openingStill = '/press/workshop-opening.webp';
+/**
+ * Where the game stands, for the landing page and FACTS.txt. Status only, with no story: Nathanial
+ * Henniges approves story wording (docs style guide, rule 12) and has approved no description of
+ * the new opening, so the press kit offers no "About the game" text until he does.
+ */
+export const releaseStatus = 'No release date announced.';
+/** What the current development build contains (see the Play the opening guide page). */
+export const buildStatus = 'The development build includes a playable opening in the charging bay and workshop.';
+/** Both, after "Coming soon": the press kit's Status fact. The landing page's heading already says "Coming soon". */
+export const developmentStatus = `Coming soon. ${releaseStatus} ${buildStatus}`;
+
+/**
+ * The press kit's gameplay screenshot: a 1920x1080 desktop frame of the workshop from the container
+ * renderer (tools/render/render.sh), with no touch controls or menus. Asset register entry
+ * press-workshop-opening.
+ */
+export const openingStill = '/press/workshop-opening.jpg';
 
 /** Current project facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
   ['Developer and publisher', studioName],
   ['Created by', 'Nathanial Henniges'],
-  ['About the game', openingDescription],
   ['Creator permission', `${siteUrl}/docs/creators/`],
-  ['Status', 'Coming soon. No release date announced. The development build includes the charging bay and workshop.'],
+  ['Status', developmentStatus],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
   ['Press kit and brand guide', `${siteUrl}${designSystemPath}`],
@@ -131,7 +142,7 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 /** Every file in the press kit except the three generated text files, in zip order. */
 export const pressFiles: PressFile[] = [
   ...logoFiles,
-  { zipPath: 'screenshots/workshop-opening.webp', source: `public${openingStill}`, title: 'Workshop gameplay (WebP, 932×430)' },
+  { zipPath: 'screenshots/workshop-opening.jpg', source: `public${openingStill}`, title: 'Workshop gameplay (JPEG, 1920×1080)' },
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
   { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },
 ];
