@@ -311,8 +311,9 @@ func _check_bay() -> bool:
 	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
 
 
-## Turn reflections back on from Pause and confirm the frozen room takes the change at once, then
-## return to Pause. The workshop check confirms the next room keeps them on.
+## Turn reflections back on from Pause and confirm the paused room's flag changes at once, then return
+## to Pause. Only the flag is checked here: the frozen room redraws its floor when play resumes, because
+## each room queues its redraw from _process. The workshop check confirms the next room keeps them on.
 func _check_live_reflections(room: Node) -> void:
 	await _press_menu("Settings")
 	_button("Display").grab_focus()
