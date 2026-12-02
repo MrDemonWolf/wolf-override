@@ -292,7 +292,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 1: hit, knees giving: 147x357 RGBA cut to its painted outline at 6 px per world px (24.5 x 59.5 world px at that density); registration shift [0, 2] sheet px, offset from the guide box [-0.17, 0.17] world px. Copied unchanged (SHA-256 35c2f8071c09f09ac5bbe685294998bebd2d5bb56f87c1c931bc15f0121f1598); the Godot import generates mipmaps.",
-      "implementation_status": "Restored for the workshop. The engineer bends their knees on the way down to the clasp and back up after opening their hand. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 1 of 5 (Main.COLLAPSE_ART[0]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[0] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand. The November 29 workshop briefly reused it for the engineer's bend to the charging lead. That use ended when WOLF began charging wirelessly (commit b8cbbd0c, 2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "eng-collapse-2",
@@ -302,7 +302,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, knockdown 2: falling to the side: 291x283 RGBA cut to its painted outline at 6 px per world px (48.5 x 47.2 world px at that density); registration shift [0, 0] sheet px, offset from the guide box [0.0, 0.67] world px. Copied unchanged (SHA-256 329b41a92571bb501c5372baa3cbabab780dfca292095f96037a5c4206b9fb97); the Godot import generates mipmaps.",
-      "implementation_status": "Retained for reference from the earlier tethered playtest."
+      "implementation_status": "In use in the charging bay as the engineer's kneeling service pose beside the stall (scenes/charging_bay.tscn service_pose, drawn by charging_bay.gd _draw_service_check). Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1273,7 +1273,7 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "Rendered from the closed-mouth SVG at 702x702 px, then trimmed to the bounds both mascot SVGs share (288x600+192+45) with Pillow 12.3 and NumPy 2.5, so the smirk and the grin line up pixel for pixel. 288x600 RGBA, 90,175 B; imported with mipmaps (shown at 144x300 in the 960x540 view, so 1:1 at 1080p and on a 1080-pixel-high phone).",
-      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-12 as the mascot on the studio logo screen (scenes/studio_logo.tscn Mascot), the game's first scene. The November 29 opening briefly restored it; cold launch has shown the company head mark (entry mrdemonwolf-studio-mark) since commit 85e34f2f (2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "mrdemonwolf-mascot-grin-mouth",
@@ -1283,7 +1283,7 @@
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "The grin is drawn as a patch over the smirk. Both SVGs rendered at 702x702 and trimmed to the same 288x600 bounds; the open-mouth render differs from the smirk by more than 25% only around the mouth (elsewhere at most 24/255, sub-pixel outline offsets between the two files), so the grin frame takes the open-mouth pixels inside a 112x68 box at (64, 180) on a 4 px grid, blended over 3 px towards its edge and equal to the smirk on its 1 px outer ring, and keeps the smirk everywhere else. Every patch pixel is opaque, so drawing it over the smirk gives that grin frame exactly; the composed grin differs from the smirk in 2,703 pixels, all inside the box. 112x68 RGBA, 7,554 B; imported with mipmaps.",
-      "implementation_status": "Retained full-body artwork from the previous studio opening. The current opening uses the company head mark."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-12 on the studio logo screen (scenes/studio_logo.tscn Mascot/GrinMouth), shown when the smirk breaks into the grin. The November 29 opening briefly restored it; cold launch has shown the company head mark (entry mrdemonwolf-studio-mark) since commit 85e34f2f (2026-11-29), and the unused file was removed on 2026-12-02."
     },
     {
       "asset_id": "mrdemonwolf-studio-mark",
@@ -1373,7 +1373,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, WOLF's wireless charging dock: power cabinet with a LARGE blank battery-status window, conduit, a long low inductive floor pad (WOLF lies full length on it) with alignment marks, a flush coil ring of dark unlit steel and a dark light strip on its front lip, and a taller guard post with the clamp hinge at its top: 1155x424 RGBA at 5.5 px per world px (210.0 x 77.1 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, -0.73] world px; copied unchanged (SHA-256 d5629814df5c910dad820e5682bba3c5e05f759263c28e3f061dc31c8536dc6d).",
-      "implementation_status": "Source for the induction pad and receiver in the interior plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-19 (dock bay PR 2): WOLF's wireless charging dock in the dock bay (DockBay), the power cabinet, conduit, pad and post as one piece; the pad's charge light and the battery screen (PropScreen's battery readout) are drawn by the game. Checked by headless tests and rendered stills only; not played by hand. Its painting was a source for the induction pad and receiver layer of art/props/charging-stall.ora (entry opening-charging-stall), which keeps that layer itself. Nothing loaded the PNG after that rebuild (commit c64bebe4, 2026-12-01), and it was removed on 2026-12-02."
     },
     {
       "asset_id": "cage-frame",
@@ -1383,7 +1383,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, containment cage frame and back round the pad: panelled steel back plate (its foot behind the pad), left corner post, 0.3 m lock pilaster with the lock backplate, status lamp socket and conduit, header beam with the leaves' track and a sealed LED fitting: 655x417 RGBA at 4.0 px per world px (163.8 x 104.2 world px); registration shift [0, 0] sheet px; offset from the guide box [-0.25, 0.0] world px; copied unchanged (SHA-256 3bf67eca787f7fb62711991347f65cd4260d87b67fa519076e3ee65e89293801).",
-      "implementation_status": "Source for the fixed charging stall plates and moving lower rail. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use in the charging bay through scenes/charging_stall.tres (lower_rail): crops of its header beam draw the rolling grille's moving bottom rail and the frame of the Director's call screen. It was also a source for the fixed stall plates in art/props/charging-stall.ora (entry opening-charging-stall). Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the containment cage's frame round the pad (DockBay), replacing the code-drawn cage (containment_cage.gd, deleted); its roof fitting's light is drawn by the game. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-leaf",
@@ -1393,7 +1393,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, telescoping mesh leaf: steel tube frame, mid rail, black welded mesh (100 mm cells), two track trolleys: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 9dfffea66b6078de1247ac17cd18d1faaa3f5481c6693e4ddc580d802c0451ed).",
-      "implementation_status": "Source for the mesh in the fixed service-side plate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "Retired prototype at b4d15656: In use since 2026-10-19 (dock bay PR 2): the cage's three trailing mesh leaves (DockBay, the same piece three times), slid open by WOLF in the opening. Checked by headless tests and rendered stills only; not played by hand. Its mesh was a source for the service-side layers of art/props/charging-stall.ora (entry opening-charging-stall), which keeps those layers itself. Nothing loaded the PNG after that rebuild (commit c64bebe4, 2026-12-01), and it was removed on 2026-12-02."
     },
     {
       "asset_id": "cage-leaf-lead",
@@ -1403,7 +1403,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "pending: provisional AI-assisted prop art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"; the cage round the pad: \"We wanna keep the cage maybe as I liked that\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "One whole piece, the lead mesh leaf: as cage-leaf plus the latch stile with the keeper the guard lock bolts into and a pull handle: 152x328 RGBA at 4.0 px per world px (38.0 x 82.0 world px); registration shift [0, 0] sheet px; offset from the guide box [0.0, 0.0] world px; copied unchanged (SHA-256 192210ca0781a2f96acb888f228debfff57f357220a999ae1d940a3c8129c2d6).",
-      "implementation_status": "Archived painted grille from the previous end gate. November 29 layout and prototype history: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
+      "implementation_status": "In use in the charging bay through scenes/charging_stall.tres (end_grille): crops of its mesh and folded hems draw each course of the rolling end grille as it winds up. Earlier prototype use: In use since 2026-10-19 (dock bay PR 2): the cage's lead mesh leaf with the keeper (DockBay), frontmost. Checked by headless tests and rendered stills only; not played by hand."
     },
     {
       "asset_id": "cage-lock",
