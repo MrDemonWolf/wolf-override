@@ -6,6 +6,7 @@ extends Control
 @export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
+const RoomArt := preload("res://scenes/greybox_room.gd")
 @export var engineer_art: Texture2D
 @export var resting_wolf_art: Texture2D
 const INK := Color("#080f1b")
@@ -195,10 +196,12 @@ func _draw_workbench_characters() -> void:
 	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
 	var engineer_height := (floor_y - worktop_y) / 0.55
 	var engineer_size := Vector2(engineer_height * engineer_art.get_size().aspect(), engineer_height)
-	var wolf_width := width * 0.33
+	# The seated cutout including its chair is about three quarters of standing height.
+	var actor_scale := engineer_height / (RoomArt.ENGINEER_HEIGHT * 0.76)
+	var wolf_width := RoomArt.WOLF_WIDTH * actor_scale
 	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
-	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.60, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size), false)
-	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.58, floor_y + 6.0) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
+	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.83, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size), false)
+	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
 
 
 ## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.
