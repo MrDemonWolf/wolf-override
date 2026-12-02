@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Check local links and fragments in a static export without making network requests."""
+"""Check local links and fragments in a static export without making network requests.
+
+Usage: python3 -I scripts/check-docs-links.py EXPORT_DIR   (scripts/check-docs-export.sh runs it)
+       python3 -I scripts/check-docs-links.py --self-test
+Exits 1 when a link or fragment does not resolve. No environment variables; standard library only.
+"""
 
 from html.parser import HTMLParser
 from pathlib import Path

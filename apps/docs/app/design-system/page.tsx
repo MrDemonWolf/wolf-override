@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import SiteHeader from '../site-header';
 import SiteFooter from '../site-footer';
-import { bulletList, card, chipLink, inlineLink, landingRoot, landingWidth, sectionCopy, textLink } from '../landing-classes';
+import FollowLinks from '../follow-links';
+import { bulletList, card, chipLink, inlineLink, landingRoot, landingWidth, primaryButton, sectionCopy, textLink } from '../landing-classes';
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
@@ -15,14 +16,15 @@ import {
   gameName,
   logoColourways,
   logoLightCyan,
+  openingStill,
   pressContact,
   pressFiles,
   pressKitPath,
-  pressLinks,
   pressTextFiles,
   studioDescription,
+  studioName,
 } from '@/lib/press-kit';
-import { creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
+import { creatorThumbnail, creatorThumbnailAlt, pageMetadata, repoUrl } from '@/lib/seo';
 
 /*
  * /design-system/: the public brand guide and press kit. Every word of copy, every file and every
@@ -33,7 +35,7 @@ import { creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
 
 export const metadata = pageMetadata(
   'Press kit and brand guide',
-  'Logos, colours, fonts, approved copy and one press kit download for WOLF//OVERRIDE, the game project by MrDemonWolf, Inc., and how to use them.',
+  `Logos, colours, fonts, approved copy and one press kit download for ${gameName.name}, the game project by ${studioName}, and how to use them.`,
   designSystemPath,
 );
 
@@ -43,7 +45,7 @@ const sections = [
   ['logo', 'Logo'],
   ['colours', 'Colours'],
   ['type', 'Type'],
-  ['interface', 'Game menus'],
+  ['interface', 'Game screens'],
   ['imagery', 'Creator thumbnail'],
   ['download', 'Asset pack'],
   ['contact', 'Press contact'],
@@ -138,7 +140,7 @@ function DownloadButton() {
     <a
       href={pressKitPath}
       download
-      className="inline-flex min-h-12 items-center gap-3 rounded-control bg-accent px-5 py-3 font-heading font-bold text-ink transition-[background-color] duration-180 ease-[ease] hover-always:bg-text motion-reduce:transition-none"
+      className={primaryButton}
     >
       Download the press kit
       <span className="font-sans text-caption font-normal">ZIP · {sizeOf(`public${pressKitPath}`)}</span>
@@ -314,19 +316,19 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="interface" index={5} title="Game menus" tldr="Frame the title with the corridor artwork. Build settings around the instruments on the workshop bench.">
+        <Section id="interface" index={5} title="Game screens" tldr="A clean gameplay frame for articles, and how the menus look. The menu-building rules live with the game's code.">
+          <img src={openingStill} alt="The engineer stands by the lamp-lit workbench as WOLF walks into the workshop from the lit doorway." width={1920} height={1080} className="mb-3 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <p className={sectionCopy}>Download the <a className={textLink} href={openingStill} download>1920 × 1080 gameplay screenshot</a> (JPEG). It has no menus or touch buttons on it.</p>
           <img src="/press/workshop-settings.webp" alt="In-game audio settings beside the painted workshop bench. Cyan and amber distinguish the focused tab and selected section." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
-          <ul className={bulletList}>
-            <li><strong className="text-text">Actions.</strong> Use the same steel face, edge detail and Montserrat command lettering for the title and pause menus. A brighter cyan edge marks the primary action. When deleting a save, give initial focus to Keep save.</li>
-            <li><strong className="text-text">Instrument controls.</strong> A switch shows On or Off and moves its contact. A volume fader shows a percentage beside the channel name.</li>
-            <li><strong className="text-text">Small screens.</strong> Keep the controls inside the safe area and allow the panel to scroll. Keep Back fixed on long pages and give credit links their own touch rows. Touch rows use a 56-unit minimum in the game’s menu coordinate system.</li>
-          </ul>
+          <p className={sectionCopy}>The title menu sits over the corridor artwork, and Settings sits beside the workshop bench, with the same steel buttons throughout.</p>
           <p className={sectionCopy}>On the two-line in-game logo, keep the slashes with WOLF and leave clear space above OVERRIDE. Use the downloadable landscape or cover artwork for listing artwork and the transparent logo for layouts that already have a background.</p>
-          <p className={sectionCopy}>Contributors can reuse the named control styles and colours from <code>apps/game/ui/dock_console.tres</code> in Godot.</p>
+          {/* One home per fact: the menu rules (theme styles, row sizes, Back and focus behaviour) are
+              in the game's interface guide, which changes with the code; this page only links to it. */}
+          <p className={sectionCopy}>Building a menu for the game? Follow the <a className={textLink} href={`${repoUrl}/blob/main/apps/game/ui/README.md`}>game interface guide</a>.</p>
         </Section>
 
         <Section id="imagery" index={6} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
-          <img src={creatorThumbnail} alt="The engineer and WOLF beside a steel door, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <img src={creatorThumbnail} alt={creatorThumbnailAlt} width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
           <p className={sectionCopy}>{creditLine}</p>
@@ -382,15 +384,7 @@ export default function DesignSystemPage() {
             ))}
           </div>
           <h3 className={subHeading}>Follow the game</h3>
-          <ul className="flex flex-wrap gap-2">
-            {pressLinks.map((link) => (
-              <li key={link.url}>
-                <a href={link.url} className={chipLink}>
-                  {link.label}&nbsp;<span aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <FollowLinks />
         </Section>
       </main>
       <SiteFooter linkBase="/" />

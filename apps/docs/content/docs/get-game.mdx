@@ -1,11 +1,12 @@
 ---
-title: Get the source
-description: "Where to find the current Godot project and the earlier source prototype of WOLF//OVERRIDE, with its original guides and controls."
+title: Play the opening
+seoTitle: "Play the opening: test builds and controls"
+description: "How to get a WOLF//OVERRIDE test build or run the source, play the opening, use save slots and settings, and the controls for keyboard, controller and touch."
 ---
 
-**What this page is for:** where to find each version of the project.
+**What this page is for:** how to get a test build, play the opening and find the controls.
 
-## Playtest platforms
+## Pick the build for your device
 
 | Device | Build to use |
 | --- | --- |
@@ -15,32 +16,62 @@ description: "Where to find the current Godot project and the earlier source pro
 | iPhone or iPad | iOS device build through Xcode |
 | Android phone or tablet | Android ARM64 test APK |
 
-These are development builds. The [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml) lists the desktop downloads and Android test package for each successful run. Sign in to GitHub to download them. The Android zip contains an APK for sideloading. Playing the iOS build on a device requires Apple development signing.
+- **These are development builds:** unsigned debug builds for testing, kept for 14 days.
+- **iPhone and iPad** need Apple development signing in Xcode to run on a device.
 
-## Current project
+## Get a test build
 
-The [source repository](https://github.com/MrDemonWolf/wolf-override) contains the Godot project under `apps/game`. This source build contains a short opening for playtesting.
+1. Open the [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml) and sign in to GitHub.
+2. Open the latest successful run.
+3. Download the build for your device from its list of files.
+4. Unzip it. On Android, install the APK inside the zip by sideloading it.
 
-1. Open `apps/game/project.godot` in Godot 4.7.2 and run the project.
-2. After the studio loading bar reaches **Ready**, select **Play** and choose an empty slot. The opening plays through the charging bay and workshop.
-3. When WOLF pauses in the workshop doorway, move the engineer with the arrow keys or the on-screen touch arrows.
-4. Use Escape or the on-screen pause button to open the menu.
+To run the source instead, open `apps/game/project.godot` from the [source repository](https://github.com/MrDemonWolf/wolf-override) in Godot 4.7.2 and run the project.
+
+## Play the opening
+
+1. Wait for the studio loading bar to reach **Ready**.
+2. Choose **Play**, then an empty slot. The opening plays through the charging bay and the workshop.
+3. When WOLF pauses in the workshop doorway, walk the engineer (see [Controls](#controls)).
+4. Pause at any time to open the menu.
 
 ## Continue a saved game
 
-1. Select **Play** on the title screen.
-2. Pick one of the three slots and choose **Continue**. The slot shows its latest checkpoint and the percentage of the playable opening reached.
-3. To reuse a slot, choose **Delete save** and confirm the slot number. **Keep save** takes you back.
+1. Choose **Play** on the title screen.
+2. Pick one of the three slots and choose **Continue**. The slot shows its latest checkpoint and how far through the opening it is, as a percentage.
+3. To reuse a slot, choose **Delete save**.
+4. On the **Delete slot** page, choose **Delete save** again to confirm, or **Keep save** to go back.
 
-Checkpoints save automatically on this device. The three playthroughs share the same settings.
+Checkpoints save automatically on this device. The three slots share the same settings.
 
 ## Adjust the game
 
-Open **Settings** from the title or pause menu. Adjust the music, dialogue and effects independently. Turn on large captions or reduced motion as needed. Desktop builds offer fullscreen. Phones and tablets let you choose whether to keep the screen awake. In **Display**, choose a frame limit of 30, 60 or 120 FPS and toggle floor reflections. The device sets the available refresh rate.
+- **Settings** opens from the title or the pause menu.
+- **Audio:** set the **Master**, **Dialogue**, **Music** and **Effects** levels separately.
+- **Frame limit:** choose 30, 60 or 120 FPS. The device sets the available refresh rate.
+- **Floor reflections:** switch the characters' reflections on the floor on or off.
+- **Large captions** and **Reduced motion:** turn on as needed.
+- **Fullscreen** is on Mac and Windows; **Keep screen awake** is on phones and tablets.
+- **Controls** lists the inputs for each device.
 
-In **Credits**, pause the roll to read, or scroll down to open the source and policy links in your browser. **Back** stays above the scrolling content in Credits and Settings.
+## Read the credits
 
-The **Controls** section describes the inputs for your device.
+- **Credits** opens from the title or the pause menu. The roll starts after a short hold, or paused when **Reduced motion** is on.
+- Pause the roll to read, or move down into its links to open sources and policies in your browser.
+- **Back** stays above the scrolling text in Credits and Settings.
+
+## Controls
+
+| Action | Keyboard | Controller | Touch |
+| --- | --- | --- | --- |
+| Walk | Left and Right arrows, or A and D | Left stick or D-pad | Hold an arrow |
+| Move through a menu | Arrow keys | Left stick or D-pad, one step per push | Tap an option |
+| Select | Enter or Space | A (the bottom face button) | Tap |
+| Go back | Esc | B (the right face button) | **Back** |
+| Pause | Esc | Start (Menu on Xbox) | The pause button |
+
+- **Android system Back** goes back one level in menus and opens the pause menu during play. It never closes the game mid-play without saving.
+- **Other controllers** use the buttons in the same places: the bottom face button selects and the right one goes back.
 
 ## Previous prototype
 

@@ -1,6 +1,6 @@
 import { docsLlms } from '@/lib/source';
 import { repoUrl, siteDescription, siteUrl } from '@/lib/seo';
-import { designSystemPath } from '@/lib/press-kit';
+import { designSystemPath, gameName } from '@/lib/press-kit';
 
 // A static export only prerenders route handlers marked force-static (Next static-exports guide).
 export const dynamic = 'force-static';
@@ -18,7 +18,7 @@ export async function GET() {
     .join('\n')
     .replace(/\]\(\/docs([^)]*)\)/g, (_, path: string) => `](${siteUrl}/docs${path}/)`);
   const body =
-    `# WOLF//OVERRIDE\n\n> ${siteDescription}\n\n` +
+    `# ${gameName.name}\n\n> ${siteDescription}\n\n` +
     `Project guide, development history and credits. Every page in full, as Markdown: ${siteUrl}/llms-full.txt\n\n` +
     `## Game guide\n${tree}\n\n` +
     `## Optional\n\n- [Press kit and brand guide](${siteUrl}${designSystemPath}): logos, colours, fonts, approved copy and a press kit download\n- [Source code](${repoUrl}): the Godot project and this website (GPL-3.0-or-later code; art and branding have their own terms)\n`;

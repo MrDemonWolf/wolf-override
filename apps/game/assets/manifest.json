@@ -4,13 +4,13 @@
   "assets": [
     {
       "asset_id": "press-workshop-opening",
-      "path": "apps/docs/public/press/workshop-opening.webp",
-      "source_or_tool": "Godot container renderer. Frame from the playable workshop at revision cac3249b, converted to WebP.",
-      "source_reference": "apps/game/scenes/workshop.tscn at revision cac3249b, rendered off-screen at 932×430 by tools/render/render.sh.",
+      "path": "apps/docs/public/press/workshop-opening.jpg",
+      "source_or_tool": "Godot 4.7.2 container renderer (tools/render/render.sh), 1920x1080 desktop window with touch controls off: the workshop as WOLF walks in from the doorway, captured at revision 582fc027 on 2026-12-02.",
+      "source_reference": "apps/game/scenes/workshop.tscn at revision 582fc027, rendered off-screen at 1920×1080 by tools/render/render.sh.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "Converted to WebP: 932×430, 129,522 B, SHA-256 d7e4d41b1647b8933cecf62ea4b629f8c8a2cde02c63c4cdea6bd664010e2625. Rendered in software, so its pixels differ slightly from a GPU capture.",
-      "implementation_status": "Packed as screenshots/workshop-opening.webp in the press kit zip (apps/docs/lib/press-kit.ts, openingStill). The homepage showed it from commit d37740a8 until commit 19cf5b32 (both 2026-12-01) replaced it with the creator thumbnail."
+      "modifications": "ImageMagick JPEG export at quality 90 with metadata stripped: 1920×1080, 446,602 B, SHA-256 8b45de07bb88635204bed6592b823a0c7e68d92f95dfe6d26a6437dfdfb21f4f. Rendered in software, so its pixels differ slightly from a GPU capture. Replaces the 932×430 phone capture (workshop-opening.webp, revision cac3249b, 129,522 B, SHA-256 d7e4d41b1647b8933cecf62ea4b629f8c8a2cde02c63c4cdea6bd664010e2625) that showed the touch buttons; it resolves at 582fc027.",
+      "implementation_status": "Packed as screenshots/workshop-opening.jpg in the press kit zip (apps/docs/lib/press-kit.ts, openingStill) and shown in the design-system page's gameplay section. The homepage showed the earlier WebP from commit d37740a8 until commit 19cf5b32 (both 2026-12-01) replaced it with the creator thumbnail."
     },
     {
       "asset_id": "director-receiver-feed",
@@ -292,7 +292,7 @@
       "terms_reference": "The key art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/); Montserrat under the SIL Open Font License 1.1.",
       "rights_review_status": "Derivative of provisional AI-assisted key art, human reviewed and approved for the listing by Nathanial Henniges. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "1200x1600 PNG (3:4), metadata stripped; copied unchanged from the kit on 2026-10-19 (1,944,950 B, SHA-256 c3a2d89c4cda14eb7049b923b59e745078f1e36d75996b45a0ae9512e5c7d3dc).",
-      "implementation_status": "Offered on the design-system page (/design-system/) as a single download and packed as art/wolf-override-cover-1200x1600.png in the press kit zip, which the site build makes from registered files (apps/docs/scripts/build-press-kit.ts; the zip itself is git-ignored). Not used by the game."
+      "implementation_status": "Retired: deleted with the prototype in commit 19e501cf (2026-11-25) and no longer on the site or in the press kit; it resolves at b4d15656. Earlier use: offered on the design-system page as a single download and packed as art/wolf-override-cover-1200x1600.png in the press kit zip. Not used by the game."
     },
     {
       "asset_id": "wolf-stand",
