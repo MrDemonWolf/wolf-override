@@ -19,14 +19,9 @@ The game runs on your device. It has no account, advertising SDK, analytics or a
 
 All of these files sit in the game’s user-data folder. The folder name writes the two slashes as hyphens, because a folder name cannot contain a slash.
 
-| Device | Folder |
-| --- | --- |
-| Mac | `~/Library/Application Support/Godot/app_userdata/WOLF--OVERRIDE` |
-| Windows | `%APPDATA%\Godot\app_userdata\WOLF--OVERRIDE` |
-| iPhone, iPad and Android | The app’s private storage, which only the game can open |
-
-- **On a Mac,** choose **Go > Go to Folder** in Finder and paste the path.
-- **On Windows,** paste the path into the File Explorer address bar.
+- **Mac:** `~/Library/Application Support/Godot/app_userdata/WOLF--OVERRIDE`. In Finder, choose **Go > Go to Folder** and paste the path.
+- **Windows:** `%APPDATA%\Godot\app_userdata\WOLF--OVERRIDE`. Paste the path into the File Explorer address bar.
+- **iPhone, iPad and Android:** the app’s private storage, which only the game can open.
 - **Retired prototype files** can sit in the same folder if you played it. The [archived privacy guide](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656/apps/docs/content/docs/privacy.mdx) names them.
 
 ## Remove local data
@@ -39,7 +34,7 @@ To erase one save slot:
 To reset preferences on a Mac or Windows PC:
 
 1. Close the game.
-2. Open the folder for your device from the table above.
+2. Open the folder for your device from the list above.
 3. Delete `opening_settings.cfg`. Delete the `logs` folder too if you want to clear the logs.
 
 On a phone or tablet, removing the app and its data through the system settings clears all of its local files. Your operating system manages any device backups.
