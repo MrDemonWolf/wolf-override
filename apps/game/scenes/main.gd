@@ -276,24 +276,21 @@ func _notification(what: int) -> void:
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
 	room = scene.instantiate()
-	room.floor_reflections = preferences.floor_reflections
 	room.touch_framing = touch_enabled
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
+	room.apply_preferences(preferences)
 	if scene == charging_bay:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-		room.call("set_reduced_motion", preferences.reduced_motion)
 	else:
 		room.walk_stopped.connect(_save_progress)
 		if _checkpoint == Saves.CONTROL:
 			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
-				room.engineer_x = clampf(_last_saved.engineer_x, room.WALK_MIN, room.WALK_MAX)
-				room.facing = _last_saved.facing
+				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
 			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
-	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
 
