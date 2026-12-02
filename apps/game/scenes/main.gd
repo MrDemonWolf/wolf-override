@@ -18,7 +18,6 @@ var _selected_slot := 1
 var _checkpoint := ""
 var _last_saved: Dictionary = {}
 var _save_error := ""
-## Allow time to read the creator billing, then move about one body line per second.
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
 	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
@@ -31,8 +30,12 @@ const CREDIT_LINKS := {
 	"La Sonothèque": "https://lasonotheque.org/",
 	"OpenGameArt": "https://opengameart.org/"
 }
+## Takes a URL and returns OK once the system accepted it. The headless route swaps in a
+## recorder so a check never opens a browser.
 var open_credit_url: Callable = OS.shell_open
 
+## Seconds to read the creator billing before the roll moves, then its speed in UI pixels
+## per second: about one 21 px body line with its 4 px gap each second.
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
 var _credits_playing := false
@@ -229,7 +232,9 @@ func go_back() -> void:
 func _input(event: InputEvent) -> void:
 	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
 		_set_credits_playing(false)
-		%Scroll.scroll_vertical += 52 if event.is_action("ui_down") else -52
+		var down := event.is_action("ui_down")
+		if not _step_credit_focus(down):
+			%Scroll.scroll_vertical += 52 if down else -52
 		get_viewport().set_input_as_handled()
 		return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
@@ -322,7 +327,8 @@ func _show_title() -> void:
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
 	_save_progress()
-	var note := "" if touch_enabled else "← →  Move     Enter / Space  Interact     Esc  Pause"
+	# The opening has no interact action; Enter and Space only select a menu command.
+	var note := "" if touch_enabled else "← →  Move     Enter / Space  Select     Esc  Pause"
 	_page(&"pause", "Paused", _save_error if not _save_error.is_empty() else note)
 	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
@@ -339,7 +345,10 @@ func _show_credits() -> void:
 		roll.add_theme_font_size_override("normal_font_size", 25)
 	_menu.add_child(roll)
 	for label: String in CREDIT_LINKS:
-		_button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
+		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
+		# A playing roll resets the scroll every frame, which would carry the focused row
+		# back out of view. Focus from Tab, a pointer or the D-pad stops it first.
+		link.focus_entered.connect(_set_credits_playing.bind(false))
 	_credits_delay = CREDITS_HOLD
 	_set_credits_playing(not preferences.reduced_motion)
 	%CreditsBar.get_node("Playback").grab_focus()
@@ -355,11 +364,35 @@ func _open_credit_link(url: String) -> void:
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
 func _toggle_credits() -> void:
-	var bar: VScrollBar = %Scroll.get_v_scroll_bar()
-	if not _credits_playing and bar.value >= bar.max_value - bar.page:
+	if not _credits_playing and _credits_at_end():
 		%Scroll.scroll_vertical = 0
 	_credits_delay = 0.0
 	_set_credits_playing(not _credits_playing)
+
+
+## True once the roll shows its last line, in the scroll bar's own units. Replay from the
+## top and the D-pad's entry into the link rows both start from here.
+func _credits_at_end() -> bool:
+	var bar: VScrollBar = %Scroll.get_v_scroll_bar()
+	return bar.value >= bar.max_value - bar.page
+
+
+## Give Up and Down a route into the link rows. From the toolbar they scroll the roll until
+## it shows its last line, and Down then enters the first link. On a link they step one row,
+## and Up from the first row returns to the toolbar. A controller has no Tab key, so this is
+## its only way to reach the links. Returns true when the press was spent on focus, so the
+## caller must not scroll as well.
+func _step_credit_focus(down: bool) -> bool:
+	var links := _menu.get_children().filter(func(child: Node) -> bool: return child is Button)
+	var row := links.find(get_viewport().gui_get_focus_owner())
+	if row < 0 and (not down or links.is_empty() or not _credits_at_end()):
+		return false
+	var target := row + (1 if down else -1)
+	if target < 0:
+		(%CreditsBar.get_node("Playback") as Button).grab_focus()
+	elif target < links.size():
+		(links[target] as Button).grab_focus()
+	return true
 
 
 ## Keep the stationary toolbar label and fractional scroll position in sync.

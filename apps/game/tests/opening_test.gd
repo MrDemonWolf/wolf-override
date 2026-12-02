@@ -117,6 +117,11 @@ func _check_credits(origin: StringName) -> void:
 	await _frames(15)
 	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0, "Credits scroll by keyboard")
+	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
 

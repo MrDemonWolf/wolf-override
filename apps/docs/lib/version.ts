@@ -4,7 +4,7 @@ import path from 'node:path';
 /*
  * The game's development version for the website, read from apps/game/project.godot at build time.
  * project.godot's `application/config/version` is the single source of the version (0.MINOR.0, one
- * minor version per milestone): the game shows it on its title screen, scripts/export_changelog.py
+ * minor version per milestone): scripts/export_changelog.py
  * checks the newest changelog heading against it, and this site reads it here instead of typing it
  * by hand. Server-only: it reads the file system, so only server components and tests may import it.
  */

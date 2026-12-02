@@ -31,6 +31,7 @@ WOLF//OVERRIDE is returning to story development. The prototype changelog record
 - Hear the door run on its rail and WOLF’s paws cross the threshold. The pad’s hum falls away as he leaves.
 
 -- Accessibility --
+- The controller D-pad can move from the credit roll into its links. Focusing a link pauses the roll.
 - Settings and Credits keep Back in view while the page scrolls. Title and pause commands share the same steel-edged buttons.
 - Credits include touch-sized links to creator permissions, privacy, licenses and sources.
 - Credits scroll automatically after a short hold. Pause or resume at any point. Reduced motion starts the roll paused, and large captions also enlarge the credits body text.

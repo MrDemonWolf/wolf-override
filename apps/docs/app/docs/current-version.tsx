@@ -4,7 +4,7 @@ import { Callout } from '@/app/docs/guide-components';
 
 /**
  * "Current version: 0.N.0" for the changelog and Releases pages, read from the game's project.godot when the site is
- * built (lib/version.ts), so the page and the game's title screen always show the same number. A
+ * built (lib/version.ts), so the page shows the version of the Godot project. A
  * server component: the version is baked into the static export, with no client JavaScript.
  *
  * The Markdown copies (llms-full.txt and each page's .md; see lib/source.ts) render it too, as a
@@ -14,5 +14,5 @@ import { Callout } from '@/app/docs/guide-components';
  */
 export function CurrentVersion() {
   asMarkdown();
-  return <Callout title={`Current version: ${gameVersion()}`}>The game shows the same number on its title screen, under CHANGELOG.</Callout>;
+  return <Callout title={`Current version: ${gameVersion()}`}>This is the version recorded in the Godot project.</Callout>;
 }
