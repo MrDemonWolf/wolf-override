@@ -102,7 +102,8 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
 
-## Open the original credit roll, scroll it, then return through the menu we used.
+## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,
+## walk the D-pad into the links, then return through the menu we used.
 func _check_credits(origin: StringName) -> void:
 	var credits := _button("Credits")
 	if credits == null:
