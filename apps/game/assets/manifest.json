@@ -91,9 +91,12 @@
     {
       "asset_id": "portrait-directory-cover",
       "path": "art/press/wolf-override-cover.jpg",
-      "source_or_tool": "OpenAI image generation using the provisional corridor key art as the reference.",
-      "rights_review_status": "Provisional AI-assisted promotional art for owner review.",
-      "implementation_status": "Portrait directory cover and README preview."
+      "source_or_tool": "Painting: OpenAI image generation (Codex image_gen, 2026-11-30) using the provisional corridor key art as the reference. Title: the approved stacked logo, composited on 2026-12-02 with rsvg-convert 2.63.4 and ImageMagick 7.1.2 in place of the name the image model had painted.",
+      "source_reference": "Asset register entries title-corridor-key-art-provisional (the reference painting) and wolf-override-logo (apps/docs/public/brand/wolf-override-stacked-for-dark-bg.svg, rendered unchanged). The first version, with the painted lettering, is in Git history at commit 582fc027.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/ for the painting; the logo keeps the terms on entry wolf-override-logo.",
+      "rights_review_status": "Provisional AI-assisted promotional art for owner review. The recomposed cover waits for Nathanial Henniges's visual approval before any IGDB or Twitch upload.",
+      "modifications": "1086x1448 (3:4) JPEG. The image model painted 'WOLF// OVERRIDE' across rows 40-374 in its own lettering, which the brand guide does not allow and which could not be removed without repainting the background, so rows 0-383 are cropped away and replaced by the landing ink #080F1B. The painting from row 384 down is unchanged apart from JPEG re-encoding and fades in over its first 220 rows. The stacked for-dark-bg logo, rendered 700 px wide (logo.png), sits centred at x 193, y 20. Command, with old.jpg the 582fc027 file: magick -size 1086x1448 xc:'#080f1b' ( old.jpg -crop 1086x1064+0+384 +repage ( -size 1086x220 gradient:black-white -size 1086x844 xc:white -append ) -alpha off -compose copy-opacity -composite ) -geometry +0+384 -compose over -composite logo.png -geometry +193+20 -composite -strip -sampling-factor 4:2:0 -quality 96 wolf-override-cover.jpg (562,912 B, SHA-256 88c1de1a49a75a0d6fb75bf6b8f5f1ca4b57d60c65a4326ad511375c9cbaf021).",
+      "implementation_status": "Portrait directory cover for the game's IGDB and Twitch listing, and the README preview image. Not used by the game."
     },
     {
       "asset_id": "opening-bay-intercom",
