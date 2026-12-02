@@ -30,6 +30,17 @@ bounded() {
 
 # Lines Godot prints for errors, script errors and parse errors.
 godot_error_lines='^ERROR:|SCRIPT ERROR|Parse Error'
+# Lines Godot prints at shutdown when objects outlive the main loop. Godot 4.7.2 words one leak in the
+# singular ("1 ObjectDB instance was leaked at exit") and more in the plural ("2 ObjectDB instances were
+# leaked at exit"), so match the ending both share; a pattern for the plural alone let one leak through.
+godot_leak_lines='leaked at exit'
+
+# godot_log_failed LOG: succeed (status 0) when LOG holds a Godot error, script error, parse error or leak
+# at exit. Godot can exit with status 0 after any of these, so every runtime check reads its log as well.
+# Used by scripts/check-game.sh and the Windows startup job in .github/workflows/builds.yml.
+godot_log_failed() {
+  grep -qE "$godot_error_lines|$godot_leak_lines" "$1"
+}
 
 # Import apps/game once from the repository root. Print the Godot log on failure
 # so diagnostics survive automatic cleanup of the isolated user directory.
