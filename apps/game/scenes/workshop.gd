@@ -58,7 +58,8 @@ func _ready() -> void:
 	$WorkshopPassage.fit_to_painting()
 
 
-## Step the two actors in world pixels. The companion initiates the invitation after settling.
+## Step the engineer from input and WOLF along his fixed doorway, walk-in and settle timeline,
+## in world pixels.
 ## Walking reads the move_left/move_right actions in project.godot (arrows, A/D, D-pad and
 ## left stick), kept apart from ui_left/ui_right so A and D never move menu focus.
 func _physics_process(delta: float) -> void:

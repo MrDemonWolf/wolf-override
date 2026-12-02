@@ -14,6 +14,9 @@ var skip_requested := false
 var reduced_motion := false
 var title: PackedScene
 var load_error := false
+## Leaves the app when Android Back reaches this card; empty means SceneTree.quit. The
+## headless route records the call instead, because quitting would end the test run.
+var quit_app := Callable()
 
 ## Apply saved audio/display preferences before the sonic ident plays.
 func _ready() -> void:
@@ -28,7 +31,7 @@ func _ready() -> void:
 	_start_load()
 	$Signature.play()
 
-## Thread-load the complete opening before offering Begin, including the adjacent workshop.
+## Thread-load the complete opening, including the adjacent workshop, before the title offers Play.
 func _start_load() -> void:
 	load_error = ResourceLoader.load_threaded_request(title_path, "PackedScene") != OK
 	$Stage/Status.text = "Loading"
@@ -97,6 +100,14 @@ func _process(delta: float) -> void:
 		if fade_age >= FADE_SECONDS:
 			set_process(false)
 			get_tree().change_scene_to_packed(title)
+
+## Android's Back button and back swipe arrive as a go-back request. project.godot sets
+## quit_on_go_back=false so the title shell can step back one menu at a time, which leaves
+## this card, the app's root screen with nothing to save, to quit on its own. Without it a
+## player stuck on "Load failed" could leave only through Home or Recents.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		(quit_app if quit_app.is_valid() else get_tree().quit).call()
 
 ## An early quit can arrive while the loader still owns resources. Join it before engine shutdown.
 func _exit_tree() -> void:

@@ -173,11 +173,15 @@ func _check_studio_retry() -> void:
 	root.add_child(studio)
 	var failed := await _until(func() -> bool: return studio.load_error)
 	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
+	var quits := [0]
+	studio.quit_app = func() -> void: quits[0] += 1
+	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
 	await _tap(KEY_ENTER)
 	var reloaded := await _until(func() -> bool: return studio.title != null)
 	Engine.print_error_messages = true
 	_expect(offered, "A failed title load offers a retry")
+	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
 	DirAccess.remove_absolute(broken)
