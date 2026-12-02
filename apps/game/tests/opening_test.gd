@@ -32,6 +32,7 @@ func _run() -> void:
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	_check_asset_register()
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
@@ -124,6 +125,46 @@ func _check_credits(origin: StringName) -> void:
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
+
+
+## Every export preset packs all resources, so anything in res://assets ships whether or not
+## the game loads it. Each packed resource there (imported media, .tres and .gdshader files)
+## must be named by a scene, resource, script, shader or the project or export settings,
+## and every file there must be named in the asset register (an entry's path, a published
+## copy or a cited licence text). Every register entry must also record the fields its
+## future_entry_fields list requires. Reads source files only; changes no state.
+func _check_asset_register() -> void:
+	var sources := PackedStringArray()
+	for path: String in _files_under("res://", ["gd", "tscn", "tres", "gdshader", "godot", "cfg"]):
+		# A test is never the reason an asset ships, so test code cannot keep one alive.
+		if not path.begins_with("res://tests/"):
+			sources.append(FileAccess.get_file_as_string(path))
+	var references := "\n".join(sources)
+	var register := FileAccess.get_file_as_string("res://assets/manifest.json")
+	for path: String in _files_under("res://assets", []):
+		if path.get_extension() in ["import", "uid"] or path == "res://assets/manifest.json":
+			continue
+		if FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]:
+			var uid := ResourceUID.id_to_text(ResourceLoader.get_resource_uid(path))
+			_expect(references.contains('"%s"' % path) or references.contains('"%s"' % uid), "The game loads %s" % path)
+		_expect(register.contains("apps/game/" + path.trim_prefix("res://")), "The asset register names %s" % path)
+	var parsed: Dictionary = JSON.parse_string(register)
+	for entry: Dictionary in parsed.assets:
+		var missing: Array = parsed.future_entry_fields.filter(func(field: String) -> bool: return not entry.has(field))
+		_expect(missing.is_empty(), "Register entry %s records %s" % [entry.asset_id, ", ".join(missing)])
+
+
+## List files below a res:// folder, depth first, skipping dot folders such as .godot.
+## An empty extension list returns every file; otherwise only files with those extensions.
+func _files_under(folder: String, extensions: Array) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if extensions.is_empty() or file.get_extension() in extensions:
+			found.append(folder.path_join(file))
+	for child: String in DirAccess.get_directories_at(folder):
+		if not child.begins_with("."):
+			found.append_array(_files_under(folder.path_join(child), extensions))
+	return found
 
 
 ## Tests the rectangles Godot assigns after resizing, in physical portrait, 4:3, and ultrawide windows.
