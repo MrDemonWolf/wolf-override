@@ -190,12 +190,15 @@ func _draw() -> void:
 func _draw_workbench_characters() -> void:
 	var width := _instrument.position.x
 	var floor_y := size.y * 0.90
-	var engineer_height := minf(size.y * 0.35, width * 0.43)
+	# The bench lip is at y=505 in the workshop painting. The seated sprite's
+	# wrists sit 55% of its height above the chair feet.
+	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
+	var engineer_height := (floor_y - worktop_y) / 0.55
 	var engineer_size := Vector2(engineer_height * engineer_art.get_size().aspect(), engineer_height)
 	var wolf_width := width * 0.33
 	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
-	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.39, floor_y) - engineer_size * Vector2(0.5, 1.0), engineer_size), false)
-	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.51, floor_y + 6.0) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
+	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.60, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size), false)
+	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.58, floor_y + 6.0) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
 
 
 ## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.
