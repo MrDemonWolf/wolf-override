@@ -5,7 +5,7 @@ extends RefCounted
 
 const JsonFile := preload("res://storage/json_file.gd")
 const PATH := "user://opening_settings.json"
-## Builds from November 28 to December 2, 2026 kept the same values in a ConfigFile.
+## Earlier builds of this opening (from November 28, 2026) kept the same values in a ConfigFile.
 ## restore() migrates it once.
 const LEGACY_PATH := "user://opening_settings.cfg"
 ## Ten scalars take about 300 bytes. The cap bounds reads of a damaged or planted file.

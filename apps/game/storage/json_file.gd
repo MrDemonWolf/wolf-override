@@ -67,8 +67,9 @@ static func write(path: String, data: Dictionary, max_bytes: int) -> Error:
 	if error != OK and FileAccess.file_exists(temporary):
 		# A scanner holding the new file without delete sharing blocks the move but usually not a read.
 		error = DirAccess.copy_absolute(temporary, path)
-	DirAccess.remove_absolute(temporary)
-	if error == OK:
+	if FileAccess.file_exists(temporary):
+		DirAccess.remove_absolute(temporary)
+	if error == OK and FileAccess.file_exists(backup):
 		DirAccess.remove_absolute(backup)
 	return error
 
