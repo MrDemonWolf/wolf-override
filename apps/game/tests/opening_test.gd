@@ -328,23 +328,29 @@ func _check_workshop() -> void:
 	var engineer_start: float = workshop.engineer_x
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
-	Input.action_press(&"ui_left")
+	_hold_key(KEY_A, true)
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
-	_expect(workshop.engineer_x < engineer_start, "Engineer steps back during the doorway pause")
-	Input.action_release(&"ui_left")
-	Input.action_press(&"ui_right")
+	_expect(workshop.engineer_x < engineer_start, "A walks the engineer back during the doorway pause")
+	_hold_key(KEY_A, false)
+	_hold_key(KEY_D, true)
 	var backed_away: float = workshop.engineer_x
 	await _frames(12)
-	Input.action_release(&"ui_right")
+	_hold_key(KEY_D, false)
 	await _frames(2)
 	_expect(is_equal_approx(Saves.read_slot(1).engineer_x, workshop.engineer_x), "Stopping during the doorway pause saves the engineer position")
-	_expect(workshop.engineer_x > backed_away, "Engineer can return before WOLF settles")
+	_expect(workshop.engineer_x > backed_away, "D returns the engineer before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
 	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
+	var settled_x: float = workshop.engineer_x
+	_hold_key(KEY_RIGHT, true)
+	await _frames(6)
+	_hold_key(KEY_RIGHT, false)
+	await _frames(2)
+	_expect(workshop.engineer_x > settled_x, "The arrow keys still walk the engineer")
 
 
 
@@ -587,10 +593,23 @@ func _room_is(stem: String) -> bool:
 
 ## Send native key events down and up via the InputMap and focused GUI. Nothing reaches the OS.
 func _tap(code: Key) -> void:
+	await _tap_event(_key(code))
+
+
+## Press or release a key and leave it there, as a held walking key arrives.
+func _hold_key(code: Key, down: bool) -> void:
+	var event := _key(code)
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## A key event with the same logical and physical code, so it matches either kind of binding.
+func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code
-	await _tap_event(event)
+	return event
 
 
 ## Dispatch a physical face button through the same InputMap used by a connected controller.

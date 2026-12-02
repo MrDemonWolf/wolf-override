@@ -52,9 +52,9 @@ var touch_enabled := OS.has_feature("mobile")
 
 
 ## The opening always starts at the title, independently of previous preference changes.
+## Every binding lives in project.godot's [input] section: A and B on ui_accept and
+## ui_cancel, and arrows, A/D, D-pad and stick on move_left/move_right.
 func _ready() -> void:
-	_bind_face_button(&"ui_accept", JOY_BUTTON_A)
-	_bind_face_button(&"ui_cancel", JOY_BUTTON_B)
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
@@ -62,16 +62,6 @@ func _ready() -> void:
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
 	_show_title()
-
-
-## Extend the built-in keyboard actions with physical south/east buttons on any controller.
-## The InputMap outlives a room or title restart, so install each binding once.
-func _bind_face_button(action: StringName, index: JoyButton) -> void:
-	var button := InputEventJoypadButton.new()
-	button.device = -1
-	button.button_index = index
-	if not InputMap.action_has_event(action, button):
-		InputMap.action_add_event(action, button)
 
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
