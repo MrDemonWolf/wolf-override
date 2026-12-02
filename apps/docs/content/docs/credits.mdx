@@ -7,13 +7,11 @@ description: Who created WOLF//OVERRIDE, what informed its development, and whic
 
 Nathanial Henniges created the story, characters and game design. MrDemonWolf, Inc. develops and publishes the game.
 
-The source build follows WOLF and the engineer through a short playable opening. The records below preserve attribution and rights for the earlier prototype and the website. Descriptions of game content refer to that earlier version.
-
-The title uses the original corridor key art. The charging bay and characters use painted assets from the earlier prototype. The workshop background and sliding door were made with OpenAI ImageGen using the corridor and cover art as references.
-
-The Director’s wall portrait was generated with OpenAI ImageGen. Godot animates his jaw from the recorded dialogue. The glass door and character movement also run in Godot.
+The source build has a short playable opening. [Art in the playable opening](#art-in-the-playable-opening) says how each of its pictures was made, including every AI-made one.
 
 The opening uses original synthesized room tones, footsteps, machinery, connector sounds and a studio signature. The intercom voice was made with eSpeak NG and filtered with FFmpeg. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how it was made.
+
+The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-website) down keep the records of the earlier prototype and the website. Where they describe game content, they mean that prototype.
 
 - [Production tools](#tools-used-in-the-earlier-prototype-and-website) lists what helped build the game and site.
 - [Sound recordings](#sound-recordings) identifies the original recordings and how they were used.
@@ -30,10 +28,29 @@ The opening uses original synthesized room tones, footsteps, machinery, connecto
 - **Where it appears:** this page, the [press kit](/design-system/#imagery), the in-game credits and planned store pages, word for word.
 - **Tool by tool:** the next sections list each AI tool and what it made.
 
+## Art in the playable opening
+
+- **What this is:** every picture the current opening shows, and how it was made.
+- **Status:** all of it is provisional art for playtests. The final art and rights review is still open.
+- **Per file:** each file's source, terms and review are in the [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json).
+
+| Art | How it was made |
+| --- | --- |
+| Title background (the corridor key art) | Reused from the earlier prototype: Codex image tool, October 2026 ([details](#provisional-art)) |
+| WOLF standing, charging and getting up; the engineer standing and kneeling | Reused from the earlier prototype: whole pieces painted by the Codex image tool, October 16, 2026 |
+| The charging bay, the cage, its charger and the intercom switch | Reused prototype paintings, cut and reassembled into new layers by project scripts |
+| The workshop background and its sliding steel door | OpenAI image generation, November 29, 2026 |
+| The Director's wall portrait | OpenAI image generation, December 1, 2026; Godot moves his jaw with the recorded dialogue |
+| The engineer's toolbox: its lid, tool tray, case and the portrait on the digital record | OpenAI image generation, December 1, 2026, cut into separate pieces by project scripts |
+| The seated engineer beside Settings | OpenAI image generation, December 1, 2026, from the standing engineer painting |
+| The reader's housing and the record screen | Drawn by the project as SVG |
+| The cage's glass panels and rolling grille, the lights and all character movement | Drawn and animated by Godot |
+| Portrait cover (README and game listings) | OpenAI image generation, November 30, 2026, using the corridor key art as a reference |
+
 ## Studio logo
 
-- The MrDemonWolf, Inc. logo and mascot shown when the game starts are the company's own branding.
-- They were made from brand files supplied by Nathanial Henniges. All rights are reserved by MrDemonWolf, Inc. (see [Legal](/docs/legal/)).
+- The blue MrDemonWolf, Inc. wolf head mark shown when the game starts is the company's own branding.
+- It is the official mark from the company website, used unchanged. All rights are reserved by MrDemonWolf, Inc. (see [Legal](/docs/legal/)).
 
 ## Tools used in the earlier prototype and website
 
@@ -138,7 +155,7 @@ Each file's source, licence and processing are recorded in the [asset register](
 | WOLF//OVERRIDE logo | Redrawn as SVG from a generated concept |
 | WOLF//OVERRIDE name logo (website header and link previews) | Made by code from the wolf mark and Montserrat letter outlines; approved by Nathanial Henniges October 19, 2026 |
 | Title image | Codex image tool, October 2026 (details below) |
-| Press kit cover ([press kit](/design-system/)) | A crop of the title image with the name set in Montserrat by a script; approved by Nathanial Henniges October 16, 2026, lettering updated to the no-slash name October 17 |
+| Earlier press kit cover (retired; no longer on the site) | A crop of the title image with the name set in Montserrat by a script; approved by Nathanial Henniges October 16, 2026, lettering updated to the no-slash name October 17. The current portrait cover is listed under [Art in the playable opening](#art-in-the-playable-opening) |
 | The coolant relay and the safe point | Codex image tool, from the earlier ChatGPT Create machine sheets |
 | Corridor door end additions still in use: the caged beacons | Shapes drawn by scripts from real hardware; Codex image tool painted inside them |
 | WOLF standing, lying on his charging pad and getting up; the engineer standing, cranking (two poses) and knocked down (five frames); the Director; the sentry active and wrecked | Whole pieces, one image per pose: shapes drawn by scripts from the earlier art, Codex image tool painted over them; approved October 16, 2026 |
