@@ -107,26 +107,12 @@ def paw(t, n):
 
 
 def clasp(t, n):
-    """A dry spring lifts, the keyed collar rasps out, and the retaining finger clicks clear."""
+    """The stall gate's latch, kept from the retired lead clasp (hence the file name lead-clasp).
+    A dry spring lifts, the keyed collar rasps out, and the retaining finger clicks clear."""
     spring = decay(t, 0.0008, 0.022) * (0.54 * tone(1670, t) + 0.21 * tone(2810, t) + n)
     withdrawal = decay(t - 0.055, 0.028, 0.063) * n * (1 + 0.47 * tone(79, t))
     clear = decay(t - 0.154, 0.001, 0.021) * (0.25 * tone(970, t) + n)
     return spring + 0.97 * withdrawal + 0.49 * clear
-
-
-def drop(t, n):
-    """One hollow connector shell hits steel, bounces on its rim, then tips flat."""
-    body = decay(t, 0.0015, 0.082) * (0.45 * tone(207, t) + 0.56 * tone(481, t) + 0.27 * tone(762, t))
-    rim = decay(t, 0.001, 0.16) * (0.27 * tone(1131, t) + 0.18 * tone(1864, t))
-    bounce = decay(t - 0.098, 0.001, 0.046) + 0.26 * decay(t - 0.169, 0.002, 0.043)
-    return body + rim + 0.72 * decay(t, 0.001, 0.019) * n + bounce * (0.19 * tone(712, t) + 0.19 * tone(1437, t) + 0.42 * n)
-
-
-def drag(t, n):
-    """Cable jacket on a painted deck. Slow irregular friction and shallow ribs repeat in 2 s."""
-    pressure = 0.55 + 0.21 * tone(1.5, t) + 0.11 * tone(3.5, t) + 0.08 * tone(7, t)
-    ribs = max(0.0, sin(tau * 13 * t + 0.75 * tone(1.5, t))) ** 3
-    return n * pressure * (0.76 + 0.44 * ribs) + 0.08 * ribs * pressure * tone(603, t)
 
 
 def settle(t, n):
@@ -166,6 +152,8 @@ def title_theme(t, _noise):
 
 
 if __name__ == "__main__":
+    # Each cue seeds its own noise. Seeds 5007 and 5011 belonged to the retired tether's
+    # lead-drop and cable-drag cues and stay unused, so every file below regenerates byte for byte.
     write("title-theme", 16, -17, title_theme, (100, 800), 5012, loop=True)
     write("bay-bed", 6, -27, bay, (60, 1000), 5001, loop=True)
     write("workshop-bed", 6, -33, workshop, (95, 630), 5002, loop=True)
@@ -173,8 +161,6 @@ if __name__ == "__main__":
     write("door-drive", 1.17, -13, door_drive, (240, 2300), 5004)
     write("engineer-boot", 0.28, -14.5, boot, (270, 2600), 5005)
     write("lead-clasp", 0.32, -12, clasp, (820, 5600), 5006)
-    write("lead-drop", 0.52, -10.5, drop, (440, 4700), 5007)
     write("settle", 0.51, -25, settle, (110, 830), 5008)
     write("wolf-paw", 0.22, -22, paw, (330, 1900), 5010)
-    write("cable-drag", 2, -22, drag, (380, 2340), 5011, loop=True)
     write("studio-ident", 1.82, -14, ident, (160, 1380), 5009)

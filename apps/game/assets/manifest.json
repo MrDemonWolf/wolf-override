@@ -108,12 +108,10 @@
       "asset_id": "opening-synthesized-sound",
       "path": "apps/game/assets/audio/bay-bed.wav",
       "published_copy": [
-        "apps/game/assets/audio/cable-drag.wav",
         "apps/game/assets/audio/cutoff.wav",
         "apps/game/assets/audio/door-drive.wav",
         "apps/game/assets/audio/engineer-boot.wav",
         "apps/game/assets/audio/lead-clasp.wav",
-        "apps/game/assets/audio/lead-drop.wav",
         "apps/game/assets/audio/settle.wav",
         "apps/game/assets/audio/studio-ident.wav",
         "apps/game/assets/audio/wolf-paw.wav",
@@ -125,7 +123,7 @@
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
       "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys, bass and a sequenced pulse.",
-      "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
+      "implementation_status": "The studio ident, title theme, both room beds, footsteps and timed opening cues are in use. lead-clasp.wav keeps its name from the earlier tethered playtest and now plays as the charging stall's gate latch. That playtest's cable-drag.wav and lead-drop.wav were retired with the tether on December 2, 2026; they resolve at commit 582fc027."
     },
     {
       "asset_id": "menu-engineer-seated",
