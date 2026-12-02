@@ -46,7 +46,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - **Press to retry** on the studio card reloads the game after a failed load. Headless test only; not played by hand.
 
-- **Quit** on the title, closing the window and Android Back on the title now stop the music and wait a moment for the audio to let go before the game ends, so debug builds no longer report leaked audio at exit. Closing the window during play still saves first. Headless tests and a packaged macOS debug build only; not played by hand.
+- **Quit** on the title, closing the window at any time from the studio card on, and Android Back on the studio card or the title now stop every sound and wait a moment for the audio to let go before the game ends, so debug builds no longer report leaked audio at exit. Closing the window during play still saves first. Headless tests and a packaged macOS debug build only; not played by hand.
 
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
@@ -202,7 +202,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The local game check fails on even a single object leaked at exit, and first proves it can catch one with a probe that must run cleanly. Checked headlessly against deliberately broken copies.
 
-- The Windows startup check in CI boots the console build with `--boot-check`, which leaves through the game's own clean quit once the title music plays, and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Its first Windows runs caught the title music leaked at exit. The local game check boots the same way and proves that a quit without the wait for the audio mixer fails. Checked headlessly and on a packaged macOS debug build; not yet rerun on Windows runners.
+- The Windows startup check in CI boots the console build with `--boot-check`, which leaves through the game's own clean quit once the title music plays, and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Its first Windows runs caught the title music leaked at exit. The local game check boots the same way, also closes the window on the studio card and in Settings with its test tone playing, and proves that a quit without the wait for the audio mixer fails on the title and on the studio card. Checked headlessly and on a packaged macOS debug build; not yet rerun on Windows runners.
 
 - The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, one credit step per stick push, exact arrow and D-pad steps, focus after cancelling and the safe-area refit. Checked headlessly; each new check failed against a deliberately broken copy.
 

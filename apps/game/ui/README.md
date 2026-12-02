@@ -44,7 +44,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 1. Route the player to Music for score, Dialogue for voices, or Effects for room tone, mechanisms and footsteps. [The bus layout](../default_bus_layout.tres) sends all three through Master.
 2. Set the player’s relative gain on its scene node. The player's audio preferences adjust the bus independently.
 3. Use [mixer_fader.tscn](mixer_fader.tscn) for a labelled, accessible volume control. [opening_settings.gd](opening_settings.gd) persists levels and display preferences separately from save slots.
-4. Keep the player in a room or the title shell. Every exit goes through `quit_cleanly` in [main.gd](../scenes/main.gd), which stops those players and waits for the mixer to release them. A player kept anywhere else must be stopped before the game quits, or it leaks at exit and fails the leak check in `scripts/check-game.sh`.
+4. Play the sound from an `AudioStreamPlayer` (or its 2D or 3D form) in the scene tree. Every exit, from the studio card on, ends in `stop_sounds_and_quit` in [mixer_sync.gd](../audio/mixer_sync.gd), which stops every such player and waits for the mixer to release it. A sound played any other way must be stopped before the game quits, or it leaks at exit and fails the leak check in `scripts/check-game.sh`.
 
 ## Check a change
 
