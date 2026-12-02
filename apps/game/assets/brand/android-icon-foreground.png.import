@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c57tc2je8g5ah"
-path="res://.godot/imported/eng-collapse-1.png-cf434025e9f81d2e88d5df5dd43a34bd.ctex"
+uid="uid://cdxnvxoc5qf34"
+path="res://.godot/imported/android-icon-foreground.png-64a82ecac3a1a8c634fdc401c85b0174.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/eng-collapse-1.png"
-dest_files=["res://.godot/imported/eng-collapse-1.png-cf434025e9f81d2e88d5df5dd43a34bd.ctex"]
+source_file="res://assets/brand/android-icon-foreground.png"
+dest_files=["res://.godot/imported/android-icon-foreground.png-64a82ecac3a1a8c634fdc401c85b0174.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

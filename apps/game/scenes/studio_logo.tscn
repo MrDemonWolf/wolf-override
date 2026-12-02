@@ -3,13 +3,7 @@
 [ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
 [ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="2_mark"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
-[ext_resource type="FontVariation" path="res://assets/fonts/Montserrat-Bold.tres" id="4_display"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
-
-[sub_resource type="StyleBoxFlat" id="Track"]
-bg_color = Color(0.13, 0.15, 0.16, 1)
-[sub_resource type="StyleBoxFlat" id="Fill"]
-bg_color = Color(0.25, 0.75, 0.92, 1)
 
 [node name="StudioLogo" type="Control"]
 layout_mode = 3
@@ -51,8 +45,7 @@ layout_mode = 0
 offset_top = 307.0
 offset_right = 960.0
 offset_bottom = 356.0
-theme_override_colors/font_color = Color(0.9294118, 0.9607843, 0.9686275, 1)
-theme_override_fonts/font = ExtResource("4_display")
+theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 35
 text = "MrDemonWolf, Inc."
 horizontal_alignment = 1
@@ -65,8 +58,7 @@ offset_right = 630.0
 offset_top = 450.0
 offset_bottom = 475.0
 horizontal_alignment = 1
-theme_override_font_sizes/font_size = 16
-theme_override_colors/font_color = Color(0.67, 0.79, 0.86, 1)
+theme_type_variation = &"SecondaryText"
 text = "Loading"
 
 [node name="LoadBar" type="ProgressBar" parent="Stage"]
@@ -78,8 +70,6 @@ show_percentage = false
 max_value = 1.0
 step = 0.0
 mouse_filter = 2
-theme_override_styles/background = SubResource("Track")
-theme_override_styles/fill = SubResource("Fill")
 
 [node name="Signature" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
 [ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
+[ext_resource type="Script" path="res://audio/travel.gd" id="travel_audio"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
 [ext_resource type="Script" path="res://scenes/workshop.gd" id="1"]
 
@@ -25,8 +26,6 @@ expand_mode = 1
 
 [node name="WorkshopPassage" parent="." instance=ExtResource("door")]
 show_behind_parent = true
-position = Vector2(775, 162)
-scale = Vector2(0.93233083, 0.88372093)
 
 [node name="RoomTone" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
@@ -41,7 +40,13 @@ stream = ExtResource("announcement")
 bus = &"Effects"
 stream = ExtResource("shutter")
 
-[node name="Boot" type="AudioStreamPlayer" parent="."]
+[node name="Footfalls" type="Node" parent="." node_paths=PackedStringArray("contact")]
+script = ExtResource("travel_audio")
+contact = NodePath("Boot")
+even_pitch = 1.04
+odd_pitch = 0.96
+
+[node name="Boot" type="AudioStreamPlayer" parent="Footfalls"]
 bus = &"Effects"
 stream = ExtResource("audio_Boot")
 

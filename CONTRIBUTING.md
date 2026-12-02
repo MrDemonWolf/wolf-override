@@ -1,6 +1,6 @@
 # Contributing to WOLF//OVERRIDE
 
-Thanks for your interest. WOLF//OVERRIDE is a game project in story development by
+Thanks for your interest. WOLF//OVERRIDE is a game project in development by
 Nathanial Henniges, developed by MrDemonWolf, Inc. with AI assistance
 under his direction and review. Contributions are welcome when they keep
 the project bootable and describe what has been checked. Keep private story material out of public build output. [AGENT.md](AGENT.md) is the shared quality guide
@@ -64,8 +64,10 @@ when editing a public page.
   **Next version (in development)**, in the right group (Gameplay, Art,
   Audio, Accessibility, Settings, Website, Development), run
   `python3 scripts/export_changelog.py` and commit the regenerated
-  `apps/game/assets/changelog.txt` in the same pull request. Say how it
-  was checked. Update the affected guide pages (first steps, controls,
+  `apps/game/assets/changelog.txt` in the same pull request. End each
+  line with how it was checked, for example "Headless checks only; not
+  played by hand." The export, and so `bun run game:check`, fails on a
+  line without one. Update the affected guide pages (first steps, controls,
   saving, walkthrough) too.
 - Versions are development versions, `0.MINOR.0`, cut once per
   milestone: Next version becomes `0.N.0 - <date>` and

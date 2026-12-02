@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn2ai6rskq8sg"
-path="res://.godot/imported/mrdemonwolf-mascot-grin-mouth.png-a4956a5a56325d3d00a95ca649b81b56.ctex"
+uid="uid://brwykww5us4y7"
+path="res://.godot/imported/android-icon-background.png-f6c33880e4454f38067adf4114314437.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/brand/mrdemonwolf-mascot-grin-mouth.png"
-dest_files=["res://.godot/imported/mrdemonwolf-mascot-grin-mouth.png-a4956a5a56325d3d00a95ca649b81b56.ctex"]
+source_file="res://assets/brand/android-icon-background.png"
+dest_files=["res://.godot/imported/android-icon-background.png-f6c33880e4454f38067adf4114314437.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

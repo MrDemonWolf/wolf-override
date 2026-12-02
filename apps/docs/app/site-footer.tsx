@@ -3,6 +3,7 @@ import BrandLockup from './brand-lockup';
 import { landingWidth } from './landing-classes';
 import SiteCopyright from './site-copyright';
 import { footerGroups, withBase } from './site-links';
+import { creatorCredit, studioName } from '@/lib/press-kit';
 
 const footerLink = 'inline-flex min-h-11 items-center text-muted';
 
@@ -16,7 +17,7 @@ export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
     <footer className={`${landingWidth} grid grid-cols-[minmax(15rem,1.7fr)_repeat(3,minmax(8rem,1fr))] gap-x-8 gap-y-10 border-t border-t-line pt-14 pb-6 phone:grid-cols-2 phone:gap-x-5 phone:gap-y-8 tablet:grid-cols-4 tablet:gap-x-[1.4rem] tablet:gap-y-8`}>
       <div className="menu:col-span-full">
         <BrandLockup />
-        <p className="mt-4 max-w-[34ch] text-[.85rem] leading-[1.75] text-muted">Original concept, core story &amp; creative vision: Nathanial Henniges.<br />Developed by MrDemonWolf, Inc. with AI assistance.</p>
+        <p className="mt-4 max-w-[34ch] text-[.85rem] leading-[1.75] text-muted">{creatorCredit}<br />Developed by {studioName} with AI assistance.</p>
       </div>
       {footerGroups.map((group) => (
         <nav key={group.title} aria-label={group.label} className="flex flex-col items-start gap-1">

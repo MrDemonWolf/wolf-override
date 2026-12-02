@@ -106,7 +106,7 @@ jobs:
 
           **Windows:** right-click the zip, choose **Extract All**, then run \`WOLF-OVERRIDE.exe\`. At "Windows protected your PC", click **More info**, then **Run anyway**. \`WOLF-OVERRIDE.console.exe\` runs the same build with its log in a console window. If Smart App Control is on, Windows blocks unsigned builds and there is no way to allow this one.
 
-          Licence notices are in the \`licenses\` folder in each zip. Project status: [Get the game](https://wolfoverride.mrdemonwolf.dev/docs/get-game/).
+          Licence notices are in the \`licenses\` folder in each zip. How to play: [Play the opening](https://wolfoverride.mrdemonwolf.dev/docs/get-game/).
           EOF
       - name: Preserve export logs
         if: failure() || cancelled()
@@ -133,6 +133,14 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 8
     steps:
+      # Only the shared Godot helpers are needed from the repository, so check out that one file, from the
+      # commit that was built. Checkout comes first because it clears the workspace.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts/godot-helpers.sh
+          sparse-checkout-cone-mode: false
       - name: Download the exported game
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -140,20 +148,30 @@ jobs:
           path: package
           merge-multiple: true
           skip-decompress: true
-      - name: Boot the packaged executable on its native CPU
+      - name: Unpack the exported game
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Get-Item package/*.zip
           Expand-Archive -LiteralPath $archive.FullName -DestinationPath game
-          $app = (Get-Item game/WOLF-OVERRIDE.exe).FullName
-          $log = Join-Path $PWD 'boot.log'
-          $process = Start-Process -FilePath $app -ArgumentList '--headless', '--verbose', '--max-fps', '60', '--quit-after', '420', '--log-file', $log -Wait -PassThru
-          $output = Get-Content -Raw $log
-          if ($process.ExitCode -ne 0 -or $output -match '(?m)^ERROR:|SCRIPT ERROR|instances were leaked' -or $output -notmatch "Completed load for: 'res://scenes/main[.]tscn'") {
-            Write-Output $output
-            throw "Packaged game failed to load the opening on ${{ matrix.cpu }}."
-          }
+      # Boot through the console wrapper with the same shared check as scripts/check-game.sh
+      # (godot_boot_check): `-- --boot-check` makes the debug build leave through main.gd's quit_cleanly, the
+      # exit a player's Quit takes, once the title score plays. A non-zero exit, an error, a parse error or one
+      # object leaked at exit fails the job, and so does a log without the opening's "Completed load" line or
+      # the boot check's own line.
+      # --quit-after cannot stand in for it: it quits with the score still in the mixer, which leaks it, and
+      # it counts frames, which pass faster than real time on some hosts. The wrapper starts WOLF-OVERRIDE.exe
+      # with the wrapper's own output streams and exits with its status. bounded stops a run that never quits.
+      - name: Boot the packaged game on its native CPU and check its output
+        shell: bash
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          source scripts/godot-helpers.sh
+          if ! godot_boot_check boot.log bounded 180 game/WOLF-OVERRIDE.console.exe; then
+            echo "The packaged game did not boot to the title and quit cleanly on $CPU. Check its output above." >&2
+            exit 1
+          fi
 
   mobile:
     name: ${{ matrix.platform }} export
@@ -181,6 +199,9 @@ jobs:
         env:
           TARGET: ${{ matrix.platform }}
           GODOT_HOME: ${{ runner.temp }}/mobile-godot-home
+          # The one persistent debug key every Android test APK is signed with, so a build installs
+          # over the last and keeps its saves. Never committed; the script header says how to make it.
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [[ "$TARGET" == android ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
           scripts/export-mobile.sh "$TARGET" "$RUNNER_TEMP/mobile-build"

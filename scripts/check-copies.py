@@ -36,7 +36,7 @@ pairs that may share code, one pair per line, each with a reason:
 Paths may use shell wildcards; "#" starts a comment line. Keep it short:
 an entry is an exception, not a way around the rule.
 
-Python 3 standard library only.
+Python 3 standard library only; no environment variables.
 """
 
 from __future__ import annotations

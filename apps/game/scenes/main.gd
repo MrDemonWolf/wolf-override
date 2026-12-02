@@ -8,6 +8,14 @@ extends Node
 @export var credit_roll: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
 const Saves := preload("res://storage/opening_saves.gd")
+const MixerSync := preload("res://audio/mixer_sync.gd")
+## Debug builds only: given after `--` on the command line, the game leaves through quit_cleanly as
+## soon as the title score is in the mixer, printing BOOT_CHECK_PASSED first. godot_boot_check in
+## scripts/godot-helpers.sh boots with it for scripts/check-game.sh and the Windows startup job in
+## .github/workflows/builds.yml, so their leak check covers the exit a player's Quit takes.
+const BOOT_CHECK_ARG := "--boot-check"
+## The line the boot check prints before it quits. godot_boot_check looks for it; change both together.
+const BOOT_CHECK_PASSED := "Boot check: the title is up with its score playing; quitting cleanly."
 
 @export var settings_panel: PackedScene
 
@@ -18,6 +26,8 @@ var _selected_slot := 1
 var _checkpoint := ""
 var _last_saved: Dictionary = {}
 var _save_error := ""
+## Set by the first quit_cleanly call. From then on nothing may change the screen or start a sound.
+var _quitting := false
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
 	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
@@ -37,12 +47,35 @@ var open_credit_url: Callable = OS.shell_open
 ## per second: about one 21 px body line with its 4 px gap each second.
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
+## UI pixels one Up or Down press or one stick push scrolls the roll, which the step also stops:
+## about two 21 px body lines with their 4 px gaps.
+const CREDITS_STEP := 52
 var _credits_playing := false
 var _credits_delay := 0.0
 var _credits_position := 0.0
 var _credits_parent: StringName
 var _settings_parent: StringName
+
+## Pause-screen legend groups in the agreed binding words, each a key and its action. On
+## this screen Esc, B and Start/Menu all resume, so the legend says Resume. A and B are the
+## Xbox labels of the south and east buttons, so Start appears by its Xbox name, Menu.
+const KEYBOARD_LEGEND := ["← → / A D  Move", "Enter / Space  Select", "Esc  Resume"]
+const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resume"]
+
+## Seconds between safe-area checks on a handheld. Turning the device between its two
+## landscape sides keeps the window size, so Viewport.size_changed never fires, yet a
+## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
+## controls within a glance without a platform call every frame.
+const SAFE_AREA_POLL := 0.25
+## Returns the display safe area in screen pixels. The headless route swaps in a stand-in,
+## because a headless display never moves its safe area.
+var display_safe_area: Callable = DisplayServer.get_display_safe_area
+var _safe_area := Rect2i()
+var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
+## True while the last input was a controller button or a stick pushed past half travel; a
+## key press or a screen touch clears it. The Pause legend names this device's controls.
+var _uses_controller := false
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
@@ -52,26 +85,51 @@ var touch_enabled := OS.has_feature("mobile")
 
 
 ## The opening always starts at the title, independently of previous preference changes.
+## Every binding lives in project.godot's [input] section: A and B on ui_accept and
+## ui_cancel, Start/Menu on pause, and arrows, A/D, D-pad and stick on move_left/move_right.
 func _ready() -> void:
-	_bind_face_button(&"ui_accept", JOY_BUTTON_A)
-	_bind_face_button(&"ui_cancel", JOY_BUTTON_B)
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
 	%CreditsBar.get_node("Back").pressed.connect(go_back)
 	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
+	_safe_area = display_safe_area.call()
 	_show_title()
+	if OS.is_debug_build() and BOOT_CHECK_ARG in OS.get_cmdline_user_args():
+		_boot_check()
 
 
-## Extend the built-in keyboard actions with physical south/east buttons on any controller.
-## The InputMap outlives a room or title restart, so install each binding once.
-func _bind_face_button(action: StringName, index: JoyButton) -> void:
-	var button := InputEventJoypadButton.new()
-	button.device = -1
-	button.button_index = index
-	if not InputMap.action_has_event(action, button):
-		InputMap.action_add_event(action, button)
+## Let the title score reach the mixer, then leave through quit_cleanly: with status 0 after printing
+## BOOT_CHECK_PASSED, or with an error and status 1 when the mixer never caught up (so the score was
+## never mixed) or the score is not playing.
+func _boot_check() -> void:
+	if not await MixerSync.catch_up(get_tree()):
+		push_error("Boot check: the audio mixer ran no callback for %d ms, so the title score was never mixed." % MixerSync.TIMEOUT_MSEC)
+		quit_cleanly(1)
+	elif $MenuMusic.playing:
+		print(BOOT_CHECK_PASSED)
+		quit_cleanly()
+	else:
+		push_error("Boot check: the title score is not playing.")
+		quit_cleanly(1)
+
+
+## The shell's way out, from the title onward. The title's Quit, closing the window, Android Back on the
+## title and the boot check all end here; the studio card has its own quit_cleanly before this shell
+## loads. It saves a run in progress and releases the room, then hands over to
+## MixerSync.stop_sounds_and_quit, which stops every sound, waits for the mixer to release them (0.1 to
+## 0.2 s with the headless dummy driver, at most MixerSync.TIMEOUT_MSEC) and quits the tree with
+## exit_code. Later calls return at once, so a second close request cannot cut the wait short and
+## _notification opens no page meanwhile.
+func quit_cleanly(exit_code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	_save_progress()
+	_touch.hide()
+	_discard_room()
+	await MixerSync.stop_sounds_and_quit(self, exit_code)
 
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
@@ -196,7 +254,8 @@ func show_settings() -> void:
 	panel.configure(preferences, room, touch_enabled)
 
 
-## Escape or the controller Back action unwinds just one menu level.
+## Esc, controller B and Android's system Back unwind just one menu level. Closing a page
+## returns focus to the command that opened it, as ui/README.md asks.
 func go_back() -> void:
 	match screen:
 		&"slots":
@@ -205,16 +264,16 @@ func go_back() -> void:
 			_show_slots()
 		&"delete":
 			_show_slot_actions(Saves.read_slot(_selected_slot))
+			_refocus("Delete save")
 		&"settings":
 			if _settings_parent == &"pause":
 				_show_pause()
 			else:
 				_show_title()
-			var previous := _menu.get_node_or_null("Settings") as Button
-			if previous:
-				previous.grab_focus()
+			_refocus("Settings")
 		&"confirm":
 			_show_pause()
+			_refocus("Return to title")
 		&"pause":
 			_play()
 		&"play":
@@ -224,27 +283,54 @@ func go_back() -> void:
 				_show_pause()
 			else:
 				_show_title()
-			(_menu.get_node("Credits") as Button).grab_focus()
+			_refocus("Credits")
+
+
+## Focus the rebuilt menu's row with this caption (rows are named after their captions).
+## A page that no longer has the row, such as a slot emptied meanwhile, keeps the default
+## focus its builder chose.
+func _refocus(caption: String) -> void:
+	var opener := _menu.get_node_or_null(NodePath(caption)) as Button
+	if opener:
+		opener.grab_focus()
 
 
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
+## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
-	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
-		_set_credits_playing(false)
-		var down := event.is_action("ui_down")
-		if not _step_credit_focus(down):
-			%Scroll.scroll_vertical += 52 if down else -52
-		get_viewport().set_input_as_handled()
-		return
+	_track_device(event)
+	if screen == &"credits":
+		var down := _menu_step(event, &"ui_down")
+		if down or _menu_step(event, &"ui_up"):
+			_set_credits_playing(false)
+			if not _step_credit_focus(down):
+				%Scroll.scroll_vertical += CREDITS_STEP if down else -CREDITS_STEP
+			get_viewport().set_input_as_handled()
+			return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
 		_set_credits_playing(false)
-	if event.is_action_pressed("ui_cancel") and screen != &"title":
+	var back := event.is_action_pressed(&"ui_cancel") and screen != &"title"
+	var start := event.is_action_pressed(&"pause") and screen in [&"play", &"pause"]
+	if back or start:
 		get_viewport().set_input_as_handled()
 		go_back()
 
 
+## True when event is one menu step along action, judged as Viewport judges focus moves
+## (viewport.cpp, 4.7.2): a stick counts once per push, on the sample that first crosses the
+## action's deadzone, while keys and D-pad buttons count on every press and key repeat. The
+## direction must come from the pressed action, since is_action() matches a stick axis
+## whichever way it leans.
+func _menu_step(event: InputEvent, action: StringName) -> bool:
+	if event is InputEventJoypadMotion:
+		return event.is_action_pressed(action) and Input.is_action_just_pressed_by_event(action, event)
+	return event.is_action_pressed(action, true, true)
+
+
 ## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(delta: float) -> void:
+	if touch_enabled:
+		_watch_safe_area(delta)
 	if screen == &"play":
 		room.update_prompt(_prompt)
 	elif screen == &"credits" and _credits_playing:
@@ -264,36 +350,61 @@ func _touch_direction(direction: float) -> void:
 		room.set_touch_direction(direction)
 
 
+## Closing the window leaves through quit_cleanly, which saves a run in progress first. project.godot
+## sets auto_accept_quit=false, so the engine never quits on a close request by itself.
 ## A phone interruption releases held movement before it can return to the suspended game.
+## Android's Back button and edge swipe arrive as a go-back request, never as ui_cancel.
+## project.godot sets quit_on_go_back=false so the engine leaves that request to us: off the
+## title it is the same single step as Esc or B, which pauses (and saves) during play. Only
+## the title, where nothing is unsaved, leaves the app, as an Android root screen should.
+## Once quit_cleanly has begun, nothing here may reopen a page.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and screen == &"play":
-		_save_progress()
+	if _quitting:
+		return
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_cleanly()
 	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
 		_show_pause()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if screen == &"title":
+			quit_cleanly()
+		else:
+			go_back()
+
+
+## Refit every safe-area layout when the display's safe area moves without a resize (see
+## SAFE_AREA_POLL). Each layout script already refits on Viewport.size_changed, so the shell
+## re-announces that signal instead of reaching into each of them. delta is in seconds.
+func _watch_safe_area(delta: float) -> void:
+	_safe_area_wait -= delta
+	if _safe_area_wait > 0.0:
+		return
+	_safe_area_wait = SAFE_AREA_POLL
+	var area: Rect2i = display_safe_area.call()
+	if area != _safe_area:
+		_safe_area = area
+		get_viewport().size_changed.emit()
 
 
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
 	room = scene.instantiate()
-	room.floor_reflections = preferences.floor_reflections
 	room.touch_framing = touch_enabled
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
+	room.apply_preferences(preferences)
 	if scene == charging_bay:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-		room.call("set_reduced_motion", preferences.reduced_motion)
 	else:
 		room.walk_stopped.connect(_save_progress)
 		if _checkpoint == Saves.CONTROL:
 			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
-				room.engineer_x = clampf(_last_saved.engineer_x, room.WALK_MIN, room.WALK_MAX)
-				room.facing = _last_saved.facing
+				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
 			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
-	room.call("set_large_captions", preferences.large_captions)
 	_play()
 
 
@@ -320,19 +431,52 @@ func _show_title() -> void:
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	if OS.has_feature("pc") and not touch_enabled:
-		_button("Quit", get_tree().quit)
+		_button("Quit", quit_cleanly)
 
 
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
 	_save_progress()
-	# The opening has no interact action; Enter and Space only select a menu command.
-	var note := "" if touch_enabled else "← →  Move     Enter / Space  Select     Esc  Pause"
-	_page(&"pause", "Paused", _save_error if not _save_error.is_empty() else note)
+	_page(&"pause", "Paused", _pause_note())
 	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	_button("Return to title", _confirm_title)
+
+
+## A storage failure outranks the legend. Otherwise name the controls of the device used
+## last; a touch player already sees the on-screen Pause, so touch shows no legend. The
+## opening has no interact action, so Enter, Space and A only select a menu command.
+func _pause_note() -> String:
+	if not _save_error.is_empty():
+		return _save_error
+	if _uses_controller:
+		return pause_legend(true)
+	return "" if touch_enabled else pause_legend(false)
+
+
+## The Pause legend for a controller or a keyboard. Groups sit five spaces apart and the
+## spaces inside a group become no-break spaces, so a narrow console wraps only between
+## groups instead of parting a key from its action.
+func pause_legend(controller: bool) -> String:
+	var groups: Array = CONTROLLER_LEGEND if controller else KEYBOARD_LEGEND
+	return "     ".join(PackedStringArray(groups.map(func(group: String) -> String: return group.replace(" ", "\u00a0"))))
+
+
+## Record the device behind event and swap an open Pause legend when the player picks up
+## another one. This is the game's only input-device tracker; the shell sees every event
+## first in _input, so Start pressed after a key already shows the controller legend.
+func _track_device(event: InputEvent) -> void:
+	var pad := _uses_controller
+	if event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
+		pad = true
+	elif event is InputEventKey and event.pressed or event is InputEventScreenTouch and event.pressed:
+		pad = false
+	if pad == _uses_controller:
+		return
+	_uses_controller = pad
+	if screen == &"pause":
+		_set_note(_pause_note())
 
 
 ## The original roll remains available from either menu. Back returns to the same place.
@@ -357,8 +501,7 @@ func _show_credits() -> void:
 func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
 	if open_credit_url.call(url) != OK:
-		%Note.text = "Could not open " + url
-		%Note.show()
+		_set_note("Could not open " + url)
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
@@ -422,10 +565,15 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		child.queue_free()
 	_heading.text = title
 	_console.present_page(next)
-	_note.text = note
-	_note.visible = not note.is_empty()
+	_set_note(note)
 	_console.show()
 	%Scroll.scroll_vertical = 0
+
+
+## Show the secondary line under the menu, or hide it when there is nothing to say.
+func _set_note(note: String) -> void:
+	_note.text = note
+	_note.visible = not note.is_empty()
 
 
 ## Each command fills its row so keyboard focus and pointer hit targets agree.

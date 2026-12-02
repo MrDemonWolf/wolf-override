@@ -12,4 +12,4 @@ func _draw() -> void:
 	draw_string(get_theme_default_font(), Vector2(housing.position.x - 42.0, size.y * 0.5 + 5.0), state, HORIZONTAL_ALIGNMENT_RIGHT, 32, 15, lit if button_pressed else get_theme_color("secondary", "Console"))
 	var contact := Rect2(housing.position + Vector2(23 if button_pressed else 3, 3), Vector2(16, 12))
 	draw_rect(contact, lit if button_pressed else get_theme_color("grip_off", "Console"))
-	draw_line(contact.position + Vector2(7, 2), contact.position + Vector2(7, 10), Color("#314757"), 1)
+	draw_line(contact.position + Vector2(7, 2), contact.position + Vector2(7, 10), get_theme_color("groove", "Console"), 1)

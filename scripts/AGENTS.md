@@ -9,8 +9,12 @@
 | `check-game.sh` | Imports the project and boots its main scene headlessly |
 | `check-copies.py` | Fails on copied code (6 or more matching lines in two places) |
 | `check-docs-export.sh`, `check-docs-links.py` | Guard the built site in `apps/docs/out` |
-| `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt` |
+| `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt`; fails when a Next version line does not say how it was checked |
+| `make_app_icons.py` | Renders the mobile, Android adaptive and Windows app icons from the wolf mark |
 | `export-game.sh`, `export-mobile.sh`, `get-godot.sh`, `get-export-templates.sh`, `package_test_build.py` | Builds and test packages |
+| `add_ios_icon.py` | Puts the shared Icon Composer icon into the Xcode project; `export-mobile.sh ios` runs it |
+| `export_prop_art.py` | Exports the layered prop paintings in `art/props` to the game's PNGs and the field kit's atlas regions |
+| `generate_opening_audio.py` | Synthesizes the opening's original sound effects, room beds and studio ident |
 | `godot-helpers.sh` | Shared shell functions; source it instead of copying them |
 
 ## Rules
@@ -20,3 +24,4 @@
 - Nothing here may open a window. Use `godot --headless`, or `tools/render/render.sh` when pixels are needed.
 - A script that CI runs must fail loudly: `set -euo pipefail`, a non-zero exit and a message that says what to do next.
 - Keep scratch output in the git-ignored `.work/` folder and delete it when the job ends.
+- `export-game.sh` also builds the Apple silicon template the macOS preset reads. An editor export needs it first; see [the Apple icon README](../apps/game/apple-icons/README.md).

@@ -1,15 +1,40 @@
 extends SceneTree
 ## Runs the configured entry scene with keyboard, controller and native touch events on an isolated Godot user directory.
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
+## Every run ends through the game's own exit, a quit_cleanly that ends in MixerSync.stop_sounds_and_quit: --boot-only
+## by Android Back on the title, --boot-only --close-in-settings by closing the window in Settings while its test tone
+## plays, the full route by closing the window mid-walk, and --close-at-ident by closing the window on the studio card.
+## check-game.sh runs --close-at-ident in real time, without --fixed-fps, so the card holds for its real HOLD_UNTIL.
+## --skip-mixer-wait cuts the mixer wait out of stop_sounds_and_quit before the studio card loads, a broken copy that
+## scripts/check-game.sh expects to leak the sound playing at the exit.
 
 const Saves := preload("res://storage/opening_saves.gd")
+const JsonFile := preload("res://storage/json_file.gd")
+const Preferences := preload("res://ui/opening_settings.gd")
+const Workshop := preload("res://scenes/workshop.gd")
+const MixerSync := preload("res://audio/mixer_sync.gd")
+## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
+## b4d15656). The credits may list them under this build only while the file exists.
+const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
+## Idle frames a resumed credit roll runs before the test reads it: half a second at the fixed 60
+## frames/second, about 11 px at main.gd's CREDITS_SPEED, so a jump or a restart cannot hide in the
+## one-frame tolerance.
+const RESUME_FRAMES := 30
+## A doorway checkpoint as the game writes one when the engineer stops during WOLF's pause in the
+## doorway: stepped back to 300 world px, left of the workshop's starting mark, and facing left (-1),
+## so a resume that drops either field shows.
+const DOORWAY := {"checkpoint": Saves.ARRIVAL, "engineer_x": 300.0, "facing": -1.0}
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
+var skip_mixer_wait := "--skip-mixer-wait" in OS.get_cmdline_user_args()
+var close_at_ident := "--close-at-ident" in OS.get_cmdline_user_args()
+var close_in_settings := "--close-in-settings" in OS.get_cmdline_user_args()
 var main: PackedScene
 var shell: Node
 var failures: PackedStringArray = []
 
 
+## Start the route once the SceneTree is ready to add the shell.
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -17,31 +42,54 @@ func _initialize() -> void:
 ## Check all screens through the normal menu, scene loader and movement loop.
 func _run() -> void:
 	var isolated_root := OS.get_environment("WOLF_TEST_USER_ROOT")
-	if isolated_root.is_empty() or not OS.get_user_data_dir().begins_with(isolated_root + "/"):
-		printerr("Run scripts/check-game.sh to test settings in a temporary user directory.")
+	if not _expect(not isolated_root.is_empty() and OS.get_user_data_dir().begins_with(isolated_root + "/"),
+			"Run scripts/check-game.sh to test settings in a temporary user directory"):
+		quit(1)
+		return
+	if skip_mixer_wait and not _break_mixer_wait():
 		quit(1)
 		return
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
 	root.size = Vector2i(960, 540)
+	if close_at_ident:
+		await _check_close_at_ident()
+		return
+	if not boot_only:
+		_check_preference_files()
+		_check_save_publish()
+		await _check_studio_retry()
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
 	_expect(music.playing and music.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "Title music plays and loops")
+	var quit_row := _button("Quit")
+	_expect(quit_row != null and quit_row.pressed.is_connected(shell.quit_cleanly), "The title's Quit leaves through quit_cleanly")
+	if boot_only and close_in_settings:
+		if await _open_settings():
+			await _finish(_close_with_test_tone, "Closing the window in Settings quits the game")
+		else:
+			await _finish()
+		return
 	if boot_only:
-		await _finish()
+		await _finish(_system_back, "Android Back on the title quits the game")
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var accent := wordmark.get_theme_color("accent", "Console").to_html(false)
+	_expect(wordmark.text.contains("[color=#%s]//" % accent), "The title slashes use the theme's brand accent")
+	_check_focus_style()
+	_check_asset_register()
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
+	await _check_system_back()
 	if not await _check_bay():
 		_finish()
 		return
 	await _check_workshop()
 	await _check_saved_run()
 	await _check_touch_route()
-	_finish()
+	await _finish(_close_mid_walk, "Closing the window quits the game")
 
 
 ## Start the configured main scene and wait for the title. Use a fresh instance on every relaunch.
@@ -76,6 +124,119 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	await process_frame
 
 
+## Plant preference files the way a shared "preset" would arrive and expect restore() to run no
+## code, keep only well-typed values, and migrate the legacy ConfigFile to JSON once.
+func _check_preference_files() -> void:
+	# The payload sets this meta from its _init when ConfigFile.load builds it.
+	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init() -> void:\\n\\tEngine.set_meta(&\\\"planted_preferences\\\", true)\\n\"))"
+	_write_text(Preferences.LEGACY_PATH, "[audio]\n\nmaster=%s\ndialogue=55.0\n\n[text]\n\nlarge_captions=true\n\n[display]\n\nframe_limit=30\nfloor_reflections=Resource(\"user://planted.gd\")\n" % payload)
+	var migrated := Preferences.new()
+	migrated.restore()
+	_expect(not Engine.has_meta(&"planted_preferences"), "A planted legacy preferences file runs no code")
+	_expect(is_equal_approx(migrated.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and migrated.floor_reflections,
+			"Object and Resource values in legacy preferences fall back to defaults")
+	_expect(is_equal_approx(migrated.levels[&"Dialogue"], 55.0) and migrated.large_captions and migrated.frame_limit == 30,
+			"Plain legacy values migrate")
+	_expect(not FileAccess.file_exists(Preferences.LEGACY_PATH) and FileAccess.file_exists(Preferences.PATH),
+			"The legacy file is replaced by JSON after migrating")
+	var reread := Preferences.new()
+	reread.restore()
+	_expect(is_equal_approx(reread.levels[&"Dialogue"], 55.0) and reread.large_captions and reread.frame_limit == 30,
+			"Migrated preferences read back from JSON")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "master": payload, "large_captions": "true", "frame_limit": 45, "dialogue": 40}))
+	var typed := Preferences.new()
+	typed.restore()
+	_expect(is_equal_approx(typed.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and not typed.large_captions
+			and typed.frame_limit == Preferences.MATCH_DISPLAY and is_equal_approx(typed.levels[&"Dialogue"], 40.0),
+			"Preferences keep only well-typed JSON values")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "dialogue": 40, "padding": "x".repeat(Preferences.MAX_BYTES)}))
+	var oversized := Preferences.new()
+	oversized.restore()
+	_expect(is_equal_approx(oversized.levels[&"Dialogue"], Preferences.MIX_DEFAULTS[&"Dialogue"]), "An oversized preferences file is ignored")
+	DirAccess.remove_absolute(Preferences.PATH)
+
+
+## Reproduce Godot 4.7.2's Windows replace, which deletes the destination before moving the new
+## file in, and expect the previous checkpoint to survive a failed move. Uses slot 2, then clears it.
+func _check_save_publish() -> void:
+	var previous := {"checkpoint": Saves.ARRIVAL}
+	var newer := {"checkpoint": Saves.CONTROL, "engineer_x": 300.0, "facing": 1.0}
+	var path := Saves._path(2)
+	_expect(Saves.write_slot(2, previous) == OK and Saves.read_slot(2) == previous, "A checkpoint publishes")
+	# The move fails after the delete, and a scanner also takes the new file, so no copy can follow.
+	JsonFile.rename_override = func(from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		DirAccess.remove_absolute(from)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) != OK and Saves.read_slot(2) == previous,
+			"A failed Windows-style replace keeps the previous checkpoint")
+	# Only the move fails; the copy fallback publishes and the backup is cleared.
+	JsonFile.rename_override = func(_from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) == OK and Saves.read_slot(2) == newer, "A blocked move falls back to a copy")
+	JsonFile.rename_override = Callable()
+	_expect(not FileAccess.file_exists(path + JsonFile.BACKUP_SUFFIX) and not FileAccess.file_exists(path + JsonFile.TEMPORARY_SUFFIX),
+			"A finished publish leaves no backup or temporary file")
+	# A crash while copying leaves a partial slot beside the backup of the last good one.
+	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
+	_write_text(path, "{\"checkpoint\": \"con")
+	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
+	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
+			"Deleting a slot removes its backup too")
+
+
+## Fail the studio card's title load once, repair the scene file and press a key: the retry must
+## read the file again. Godot's parse errors for the planted file are muted while it loads; muting
+## also hides printerr, so the expectations run after messages are back on.
+func _check_studio_retry() -> void:
+	var broken := "user://broken_title.tscn"
+	_write_text(broken, "[gd_scene format=3]\n[node name=\"Broken\" type=\"Node\"\nnot a scene")
+	Engine.print_error_messages = false
+	var studio: Control = main.instantiate()
+	studio.title_path = broken
+	root.add_child(studio)
+	var failed := await _until(func() -> bool: return studio.load_error)
+	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
+	var quits := [0]
+	studio.quit_app = func() -> void: quits[0] += 1
+	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
+	await _tap(KEY_ENTER)
+	var reloaded := await _until(func() -> bool: return studio.title != null)
+	Engine.print_error_messages = true
+	_expect(offered, "A failed title load offers a retry")
+	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
+	_expect(reloaded, "Retry starts a fresh load of the title")
+	studio.free()
+	DirAccess.remove_absolute(broken)
+
+
+## Keyboard and controller focus must outweigh the Primary command's resting style: compare the
+## focus ring with Primary's border composited on its fill (WCAG 2.2 non-text contrast, 3:1).
+func _check_focus_style() -> void:
+	var button: Button = shell.find_children("*", "Button", true, false)[0]
+	var focus := button.get_theme_stylebox("focus", "Button") as StyleBoxFlat
+	var primary := button.get_theme_stylebox("normal", "PrimaryAction") as StyleBoxFlat
+	var resting := primary.bg_color.lerp(Color(primary.border_color, 1.0), primary.border_color.a)
+	_expect(_contrast(focus.border_color, resting) >= 3.0, "Focus stands out from the Primary command's resting edge")
+	_expect(focus.draw_center and focus.border_width_left > primary.border_width_left, "Focus fills and widens the focused row")
+
+
+## WCAG relative-luminance contrast ratio between two opaque colours.
+func _contrast(a: Color, b: Color) -> float:
+	var first := a.srgb_to_linear().get_luminance()
+	var second := b.srgb_to_linear().get_luminance()
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+
+## Replace a user:// file with text, as a player, another program or a damaged disk would.
+func _write_text(path: String, text: String) -> void:
+	var output := FileAccess.open(path, FileAccess.WRITE)
+	output.store_string(text)
+	output.close()
+
+
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
 func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 	var status: Label = studio.get_node("Stage/Status")
@@ -93,7 +254,8 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
 
-## Open the original credit roll, scroll it, then return through the menu we used.
+## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,
+## walk the D-pad into the links, then return through the menu we used.
 func _check_credits(origin: StringName) -> void:
 	var credits := _button("Credits")
 	if credits == null:
@@ -103,27 +265,107 @@ func _check_credits(origin: StringName) -> void:
 	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
 	var words := roll.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	var amber := roll.get_theme_color("amber", "Console").to_html(false)
+	var accent := roll.get_theme_color("accent", "Console").to_html(false)
+	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Used in this build" % accent)
+			and not roll.text.contains("{"), "Credit headings take their amber and cyan from the Console theme")
+	# "Used in this build" may credit only what ships: every synthesized voice the opening
+	# plays, and Kenney's prompt icons only if their font returns to the build.
+	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
+	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("public address"), "Build credits name every synthesized voice")
+	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
 	var playback: Button = shell.get_node("%CreditsBar/Playback")
 	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
 	if not shell.preferences.reduced_motion:
 		await _frames(210)
 		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
+	# A press is handled the moment it is sent, before the roll's next update, so each step lands
+	# exactly CREDITS_STEP from where the roll stood, whether it was rolling or stopped.
+	var before := scroll.scroll_vertical
 	await _tap(KEY_DOWN)
+	_expect(scroll.scroll_vertical == before + shell.CREDITS_STEP, "Down arrow scrolls the credits one step")
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
-	playback.pressed.emit()
-	await _frames(15)
-	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
-	_expect(shell.get_node("%Scroll").scroll_vertical > 0, "Credits scroll by keyboard")
+	await _push_stick(1.0)
+	_expect(scroll.scroll_vertical == stopped + shell.CREDITS_STEP, "One stick push scrolls the credits one step")
+	stopped = scroll.scroll_vertical
+	await _tap(KEY_ENTER)
+	for _frame in RESUME_FRAMES:
+		await process_frame
+	# The roll moves CREDITS_SPEED px/s on each idle frame; allow one frame either way plus rounding.
+	var per_frame: float = shell.CREDITS_SPEED * shell.get_process_delta_time()
+	var travelled := scroll.scroll_vertical - stopped
+	_expect(playback.text == "Pause scroll" and absf(travelled - RESUME_FRAMES * per_frame) <= per_frame + 0.5,
+			"Enter resumes the credits from the same position")
+	before = scroll.scroll_vertical
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.CREDITS_STEP, "D-pad down stops the roll and scrolls one step")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
+	await _tap(KEY_UP)
+	_expect(scroll.scroll_vertical == before - shell.CREDITS_STEP, "Up arrow scrolls the credits back one step")
 	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
+	await _push_stick(1.0)
+	_expect(root.gui_get_focus_owner() == _button("Privacy policy"), "One stick push moves one credit link")
+	await _push_stick(-1.0)
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "Pushing the stick up moves up the credit links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
+
+
+## Every export preset packs all resources, so anything in res://assets ships whether or not
+## the game loads it. Each packed resource there (imported media, .tres and .gdshader files)
+## must be named, by path or uid, by some other scene, resource, script, shader or the
+## project or export settings; a resource's own uid header does not count. Every file there
+## must be an entry's path, one of its published copies or a licence text its
+## terms_reference cites, not merely mentioned in prose. Every register entry must also
+## record the fields its future_entry_fields list requires. Reads source files only.
+func _check_asset_register() -> void:
+	var sources := {}
+	for path: String in _files_under("res://", ["gd", "tscn", "tres", "gdshader", "godot", "cfg"]):
+		# A test is never the reason an asset ships, so test code cannot keep one alive.
+		if not path.begins_with("res://tests/"):
+			sources[path] = FileAccess.get_file_as_string(path)
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manifest.json"))
+	var named := {}
+	var cited := RegEx.create_from_string("apps/game/assets/[^\\s,;)\"']+")
+	for entry: Dictionary in parsed.assets:
+		named[entry.path] = true
+		for copy: String in entry.get("published_copy", []):
+			named[copy] = true
+		for found: RegExMatch in cited.search_all(entry.terms_reference):
+			named[found.get_string()] = true
+	for path: String in _files_under("res://assets", []):
+		if path.get_extension() in ["import", "uid"] or path == "res://assets/manifest.json":
+			continue
+		if FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]:
+			var keys := ['"%s"' % path, '"%s"' % ResourceUID.id_to_text(ResourceLoader.get_resource_uid(path))]
+			var used := sources.keys().any(func(source: String) -> bool:
+				return source != path and keys.any(func(key: String) -> bool: return sources[source].contains(key)))
+			_expect(used, "The game loads %s" % path)
+		_expect(named.has("apps/game/" + path.trim_prefix("res://")), "The asset register names %s" % path)
+	for entry: Dictionary in parsed.assets:
+		var missing: Array = parsed.future_entry_fields.filter(func(field: String) -> bool: return not entry.has(field))
+		_expect(missing.is_empty(), "Register entry %s records every required field (missing: %s)" % [entry.asset_id, ", ".join(missing)])
+
+
+## List files below a res:// folder, depth first, skipping dot folders such as .godot.
+## An empty extension list returns every file; otherwise only files with those extensions.
+func _files_under(folder: String, extensions: Array) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if extensions.is_empty() or file.get_extension() in extensions:
+			found.append(folder.path_join(file))
+	for child: String in DirAccess.get_directories_at(folder):
+		if not child.begins_with("."):
+			found.append_array(_files_under(folder.path_join(child), extensions))
+	return found
 
 
 ## Tests the rectangles Godot assigns after resizing, in physical portrait, 4:3, and ultrawide windows.
@@ -147,14 +389,38 @@ func _check_layout() -> void:
 	await process_frame
 
 
-## Change volume and captions via keyboard, then confirm both survive a game relaunch.
-func _check_settings() -> void:
+## Section labels must reach Apple's 11 pt text minimum on landscape iPhones. Each entry is a
+## window in physical pixels and the screen's pixels per point: iPhone 14 Pro Max and 17 Pro (3x),
+## and the 375 pt tall iPhone SE (2x), the shortest current landscape iPhone.
+func _check_label_points(label: Label) -> void:
+	for phone: Array in [[Vector2i(2796, 1290), 3.0], [Vector2i(2622, 1206), 3.0], [Vector2i(1334, 750), 2.0]]:
+		root.size = phone[0]
+		await _frames(2)
+		# Headless windows report no stretch in get_screen_transform(), so apply the stretch from the
+		# window and visible-rect heights to the label's canvas scale.
+		var stretch := float(root.size.y) / root.get_visible_rect().size.y
+		var points: float = label.get_theme_font_size("font_size") * label.get_global_transform_with_canvas().get_scale().y * stretch / phone[1]
+		_expect(points >= 11.0, "Section labels are at least 11 pt on a %s phone (%.1f pt)" % [phone[0], points])
+	root.size = Vector2i(960, 540)
+	await _frames(2)
+
+
+## Open Settings from the current menu with Enter on its row, which leaves keyboard focus on the master
+## fader. Returns true once Settings shows.
+func _open_settings() -> bool:
 	var settings := _button("Settings")
 	if settings == null:
-		return
+		return false
 	settings.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(shell.screen == &"settings", "Settings opens with keyboard input")
+	return _expect(shell.screen == &"settings", "Settings opens with keyboard input")
+
+
+## Change all four mixer channels, the display choices and captions with keyboard and controller
+## input, then confirm they survive a preferences reload or a game relaunch.
+func _check_settings() -> void:
+	if not await _open_settings():
+		return
 	await _check_layout()
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
@@ -174,30 +440,44 @@ func _check_settings() -> void:
 	_expect(server.font_get_variation_coordinates(body_font.get_rids()[0]).get("weight") == 500.0
 			and server.font_get_variation_coordinates(command_font.get_rids()[0]).get("weight") == 600.0,
 			"Live body and command fonts select readable weights")
-	var dialogue: HSlider = panel.get_node("%Dialogue").slider
-	dialogue.grab_focus()
-	await _tap(KEY_LEFT)
-	var new_dialogue := dialogue.value
-	var voice_bus := AudioServer.get_bus_index(&"Dialogue")
-	_expect(new_dialogue < 100 and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(voice_bus)), new_dialogue / 100.0), "Dialogue has a separate live mixer channel")
-	_expect(is_equal_approx(volume.value, new_volume) and shell.get_node("MenuMusic").bus == &"Music", "Changing dialogue preserves master and the music route")
+	var levels := {&"Master": new_volume}
+	for bus: StringName in [&"Dialogue", &"Music", &"Effects"]:
+		var fader: HSlider = panel.get_node("%" + String(bus)).slider
+		fader.grab_focus()
+		await _tap(KEY_LEFT)
+		levels[bus] = fader.value
+		_expect(fader.value < 100.0, "Left lowers the %s fader" % bus)
+	# Read every channel after all four moved, so a fader that also changes another channel shows.
+	for bus: StringName in levels:
+		var live := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
+		_expect(is_equal_approx(live, levels[bus] / 100.0), "%s keeps its own live mixer level" % bus)
+	_expect(shell.get_node("MenuMusic").bus == &"Music", "The title score plays through the Music channel")
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
+	_expect(frame_limit.text == "Frame limit · Match display" and Engine.max_fps == 0, "New players start with the frame rate matched to the display")
+	_expect(ProjectSettings.get_setting("display/window/vsync/vsync_mode") == DisplayServer.VSYNC_ENABLED, "VSync paces Match display and stays on under a cap")
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
+	_expect(Engine.max_fps == 30 and Engine.physics_ticks_per_second == Preferences.MIN_POSE_TICKS, "Battery-saving frame limit applies")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
+	_expect(frame_limit.text == "Frame limit · 120 FPS" and Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
 	var reflections: Button = panel.get_node("%Reflections")
 	reflections.grab_focus()
 	await _tap(KEY_ENTER)
-	var restored := preload("res://ui/opening_settings.gd").new()
+	var fullscreen: Button = panel.get_node("%Fullscreen")
+	fullscreen.grab_focus()
+	await _tap(KEY_ENTER)
+	var restored := Preferences.new()
 	restored.restore()
-	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
+	_expect(restored.frame_limit == 120 and not restored.floor_reflections and restored.fullscreen, "Display choices survive a preferences reload")
+	# Back to a window. Reflections stay off, so _check_bay sees the saved choice reach a new room.
 	await _tap(KEY_ENTER)
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
-	await _tap(KEY_ENTER)
+	restored.restore()
+	_expect(Engine.max_fps == 0 and restored.frame_limit == Preferences.MATCH_DISPLAY, "Match display is saved as a choice")
 	var preview: Label = panel.get_node("%CaptionSample")
 	var normal_px := preview.get_theme_font_size("font_size")
 	var captions := _button("Large captions")
@@ -216,11 +496,28 @@ func _check_settings() -> void:
 	_button("Controls").grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
+	var keys: String = panel.get_node("%Keyboard/Bindings").text
+	var pad: String = panel.get_node("%Controller/Bindings").text
+	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
+			"The controls reference names the agreed bindings")
+	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
-	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume) and is_equal_approx(shell.preferences.levels[&"Dialogue"], new_dialogue), "Relaunch restores the mixer channels, caption size and reduced motion")
+	var mix_restored := levels.keys().all(func(bus: StringName) -> bool: return is_equal_approx(shell.preferences.levels[bus], levels[bus]))
+	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
+
+
+## Android's Back button and edge swipe reach the game as a window go-back request, not as
+## ui_cancel. Off the title it must step back one level, as Esc does, and never quit.
+func _check_system_back() -> void:
+	await _press_menu("Settings")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Settings"), "Android Back leaves Settings for its title row")
+	await _press_menu("Credits")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Credits"), "Android Back leaves Credits for its title row")
 
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
@@ -236,7 +533,10 @@ func _check_bay() -> bool:
 		return false
 	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
+	_check_bay_staging(bay)
+	_expect(not bay.floor_reflections, "Switching reflections off reaches the next room")
 	await _check_bay_title(bay)
+	await _check_redraw_rate(bay)
 	var door: Node2D = bay.get_node("WorkshopPassage")
 	_expect(is_zero_approx(door.openness), "The workshop door is shut while WOLF is docked")
 	_expect(await _until(func() -> bool: return door.openness > 0.99), "Passage opens for the departing engineer")
@@ -248,16 +548,25 @@ func _check_bay() -> bool:
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
 	_expect(bay.get_node("Intercom").playing, "The intercom plays the Director order")
-	_expect(bay.caption_size > 24, "The restored large-caption setting applies to the order")
+	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
+	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
+	await _check_live_reflections(bay)
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"play", "East face button resumes from pause")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"pause" and _note() == shell.pause_legend(true), "Start/Menu pauses and the legend names the controller buttons")
+	await _tap(KEY_DOWN)
+	_expect(_note() == shell.pause_legend(false), "The pause legend follows a switch back to the keyboard")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"play", "Start/Menu resumes from pause")
 	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
 	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
 	var rising := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
@@ -265,12 +574,54 @@ func _check_bay() -> bool:
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
-	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
+	var narrowest := [1.0]
+	var turned := await _until(func() -> bool:
+		narrowest[0] = minf(narrowest[0], absf(bay.facing_scale()))
+		return bay.beat == bay.Beat.LEAVE)
+	_expect(turned, "WOLF leaves the cage on his own")
+	_expect(narrowest[0] >= bay.MIN_TURN_WIDTH - 0.001, "WOLF keeps at least half his profile while he turns")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "The end gate clears the lane before WOLF walks")
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
 		return false
 	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
+
+
+## Turn reflections back on from Pause and confirm the paused room's flag changes at once and its
+## still frame is redrawn while the tree stays paused: the floor_reflections setter in
+## greybox_room.gd queues the redraw, and Godot draws queued canvas items while paused. The room
+## draws nothing before the change, so the redraw counted is the change's own. Every settings
+## change re-applies all preferences to the room, so switching caption size on and back off must
+## not redraw it. Then return to Pause. The workshop check confirms the next room keeps them on.
+func _check_live_reflections(room: Node) -> void:
+	await _press_menu("Settings")
+	_button("Display").grab_focus()
+	await _tap(KEY_ENTER)
+	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	var reflections: Button = panel.get_node("%Reflections")
+	reflections.grab_focus()
+	var draws := [0]
+	var count_draw := func() -> void: draws[0] += 1
+	room.draw.connect(count_draw)
+	await _frames(2)
+	var quiet: bool = draws[0] == 0
+	await _tap(KEY_ENTER)
+	await _frames(2)
+	var reflection_draws: int = draws[0]
+	var captions: Button = panel.get_node("%CaptionSize")
+	var large_before := captions.button_pressed
+	captions.grab_focus()
+	await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
+	await _frames(2)
+	room.draw.disconnect(count_draw)
+	_expect(reflections.button_pressed and room.floor_reflections and shell.preferences.floor_reflections,
+			"Reflections switched on from Pause reach the paused room")
+	_expect(paused and quiet and reflection_draws > 0, "The paused room redraws its still frame when reflections change")
+	_expect(captions.button_pressed == large_before and draws[0] == reflection_draws,
+			"Another setting changed from Pause leaves the paused room's frame alone")
+	await _tap(KEY_ESCAPE)
+	_expect(shell.screen == &"pause", "Back from settings returns to Pause")
 
 
 ## Observe each threshold in the normal walk so a fully open final pose cannot mask a late door.
@@ -316,35 +667,74 @@ func _check_bay_title(bay: Node) -> void:
 	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	var display: Sprite2D = bay.get_node("DirectorFeed")
+	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
+	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and float(display.material.get_shader_parameter("jaw")) > 0.55), "The Director visibly speaks on the repair call")
 	_expect(await _until(func() -> bool: return display.visible and is_zero_approx(float(display.material.get_shader_parameter("jaw")))), "His mouth closes between spoken sounds")
 
 
-## Check the doorway pause, the choice to stay and movement after the cinematic.
+## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer
+## can walk up to WOLF but never through him. WOLF's timing does not depend on the engineer.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
+	_expect((door.transform * door.MOUTH.end).is_equal_approx(door.PAINT_MOUTH.end) and door.position.is_equal_approx(door.PAINT_MOUTH.position),
+			"The shared doorway lines up with the frame painted in the workshop")
+	_expect(workshop.floor_reflections, "Reflections turned on in one room stay on in the next")
 	var engineer_start: float = workshop.engineer_x
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.ARRIVAL, "Crossing the passage saves the workshop entrance")
 
-	Input.action_press(&"ui_left")
+	_hold_key(KEY_A, true)
 	_expect(await _until(func() -> bool: return workshop.door_wait > 0.0), "WOLF reaches the doorway")
 	var threshold_x: float = workshop.wolf_x
 	await _frames(30)
-	_expect(workshop.engineer_x < engineer_start, "Engineer steps back during the doorway pause")
-	Input.action_release(&"ui_left")
-	Input.action_press(&"ui_right")
+	_expect(workshop.engineer_x < engineer_start, "A walks the engineer back during the doorway pause")
+	_hold_key(KEY_A, false)
+	_hold_key(KEY_D, true)
 	var backed_away: float = workshop.engineer_x
 	await _frames(12)
-	Input.action_release(&"ui_right")
+	_hold_key(KEY_D, false)
 	await _frames(2)
 	_expect(is_equal_approx(Saves.read_slot(1).engineer_x, workshop.engineer_x), "Stopping during the doorway pause saves the engineer position")
-	_expect(workshop.engineer_x > backed_away, "Engineer can return before WOLF settles")
+	_expect(workshop.engineer_x > backed_away, "D returns the engineer before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
-	_expect(await _until(func() -> bool: return workshop.glance > 0.9), "WOLF looks back at the exit while the engineer waits")
-	_expect(await _until(func() -> bool: return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	# Walk toward WOLF and keep pushing while he comes in, looks back and lies down. The gap is
+	# measured between the two paintings at their widest, on every tick, and so is whether his
+	# approach backs the engineer away and whether they ever turn their back on him.
+	Input.action_press(&"move_right")
+	var closest := [INF]
+	var backed := [false, false]
+	var last_x := [workshop.engineer_x]
+	var gap := func() -> void:
+		closest[0] = minf(closest[0], _actor_gap(workshop))
+		backed[0] = backed[0] or workshop.engineer_x < last_x[0]
+		backed[1] = backed[1] or workshop.facing != 1.0
+		last_x[0] = workshop.engineer_x
+	_expect(await _until(func() -> bool:
+		gap.call()
+		return workshop.glance > 0.9), "WOLF looks back at the exit")
+	_expect(await _until(func() -> bool:
+		gap.call()
+		return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
+	Input.action_release(&"move_right")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
+	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
+	_expect(backed[0] and not backed[1], "Held toward WOLF, the engineer keeps facing him while his approach backs them away")
+	_expect(is_equal_approx(workshop.engineer_x, workshop.lane_end(workshop.STOP_X)), "Walking toward WOLF stops at his side")
+	await _frames(2)
+	var draws := [0]
+	var count_draw := func() -> void: draws[0] += 1
+	workshop.draw.connect(count_draw)
+	await _frames(30)
+	workshop.draw.disconnect(count_draw)
+	_expect(draws[0] == 0, "A still workshop is not redrawn")
+	var settled_x: float = workshop.engineer_x
+	_hold_key(KEY_LEFT, true)
+	await _frames(20)
+	_hold_key(KEY_LEFT, false)
+	await _frames(2)
+	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
 
 
 
@@ -367,44 +757,126 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
+	_hold_key(KEY_A, true)
+	await _frames(10)
+	await _system_back()
+	_hold_key(KEY_A, false)
+	var on_back := Saves.read_slot(1)
+	_expect(shell.screen == &"pause" and is_equal_approx(on_back.get("engineer_x", -1.0), shell.room.engineer_x)
+			and not is_equal_approx(on_back.get("engineer_x", -1.0), saved.engineer_x), "Android Back during play opens Pause with the run saved")
+	saved = on_back
+	await _press_menu("Return to title")
 	await _tap(KEY_ESCAPE)
+	_expect(shell.screen == &"pause" and root.gui_get_focus_owner() == _button("Return to title"), "Cancelling Return to title refocuses its Pause row")
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
 	await _press_menu("Play")
 	await _press_menu("Slot 3 · Empty")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
-	await _tap(KEY_ESCAPE)
-	await _press_menu("Return to title")
-	await _press_menu("Return to title")
+	await _return_to_title()
 	await _press_menu("Play")
 	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Delete save")
-	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
+	_expect(shell.get_node("%Heading").text == "Delete slot 1?" and root.gui_get_focus_owner() == _button("Keep save"),
+			"Delete names the slot and defaults to keeping it")
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
+	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Cancelling deletion refocuses Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
 	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Confirmed deletion clears exactly the selected slot")
 	await _tap(KEY_ESCAPE)
-	await _check_newer_slot()
+	await _check_earlier_checkpoints()
+	await _check_damaged_slots()
 
 
-## Keep a checkpoint written by a newer game occupied until its owner confirms deletion.
-func _check_newer_slot() -> void:
-	var future := FileAccess.open(Saves._path(1), FileAccess.WRITE)
-	future.store_string(JSON.stringify({"version": Saves.VERSION + 1, "checkpoint": "future"}))
-	future.close()
+## Show the 0% and 50% captions while slot 3 holds the charging bay and slot 1 the workshop doorway,
+## then resume each from its row: the bay from the dock, and the doorway with the saved engineer.
+func _check_earlier_checkpoints() -> void:
+	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
+	await _press_menu("Play")
+	_expect(_button("Slot 1 · Workshop doorway · 50%") != null and _button("Slot 3 · Charging bay · 0%") != null,
+			"Slot rows show 50% at the workshop doorway and 0% in the charging bay")
+	await _press_menu("Slot 3 · Charging bay · 0%")
+	await _press_menu("Continue")
+	_expect(_room_is("charging_bay") and shell.room.beat == shell.room.Beat.DOCKED and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
+			"Continue on a charging-bay slot reopens the bay with WOLF docked")
+	await _return_to_title()
+	await _press_menu("Play")
+	await _press_menu("Slot 1 · Workshop doorway · 50%")
+	await _press_menu("Continue")
+	if not _expect(_room_is("workshop"), "Continue on a doorway slot reopens the workshop"):
+		return
+	var shop: Node = shell.room
+	_expect(is_equal_approx(shop.engineer_x, DOORWAY.engineer_x) and shop.facing == DOORWAY.facing and shop.rest_pose == 0.0,
+			"The doorway checkpoint restores the engineer's mark and facing before WOLF settles")
+	# The lane follows WOLF, so while he waits in the doorway the engineer can pass the mark where
+	# he will lie.
+	_hold_key(KEY_D, true)
+	var passed: bool = await _until(func() -> bool: return shop.engineer_x > shop.lane_end(shop.STOP_X))
+	_hold_key(KEY_D, false)
+	_expect(passed and shop.wolf_x == shop.DOOR_X and shop.door_wait < shop.DOOR_HOLD,
+			"The engineer walks past WOLF's resting mark while he waits in the doorway")
+	await _return_to_title()
+	# A save from an older build, whose lane ran to x 870, can stand where WOLF lies or beyond him;
+	# it resumes beside him at the usual gap, placed there before the first tick, so the lane end
+	# does not back them out of him.
+	for older_x: float in [Workshop.STOP_X, 860.0]:
+		_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": older_x, "facing": 1.0}) == OK,
+				"A checkpoint at x %d, inside or past WOLF's resting place, can be written to slot 1" % older_x)
+		await _press_menu("Play")
+		await _press_menu("Slot 1 · Workshop · 100%")
+		await _press_menu("Continue")
+		if not _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
+			return
+		_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
+				"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
+		await _return_to_title()
+
+
+## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the
+## player confirms deletion, so starting a game in that row can never overwrite them silently.
+func _check_damaged_slots() -> void:
+	var valid := '{"version": %d, "checkpoint": "%s", "engineer_x": 300.0, "facing": 1}' % [Saves.VERSION, Saves.CONTROL]
+	_write_text(Saves._path(1), valid)
+	_expect(Saves.read_slot(1).get("checkpoint") == Saves.CONTROL, "The undamaged sample reads as a workshop checkpoint")
+	# Each sample breaks one rule of the valid file above. 1e999 overflows to infinity, and Godot
+	# prints "WARNING: Exponent too high" for it, which the log check in check-game.sh allows.
+	var damaged := {
+		"a newer game's checkpoint": JSON.stringify({"version": Saves.VERSION + 1, "checkpoint": "future"}),
+		"a write cut off part way": valid.left(valid.length() / 2),
+		"JSON that is not an object": "[1, 2, 3]",
+		"a position written as text": valid.replace("300.0", '"300"'),
+		"an infinite position": valid.replace("300.0", "1e999"),
+		"a half turn": valid.replace('"facing": 1', '"facing": 0.5'),
+		"more than MAX_BYTES": valid + " ".repeat(Saves.MAX_BYTES),
+	}
+	for problem: String in damaged:
+		_write_text(Saves._path(1), damaged[problem])
+		_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "A slot holding %s reads as unreadable" % problem)
+	# The menus treat every unreadable file alike; drive them with the most likely one, a cut-off write.
+	var cut_off: String = damaged["a write cut off part way"]
+	_write_text(Saves._path(1), cut_off)
 	await _press_menu("Play")
 	await _press_menu("Slot 1 · Unreadable save")
 	_expect(shell.screen == &"slot" and root.gui_get_focus_owner() == _button("Back"), "An unreadable slot cannot be silently overwritten")
 	await _press_menu("Delete save")
 	await _press_menu("Keep save")
-	_expect(Saves.read_slot(1).get("checkpoint") == Saves.UNREADABLE, "Keeping an unreadable save preserves it")
+	_expect(FileAccess.get_file_as_string(Saves._path(1)) == cut_off, "Keeping an unreadable save leaves its file untouched")
+	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Keep save returns focus to Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
-	_expect(Saves.read_slot(1).is_empty(), "A confirmed deletion can reclaim the unreadable slot")
+	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Empty") != null, "A confirmed deletion can reclaim the unreadable slot")
 	await _tap(KEY_ESCAPE)
+
+
+## Leave play through Pause and confirm "Return to title", the route a player takes.
+func _return_to_title() -> void:
+	await _tap(KEY_ESCAPE)
+	await _press_menu("Return to title")
+	await _press_menu("Return to title")
 
 
 ## Drive a fresh mobile run entirely with native touch events, including menu routing.
@@ -427,6 +899,13 @@ func _check_touch_route() -> void:
 	var before := toggle.button_pressed
 	await _touch_tap(toggle.get_global_rect().get_center())
 	_expect(toggle.button_pressed != before, "The caption-size switch accepts a tap")
+	# The switch sits below the fold on this portrait tablet, so bring it into view as a swipe would.
+	shell.get_node("%Scroll").ensure_control_visible(awake)
+	await _frames(2)
+	await _touch_tap(awake.get_global_rect().get_center())
+	var reloaded := Preferences.new()
+	reloaded.restore()
+	_expect(not awake.button_pressed and not reloaded.keep_screen_awake, "The keep-awake switch accepts a tap and survives a preferences reload")
 	var display_scroll: ScrollContainer = shell.get_node("%Scroll")
 	root.size = Vector2i(932, 360)
 	await _frames(3)
@@ -504,6 +983,15 @@ func _check_touch_route() -> void:
 		await _frames(3)
 		var room_width: float = shop.STAGE_SIZE.x * shop.scale.x
 		_expect(is_equal_approx(room_width, root.get_visible_rect().size.x), "Workshop fills the phone width at %s" % pixels)
+	# Turning a phone to its other landscape side moves a one-sided cutout without a resize.
+	var refits: Array[int] = [0]
+	var count_refit := func() -> void: refits[0] += 1
+	root.size_changed.connect(count_refit)
+	var turned := DisplayServer.get_display_safe_area().grow_individual(-40, 0, 0, 0)
+	shell.display_safe_area = func() -> Rect2i: return turned
+	await _frames(20)
+	root.size_changed.disconnect(count_refit)
+	_expect(refits[0] == 1, "A safe area that moves without a resize refits the touch layouts once")
 	_touch_finger(deck.right.position, true, 0)
 	await _frames(35)
 	_touch_finger(deck.right.position, false, 0)
@@ -540,17 +1028,63 @@ func _touch_menu(caption: String) -> void:
 		await _touch_tap(button.get_global_rect().get_center())
 
 
-## Test the actual screen-space surface against the actor's floor at large caption size. The
-## smallest desktop window has little room below the paws; portrait has an unused lower band.
-func _check_prompt(action: String, floor_y: float) -> void:
+## Test the live caption strip against the actors' floor (room y `floor_y`) while a line is
+## spoken at the large caption size. Portrait has an unused lower band. In the smallest desktop
+## window (320x180) a large caption fills about half the height and covers the actors' feet, so
+## that size is checked for fit only. Ends at the 960x540 reference size.
+func _check_captions(floor_y: float) -> void:
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	for pixels: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(840, 360), Vector2i(960, 540)]:
 		root.size = pixels
 		await _frames(3)
 		var bounds := prompt.get_global_rect()
 		var floor_pos: Vector2 = shell.room.to_global(Vector2(0, floor_y))
-		_expect(prompt.visible and prompt.accessibility_name.contains(action), "%s cue is visible at %s" % [action, pixels])
-		_expect(root.get_visible_rect().encloses(bounds) and bounds.position.y >= floor_pos.y, "%s clears the actors and fits at %s" % [action, pixels])
+		_expect(prompt.visible and not prompt.accessibility_name.is_empty(), "The spoken line is captioned at %s" % pixels)
+		_expect(root.get_visible_rect().encloses(bounds), "The caption fits on screen at %s" % pixels)
+		if pixels.y >= 360:
+			_expect(bounds.position.y >= floor_pos.y, "The caption clears the actors at %s" % pixels)
+
+
+## Check the bay's layering and the facts its timeline and lighting take from other files.
+func _check_bay_staging(bay: Node) -> void:
+	var kit: Node2D = bay.get_node("FieldKit")
+	var inspector: Node2D = bay.get_node("Inspector")
+	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),
+			"The field kit draws over the cage, and the kneeling engineer over the kit")
+	var voice: AudioStream = bay.get_node("EngineerVoice").stream
+	var radio: AudioStream = bay.get_node("Intercom").stream
+	_expect(is_equal_approx(voice.get_length(), bay.REPAIR_LINES.size() * bay.RADIO_CUE_SECONDS)
+			and is_equal_approx(radio.get_length(), bay.RADIO_LINES.size() * bay.RADIO_CUE_SECONDS),
+			"Every spoken line fills one cue slot in the voice recordings")
+	_expect(is_equal_approx(bay.FINISH_CHECK, bay.REASSURE + bay.REPAIR_LINES.size() * bay.RADIO_CUE_SECONDS)
+			and is_equal_approx(bay.LIFT_PAW, bay.RADIO_ON + bay.RADIO_LINES.size() * bay.RADIO_CUE_SECONDS),
+			"The bay timeline counts every spoken line")
+	var dock: ShaderMaterial = bay.get_node("PaintedDock").material
+	_expect(dock.get_shader_parameter("lamps_x") == bay.LAMP_X, "The dock light wash uses the drawn lamp positions")
+
+
+## Physics can tick twice per shown frame (see greybox_room.gd redraw_if_changed); this run sets
+## 120 ticks per second. The bay must still rebuild its actor meshes at most once per shown frame.
+func _check_redraw_rate(bay: Node) -> void:
+	var ticks := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = 120
+	var counts := {"draws": 0, "ticks": 0}
+	var on_draw := func() -> void: counts.draws += 1
+	var on_tick := func() -> void: counts.ticks += 1
+	bay.draw.connect(on_draw)
+	physics_frame.connect(on_tick)
+	for _frame in 30:
+		await process_frame
+	bay.draw.disconnect(on_draw)
+	physics_frame.disconnect(on_tick)
+	Engine.physics_ticks_per_second = ticks
+	_expect(counts.ticks > 30 and counts.draws <= 30, "The bay redraws once per shown frame when physics ticks faster")
+
+
+## World px between the engineer's painting and WOLF's at their widest in `room` (a workshop);
+## workshop.gd keeps it at least PERSONAL_SPACE.
+func _actor_gap(room: Node) -> float:
+	return (room.wolf_x - room.wolf_reach()) - (room.engineer_x + room.engineer_reach())
 
 
 ## Move real keyboard focus to a command, then send the same press as a player.
@@ -587,10 +1121,54 @@ func _room_is(stem: String) -> bool:
 
 ## Send native key events down and up via the InputMap and focused GUI. Nothing reaches the OS.
 func _tap(code: Key) -> void:
+	await _tap_event(_key(code))
+
+
+## Press or release a key and leave it there, as a held walking key arrives.
+func _hold_key(code: Key, down: bool) -> void:
+	var event := _key(code)
+	event.pressed = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## A key event with the same logical and physical code, so it matches either kind of binding.
+func _key(code: Key) -> InputEventKey:
 	var event := InputEventKey.new()
 	event.keycode = code
 	event.physical_keycode = code
-	await _tap_event(event)
+	return event
+
+
+## Push the left stick once along Y (direction +1 down, -1 up) the way a real stick reports
+## it: rising samples through the 0.5 deadzone, a hold, then a return to centre. Samples go
+## out between process frames, where a real device's events arrive; inside a physics frame
+## Input dates a new press to the next physics tick, so no sample would read as the push.
+func _push_stick(direction: float) -> void:
+	for travel: float in [0.2, 0.45, 0.55, 0.75, 1.0, 1.0, 0.6, 0.3, 0.0]:
+		await process_frame
+		var event := InputEventJoypadMotion.new()
+		event.axis = JOY_AXIS_LEFT_Y
+		event.axis_value = travel * direction
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	await _frames(2)
+
+
+## Send Android's system Back the way Window does on WINDOW_EVENT_GO_BACK_REQUEST:
+## the notification to every node, then the signal the SceneTree quits on when allowed.
+## With quit_on_go_back on, that signal would end this run with status 0 and no failure
+## reported, so record the failure and leave the signal out instead.
+func _system_back() -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if _expect(not quit_on_go_back, "Android Back is left to the game instead of quitting it"):
+		root.go_back_requested.emit()
+	await _frames(2)
+
+
+## The secondary line under the active menu, such as the Pause legend.
+func _note() -> String:
+	return (shell.get_node("%Note") as Label).text
 
 
 ## Dispatch a physical face button through the same InputMap used by a connected controller.
@@ -633,16 +1211,120 @@ func _expect(condition: bool, description: String) -> bool:
 	return condition
 
 
-## Release the scene and return an exit status that scripts/check-game.sh can enforce.
-func _finish() -> void:
-	shell.free()
-	# The mixer releases stopped studio, title and room streams on real callbacks, even at fixed FPS.
-	for _mix in 6:
-		OS.delay_msec(25)
+## End the run through the game's own exit, a quit_cleanly, so the leak check in scripts/check-game.sh
+## covers the exit players take. leave is a player's way out that must end the game by itself (Android
+## Back on the title, or closing the window); quits is what that proves. Once a check has failed, or
+## without leave, the current scene's quit_cleanly runs directly instead. The game always quits with
+## status 0, so _finalize reports the result. Returns only if the game was still running two real
+## seconds after leave, having recorded that failure and quit with status 1.
+func _finish(leave := Callable(), quits := "") -> void:
+	if not leave.is_valid() or not failures.is_empty():
+		current_scene.quit_cleanly()
+		return
+	# Leave just after a mix callback starts, so the next one is a whole callback period away (93 ms
+	# headless): only a quit that waits for the mixer can then release the stopped sounds in time.
+	await MixerSync.next_callback(self, Time.get_ticks_msec() + MixerSync.TIMEOUT_MSEC)
+	await leave.call()
+	# stop_sounds_and_quit ends the run within MixerSync.TIMEOUT_MSEC; four times that is surely broken.
+	var deadline := Time.get_ticks_msec() + 4 * MixerSync.TIMEOUT_MSEC
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
-	if failures.is_empty():
-		if boot_only:
-			print("Configured startup reached the title with looping music and released the scene.")
-		else:
-			print("Opening route, input, settings navigation and viewport checks passed.")
-	quit(0 if failures.is_empty() else 1)
+	_expect(false, quits)
+	quit(1)
+
+
+## Runs as the tree shuts down, whichever call ended the run: the game's own exit, a failed launch or
+## _finish. Prints the summary, or turns any recorded failure into exit status 1 for
+## scripts/check-game.sh, because the game's exit always asks for status 0.
+func _finalize() -> void:
+	if not failures.is_empty():
+		quit(1)
+	elif skip_mixer_wait:
+		print("Broken copy: the game quit without its mixer wait, so the sound it stopped should leak at exit.")
+	elif close_at_ident:
+		print("Closing the window on the studio card stopped the ident and quit cleanly.")
+	elif close_in_settings:
+		print("Closing the window in Settings stopped the test tone and the title score and quit cleanly.")
+	elif boot_only:
+		print("Configured startup reached the title with looping music, and Android Back there quit cleanly.")
+	else:
+		print("Opening route, input, settings navigation, viewport and window-close checks passed.")
+
+
+## For --skip-mixer-wait: in MixerSync.stop_sounds_and_quit's source, swap the mixer wait for a claim
+## that the mixer caught up, and recompile it before the studio card loads, so every quit_cleanly then
+## uses this copy. Returns false, with the failure recorded, when stop_sounds_and_quit no longer has
+## that line, so a renamed wait cannot turn the check into a run that leaks for some other reason.
+func _break_mixer_wait() -> bool:
+	var script: GDScript = MixerSync
+	var source := script.source_code
+	var start := source.find("\nstatic func stop_sounds_and_quit(")
+	var next := RegEx.create_from_string("\\n(static )?func ").search(source, start + 1)
+	var end := next.get_start() if next else source.length()
+	var wait_line := "\tvar released := await catch_up(tree)\n"
+	var wait := source.find(wait_line, start)
+	if not _expect(start >= 0 and wait >= 0 and wait < end, "stop_sounds_and_quit waits with catch_up"):
+		return false
+	script.source_code = source.erase(wait, wait_line.length()).insert(wait, "\tvar released := true\n")
+	return _expect(script.reload() == OK, "mixer_sync.gd recompiles without the mixer wait")
+
+
+## For --close-at-ident: start the studio card and let it finish loading the title, so joining a load
+## still running cannot hold the quit open long enough for the mixer by luck. Then close the window
+## while the card still holds. check-game.sh runs this without --fixed-fps: fixed frames would spend the
+## card's 2.15 s HOLD_UNTIL in a fraction of a real second and hand over to the title first.
+func _check_close_at_ident() -> void:
+	var studio: Control = main.instantiate()
+	root.add_child(studio)
+	current_scene = studio
+	var loaded := await _until(func() -> bool: return studio.title != null)
+	var ident: AudioStreamPlayer = studio.get_node("Signature")
+	if not ident.playing:
+		# A load slower than the 1.82 s ident: replay it so a sound is in the mixer when the window closes.
+		ident.play()
+	_expect(loaded and current_scene == studio, "The studio card still holds once the title has loaded")
+	await _finish(_close_window, "Closing the window on the studio card quits the game")
+
+
+## Close the window the way Window sends WINDOW_EVENT_CLOSE_REQUEST: the notification to every node,
+## then the signal the SceneTree quits on when auto_accept_quit is on. With it on, that signal would end
+## this run at once with status 0, so leave the signal out instead. Expects every sound player in the
+## tree stopped as the close arrives, wherever it sits, because a sound still in the mixer at exit leaks.
+func _close_window() -> void:
+	_expect(not _sounds_playing().is_empty(), "A sound plays as the window closes")
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var playing := _sounds_playing()
+	_expect(playing.is_empty(), "Closing the window stops every sound at once%s" % ("" if playing.is_empty() else ", but %s still plays" % playing[0].get_path()))
+	if _expect(not auto_accept_quit, "Closing the window is left to the game"):
+		root.close_requested.emit()
+
+
+## The sound players in the tree that are playing right now.
+func _sounds_playing() -> Array[Node]:
+	return MixerSync.sound_players(self).filter(func(player: Node) -> bool: return player.playing)
+
+
+## For --close-in-settings, with Settings open from the title and focus on the master fader: move the
+## fader one step down and back, so its 180 ms test tone plays and the saved level stays as it was, then
+## close the window at once, with the tone and the title score both playing. The tone's player sits in
+## the Settings page, outside any room, so only an exit that stops every sound, not just the title score
+## and the room, stops it at once.
+func _close_with_test_tone() -> void:
+	var monitor: AudioStreamPlayer = shell.find_child("Monitor", true, false)
+	await _tap(KEY_LEFT)
+	await _tap(KEY_RIGHT)
+	_expect(monitor != null and monitor.playing, "The Settings test tone plays as the window closes")
+	_close_window()
+
+
+## Close the window while the engineer is still walking, so only the close can save his new mark, and
+## expect that saved before the game quits.
+func _close_mid_walk() -> void:
+	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
+	var before: float = Saves.read_slot(2).get("engineer_x", -1.0)
+	_touch_finger(deck.left.position, true, 0)
+	await _frames(10)
+	var walked: float = shell.room.engineer_x
+	_close_window()
+	var saved: float = Saves.read_slot(2).get("engineer_x", -1.0)
+	_expect(is_equal_approx(saved, walked) and not is_equal_approx(saved, before), "Closing the window mid-walk saves the run first")

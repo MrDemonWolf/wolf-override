@@ -20,4 +20,4 @@ The fixed panes use the sight lines of [Troax framed observation panels](https:/
    python3 scripts/export_prop_art.py charging-stall
    ```
 
-3. Include the edited source and its exported PNGs in the change. Check the open kit, selected record, closed cage and raised gate at phone size with the [container renderer](../../tools/render/README.md).
+3. Include the edited source and everything the export wrote in the change: the PNGs and, for the kit, one `.tres` region per part. The part layout lives only in `KIT_CELS` in the export script. Check the open kit, selected record, closed cage and raised gate at phone size with the [container renderer](../../tools/render/README.md).

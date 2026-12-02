@@ -11,7 +11,7 @@ Usage:
 Checks the packaged project, developer-file exclusions, macOS signature and
 executable mode, CPU architecture, and the embedded Windows pack and console launcher.
 Licence notices are included alongside the executable.
-Standard library only.
+Standard library only; no environment variables.
 """
 
 from __future__ import annotations

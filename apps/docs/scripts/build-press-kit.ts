@@ -28,7 +28,11 @@ const maxBytes = 25 * 1024 * 1024;
 const heading = (text: string) => `${text}\n${'='.repeat(text.length)}\n`;
 const bullets = (lines: readonly string[]) => lines.map((line) => `- ${line}`).join('\n');
 
-/** The text of each generated file, keyed by its zip path. Every value comes from lib/press-kit.ts. */
+/**
+ * The text of each generated file, keyed by its zip path. Every value comes from lib/press-kit.ts.
+ * COPY.txt holds approved wording only, so it has no "About the game" section until Nathanial
+ * Henniges approves one (see `developmentStatus` there); FACTS.txt carries the status instead.
+ */
 function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], string> {
   const linkLines = kit.pressLinks.map((link) => `${link.label}: ${link.url}`);
   const contactLines = kit.pressContact.map((contact) => `${contact.label}: ${contact.url} (${contact.note})`);
@@ -54,9 +58,6 @@ function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], st
         `Where all capitals are not allowed, ${kit.gameName.titleCase} is fine.`,
         `Do not write ${kit.gameName.former}; that spelling is retired.`,
       ]),
-      '',
-      heading('About the game'),
-      kit.openingDescription,
       '',
       heading(`About ${kit.studioName}`),
       kit.studioDescription,

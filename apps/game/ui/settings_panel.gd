@@ -3,6 +3,7 @@ extends VBoxContainer
 
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
+## The paused room that _commit() updates, or null when Settings opens from the title.
 var _room: Node
 ## Minimum row height for mouse and controller settings, in console units.
 const DESKTOP_ROW_HEIGHT := 44.0
@@ -18,7 +19,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
 		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
-	%FrameLimit.text = "Frame limit · %d FPS" % settings.frame_limit
+	_show_frame_limit()
 	%Reflections.set_pressed_no_signal(settings.floor_reflections)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
@@ -62,7 +63,7 @@ func _change_volume(bus: StringName, value: float) -> void:
 		%Monitor.bus = bus
 	if value > 0.0 and not %Monitor.playing:
 		%Monitor.play()
-	_save()
+	_commit()
 
 
 ## Synthesize a quiet workshop meter tone (180 ms of A4 at 22.05 kHz) with a soft
@@ -87,42 +88,44 @@ func _sync_sample() -> void:
 	%CaptionSample.add_theme_font_size_override("font_size", RoomPrompt.caption_pixels(_settings.large_captions))
 
 
+## Store the caption size and resize the sample line to match.
 func _change_captions(value: bool) -> void:
 	_settings.large_captions = value
 	_sync_sample()
-	if _room != null:
-		_room.call("set_large_captions", value)
-	_save()
+	_commit()
 
 
+## Store the reduced-motion choice; _commit() hands it to the paused room.
 func _change_motion(value: bool) -> void:
 	_settings.reduced_motion = value
-	if _room != null and _room.has_method("set_reduced_motion"):
-		_room.call("set_reduced_motion", value)
-	_save()
+	_commit()
 
 
-## Cycle the supported render budgets and save the new choice immediately.
+## Cycle Match display and the fixed caps, then apply and save the new choice immediately.
 func _cycle_frame_limit() -> void:
 	var limits := Preferences.FRAME_LIMITS
 	_settings.frame_limit = limits[(limits.find(_settings.frame_limit) + 1) % limits.size()]
 	_settings.apply_display()
-	%FrameLimit.text = "Frame limit · %d FPS" % _settings.frame_limit
-	_save()
+	_show_frame_limit()
+	_commit()
+
+
+## Name the current frame limit on its row.
+func _show_frame_limit() -> void:
+	var limit := _settings.frame_limit
+	%FrameLimit.text = "Frame limit · " + ("Match display" if limit == Preferences.MATCH_DISPLAY else "%d FPS" % limit)
 
 
 ## Apply the floor treatment to the current shot and subsequent rooms.
 func _change_reflections(enabled: bool) -> void:
 	_settings.floor_reflections = enabled
-	if is_instance_valid(_room):
-		_room.set("floor_reflections", enabled)
-	_save()
+	_commit()
 
 
 func _change_fullscreen(value: bool) -> void:
 	_settings.fullscreen = value
 	_settings.apply_display()
-	_save()
+	_commit()
 
 
 ## Keep the phone awake only while this app owns the screen. Older preference files use
@@ -130,9 +133,14 @@ func _change_fullscreen(value: bool) -> void:
 func _change_screen_awake(value: bool) -> void:
 	_settings.keep_screen_awake = value
 	_settings.apply_display()
-	_save()
+	_commit()
 
 
-## Keep the live preferences when storage is unavailable; communicate the write failure in place.
-func _save() -> void:
+## Hand every change to the paused room through the same apply_preferences() call main.gd
+## makes as a room enters, so a preference added there also takes effect from Pause. The title
+## has no room; the next room reads the saved choices as it enters. Then write the preferences,
+## keeping the live ones when storage is unavailable and showing the write failure in place.
+func _commit() -> void:
+	if is_instance_valid(_room):
+		_room.apply_preferences(_settings)
 	%StorageError.visible = _settings.save() != OK

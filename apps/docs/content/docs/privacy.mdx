@@ -1,23 +1,43 @@
 ---
 title: Privacy Policy
-description: What WOLF//OVERRIDE stores on your device, what GitHub receives when you visit the guide, and how to remove local data or contact MrDemonWolf, Inc.
+description: What WOLF//OVERRIDE stores on your device and where, what GitHub receives when you visit, and how the studio handles messages you send it.
 ---
 
 **What this page is for:** what happens to your information when you play WOLF//OVERRIDE, use this website or contact the studio.
 
-Updated December 1, 2026. MrDemonWolf, Inc. operates the game and this website.
+Updated December 2, 2026. MrDemonWolf, Inc. operates the game and this website.
 
 ## Playing the game
 
 The game runs on your device. It has no account, advertising SDK, analytics or automatic gameplay reporting. Playing does not send your movements, choices or settings to the studio.
 
-- **Preferences.** The game keeps audio levels, caption size, reduced motion and display choices such as fullscreen or keeping the screen awake in `opening_settings.cfg` in its local Godot user-data folder.
-- **Saved progress.** Up to three local slots store the checkpoint and, during workshop play, the engineer’s position and facing direction. They contain no player name or account ID.
-- **Local diagnostics.** Godot can write technical logs in the desktop game’s `logs` folder. The game does not upload them. [Godot’s logging guide](https://docs.godotengine.org/en/stable/tutorials/scripting/logging.html) describes the log files.
+- **Preferences.** Audio levels, caption size, reduced motion and display choices such as fullscreen or keeping the screen awake are kept in `opening_settings.json`. A preferences file from an earlier build, `opening_settings.cfg`, is copied into it once and then deleted.
+- **Saved progress.** Up to three slots, `opening_slot_1.json` to `opening_slot_3.json`, store the checkpoint and, in the workshop, the engineer’s position and facing direction. They contain no player name or account ID. While the game saves a slot or its preferences, a `.tmp` or `.bak` copy can sit briefly beside the file.
+- **Local diagnostics.** Mac and Windows builds write technical logs to a `logs` folder. The game does not upload them. Phone and tablet builds write no log files. [Godot’s logging guide](https://docs.godotengine.org/en/stable/tutorials/scripting/logging.html) describes the log files.
 
-To erase one slot, choose **Play**, select the occupied slot, choose **Delete save**, then confirm. Other slots and preferences stay in place.
+## Where the game keeps its files
 
-To reset preferences, close the game and remove `opening_settings.cfg` from its user-data folder. On mobile, removing the app and its data through system settings clears its local storage. Your operating system manages any device backups. The [archived privacy guide](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656/apps/docs/content/docs/privacy.mdx) identifies the retired prototype’s separate files.
+All of these files sit in the game’s user-data folder. The folder name writes the two slashes as hyphens, because a folder name cannot contain a slash.
+
+- **Mac:** `~/Library/Application Support/Godot/app_userdata/WOLF--OVERRIDE`. In Finder, choose **Go > Go to Folder** and paste the path.
+- **Windows:** `%APPDATA%\Godot\app_userdata\WOLF--OVERRIDE`. Paste the path into the File Explorer address bar.
+- **iPhone, iPad and Android:** the app’s private storage, which only the game can open.
+- **Retired prototype files** can sit in the same folder if you played it. The [archived privacy guide](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656/apps/docs/content/docs/privacy.mdx) names them.
+
+## Remove local data
+
+To erase one save slot:
+
+1. Choose **Play** and select the occupied slot.
+2. Choose **Delete save**, then confirm. Other slots and preferences stay in place.
+
+To reset preferences on a Mac or Windows PC:
+
+1. Close the game.
+2. Open the folder for your device from the list above.
+3. Delete `opening_settings.json`, and any `opening_settings.json.bak` or `opening_settings.json.tmp` beside it; the game reads a leftover `.bak` copy back. Delete the `logs` folder too if you want to clear the logs.
+
+On a phone or tablet, removing the app and its data through the system settings clears all of its local files. Your operating system manages any device backups.
 
 ## Visiting this website
 
@@ -37,10 +57,29 @@ If you broadcast your playthrough, your streaming software and platform handle t
 
 GitHub handles downloads through its own service. If you post a GitHub issue, your username, text and attachments can be public. Leave personal details out of public reports. External services such as GitHub and Discord apply their own privacy policies.
 
-If you contact the studio directly, we receive the contact details, message and attachments you choose to send. We use them to respond, investigate an issue or address your privacy request. We keep correspondence as needed for those purposes and applicable legal obligations.
+## When you contact the studio
 
-## Privacy questions and requests
+This is the only personal information the studio itself receives: what you choose to send when you write to us.
 
-Email [legal@mrdemonwolf.com](mailto:legal@mrdemonwolf.com) to ask what information the studio holds about you, request a correction or ask for deletion. Include enough detail to locate your message. Data stored only on your device is under your control. Your privacy rights depend on applicable law.
+- **Who is responsible:** MrDemonWolf, Inc., 645 3rd St, Beloit, Wisconsin 53511, United States. Privacy contact: [legal@mrdemonwolf.com](mailto:legal@mrdemonwolf.com).
+- **What we receive:** the contact details, message and attachments you choose to send.
+- **Why we use it:** to answer you, look into an issue you report, or handle a privacy request.
+- **Legal basis (EU and UK GDPR):** our legitimate interest in answering and following up messages sent to us (Article 6(1)(f)). For a privacy request, our legal obligation to answer it (Article 6(1)(c)).
+- **Who else handles it:** Google Workspace hosts the studio’s email, so messages are stored on Google’s servers, including in the United States. A message sent on Discord or GitHub stays with that service under its own policy.
+- **Where it goes:** the studio is in the United States, so your message is read and kept there.
+- **How long we keep it:** while we handle your message, then only as long as we need it to follow up, to show how a request was handled or to meet a legal duty. Then we delete it.
+- **Your choice:** you never have to write to us to play the game or use this site. We make no automated decisions about you.
+
+## Your privacy rights
+
+Email [legal@mrdemonwolf.com](mailto:legal@mrdemonwolf.com) to use your rights. Include enough detail to find your message. Depending on where you live, you can ask us to:
+
+- show you the information we hold about you, or send you a copy;
+- correct it;
+- delete it;
+- limit how we use it, or stop using it;
+- move it to another service.
+
+If you are in the EU, the UK or another place with a data protection authority, you can also complain to the authority where you live or work. Data stored only on your device is under your control.
 
 This policy covers the game and its project site. When you visit the studio’s main website, its [separate privacy policy](https://www.mrdemonwolf.com/privacy-policy) applies. Updates to this policy will appear here with a new date.
