@@ -15,10 +15,13 @@ const PHONE_CEILING_SHARE := 0.78
 var touch_framing := OS.has_feature("mobile")
 
 ## Draw the actors' wet-floor reflections. A live change from Pause redraws the still frame.
+## Settings re-applies every preference on each change, even a volume slider step, so setting
+## the same value again draws nothing.
 var floor_reflections := true:
 	set(value):
-		floor_reflections = value
-		queue_redraw()
+		if value != floor_reflections:
+			floor_reflections = value
+			queue_redraw()
 ## Caption height in reference pixels; RoomPrompt.caption_pixels() supplies both settings.
 var caption_size := RoomPrompt.CAPTION_NORMAL
 
