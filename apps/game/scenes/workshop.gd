@@ -1,34 +1,61 @@
 extends "res://scenes/greybox_room.gd"
-## One-room movement and consent cue study. All coordinates are in the 960x540 design space.
+## The workshop arrival. WOLF holds in the doorway, walks to his mark and settles as the facility
+## locks down; the player walks the engineer from the doorway pause onward. WOLF's timing does not
+## depend on where the engineer stands. All coordinates are world px in the 960x540 design space.
+
+signal control_ready
+signal settled
+signal walk_stopped
 
 # Ground-level blocking positions keep the doorway and the workbench in the same frame.
 const FLOOR_Y := 375.0
 const STOP_X := 550.0
-# One contact per half gait cycle: walking speed is 190 world px/s and stride advances 10 rad/s.
-const STEP_LENGTH := 190.0 * PI / 10.0
-## The engineer reaches walking speed in one eighth of a second. Release plants the boots.
-var walk_speed := 0.0
-var boot_distance := STEP_LENGTH * 0.5
-var left_boot := false
-var touch_axis := 0.0
-var engineer_x := 335.0
-var wolf_x := 874.0
+## The engineer's walking pace in world px/s.
+const WALK_SPEED := 190.0
+## World px/s² that reach walking pace in one eighth of a second, so a tap moves at once but
+## still eases in. Releasing the input plants the boots immediately.
+const WALK_ACCEL := WALK_SPEED / 0.125
+## World px walked per boot contact: one contact per half gait cycle, with the drawn stride
+## advancing 10 rad/s at walking pace (about 3.2 contacts per second).
+const STEP_LENGTH := WALK_SPEED * PI / 10.0
+## Left end of the engineer's lane in world px, at the workbench.
+const WALK_MIN := 75.0
+## Smallest gap, in world px, kept between the engineer's painting and WOLF's at his mark. About
+## a boot's width at this scale: close enough to read as standing beside him, never inside him.
+const PERSONAL_SPACE := 8.0
+## WOLF's wary walk in world px/s, a little over half the engineer's pace. From the doorway mark
+## to STOP_X (286 px) it takes 2.7 s.
+const WOLF_SPEED := 105.0
+## WOLF's gait phase per world px walked. A diagonal paw pair swaps support every PI / 0.13, about
+## 24 px, matched by eye to the drawn step; the paw sounds use the same phase.
+const GAIT_RADIANS_PER_PIXEL := 0.13
 # The initial hold frames WOLF under the door light before he crosses into the room.
 const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
-var door_wait := 0.0
-signal control_ready
-signal settled
-signal walk_stopped
-## The engineer can reach both ends of the workbench lane in room pixels.
-const WALK_MIN := 75.0
-const WALK_MAX := 870.0
+## Seconds after WOLF reaches STOP_X when he starts to lower himself; the lockdown caption clears.
+const LIE_DOWN_AT := 2.4
+## Seconds after WOLF reaches STOP_X when he is fully lying down. Nothing in the room moves after it.
 const SETTLED_AT := 3.5
+
+var walk_speed := 0.0
+## World px the engineer has walked in total, in either direction. It drives the boot sounds.
+var walked := 0.0
+var touch_axis := 0.0
+var engineer_x := 335.0
+var wolf_x := 874.0
+var door_wait := 0.0
 var rest_pose := 0.0
 var glance := 0.0
 var stride := 0.0
 var facing := 1.0
+## Seconds since WOLF reached STOP_X, held at SETTLED_AT once he has settled.
 var stay_age := 0.0
+
+
+## Place the shared doorway assembly over the frame painted in the workshop plate.
+func _ready() -> void:
+	super()
+	$WorkshopPassage.fit_to_painting()
 
 
 ## Step the two actors in world pixels. The companion initiates the invitation after settling.
@@ -39,14 +66,10 @@ func _physics_process(delta: float) -> void:
 	var previous_x := engineer_x
 	if direction * walk_speed < 0.0:
 		walk_speed = 0.0
-	walk_speed = move_toward(walk_speed, direction * 190.0, 1520.0 * delta) if direction != 0.0 else 0.0
-	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, WALK_MAX)
-	boot_distance += absf(engineer_x - previous_x)
-	if boot_distance >= STEP_LENGTH:
-		boot_distance = fmod(boot_distance, STEP_LENGTH)
-		left_boot = not left_boot
-		$Boot.pitch_scale = 0.96 if left_boot else 1.04
-		$Boot.play()
+	walk_speed = move_toward(walk_speed, direction * WALK_SPEED, WALK_ACCEL * delta) if direction != 0.0 else 0.0
+	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, walk_max())
+	walked += absf(engineer_x - previous_x)
+	$Footfalls.track(walked * PI / STEP_LENGTH)
 	if not is_equal_approx(engineer_x, previous_x):
 		facing = signf(engineer_x - previous_x)
 		stride += absf(engineer_x - previous_x) * PI / STEP_LENGTH
@@ -54,36 +77,48 @@ func _physics_process(delta: float) -> void:
 		stride = 0.0
 		walk_stopped.emit()
 	if wolf_x > DOOR_X:
-		wolf_x = move_toward(wolf_x, DOOR_X, 105.0 * delta)
+		wolf_x = move_toward(wolf_x, DOOR_X, WOLF_SPEED * delta)
 		if wolf_x == DOOR_X:
 			control_ready.emit()
 	elif door_wait < DOOR_HOLD:
 		door_wait += delta
 	else:
-		wolf_x = move_toward(wolf_x, STOP_X, 105.0 * delta)
+		wolf_x = move_toward(wolf_x, STOP_X, WOLF_SPEED * delta)
 	if wolf_x == STOP_X:
 		# WOLF takes in the open doorway before lowering his weight on his own.
 		if stay_age == 0.0:
 			$ShutterDrive.play()
 			$Announcement.play()
-		stay_age += delta
+		stay_age = minf(stay_age + delta, SETTLED_AT)
 		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, stay_age)
 		glance = smoothstep(1.08, 1.60, stay_age) * (1.0 - smoothstep(1.95, 2.54, stay_age))
 		var previous_rest := rest_pose
-		rest_pose = smoothstep(2.4, SETTLED_AT, stay_age)
+		rest_pose = smoothstep(LIE_DOWN_AT, SETTLED_AT, stay_age)
 		if previous_rest < 1.0 and rest_pose == 1.0:
 			settled.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
-	$TravelAudio.track(wolf_x * 0.13)
-	queue_redraw()
+	$TravelAudio.track(wolf_x * GAIT_RADIANS_PER_PIXEL)
+	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age])
+
+
+## Rightmost feet position for the engineer, in world px. The lane ends PERSONAL_SPACE short of
+## WOLF's painting at his mark, measured to his longer side because his glance back mirrors him.
+## WOLF only ever walks left toward STOP_X, so he never reaches the engineer either.
+func walk_max() -> float:
+	return STOP_X - wolf_reach() - engineer_reach() - PERSONAL_SPACE
+
+
+## Put the engineer on a saved floor mark (world px, clamped to the lane) facing +1 right or -1 left.
+func place_engineer(x: float, saved_facing: float) -> void:
+	engineer_x = clampf(x, WALK_MIN, walk_max())
+	facing = saved_facing
 
 
 ## Restore the controllable checkpoint after the shutter closes. Cues belong to the original
 ## passage and settle; resuming places both actors in their finished poses without replaying them.
 func restore_control(saved_x: float, saved_facing: float) -> void:
-	engineer_x = clampf(saved_x, WALK_MIN, WALK_MAX)
-	facing = saved_facing
+	place_engineer(saved_x, saved_facing)
 	wolf_x = STOP_X
 	door_wait = DOOR_HOLD
 	stay_age = SETTLED_AT
@@ -105,17 +140,18 @@ func actor_light(feet: Vector2) -> Color:
 	var overhead := 1.0 - smoothstep(18.0, 175.0, strip_distance)
 	return Color(0.83, 0.86, 0.90).lerp(Color(0.84, 0.96, 1.0), overhead).lerp(Color(1.0, 0.88, 0.74), bench)
 
+
 ## Draw the engineer and WOLF against the open doorway using the shared floor marks.
 func _draw() -> void:
 	var feet := Vector2(wolf_x, FLOOR_Y)
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
-	var step := sin(wolf_x * 0.13) * 4.0 if walking else 0.0
+	var step := sin(wolf_x * GAIT_RADIANS_PER_PIXEL) * 4.0 if walking else 0.0
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
 	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride)
 	guarded = maxf(guarded, smoothstep(0.05, 0.22, stay_age) * (1.0 - smoothstep(0.5, 1.2, stay_age)))
-	draw_wolf(feet, Vector2.ONE, rest_pose, 0.0, glance, step, 0.0, 1.0, guarded)
+	draw_wolf(feet, Vector2.ONE, rest_pose, glance, step, 0.0, 1.0, guarded)
 
 
-## Clear the bay’s caption as soon as the engineer takes over.
+## Show the public-address caption while the shutter seals, until WOLF starts to lie down.
 func update_prompt(prompt: RoomPrompt) -> void:
-	prompt.present("", "Facility lockdown." if stay_age > 0.0 and stay_age < 2.4 else "", caption_size, "PUBLIC ADDRESS")
+	prompt.present("Facility lockdown." if stay_age > 0.0 and stay_age < LIE_DOWN_AT else "", caption_size, "PUBLIC ADDRESS")
