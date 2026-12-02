@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="216" viewBox="0 0 140 108">
+  <defs>
+    <linearGradient id="rim" x2=".5" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#879899"/><stop offset=".2" stop-color="#43545e"/><stop offset=".64" stop-color="#1e303b"/><stop offset="1" stop-color="#879397"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#3b525c"/><stop offset="1" stop-color="#182731"/>
+    </linearGradient>
+  </defs>
+  <g id="rubber-corner-shell">
+    <path fill="#101820" d="M2 9 10 1h112l13 5 4 8v79l-7 11H12l-10-7z"/>
+    <path fill="url(#rim)" d="M6 11 13 5h109l10 4 3 7v74l-6 10H14l-8-6z"/>
+    <path fill="#25333c" d="m11 14 6-5h102l9 6v77l-6 5H17l-6-5z"/>
+    <path fill="#49555a" d="M2 13 10 5l4 4-8 10zm125-8 8 4 3 12-5 3-3-10zM3 82l6 2 1 9 8 6-4 4-11-7zm123 10 7-10 4 4-4 11-7 6-4-5z"/>
+  </g>
+  <g id="recessed-glass">
+    <path fill="#0d171e" d="M16 17h105v72H16z"/><path fill="url(#glass)" d="M19 20h99v66H19z"/>
+    <path fill="#668084" opacity=".55" d="M19 20h99v2H21v64h-2z"/>
+  </g>
+  <g id="physical-controls">
+    <path fill="#795c36" d="M47 94h30v2H47z"/><path fill="#ada68c" d="M49 93h12v1H49z"/>
+    <path fill="#9b9c9a" d="M8 27h2v11H8zm0 16h2v8H8zm120-19h2v14h-2z"/>
+  </g>
+</svg>

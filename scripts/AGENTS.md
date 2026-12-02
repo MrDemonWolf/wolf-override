@@ -10,7 +10,7 @@
 | `check-copies.py` | Fails on copied code (6 or more matching lines in two places) |
 | `check-docs-export.sh`, `check-docs-links.py` | Guard the built site in `apps/docs/out` |
 | `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt` |
-| `export-game.sh`, `get-godot.sh`, `get-export-templates.sh`, `package_test_build.py` | Builds and test packages |
+| `export-game.sh`, `export-mobile.sh`, `get-godot.sh`, `get-export-templates.sh`, `package_test_build.py` | Builds and test packages |
 | `godot-helpers.sh` | Shared shell functions; source it instead of copying them |
 
 ## Rules

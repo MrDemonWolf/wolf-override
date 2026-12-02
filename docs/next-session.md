@@ -1,24 +1,16 @@
-# WOLF OVERRIDE story reset
+# WOLF//OVERRIDE story reset
 
-PR #155 merged the reset. Nathanial has begun exploring the opening in conversation with Astra. Keep the story ideas and dialogue there while working on gameplay and room design.
+The full game targets roughly three hours. The opening establishes WOLF as a rescue project, the council chair as the Director’s political target and the engineer as the person who intends to warn her. The Director redirects WOLF to kill the engineer. WOLF refuses and finds the engineer before the facility locks down. The emergency radio is the next proposed playable objective.
 
-## Next gameplay design pass
+## First opening playtest
 
-Test one room in greybox. Give it two clear areas, an arrival threshold and a work area, with an unobstructed route between them. Frame both at player scale before adding props.
+Run the project in `apps/game` with Godot 4.7.2. The MrDemonWolf, Inc. studio ident shows loading progress on launch. Choose **Play** at the cover menu, then an empty slot to see the game title over the bay. Settings and Credits are available from the title and pause menus. The opening plays through WOLF’s choice to stay in the workshop. When WOLF pauses in the doorway, move the engineer with Left and Right or the touch arrows. Escape pauses or returns to the menu.
 
-1. Hand control to the engineer with the threshold already visible. Walking up, stopping or stepping back should all work immediately.
-2. Have the companion approach the work area independently. A change of stance can invite a single contextual interaction. Waiting or backing away leaves the invitation available.
-3. Show the result on the object itself. Let the player move again immediately. Pair any sound cue with visible movement.
-4. During the first hands-on test, ask the player where they thought they could go, what invited them to act and who initiated the interaction. Use the first point of confusion to revise the layout.
+The selected slot saves at the start of the bay, at the workshop doorway and when control begins. Once you can walk, stopping or pausing saves the engineer’s position. Select an occupied slot and choose **Continue** to resume. **Delete save** asks for confirmation and clears that slot.
 
-This is a design proposal. The empty scene remains the implementation baseline. The [archived decisions](archive/prototype-decisions.md) preserve the previous storyline.
+Supported playtest targets and input instructions are in the [player guide](../apps/docs/content/docs/get-game.mdx).
 
-## Current foundation
-
-- Nathanial chose a bare Godot project. It opens a single empty scene at `apps/game/scenes/main.tscn`. The previous chapter, art, dialogue, title, settings, and gameplay tools are in the prototype baseline below.
-- The repository keeps the name, Nathanial's authorship, credits, license, full asset register and matching engine pin. Review individual prototype files at the baseline if a later scene needs a particular idea or implementation.
-- The empty scene has no save code. Use a separate save filename for the next playable build when it needs one.
-- Run `scripts/check-game.sh` to verify setup and startup. Run the public docs checks when editing the site.
+PR #157 builds on the original workshop greybox. WOLF charges wirelessly inside the cage. The playtest ends after he looks back at the closing workshop door and settles by choice. The larger story and workshop dialogue are open. On the first hands-on pass, watch for the earliest moment when Nathanial hesitates or reads WOLF's action differently than intended.
 
 ## Lessons for the next playable scene
 
@@ -34,4 +26,4 @@ Astra reviewed the runtime dependencies, repo records and connected Notion hiera
 
 Find the project log in [Notion](https://app.notion.com/p/3e6d61481c7b810d956eef52c00f76ec) and the original design sources in the [notes index](NOTES.md). Older briefs, alternate story outlines and UI implementation queues are reference material. The rewrite has no approved replacement plot yet.
 
-The reset passed headless Godot 4.7.2 import and startup, macOS and Windows debug packaging, plus the public site's type checks, tests and static export. Headless browser checks covered the landing page, project guide and press page at phone and desktop widths. Native execution, iOS and hands-on play still need their own checks when there is a playable scene.
+The reset passed headless Godot 4.7.2 import and startup, macOS and Windows debug packaging, plus the public site's type checks, tests and static export. Headless browser checks covered the landing page, project guide and press page at phone and desktop widths. Those results describe the reset snapshot.

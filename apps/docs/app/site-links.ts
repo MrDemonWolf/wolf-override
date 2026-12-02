@@ -24,5 +24,5 @@ export const mainNavLinks = [
 export const footerGroups = [
   { title: 'Project', label: 'Project information', links: mainNavLinks },
   { title: 'Source', label: 'Project source', links: [[repoUrl, 'Source on GitHub'], ['/docs/development/testing/', 'Development checks']] },
-  { title: 'Attribution', label: 'Attribution and rights', links: [['/docs/credits/', 'Credits'], ['/docs/legal/', 'Licensing'], ['/docs/privacy/', 'Privacy']] },
+  { title: 'Attribution', label: 'Attribution and rights', links: [['/docs/credits/', 'Credits'], ['/docs/creators/', 'Streaming permission'], ['/docs/legal/', 'Licensing'], ['/docs/terms/', 'Terms of Service'], ['/docs/privacy/', 'Privacy Policy']] },
 ] as const;

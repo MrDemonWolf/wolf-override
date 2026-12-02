@@ -1,13 +1,42 @@
 ---
 title: Get the source
-description: "Where to find the current Godot project and the earlier source prototype of WOLF OVERRIDE, with its original guides and controls."
+description: "Where to find the current Godot project and the earlier source prototype of WOLF//OVERRIDE, with its original guides and controls."
 ---
 
 **What this page is for:** where to find each version of the project.
 
+## Playtest platforms
+
+| Device | Build to use |
+| --- | --- |
+| MacBook Air or MacBook Pro with an M-series chip | macOS, Apple silicon (ARM64) |
+| Windows PC with a 64-bit Intel or AMD processor | Windows x64 |
+| Windows PC with an Arm processor | Windows ARM64 |
+| iPhone or iPad | iOS device build through Xcode |
+| Android phone or tablet | Android ARM64 test APK |
+
+These are development builds. The [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml) lists the desktop downloads and Android test package for each successful run. Sign in to GitHub to download them. The Android zip contains an APK for sideloading. Playing the iOS build on a device requires Apple development signing.
+
 ## Current project
 
-The [source repository](https://github.com/MrDemonWolf/wolf-override) contains the Godot project under `apps/game`. It opens an empty scene. There is no current playable chapter or release date.
+The [source repository](https://github.com/MrDemonWolf/wolf-override) contains the Godot project under `apps/game`. This source build contains a short opening for playtesting.
+
+1. Open `apps/game/project.godot` in Godot 4.7.2 and run the project.
+2. After the studio loading bar reaches **Ready**, select **Play** and choose an empty slot. The opening plays through the charging bay and workshop.
+3. When WOLF pauses in the workshop doorway, move the engineer with the arrow keys or the on-screen touch arrows.
+4. Use Escape or the on-screen pause button to open the menu.
+
+## Continue a saved game
+
+1. Select **Play** on the title screen.
+2. Pick one of the three slots and choose **Continue**. The slot shows its latest checkpoint.
+3. To reuse a slot, choose **Delete save** and confirm the slot number. **Keep save** takes you back.
+
+Checkpoints save automatically on this device. The three playthroughs share the same settings.
+
+## Adjust the game
+
+Open **Settings** from the title or pause menu. Adjust the music, dialogue and effects independently. Turn on large captions or reduced motion as needed. Desktop builds offer fullscreen. Phones and tablets let you choose whether to keep the screen awake. The **Controls** section describes the inputs for your device.
 
 ## Previous prototype
 

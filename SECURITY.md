@@ -1,6 +1,6 @@
 # Security policy
 
-WOLF OVERRIDE has a Godot project and a static website. Report issues with
+WOLF//OVERRIDE has a Godot project and a static website. Report issues with
 project code, the website build or the repository's GitHub Actions workflows
 here. Report problems in Godot and other third-party services to those projects.
 
@@ -50,7 +50,7 @@ There is no bug bounty.
 
 ## Scope notes
 
-- The current Godot entry scene has no scripts.
+- The workshop script handles local movement and interaction.
 - The website stores only the guide's theme choice in your browser and
   loads no third-party scripts. See the
   [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/).

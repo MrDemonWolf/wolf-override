@@ -14,7 +14,7 @@ const footerLink = 'underline underline-offset-[3px]';
 
 /**
  * The site's copyright line, shared by the landing page footer and every guide page footer:
- * "© <year> WOLF OVERRIDE by MrDemonWolf, Inc.", plus " · built from <short commit>" when the
+ * "© <year> WOLF//OVERRIDE by MrDemonWolf, Inc.", plus " · built from <short commit>" when the
  * build knows its commit. Follows the footer of MrDemonWolf's WolfWave site. A server component:
  * the year and commit are read when the static export is built, not in the visitor's browser.
  * `className` styles the wrapping <p> (size and colour come from the page that places it).
@@ -23,7 +23,7 @@ export default function SiteCopyright({ className }: { className?: string }) {
   const currentYear = new Date().getFullYear();
   return (
     <p className={className}>
-      © {currentYear} WOLF OVERRIDE by{' '}
+      © {currentYear} WOLF//OVERRIDE by{' '}
       <a href={publisherUrl} target="_blank" rel="noopener noreferrer" className={footerLink}>
         MrDemonWolf, Inc.
       </a>

@@ -1,8 +1,8 @@
 # Repository agent instructions
 
-The game is called WOLF OVERRIDE, two words with no slashes, by Nathanial's decision (October 17, 2026). Write that name in code, game text, art, the website, docs and Notion; the old "WOLF//OVERRIDE" stays only as an alternative name for listings such as IGDB or inside quotes of history. The repository name `wolf-override`, the domain, URLs and file names do not change.
+The game is called WOLF//OVERRIDE, with two forward slashes, by Nathanial's decision on November 29, 2026. Use that spelling in the game and current project branding. Preserve earlier spellings in historical records. Keep the repository name, domain, URLs and established download filenames.
 
-For the November 25 story reset, start with [the current handoff](docs/next-session.md). The current Godot project is a bare foundation. Use the previous prototype as a reference when Nathanial chooses material to carry forward.
+For the November 25 story reset, start with [the current handoff](docs/next-session.md). The current Godot project contains the first playable opening. Use the previous prototype as a reference when Nathanial chooses material to carry forward.
 
 Each area has its own short `AGENTS.md` with the rules that apply only there. Read the one for the folder you work in, after this file:
 

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/workshop_passage.gd" id="passage"]
+[ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="paint"]
+[ext_resource type="Texture2D" path="res://assets/doors/workshop-slide.png" id="leaf"]
+
+[node name="WorkshopPassage" type="Node2D"]
+script = ExtResource("passage")
+painting = ExtResource("paint")
+steel_leaf = ExtResource("leaf")

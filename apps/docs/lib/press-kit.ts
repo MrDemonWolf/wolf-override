@@ -1,15 +1,15 @@
-import { publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
+import { creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
 
 /** Shared public brand facts and press-kit licensing, used by the page and its ZIP. */
 
-/** The game's name, and the rules for writing it (Nathanial's decision, October 17, 2026). */
+/** The game's name, and the rules for writing it (Nathanial's decision, November 29, 2026). */
 export const gameName = {
-  /** The name everywhere: two words, no slashes, all capitals. */
-  name: 'WOLF OVERRIDE',
+  /** The name everywhere: two forward slashes and no spaces, all capitals. */
+  name: 'WOLF//OVERRIDE',
   /** Acceptable in running text where all capitals are not allowed (a headline style guide, a store field). */
-  titleCase: 'Wolf Override',
-  /** The stylised spelling the game had until October 17, 2026; only for listings' alternative names and quotes of history. */
-  former: 'WOLF//OVERRIDE',
+  titleCase: 'Wolf//Override',
+  /** The spelling used from October 17 until November 29, 2026; only for listings' alternative names and quotes of history. */
+  former: 'WOLF OVERRIDE',
 };
 
 /** The studio, as it is credited everywhere. */
@@ -21,9 +21,9 @@ export const creditLine = `${gameName.name} by ${studioName}`;
 /** The creator credit the site's footer and the game's credits carry. */
 export const creatorCredit = 'Original concept, core story and creative vision: Nathanial Henniges.';
 
-/** Approved studio description (the IGDB company entry, final October 17, 2026). */
+/** Approved studio description (the IGDB company entry, October 17, 2026; game name updated November 29). */
 export const studioDescription =
-  'MrDemonWolf, Inc. is the one-person studio of Nathanial Henniges, a software developer since 2012 based in Beloit, Wisconsin. He builds web apps, macOS apps, WordPress sites and open-source tools like FluffBoost, WolfWave and ConPaws, streams live coding on Twitch, makes videos on YouTube, and is now building his next game, WOLF OVERRIDE.';
+  'MrDemonWolf, Inc. is the one-person studio of Nathanial Henniges, a software developer since 2012 based in Beloit, Wisconsin. He builds web apps, macOS apps, WordPress sites and open-source tools like FluffBoost, WolfWave and ConPaws, streams live coding on Twitch, makes videos on YouTube, and is now building his next game, WOLF//OVERRIDE.';
 
 /**
  * The AI disclosure, word for word as Nathanial Henniges approved it on 2026-10-19 (docs/decisions.md,
@@ -32,7 +32,7 @@ export const studioDescription =
  * should paste it as it is. Changes require a new approval.
  */
 export const aiDisclosure =
-  'WOLF OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.';
+  'WOLF//OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.';
 
 /** Where the design-system page lives, with the trailing slash every site path uses. */
 export const designSystemPath = '/design-system/';
@@ -53,12 +53,18 @@ export const pressContact = [
   { label: 'mrdemonwolf.com', url: publisherUrl, note: 'The studio site, with its own contact options.' },
 ];
 
+/** Spoiler-free description and approved screenshot shared by the website and press download. */
+export const openingDescription = 'A charging-bay repair brings an engineer and a mechanical wolf together. Play as the engineer when WOLF reaches the workshop doorway.';
+export const openingStill = '/press/workshop-opening.webp';
+
 /** Current project facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
   ['Developer and publisher', studioName],
   ['Created by', 'Nathanial Henniges'],
-  ['Status', 'In story development. The current Godot project opens an empty scene.'],
+  ['About the game', openingDescription],
+  ['Creator permission', `${siteUrl}/docs/creators/`],
+  ['Status', 'Coming soon. No release date announced. The development build includes the charging bay and workshop.'],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
   ['Press kit and brand guide', `${siteUrl}${designSystemPath}`],
@@ -70,6 +76,8 @@ export const facts: [label: string, value: string][] = [
  */
 export const assetTerms = [
   `You may use these files to write about, stream, review or promote ${gameName.name}, in print, video or online, with the credit "${creditLine}".`,
+  'For creator thumbnails, you may add your own episode title in the open space beneath the logo.',
+  `For permission to publish your own monetized streams, videos and clips, see ${siteUrl}/docs/creators/.`,
   'Do not change the logo or the wolf mark: no stretching, recolouring, effects, cropping or redrawing. Use the files as they are.',
   `The logo is provisional and was made with AI assistance (details: ${siteUrl}/docs/credits/). It may change before release.`,
   `All other rights are reserved by ${studioName}; these files are not covered by the GPL licence of the game's code.`,
@@ -121,7 +129,12 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 ]);
 
 /** Every file in the press kit except the three generated text files, in zip order. */
-export const pressFiles: PressFile[] = logoFiles;
+export const pressFiles: PressFile[] = [
+  ...logoFiles,
+  { zipPath: 'screenshots/workshop-opening.webp', source: `public${openingStill}`, title: 'Workshop gameplay (WebP, 932×430)' },
+  { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
+  { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },
+];
 
 /** The zip's text files, in zip order: what each is called and what it holds. */
 export const pressTextFiles = [

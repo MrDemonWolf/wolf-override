@@ -7,7 +7,7 @@ import { defineConfig, defineDocs, frontmatterSchema, metaSchema } from 'fumadoc
  * SEO plan (2026-10-16): Google trims snippets at about 150-160 characters, and a line under
  * 80 says too little to be picked over an extract from the page. `seoTitle` is an optional
  * search-only title for pages whose short sidebar title ("Controls") lacks the words people
- * search for; 44 characters plus the " | WOLF OVERRIDE" suffix (16) stays inside the about 60
+ * search for; 44 characters plus the " | WOLF//OVERRIDE" suffix (16) stays inside the about 60
  * characters Google shows. Both reuse Fumadocs' ZodString so the docs app needs no own zod copy.
  */
 const text = frontmatterSchema.shape.title;
@@ -15,7 +15,7 @@ const guideFrontmatter = frontmatterSchema.extend({
   description: text
     .min(80, 'description: write at least 80 characters (it is the search snippet)')
     .max(160, 'description: keep it to 160 characters (search results cut it off after that)'),
-  seoTitle: text.max(44, 'seoTitle: keep it to 44 characters (60 with " | WOLF OVERRIDE")').optional(),
+  seoTitle: text.max(44, 'seoTitle: keep it to 44 characters (60 with " | WOLF//OVERRIDE")').optional(),
 });
 
 export const docs = defineDocs({

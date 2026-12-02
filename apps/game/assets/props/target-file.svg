@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="198" height="132" viewBox="0 0 99 66">
+  <g id="backlight">
+    <rect width="99" height="66" fill="#365b66"/>
+    <path fill="#92bec2" d="M0 0h99v4H0z"/><path fill="#6c898b" d="M0 61h99v5H0z"/>
+  </g>
+  <g id="file-tab-and-record">
+    <path fill="#aac6bb" d="M5 14h7l4-6h15l5 6h57v43H5z"/>
+    <path fill="#e0d2a5" d="M16 8h15l4 5H13z"/>
+    <path fill="#244c5a" d="M54 15h36v40H54z"/>
+  </g>
+  <g id="identity-fields">
+    <path fill="#294553" d="M11 22h36v5H11z"/>
+    <path fill="#60828a" d="M11 32h31v3H11zm0 7h22v3H11z"/>
+    <path fill="#846b48" d="M11 48h12v4H11z"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 import type { BreadcrumbItem } from 'fumadocs-core/breadcrumb';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
-import { publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
+import { creatorThumbnail, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 /*
@@ -32,10 +32,10 @@ export function homeStructuredData(): JsonLdObject {
       {
         '@type': 'WebSite',
         '@id': ids.website,
-        name: 'WOLF OVERRIDE',
-        // The stylised name the game had until October 17, 2026, kept so older links and listings
+        name: 'WOLF//OVERRIDE',
+        // The two-word name used before November 29, 2026, kept so older links and listings
         // match, and the title-case spelling people type into search.
-        alternateName: ['WOLF//OVERRIDE', 'Wolf Override'],
+        alternateName: ['WOLF OVERRIDE', 'Wolf Override'],
         url: `${siteUrl}/`,
         inLanguage: 'en',
         publisher: { '@id': ids.organization },
@@ -56,12 +56,12 @@ export function homeStructuredData(): JsonLdObject {
       {
         '@type': 'VideoGame',
         '@id': ids.game,
-        name: 'WOLF OVERRIDE',
+        name: 'WOLF//OVERRIDE',
         // The same alternate names as the WebSite entry above.
-        alternateName: ['WOLF//OVERRIDE', 'Wolf Override'],
+        alternateName: ['WOLF OVERRIDE', 'Wolf Override'],
         description: siteDescription,
         url: `${siteUrl}/`,
-        image: `${siteUrl}/brand/wolf-override-stacked-1500x1000-for-dark-bg.png`,
+        image: `${siteUrl}${creatorThumbnail}`,
         inLanguage: 'en',
         author: { '@id': ids.author },
         creator: { '@id': ids.author },

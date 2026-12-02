@@ -1,11 +1,19 @@
 ---
 title: Credits and references
-description: Who created WOLF OVERRIDE, what informed its development, and which tools the source build uses.
+description: Who created WOLF//OVERRIDE, what informed its development, and which tools the source build uses.
 ---
 
-**What this page is for:** who made WOLF OVERRIDE, how AI tools were used, which tools, fonts and sounds it uses, and which research informed it.
+**What this page is for:** who made WOLF//OVERRIDE, how AI tools were used, which tools, fonts and sounds it uses, and which research informed it.
 
-The project now opens an empty Godot scene. The records below preserve attribution and rights for the earlier prototype and the website. Descriptions of game content refer to that earlier version.
+Nathanial Henniges created the story, characters and game design. MrDemonWolf, Inc. develops and publishes the game.
+
+The source build follows WOLF and the engineer through a short playable opening. The records below preserve attribution and rights for the earlier prototype and the website. Descriptions of game content refer to that earlier version.
+
+The title uses the original corridor key art. The charging bay and characters use painted assets from the earlier prototype. The workshop background and sliding door were made with OpenAI ImageGen using the corridor and cover art as references.
+
+The Director’s wall portrait was generated with OpenAI ImageGen. Godot animates his jaw from the recorded dialogue. The glass door and character movement also run in Godot.
+
+The opening uses original synthesized room tones, footsteps, machinery, connector sounds and a studio signature. The intercom voice was made with eSpeak NG and filtered with FFmpeg. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how it was made.
 
 ## Original work
 
@@ -15,7 +23,7 @@ The project now opens an empty Godot scene. The records below preserve attributi
 
 <AiDisclosure />
 
-- **Where it appears:** this page, the [press kit](/design-system/#imagery), the retired prototype’s credits and planned store pages, word for word.
+- **Where it appears:** this page, the [press kit](/design-system/#imagery), the in-game credits and planned store pages, word for word.
 - **Tool by tool:** the next sections list each AI tool and what it made.
 
 ## Studio logo
@@ -123,8 +131,8 @@ Each file's source, licence and processing are recorded in the [asset register](
 | Art | How it was made |
 | --- | --- |
 | First WOLF, engineer and Director sprites, first title image | ChatGPT Create |
-| WOLF OVERRIDE logo | Redrawn as SVG from a generated concept |
-| WOLF OVERRIDE name logo (website header and link previews) | Made by code from the wolf mark and Montserrat letter outlines; approved by Nathanial Henniges October 19, 2026 |
+| WOLF//OVERRIDE logo | Redrawn as SVG from a generated concept |
+| WOLF//OVERRIDE name logo (website header and link previews) | Made by code from the wolf mark and Montserrat letter outlines; approved by Nathanial Henniges October 19, 2026 |
 | Title image | Codex image tool, October 2026 (details below) |
 | Press kit cover ([press kit](/design-system/)) | A crop of the title image with the name set in Montserrat by a script; approved by Nathanial Henniges October 16, 2026, lettering updated to the no-slash name October 17 |
 | The coolant relay and the safe point | Codex image tool, from the earlier ChatGPT Create machine sheets |
@@ -182,15 +190,18 @@ Each file's source, licence and processing are recorded in the [asset register](
 - **Where the notes are:** design notes and research moved to Notion on October 16, 2026. The research files stay in the repository's history at commit [`1cf8d73`](https://github.com/MrDemonWolf/wolf-override/tree/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10); links below point there.
 
 <Callout type="info" title="Not contributors or endorsers">
-These are craft references, not project contributors, sources of copied artwork or story, or endorsements of WOLF OVERRIDE. No artwork, text or story was taken from them. Reviewed references do not imply that every feature they describe has been implemented.
+These are craft references, not project contributors, sources of copied artwork or story, or endorsements of WOLF//OVERRIDE. No artwork, text or story was taken from them. Reviewed references do not imply that every feature they describe has been implemented.
 </Callout>
 
 | Source | What it informed |
 | --- | --- |
+| [Axelent X-Guard mesh panel](https://www.axelent.com/en/safety-solutions/protect/machinery-and-robots/machine-guarding/x-guard/panels/mesh-panel-contour) | Wire thickness and how a guard panel joins its frame |
+| [Troax Safe Lock product guide](https://www.troax.com/app/uploads/15951.pdf#page=4) | How the latch identifies the moving edge of a gate |
 | [Fumito Ueda's interview about *The Last Guardian*](https://blog.playstation.com/2016/06/21/the-last-guardian-5-storytelling-secrets/) | Companion cooperation, quiet moments, and showing a relationship through play |
 | [NIST's AI Risk Management Framework Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) | Research on human oversight and accountability |
 | [The National Archives' electronic records requirements](https://www.archives.gov/records-mgmt/policy/universalermrequirements) | Research on records, metadata, and preservation |
 | [Naughty Dog's *The Last of Us Part II* accessibility overview](https://www.naughtydog.com/blog/the_last_of_us_part_ii_accessibility_features_detailed) | Reviewed for control remapping, separate audio volumes, speaker labels, and readable dialogue backgrounds. The game has remapping, audio bus controls, speaker labels and **TEXT SIZE** (100% to 200%, since October 15, 2026); dialogue background options remain a proposed improvement |
+| [Game Accessibility Guidelines: separate volume controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) | Independent speech, music and effects levels in Settings |
 | [Game Accessibility Guidelines: player-paced text](https://gameaccessibilityguidelines.com/allow-players-to-progress-through-text-prompts-at-their-own-pace/) | Dialogue, tutorial, and cinematic pacing: player-controlled advancement, or pause/replay when timed presentation is necessary |
 | [Game Accessibility Guidelines: recognizable interactions](https://gameaccessibilityguidelines.com/give-a-clear-indication-that-interactive-elements-are-interactive/) | Consistent station prompts, contrast, and state feedback; labels and shapes support color cues so the next action stays clear |
 | [Godot 4.7 Camera2D reference](https://docs.godotengine.org/en/4.7/classes/class_camera2d.html) | The closer horizontal follow camera, its smoothing and room-edge limits |
@@ -227,14 +238,14 @@ The corridor's door end follows real hardware and published standards, consulted
 - product data for hazardous-location warning lights (Eaton Crouse-Hinds, Federal Signal) and rotating beacons (TORK), rolling-door operators with hand cranks (Amarr), sliding blast doors (International Security Expo exhibitors, ARA Manufacture, Hartmann Tresore) and galvanised edge-protection angles (PohlCon);
 - the cut-away view of *This War of Mine* and *Fallout Shelter* for the safe point's room.
 
-These informed shapes, sizes and colours only; no artwork or text was taken from them, and none of them endorses WOLF OVERRIDE. The full list, with links, is in the records under [`docs/research-2026-10/sources/corridor-additions-2026-10-14/README.md`](https://github.com/MrDemonWolf/wolf-override/blob/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10/sources/corridor-additions-2026-10-14/README.md).
+These informed shapes, sizes and colours only; no artwork or text was taken from them, and none of them endorses WOLF//OVERRIDE. The full list, with links, is in the records under [`docs/research-2026-10/sources/corridor-additions-2026-10-14/README.md`](https://github.com/MrDemonWolf/wolf-override/blob/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10/sources/corridor-additions-2026-10-14/README.md).
 
 </Details>
 
 <Details>
 <Summary>"How it should play": the people and studios it relied on most</Summary>
 
-In October 2026 a research pass studied how a game like WOLF OVERRIDE should play. Among about 400 sources, it relied most on the work of these people, studios and organizations:
+In October 2026 a research pass studied how a game like WOLF//OVERRIDE should play. Among about 400 sources, it relied most on the work of these people, studios and organizations:
 
 - **Valve:** the developer commentaries of *Half-Life 2*, its two episodes, *Portal* and *Portal 2*; Mike Ambinder's playtesting talk (GDC 2009); Michael Booth on the AI of *Left 4 Dead* (AIIDE 2009); Ken Birdwell's "The Cabal" (Game Developer, 1999).
 - **Playdead:** Jeppe Carlsen on *LIMBO* (GDC Europe, reported by Game Developer); Martin Stig Andersen and Jakob Schmid on the audio of *INSIDE*; Mikkel Svendsen's "Turn It Down 90%" on its effects; Andreas N. Grøntved and Martin Fasterholdt on its animation.
@@ -246,7 +257,7 @@ In October 2026 a research pass studied how a game like WOLF OVERRIDE should pla
 - **Platform and accessibility guidelines:** Apple's Human Interface Guidelines, Microsoft's Xbox Accessibility Guidelines, Google's Android app quality guidelines, Valve's Steam Deck compatibility criteria, the Game Accessibility Guidelines, AbleGamers' Accessible Player Experiences, the BBC Subtitle Guidelines and W3C's WCAG 2.2.
 - **Godot Engine:** its contributors' documentation and source.
 
-These informed craft only. They are not project contributors, no artwork, text or story was taken from them, and none of them endorses WOLF OVERRIDE. The [full source list](https://github.com/MrDemonWolf/wolf-override/blob/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10/how-it-should-play/SOURCES.md) gives every creator, title, venue, year and link.
+These informed craft only. They are not project contributors, no artwork, text or story was taken from them, and none of them endorses WOLF//OVERRIDE. The [full source list](https://github.com/MrDemonWolf/wolf-override/blob/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10/how-it-should-play/SOURCES.md) gives every creator, title, venue, year and link.
 
 </Details>
 

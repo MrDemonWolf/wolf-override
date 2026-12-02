@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
+[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="2_mark"]
+[ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
+[ext_resource type="FontVariation" path="res://assets/fonts/Montserrat-Bold.tres" id="4_display"]
+[ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.13, 0.15, 0.16, 1)
+[sub_resource type="StyleBoxFlat" id="Fill"]
+bg_color = Color(0.25, 0.75, 0.92, 1)
+
+[node name="StudioLogo" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("theme")
+script = ExtResource("1_logo")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Stage" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Mark" type="TextureRect" parent="Stage"]
+texture_filter = 4
+offset_left = 402.0
+offset_top = 134.0
+offset_right = 558.0
+offset_bottom = 290.0
+mouse_filter = 2
+texture = ExtResource("2_mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CompanyName" type="Label" parent="Stage"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_top = 307.0
+offset_right = 960.0
+offset_bottom = 356.0
+theme_override_colors/font_color = Color(0.9294118, 0.9607843, 0.9686275, 1)
+theme_override_fonts/font = ExtResource("4_display")
+theme_override_font_sizes/font_size = 35
+text = "MrDemonWolf, Inc."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Status" type="Label" parent="Stage"]
+offset_left = 330.0
+offset_right = 630.0
+offset_top = 450.0
+offset_bottom = 475.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.67, 0.79, 0.86, 1)
+text = "Loading"
+
+[node name="LoadBar" type="ProgressBar" parent="Stage"]
+offset_left = 389.0
+offset_top = 484.0
+offset_right = 571.0
+offset_bottom = 489.0
+show_percentage = false
+max_value = 1.0
+step = 0.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("Fill")
+
+[node name="Signature" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("chime")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://scenes/charging_stall.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/props/charging-stall-interior.png" id="interior"]
+[ext_resource type="Texture2D" path="res://assets/props/charging-stall-front.png" id="front"]
+[ext_resource type="Texture2D" path="res://assets/props/cage-frame.png" id="steel"]
+[ext_resource type="Texture2D" path="res://assets/props/cage-lock.png" id="striker"]
+
+[resource]
+script = ExtResource("script")
+interior = ExtResource("interior")
+service_side = ExtResource("front")
+lower_rail = ExtResource("steel")
+striker = ExtResource("striker")

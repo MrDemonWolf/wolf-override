@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/audio/lockdown.wav" id="announcement"]
+[ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="shutter"]
+[ext_resource type="AudioStream" path="res://assets/audio/workshop-bed.wav" id="audio_RoomTone"]
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
+[ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
+[ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
+[ext_resource type="Script" path="res://scenes/workshop.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="2"]
+
+
+[node name="Workshop" instance=ExtResource("room")]
+script = ExtResource("1")
+
+[node name="WorkshopPainting" type="TextureRect" parent="."]
+show_behind_parent = true
+offset_right = 960.0
+offset_bottom = 540.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="WorkshopPassage" parent="." instance=ExtResource("door")]
+show_behind_parent = true
+position = Vector2(775, 162)
+scale = Vector2(0.93233083, 0.88372093)
+
+[node name="RoomTone" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("audio_RoomTone")
+autoplay = true
+
+[node name="Announcement" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
+stream = ExtResource("announcement")
+
+[node name="ShutterDrive" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("shutter")
+
+[node name="Boot" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("audio_Boot")
+
+[node name="Settle" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("audio_Settle")

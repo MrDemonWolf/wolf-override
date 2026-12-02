@@ -1,6 +1,6 @@
-# Contributing to WOLF OVERRIDE
+# Contributing to WOLF//OVERRIDE
 
-Thanks for your interest. WOLF OVERRIDE is a game project in story development by
+Thanks for your interest. WOLF//OVERRIDE is a game project in story development by
 Nathanial Henniges, developed by MrDemonWolf, Inc. with AI assistance
 under his direction and review. Contributions are welcome when they keep
 the project bootable and describe what has been checked. Keep private story material out of public build output. [AGENT.md](AGENT.md) is the shared quality guide
