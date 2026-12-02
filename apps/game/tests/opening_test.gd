@@ -159,7 +159,7 @@ func _check_asset_register() -> void:
 	var parsed: Dictionary = JSON.parse_string(register)
 	for entry: Dictionary in parsed.assets:
 		var missing: Array = parsed.future_entry_fields.filter(func(field: String) -> bool: return not entry.has(field))
-		_expect(missing.is_empty(), "Register entry %s records %s" % [entry.asset_id, ", ".join(missing)])
+		_expect(missing.is_empty(), "Register entry %s records every required field (missing: %s)" % [entry.asset_id, ", ".join(missing)])
 
 
 ## List files below a res:// folder, depth first, skipping dot folders such as .godot.
