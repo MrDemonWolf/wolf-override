@@ -66,7 +66,8 @@ when editing a public page.
   `python3 scripts/export_changelog.py` and commit the regenerated
   `apps/game/assets/changelog.txt` in the same pull request. End each
   line with how it was checked, for example "Headless checks only; not
-  played by hand." (`bun run docs:test` fails on a line without one). Update the affected guide pages (first steps, controls,
+  played by hand." The export, and so `bun run game:check`, fails on a
+  line without one. Update the affected guide pages (first steps, controls,
   saving, walkthrough) too.
 - Versions are development versions, `0.MINOR.0`, cut once per
   milestone: Next version becomes `0.N.0 - <date>` and
