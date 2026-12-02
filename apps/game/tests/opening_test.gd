@@ -35,6 +35,7 @@ func _run() -> void:
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
+	await _check_system_back()
 	if not await _check_bay():
 		_finish()
 		return
@@ -223,6 +224,17 @@ func _check_settings() -> void:
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and is_equal_approx(shell.preferences.volume, new_volume) and is_equal_approx(shell.preferences.levels[&"Dialogue"], new_dialogue), "Relaunch restores the mixer channels, caption size and reduced motion")
 
 
+## Android's Back button and edge swipe reach the game as a window go-back request, not as
+## ui_cancel. Off the title it must step back one level, as Esc does, and never quit.
+func _check_system_back() -> void:
+	await _press_menu("Settings")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Settings"), "Android Back leaves Settings for its title row")
+	await _press_menu("Credits")
+	await _system_back()
+	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Credits"), "Android Back leaves Credits for its title row")
+
+
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
 func _check_bay() -> bool:
 	await _press_menu("Play")
@@ -380,7 +392,8 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
-	await _tap(KEY_ESCAPE)
+	await _system_back()
+	_expect(shell.screen == &"pause" and Saves.read_slot(1) == saved, "Android Back during play opens Pause with the run saved")
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
 	await _press_menu("Play")
@@ -617,6 +630,17 @@ func _key(code: Key) -> InputEventKey:
 	event.keycode = code
 	event.physical_keycode = code
 	return event
+
+
+## Send Android's system Back the way Window does on WINDOW_EVENT_GO_BACK_REQUEST:
+## the notification to every node, then the signal the SceneTree quits on when allowed.
+## With quit_on_go_back on, that signal would end this run with status 0 and no failure
+## reported, so record the failure and leave the signal out instead.
+func _system_back() -> void:
+	root.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	if _expect(not quit_on_go_back, "Android Back is left to the game instead of quitting it"):
+		root.go_back_requested.emit()
+	await _frames(2)
 
 
 ## The secondary line under the active menu, such as the Pause legend.

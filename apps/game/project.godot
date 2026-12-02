@@ -20,6 +20,7 @@ config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/WOLF--OVERRIDE"
 config/custom_user_dir_name.linuxbsd="godot/app_userdata/WOLF--OVERRIDE"
 config/custom_user_dir_name.web="godot/app_userdata/WOLF--OVERRIDE"
+config/quit_on_go_back=false
 
 [display]
 

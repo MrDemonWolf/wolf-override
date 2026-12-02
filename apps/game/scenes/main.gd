@@ -193,7 +193,7 @@ func show_settings() -> void:
 	panel.configure(preferences, room, touch_enabled)
 
 
-## Escape or the controller Back action unwinds just one menu level.
+## Esc, controller B and Android's system Back unwind just one menu level.
 func go_back() -> void:
 	match screen:
 		&"slots":
@@ -265,11 +265,20 @@ func _touch_direction(direction: float) -> void:
 
 
 ## A phone interruption releases held movement before it can return to the suspended game.
+## Android's Back button and edge swipe arrive as a go-back request, never as ui_cancel.
+## project.godot sets quit_on_go_back=false so the engine leaves that request to us: off the
+## title it is the same single step as Esc or B, which pauses (and saves) during play. Only
+## the title, where nothing is unsaved, leaves the app, as an Android root screen should.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and screen == &"play":
 		_save_progress()
 	if what == NOTIFICATION_APPLICATION_PAUSED and touch_enabled and screen == &"play":
 		_show_pause()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if screen == &"title":
+			get_tree().quit()
+		else:
+			go_back()
 
 
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.
