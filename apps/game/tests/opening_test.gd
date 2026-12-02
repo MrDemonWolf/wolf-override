@@ -38,6 +38,7 @@ func _run() -> void:
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	_check_focus_style()
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
@@ -163,6 +164,24 @@ func _check_studio_retry() -> void:
 	DirAccess.remove_absolute(broken)
 
 
+## Keyboard and controller focus must outweigh the Primary command's resting style: compare the
+## focus ring with Primary's border composited on its fill (WCAG 2.2 non-text contrast, 3:1).
+func _check_focus_style() -> void:
+	var button: Button = shell.find_children("*", "Button", true, false)[0]
+	var focus := button.get_theme_stylebox("focus", "Button") as StyleBoxFlat
+	var primary := button.get_theme_stylebox("normal", "PrimaryAction") as StyleBoxFlat
+	var resting := primary.bg_color.lerp(Color(primary.border_color, 1.0), primary.border_color.a)
+	_expect(_contrast(focus.border_color, resting) >= 3.0, "Focus stands out from the Primary command's resting edge")
+	_expect(focus.draw_center and focus.border_width_left > primary.border_width_left, "Focus fills and widens the focused row")
+
+
+## WCAG relative-luminance contrast ratio between two opaque colours.
+func _contrast(a: Color, b: Color) -> float:
+	var first := a.srgb_to_linear().get_luminance()
+	var second := b.srgb_to_linear().get_luminance()
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+
 ## Replace a user:// file with text, as a player or another program would.
 func _write_text(path: String, text: String) -> void:
 	var output := FileAccess.open(path, FileAccess.WRITE)
@@ -241,6 +260,22 @@ func _check_layout() -> void:
 	await process_frame
 
 
+## Section labels must reach Apple's 11 pt text minimum on landscape iPhones. Each entry is a
+## window in physical pixels and the screen's pixels per point: iPhone 14 Pro Max and 17 Pro (3x),
+## and the 375 pt tall iPhone SE (2x), the shortest current landscape iPhone.
+func _check_label_points(label: Label) -> void:
+	for phone: Array in [[Vector2i(2796, 1290), 3.0], [Vector2i(2622, 1206), 3.0], [Vector2i(1334, 750), 2.0]]:
+		root.size = phone[0]
+		await _frames(2)
+		# Headless windows report no stretch in get_screen_transform(), so apply the stretch from the
+		# window and visible-rect heights to the label's canvas scale.
+		var stretch := float(root.size.y) / root.get_visible_rect().size.y
+		var points: float = label.get_theme_font_size("font_size") * label.get_global_transform_with_canvas().get_scale().y * stretch / phone[1]
+		_expect(points >= 11.0, "Section labels are at least 11 pt on a %s phone (%.1f pt)" % [phone[0], points])
+	root.size = Vector2i(960, 540)
+	await _frames(2)
+
+
 ## Change volume and captions via keyboard, then confirm both survive a game relaunch.
 func _check_settings() -> void:
 	var settings := _button("Settings")
@@ -315,6 +350,7 @@ func _check_settings() -> void:
 	_button("Controls").grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
+	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()

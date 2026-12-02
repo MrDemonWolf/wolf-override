@@ -160,7 +160,10 @@ func _draw_instrument() -> void:
 	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), Color("#314957"), 1)
 	var light := Rect2(p.x + 14.0, p.y + (7.0 if _compact else 11.0), 15, 3)
 	draw_rect(light, get_theme_color("amber", "Console"))
-	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, get_theme_color("secondary", "Console"))
+	# The nameplate matches the section labels (InstrumentLabel); short desktop windows use the
+	# 18-unit compact header band, which fits 11 px.
+	var plate_px := 11 if _compact else get_theme_font_size("font_size", "InstrumentLabel")
+	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
 			draw_circle(Vector2(x, y), 2.1, Color("#5b6b74"), true, -1, true)
