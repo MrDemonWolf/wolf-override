@@ -3,6 +3,10 @@ extends SceneTree
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
+## Idle frames a resumed credit roll runs before the test reads it: half a second at the fixed 60
+## frames/second, about 11 px at main.gd's CREDITS_SPEED, so a jump or a restart cannot hide in the
+## one-frame tolerance.
+const RESUME_FRAMES := 30
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -109,14 +113,29 @@ func _check_credits(origin: StringName) -> void:
 	if not shell.preferences.reduced_motion:
 		await _frames(210)
 		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
+	# A press is handled the moment it is sent, before the roll's next update, so each step lands
+	# exactly CREDITS_STEP from where the roll stood, whether it was rolling or stopped.
+	var before := scroll.scroll_vertical
 	await _tap(KEY_DOWN)
+	_expect(scroll.scroll_vertical == before + shell.CREDITS_STEP, "Down arrow scrolls the credits one step")
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
-	playback.pressed.emit()
-	await _frames(15)
-	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
-	_expect(shell.get_node("%Scroll").scroll_vertical > 0, "Credits scroll by keyboard")
+	await _tap(KEY_ENTER)
+	for _frame in RESUME_FRAMES:
+		await process_frame
+	# The roll moves CREDITS_SPEED px/s on each idle frame; allow one frame either way plus rounding.
+	var per_frame: float = shell.CREDITS_SPEED * shell.get_process_delta_time()
+	var travelled := scroll.scroll_vertical - stopped
+	_expect(playback.text == "Pause scroll" and absf(travelled - RESUME_FRAMES * per_frame) <= per_frame + 0.5,
+			"Enter resumes the credits from the same position")
+	before = scroll.scroll_vertical
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.CREDITS_STEP, "D-pad down stops the roll and scrolls one step")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
+	await _tap(KEY_UP)
+	_expect(scroll.scroll_vertical == before - shell.CREDITS_STEP, "Up arrow scrolls the credits back one step")
 	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")

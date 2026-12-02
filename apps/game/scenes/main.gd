@@ -37,6 +37,8 @@ var open_credit_url: Callable = OS.shell_open
 ## per second: about one 21 px body line with its 4 px gap each second.
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
+## UI pixels one Up or Down press scrolls the roll, which the press also stops: about two body lines with their gaps.
+const CREDITS_STEP := 52
 var _credits_playing := false
 var _credits_delay := 0.0
 var _credits_position := 0.0
@@ -233,7 +235,7 @@ func _input(event: InputEvent) -> void:
 		_set_credits_playing(false)
 		var down := event.is_action("ui_down")
 		if not _step_credit_focus(down):
-			%Scroll.scroll_vertical += 52 if down else -52
+			%Scroll.scroll_vertical += CREDITS_STEP if down else -CREDITS_STEP
 		get_viewport().set_input_as_handled()
 		return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
