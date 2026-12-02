@@ -9,7 +9,7 @@ description: What changed in each development version of the WOLF//OVERRIDE sour
 <CurrentVersion />
 
 - **Versions** are numbered `0.MINOR.0`, one per milestone (a day of finished work). They are development versions of the source build, not downloadable releases.
-- **No release yet.** There is no public release or automatic updater. The automatic test builds are unsigned debug builds for testing, kept for 14 days.
+- **No release yet.** There is no public release or automatic updater. The automatic test builds are debug builds for testing, not release-signed, kept for 14 days.
 - **Read the short lines.** Each version lists one-line changes by group. Open **Full notes** under a version for every detail.
 - **How it was checked** closes each version. "Not played by hand" means only automated tests and still images saw it.
 - **Credit:** original concept, core story and creative vision: Nathanial Henniges.
@@ -32,7 +32,19 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - WOLF charges wirelessly inside the cage. Headless tests only; not played by hand.
 
-- In the workshop, WOLF pauses in the doorway, then walks in and settles on his own. The engineer can walk the room from the doorway pause onwards. Headless tests only; not played by hand.
+- In the workshop, WOLF pauses in the doorway, then walks in and settles on his own; where the engineer stands does not change what he does. From the doorway pause on, the engineer walks the left part of the room and stops beside the spot where WOLF settles, so they can no longer walk through him. Headless tests and rendered stills only; not played by hand.
+
+- Walk with A and D as well as the arrow keys. Headless tests only; not played by hand.
+
+- Start or Menu on a controller pauses and resumes the game. Headless tests only; not tried with a controller.
+
+- On Android, Back and the back swipe go back one menu or open Pause instead of closing the game. Back on the title or the studio card still leaves the game. Headless tests only; not tried on an Android device.
+
+- Phones and tablets play in either landscape direction, and the touch controls refit when the camera cutout moves to the other side. Checked in the Godot 4.7.2 export code and a headless test; not tried on a device.
+
+- If a checkpoint cannot be saved, the previous checkpoint stays available, including on Windows. Headless test with a simulated failed Windows file replace; not tried on Windows.
+
+- **Press to retry** on the studio card reloads the game after a failed load. Headless test only; not played by hand.
 
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
@@ -52,7 +64,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The camera moves closer when the engineer opens a work file. **Reduced motion** keeps the wide view. Headless tests and rendered stills only; not played by hand.
 
-- The Mac and iOS app icons use a layered wolf emblem with a separate cyan signal ring. Checked in the exported Mac and iPhone builds.
+- The Mac, iPhone and iPad app icon shows the wolf in front of its light-cyan signal ring, as in the approved mark. Checked in the rebuilt Mac icon file and the exported iOS project; not yet seen on a device.
 
 - The intercom uses separate painted layers for the cabinet, switch recess and steel handle that moves under WOLF's paw. Rendered stills only; not played by hand.
 
@@ -64,6 +76,18 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The opening restores the cover painting and painted character poses. The charging bay and workshop use worn steel, work lights and a clear path between rooms. Rendered stills only; not played by hand.
 
+- The engineer's file reader in the charging bay draws in front of the cage, without dark steps across its screen. Rendered stills only; not played by hand.
+
+- WOLF keeps at least half his outline while he turns around, instead of thinning to a flat card. Headless test and rendered stills only; the turn has not been played by hand.
+
+- Touch buttons, the settings panel, the loading bar, the caption plate and the title slashes take their colours from the shared menu palette. Rendered stills only; not played by hand.
+
+- Android test builds have an adaptive launcher icon: the whole wolf mark fits inside every launcher shape instead of being cropped, and the Android 12+ launch screen uses the game's navy. Android 13 themed icons still show Godot's monochrome logo. Checked in the exported APK with simulated launcher masks; not tried on a device.
+
+- Windows x64 and ARM64 test builds show the wolf mark as their program and window icon instead of Godot's. Checked in the exported .exe files; not run on Windows.
+
+- The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
+
 ### Audio
 
 - The title score adds a sequenced synth pulse. Headless startup check only; not heard in a hands-on session.
@@ -72,11 +96,13 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - Hear the door run on its rail and WOLF's paws cross the threshold. The pad's hum falls away as he leaves. Headless tests only; not heard in a hands-on session.
 
+- Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
+
 ### Accessibility
 
 - The Settings toolbar keeps its heading and **Back** above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.
 
-- The controller D-pad can move from the credit roll into its links. Focusing a link pauses the roll. Headless tests only; not played with a controller.
+- The controller D-pad or left stick moves from the credit roll into its links, one line or link per push, and pushing up moves up. Focusing a link pauses the roll. Headless tests only; not played with a controller.
 
 - Settings and Credits keep **Back** in view while the page scrolls. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
 
@@ -88,13 +114,27 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - **Reduced motion** holds the camera steady during the bay reveal. Headless tests only; not played by hand.
 
-- Captions scale with the window size. Rendered stills only; not played by hand.
+- Captions scale with the window size and fit on screen at four tested window sizes, from 320×180 to 960×540. Headless caption-fit test and rendered stills only; not played by hand.
+
+- The Pause screen lists the buttons of the keyboard or controller you used last. Headless tests and rendered stills only; not played by hand.
+
+- Cancelling **Delete save** or **Return to title** puts focus back on that command. Headless tests only; not played by hand.
+
+- Keyboard and controller focus is the brightest state on every menu, so the delete confirmation shows clearly which choice is selected. Headless contrast test and rendered stills only; not played by hand.
+
+- Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 ### Settings
 
-- Choose a 30, 60 or 120 FPS limit and switch character reflections on or off. Headless tests only; 120 FPS not measured on a device.
+- The frame limit offers **Match display**, the new default, which shows one frame per screen refresh, or a 30, 60 or 120 FPS cap. Switch character reflections on or off. On a 120 Hz phone the default now runs at 120 FPS. Headless tests only; frame pacing and battery use not measured on a device.
 
 - The themed settings panel groups audio, display and controls. Adjust master, music, dialogue and effects levels independently. Preferences apply across save slots. Headless tests only; not played by hand.
+
+- Rooms redraw at most once per shown frame, and only while something moves, so the 30 FPS limit also saves drawing work. Checked with a headless draw count; not measured on a device.
+
+- Preferences are saved in `opening_settings.json`. The old settings file is copied over once and deleted, and the game never runs anything it reads from either file. Headless tests with a planted settings file only.
+
+- **Controls** names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 ### Website
 
@@ -127,6 +167,42 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The changelog export fails when a Next version line does not end with how it was checked. Checked by running the export.
 
 - The scripts guide lists every script, each script's header names its environment variables, and the iOS icon step explains a missing argument. Checked by running the scripts' own checks and shellcheck.
+
+- All input bindings live in the project input map, and the device used last is tracked in one place. Checked by running the game checks.
+
+- Saves and preferences share one JSON storage script. Checked by headless tests that simulate a failed Windows file replace and a planted settings file.
+
+- Captions are the only room prompt. The unused Use prompt, touch target and button-glyph code is gone. Checked by the headless caption-fit test at four window sizes.
+
+- The field kit's atlas layout lives only in the art export script, which also writes each part's Godot region. Checked by comparing every region with the old scene values.
+
+- The bay and workshop take lamp, doorway, receiver and pad positions from one source each, and their timing constants say where they come from. Checked by headless tests that compare each position with its source.
+
+- Test builds no longer pack seven retired sounds and images (about 0.6 MB). Checked with a headless pack export; not tried on a device.
+
+- The opening test fails when a packed asset is unused or missing from the asset register, or when a register entry lacks a required field. Checked against the previous build, where it found 22 problems.
+
+- The opening audio generator no longer writes the retired cable and connector-drop sounds. Checked by regenerating the other cues byte for byte.
+
+- The asset register records the image session, generation count and file hashes for the opening's new art, and registers two lighting shaders and the new app icons. Its status and brand entries match the current build and site. Checked against the files and the image session logs.
+
+- The README's licence notes say the cover image and the opening's art are not covered by the GPL. Checked against the asset register.
+
+- Android test builds are always signed with the same debug key, so a new build installs over the last one. Moving to the first such build needs one uninstall, and CI needs the `ANDROID_DEBUG_KEYSTORE_BASE64` secret. Checked with repeated local exports; not installed on a device.
+
+- Mac exports from the Godot editor no longer need a template inside the editor cache; `export-game.sh` builds it into `apps/game/.export-templates/`. Checked with a headless macOS export after clearing the cache.
+
+- The iOS export no longer writes the 120 Hz ProMotion key twice, because Godot already sets it. Checked in the exported Info.plist.
+
+- `scripts/make_app_icons.py` rebuilds the mobile, Android and Windows app icons from the wolf mark. Checked by rebuilding them byte for byte.
+
+- The local game check fails on even a single object leaked at exit, and first proves it can catch one with a probe that must run cleanly. Checked headlessly against deliberately broken copies.
+
+- The Windows startup check in CI boots the console build and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Checked locally with a real leak; not yet run on Windows runners.
+
+- The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, one credit step per stick push, exact arrow and D-pad steps, focus after cancelling and the safe-area refit. Checked headlessly; each new check failed against a deliberately broken copy.
+
+- The opening test also covers all four mixer levels, fullscreen and keep-awake after a reload, floor reflections across rooms, damaged save files, the 0% and 50% save rows and resuming from the charging bay and the doorway. Checked headlessly; each new check failed against a deliberately broken copy.
 
 ## 0.15.0 - October 16, 2026
 
