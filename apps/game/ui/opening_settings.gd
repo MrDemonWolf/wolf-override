@@ -11,6 +11,10 @@ var volume: float:
 var large_captions := false
 var reduced_motion := false
 var fullscreen := false
+## Player-selectable frame budgets in frames per second.
+const FRAME_LIMITS := [30, 60, 120]
+var frame_limit := 60
+var floor_reflections := true
 var keep_screen_awake := true
 
 
@@ -28,6 +32,9 @@ func restore() -> void:
 	fullscreen = is_same(config.get_value("display", "fullscreen", false), true)
 	var saved_awake: Variant = config.get_value("display", "keep_screen_awake", true)
 	keep_screen_awake = saved_awake if typeof(saved_awake) == TYPE_BOOL else true
+	var limit: Variant = config.get_value("display", "frame_limit", 60)
+	frame_limit = limit if typeof(limit) == TYPE_INT and limit in FRAME_LIMITS else 60
+	floor_reflections = not is_same(config.get_value("display", "floor_reflections", true), false)
 	apply_display()
 
 
@@ -40,6 +47,8 @@ func save() -> Error:
 	config.set_value("accessibility", "reduced_motion", reduced_motion)
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "keep_screen_awake", keep_screen_awake)
+	config.set_value("display", "frame_limit", frame_limit)
+	config.set_value("display", "floor_reflections", floor_reflections)
 	return config.save(PATH)
 
 
@@ -59,6 +68,9 @@ func supports_fullscreen() -> bool:
 
 ## Apply the handheld wake preference or the desktop window mode on a real display.
 func apply_display() -> void:
+	Engine.max_fps = frame_limit
+	# The opening updates actor poses on physics ticks. Feed each 120 Hz frame a fresh pose.
+	Engine.physics_ticks_per_second = maxi(60, frame_limit)
 	if DisplayServer.get_name() == "headless":
 		return
 	if OS.has_feature("mobile"):

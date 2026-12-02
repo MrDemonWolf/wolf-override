@@ -70,6 +70,18 @@ unique_name_in_owner = true
 visible = false
 theme_override_constants/separation = 6
 
+[node name="FrameLimit" type="Button" parent="Display"]
+unique_name_in_owner = true
+text = "Frame limit · 60 FPS"
+
+[node name="Reflections" type="Button" parent="Display"]
+unique_name_in_owner = true
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Floor reflections"
+script = ExtResource("switch")
+
 [node name="CaptionSize" type="Button" parent="Display"]
 unique_name_in_owner = true
 theme_type_variation = &"PanelSwitch"

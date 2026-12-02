@@ -18,6 +18,12 @@ var _selected_slot := 1
 var _checkpoint := ""
 var _last_saved: Dictionary = {}
 var _save_error := ""
+## Allow time to read the creator billing, then move about one body line per second.
+const CREDITS_HOLD := 3.0
+const CREDITS_SPEED := 22.0
+var _credits_playing := false
+var _credits_delay := 0.0
+var _credits_position := 0.0
 var _credits_parent: StringName
 var _settings_parent: StringName
 var touch_enabled := OS.has_feature("mobile")
@@ -36,6 +42,8 @@ func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
+	%CreditsBar.get_node("Back").pressed.connect(go_back)
+	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
 	_show_title()
 
@@ -207,18 +215,30 @@ func go_back() -> void:
 ## Catch Pause before focused controls or a room can interpret Back as a story action.
 func _input(event: InputEvent) -> void:
 	if screen == &"credits" and (event.is_action_pressed("ui_down", true) or event.is_action_pressed("ui_up", true)):
+		_set_credits_playing(false)
 		%Scroll.scroll_vertical += 52 if event.is_action("ui_down") else -52
 		get_viewport().set_input_as_handled()
 		return
+	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
+		_set_credits_playing(false)
 	if event.is_action_pressed("ui_cancel") and screen != &"title":
 		get_viewport().set_input_as_handled()
 		go_back()
 
 
 ## Keep contextual cues in sync while the player moves and the companion acts.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if screen == &"play":
 		room.update_prompt(_prompt)
+	elif screen == &"credits" and _credits_playing:
+		if _credits_delay > 0.0:
+			_credits_delay -= delta
+			return
+		var bar: VScrollBar = %Scroll.get_v_scroll_bar()
+		_credits_position = minf(_credits_position + CREDITS_SPEED * delta, bar.max_value - bar.page)
+		%Scroll.scroll_vertical = roundi(_credits_position)
+		if _credits_position >= bar.max_value - bar.page:
+			_set_credits_playing(false)
 
 
 ## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
@@ -239,6 +259,7 @@ func _notification(what: int) -> void:
 func _enter_room(scene: PackedScene) -> void:
 	_discard_room()
 	room = scene.instantiate()
+	room.floor_reflections = preferences.floor_reflections
 	room.touch_framing = touch_enabled
 	room.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(room)
@@ -300,8 +321,29 @@ func _show_pause() -> void:
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
-	_button("Back", go_back).grab_focus()
-	_menu.add_child(credit_roll.instantiate())
+	var roll: RichTextLabel = credit_roll.instantiate()
+	if preferences.large_captions:
+		roll.add_theme_font_size_override("normal_font_size", 25)
+	_menu.add_child(roll)
+	_credits_delay = CREDITS_HOLD
+	_set_credits_playing(not preferences.reduced_motion)
+	%CreditsBar.get_node("Playback").grab_focus()
+
+
+## Pause in place or resume from the reader's current position. At the end, replay from the top.
+func _toggle_credits() -> void:
+	var bar: VScrollBar = %Scroll.get_v_scroll_bar()
+	if not _credits_playing and bar.value >= bar.max_value - bar.page:
+		%Scroll.scroll_vertical = 0
+	_credits_delay = 0.0
+	_set_credits_playing(not _credits_playing)
+
+
+## Keep the stationary toolbar label and fractional scroll position in sync.
+func _set_credits_playing(playing: bool) -> void:
+	_credits_playing = playing
+	_credits_position = %Scroll.scroll_vertical
+	%CreditsBar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.

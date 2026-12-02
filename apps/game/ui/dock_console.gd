@@ -41,11 +41,12 @@ func _layout() -> void:
 	var stack := scroll.get_child(0) as VBoxContainer
 	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page in [&"settings", &"credits"] else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
+	%CreditsBar.visible = _page == &"credits"
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.x < 580.0 and size.y < 320.0
 	%CoverSpace.visible = poster
-	heading.visible = not cover_title
+	heading.visible = not cover_title and _page != &"credits"
 	var wordmark: RichTextLabel = %CoverWordmark
 	wordmark.visible = cover_title
 	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if poster else HORIZONTAL_ALIGNMENT_LEFT
@@ -55,6 +56,13 @@ func _layout() -> void:
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)
 		_keep_menu_reachable(scroll)
+		if _page == &"credits":
+			var bar: HBoxContainer = %CreditsBar
+			bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
+			bar.position = scroll.position
+			var inset := bar.size.y + 10.0
+			scroll.position.y += inset
+			scroll.size.y = maxf(1.0, scroll.size.y - inset)
 		queue_redraw()
 		return
 	var art_size := key_art.get_size()
@@ -142,7 +150,7 @@ func _draw_instrument() -> void:
 	draw_line(Vector2(p.x + bevel, line_y), Vector2(q.x - bevel, line_y), Color("#314957"), 1)
 	var light := Rect2(p.x + 14.0, p.y + (7.0 if _compact else 11.0), 15, 3)
 	draw_rect(light, get_theme_color("amber", "Console"))
-	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, get_theme_color("secondary", "Console"))
+	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, 11 if _compact else 13, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
 			draw_circle(Vector2(x, y), 2.1, Color("#5b6b74"), true, -1, true)
