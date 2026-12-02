@@ -44,6 +44,7 @@ func _fit_room() -> void:
 @export var wolf_rising: Texture2D
 @export var wolf_resting: Texture2D
 const WOLF_WIDTH := 139.0
+const ENGINEER_HEIGHT := 135.0
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
 var paint_uv := PackedVector2Array()
 var paint_indices := PackedInt32Array()
@@ -174,7 +175,7 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 ## Draw the engineer over the floor mark with a signed walk phase in radians.
 func draw_engineer(feet: Vector2, facing: float, stride: float) -> void:
 	var origin := Vector2(0.52, 1.0)
-	var size_px := engineer_paint.get_size() * (135.0 / engineer_paint.get_height())
+	var size_px := engineer_paint.get_size() * (ENGINEER_HEIGHT / engineer_paint.get_height())
 	draw_set_transform(feet, 0, Vector2(facing, 1))
 	var points := PackedVector2Array()
 	points.resize(paint_uv.size())

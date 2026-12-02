@@ -161,7 +161,7 @@
 
 .dark {
   color-scheme: dark;
-  --color-fd-background: #091533;
+  --color-fd-background: #000;
   --color-fd-foreground: #eaf4ff;
   --color-fd-muted: #112446;
   --color-fd-muted-foreground: #b3c5db;

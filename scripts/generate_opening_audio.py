@@ -146,7 +146,7 @@ def ident(t, n):
 
 
 def title_theme(t, _noise):
-    """Sixteen-second D-minor phrase with felt keys and a bowed fifth, in seconds."""
+    """Sixteen-second D-minor synth phrase with a sequenced pulse, in seconds."""
     bass = (73.416, 58.270, 87.307, 65.406)[int(t // 4) % 4]
     age = t % 4
     bed = sin(pi * age / 4) ** 2 * (tone(bass, age) + 0.42 * tone(2 * bass, age))
@@ -155,7 +155,14 @@ def title_theme(t, _noise):
                       (7, 261.626), (8.5, 349.228), (10, 440), (12, 392), (14, 293.665)):
         note = (t - onset) % 16
         melody += decay(note, 0.018, 0.82) * (tone(hz, note) + 0.24 * tone(2.002 * hz, note))
-    return 0.34 * bed + melody
+    step = int(t / 0.25)
+    pulse_age = t % 0.25
+    ratio = (2, 3, 4, 3, 2, 4, 3, 6)[step % 8]
+    pulse_hz = bass * ratio
+    pulse = decay(pulse_age, 0.014, 0.10) * (
+        tone(pulse_hz, pulse_age) + 0.24 * tone(pulse_hz * 2, pulse_age)
+    )
+    return 0.42 * bed + 0.58 * melody + 0.32 * pulse
 
 
 if __name__ == "__main__":

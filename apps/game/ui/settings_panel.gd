@@ -4,6 +4,8 @@ extends VBoxContainer
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
 var _room: Node
+## Minimum row height for mouse and controller settings, in console units.
+const DESKTOP_ROW_HEIGHT := 44.0
 
 
 ## Configure all sections without emitting changes. Music, speech and Foley can be auditioned
@@ -14,8 +16,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
 	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
-		if touch_enabled:
-			target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT
+		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
 	%FrameLimit.text = "Frame limit · %d FPS" % settings.frame_limit
 	%Reflections.set_pressed_no_signal(settings.floor_reflections)

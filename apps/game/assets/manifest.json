@@ -124,8 +124,17 @@
       "source_reference": "scripts/generate_opening_audio.py. Recipes build on the archived project SfxBank at b4d15656.",
       "terms_reference": "Project-authored sound under the project code licence, GPL-3.0-or-later. See LICENSE.",
       "rights_review_status": "Original generated waveforms. No new third-party audio.",
-      "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys and bass.",
+      "modifications": "Mono 16-bit PCM at 22050 Hz. Room loops use matched seams. The Godot mixer plays the individual cues in response to the room's actions. The original 16-second title theme layers synthesized keys, bass and a sequenced pulse.",
       "implementation_status": "The studio, charging bay and workshop use the room beds, footsteps and timed opening cues. The cable, clasp and drop recordings remain as reference from the earlier tethered playtest."
+    },
+    {
+      "asset_id": "menu-engineer-seated",
+      "path": "apps/game/assets/characters/eng-seated-menu.png",
+      "source_or_tool": "OpenAI ImageGen, AI-assisted character pose derived from the existing engineer painting.",
+      "source_reference": "apps/game/assets/characters/eng-stand.png and apps/game/assets/rooms/workshop.png.",
+      "modifications": "Generated on transparent alpha, trimmed and resized to 524 by 620 pixels.",
+      "rights_review_status": "Provisional AI-assisted game artwork. Final rights review remains open.",
+      "implementation_status": "Settings menu artwork. Engineer sits in a steel chair beside the workshop bench."
     },
     {
       "asset_id": "opening-workshop-painting",

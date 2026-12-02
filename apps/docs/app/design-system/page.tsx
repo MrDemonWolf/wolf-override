@@ -321,6 +321,7 @@ export default function DesignSystemPage() {
             <li><strong className="text-text">Instrument controls.</strong> A switch shows On or Off and moves its contact. A volume fader shows a percentage beside the channel name.</li>
             <li><strong className="text-text">Small screens.</strong> Keep the controls inside the safe area and allow the panel to scroll. Keep Back fixed on long pages and give credit links their own touch rows. Touch rows use a 56-unit minimum in the game’s menu coordinate system.</li>
           </ul>
+          <p className={sectionCopy}>On the two-line in-game logo, keep the slashes with WOLF and leave clear space above OVERRIDE. Use the downloadable landscape or cover artwork for listing artwork and the transparent logo for layouts that already have a background.</p>
           <p className={sectionCopy}>Contributors can reuse the named control styles and colours from <code>apps/game/ui/dock_console.tres</code> in Godot.</p>
         </Section>
 
