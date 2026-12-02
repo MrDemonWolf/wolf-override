@@ -195,14 +195,17 @@
         "apps/docs/public/wolf-override-mark.svg",
         "apps/docs/public/wolf-override-mark-96.png",
         "apps/docs/public/apple-touch-icon.png",
-        "apps/game/assets/brand/mobile-icon.png"
+        "apps/game/assets/brand/mobile-icon.png",
+        "apps/game/assets/brand/android-icon-foreground.png",
+        "apps/game/assets/brand/android-icon-background.png",
+        "apps/game/assets/brand/wolf-override.ico"
       ],
       "source_or_tool": "ChatGPT Create image in the MDW WOLF//OVERRIDE [Game] project; SVG redrawn from the generated concept",
       "source_reference": "Create Logo Mark chat in the private MDW WOLF//OVERRIDE [Game] ChatGPT project; URL retained in private art notes",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
-      "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). For the mobile test builds, the original SVG mark was rasterized on a navy background as an opaque 1024 by 1024 launcher icon.",
-      "implementation_status": "Provisional mark used by the game title, README, public landing page and website favicons (SVG, 96 px PNG and 180 px Apple touch icon). The iOS and Android export presets use the mobile PNG."
+      "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). The platform app icons are rendered from apps/docs/public/wolf-override-mark.svg by scripts/make_app_icons.py (rsvg-convert and ImageMagick, byte-stable rebuilds, no other edits): mobile-icon.png, the whole 512-unit mark canvas at 1024 by 1024 on the mark's own navy #091533 (unchanged since the first mobile builds; the script reproduces it byte for byte); android-icon-foreground.png, a transparent 432 px Android adaptive-icon layer added on 2026-12-02 with the mark drawn at 292 px so its enclosing circle (radius 128 px) sits inside the 66 dp safe zone, which the script checks; android-icon-background.png, the matching 432 px #091533 layer; and wolf-override.ico, the mobile-icon art rendered separately at 16, 32, 48, 64, 128 and 256 px as PNG entries for Windows.",
+      "implementation_status": "Provisional mark used by the game title, public landing page and website favicons (SVG, 96 px PNG and 180 px Apple touch icon). The iOS preset uses the mobile PNG as its fallback icon. The Android preset uses the mobile PNG as the icon before Android 8.0 and the two adaptive layers from 8.0 on; Godot also shows those layers as the Android 12+ splash icon and colour. Both Windows presets embed wolf-override.ico in the .exe, and project.godot's windows_native_icon passes the same file to the running window (Godot's startup code; not yet seen on a Windows machine)."
     },
     {
       "asset_id": "wolf-override-logo",
