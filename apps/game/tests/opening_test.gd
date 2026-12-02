@@ -4,6 +4,7 @@ extends SceneTree
 
 const Saves := preload("res://storage/opening_saves.gd")
 const JsonFile := preload("res://storage/json_file.gd")
+const Preferences := preload("res://ui/opening_settings.gd")
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -25,6 +26,7 @@ func _run() -> void:
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
 	root.size = Vector2i(960, 540)
 	if not boot_only:
+		_check_preference_files()
 		_check_save_publish()
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
@@ -77,6 +79,38 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 		quit(1)
 		return
 	await process_frame
+
+
+## Plant preference files the way a shared "preset" would arrive and expect restore() to run no
+## code, keep only well-typed values, and migrate the legacy ConfigFile to JSON once.
+func _check_preference_files() -> void:
+	# The payload sets this meta from its _init when ConfigFile.load builds it.
+	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init() -> void:\\n\\tEngine.set_meta(&\\\"planted_preferences\\\", true)\\n\"))"
+	_write_text(Preferences.LEGACY_PATH, "[audio]\n\nmaster=%s\ndialogue=55.0\n\n[text]\n\nlarge_captions=true\n\n[display]\n\nframe_limit=30\nfloor_reflections=Resource(\"user://planted.gd\")\n" % payload)
+	var migrated := Preferences.new()
+	migrated.restore()
+	_expect(not Engine.has_meta(&"planted_preferences"), "A planted legacy preferences file runs no code")
+	_expect(is_equal_approx(migrated.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and migrated.floor_reflections,
+			"Object and Resource values in legacy preferences fall back to defaults")
+	_expect(is_equal_approx(migrated.levels[&"Dialogue"], 55.0) and migrated.large_captions and migrated.frame_limit == 30,
+			"Plain legacy values migrate")
+	_expect(not FileAccess.file_exists(Preferences.LEGACY_PATH) and FileAccess.file_exists(Preferences.PATH),
+			"The legacy file is replaced by JSON after migrating")
+	var reread := Preferences.new()
+	reread.restore()
+	_expect(is_equal_approx(reread.levels[&"Dialogue"], 55.0) and reread.large_captions and reread.frame_limit == 30,
+			"Migrated preferences read back from JSON")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "master": payload, "large_captions": "true", "frame_limit": 45, "dialogue": 40}))
+	var typed := Preferences.new()
+	typed.restore()
+	_expect(is_equal_approx(typed.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and not typed.large_captions
+			and typed.frame_limit == Preferences.MATCH_DISPLAY and is_equal_approx(typed.levels[&"Dialogue"], 40.0),
+			"Preferences keep only well-typed JSON values")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "dialogue": 40, "padding": "x".repeat(Preferences.MAX_BYTES)}))
+	var oversized := Preferences.new()
+	oversized.restore()
+	_expect(is_equal_approx(oversized.levels[&"Dialogue"], Preferences.MIX_DEFAULTS[&"Dialogue"]), "An oversized preferences file is ignored")
+	DirAccess.remove_absolute(Preferences.PATH)
 
 
 ## Reproduce Godot 4.7.2's Windows replace, which deletes the destination before moving the new
@@ -224,20 +258,25 @@ func _check_settings() -> void:
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
+	_expect(frame_limit.text == "Frame limit · Match display" and Engine.max_fps == 0, "New players start with the frame rate matched to the display")
+	_expect(ProjectSettings.get_setting("display/window/vsync/vsync_mode") == DisplayServer.VSYNC_ENABLED, "VSync paces Match display and stays on under a cap")
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
+	_expect(Engine.max_fps == 30 and Engine.physics_ticks_per_second == Preferences.MIN_POSE_TICKS, "Battery-saving frame limit applies")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
+	_expect(frame_limit.text == "Frame limit · 120 FPS" and Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
 	var reflections: Button = panel.get_node("%Reflections")
 	reflections.grab_focus()
 	await _tap(KEY_ENTER)
-	var restored := preload("res://ui/opening_settings.gd").new()
+	var restored := Preferences.new()
 	restored.restore()
 	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
 	await _tap(KEY_ENTER)
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
-	await _tap(KEY_ENTER)
+	restored.restore()
+	_expect(Engine.max_fps == 0 and restored.frame_limit == Preferences.MATCH_DISPLAY, "Match display is saved as a choice")
 	var preview: Label = panel.get_node("%CaptionSample")
 	var normal_px := preview.get_theme_font_size("font_size")
 	var captions := _button("Large captions")

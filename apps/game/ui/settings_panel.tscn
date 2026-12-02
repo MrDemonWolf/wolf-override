@@ -71,7 +71,7 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 mouse_filter = 1
 alignment = 0
-text = "Frame limit · 60 FPS"
+text = "Frame limit · Match display"
 
 [node name="Reflections" type="Button" parent="Display"]
 unique_name_in_owner = true

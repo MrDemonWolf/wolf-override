@@ -18,7 +18,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
 		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
-	%FrameLimit.text = "Frame limit · %d FPS" % settings.frame_limit
+	_show_frame_limit()
 	%Reflections.set_pressed_no_signal(settings.floor_reflections)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
@@ -102,13 +102,19 @@ func _change_motion(value: bool) -> void:
 	_save()
 
 
-## Cycle the supported render budgets and save the new choice immediately.
+## Cycle Match display and the fixed caps, then apply and save the new choice immediately.
 func _cycle_frame_limit() -> void:
 	var limits := Preferences.FRAME_LIMITS
 	_settings.frame_limit = limits[(limits.find(_settings.frame_limit) + 1) % limits.size()]
 	_settings.apply_display()
-	%FrameLimit.text = "Frame limit · %d FPS" % _settings.frame_limit
+	_show_frame_limit()
 	_save()
+
+
+## Name the current frame limit on its row.
+func _show_frame_limit() -> void:
+	var limit := _settings.frame_limit
+	%FrameLimit.text = "Frame limit · " + ("Match display" if limit == Preferences.MATCH_DISPLAY else "%d FPS" % limit)
 
 
 ## Apply the floor treatment to the current shot and subsequent rooms.
