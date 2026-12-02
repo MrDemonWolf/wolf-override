@@ -32,9 +32,9 @@ const MATCH_DISPLAY := 0
 const FRAME_LIMITS := [MATCH_DISPLAY, 30, 60, 120]
 ## Fewest physics ticks per second. The room scripts were tuned and tested at 60.
 const MIN_POSE_TICKS := 60
-## Most physics ticks per second, for 240 Hz monitors. Each tick rebuilds both actor meshes,
-## measured at 0.37 to 0.70 ms on an M1 Pro (December 2026 audit), so this bounds that work
-## at about 170 ms per second.
+## Most physics ticks per second: one per refresh on a 240 Hz monitor, the fastest common panel.
+## A tick only advances poses and physics; the actor meshes rebuild at most once per shown frame
+## (greybox_room.gd redraw_if_changed), so this cap bounds the per-tick pose work alone.
 const MAX_POSE_TICKS := 240
 var frame_limit := MATCH_DISPLAY
 var floor_reflections := true
@@ -135,8 +135,9 @@ func supports_fullscreen() -> bool:
 	return OS.has_feature("pc")
 
 
-## Frames per second the screen can show under the frame limit, or 0 when unknown (headless, or
-## a platform that does not report its refresh rate). VSync stays on for every choice
+## Frames per second the screen can show under the frame limit. When the refresh rate is unknown
+## (headless, or a platform that reports 0), the chosen cap, or 0 (MATCH_DISPLAY) under Match
+## display. VSync stays on for every choice
 ## (display/window/vsync/vsync_mode keeps Godot's default, Enabled), so frames never tear and
 ## the refresh rate is the ceiling: a cap at or above it behaves like Match display.
 func shown_rate() -> int:
@@ -150,7 +151,8 @@ func shown_rate() -> int:
 func apply_display() -> void:
 	Engine.max_fps = frame_limit
 	# The rooms update actor poses on physics ticks without interpolation. One tick per shown
-	# frame keeps poses even; extra ticks would be drawn and thrown away.
+	# frame keeps motion even. Extra ticks only advance poses no frame shows, because each room
+	# rebuilds its meshes at most once per shown frame (greybox_room.gd redraw_if_changed).
 	Engine.physics_ticks_per_second = clampi(shown_rate(), MIN_POSE_TICKS, MAX_POSE_TICKS)
 	if DisplayServer.get_name() == "headless":
 		return

@@ -1007,8 +1007,8 @@ func _check_bay_staging(bay: Node) -> void:
 	_expect(dock.get_shader_parameter("lamps_x") == bay.LAMP_X, "The dock light wash uses the drawn lamp positions")
 
 
-## Physics can tick twice per shown frame (120 ticks on a 60 Hz screen, or 60 ticks under the
-## 30 FPS cap). The bay must still rebuild its actor meshes at most once per shown frame.
+## Physics can tick twice per shown frame (see greybox_room.gd redraw_if_changed); this run sets
+## 120 ticks per second. The bay must still rebuild its actor meshes at most once per shown frame.
 func _check_redraw_rate(bay: Node) -> void:
 	var ticks := Engine.physics_ticks_per_second
 	Engine.physics_ticks_per_second = 120

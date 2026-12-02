@@ -49,9 +49,11 @@ func _ready() -> void:
 
 ## Ask for one redraw on the next shown frame when `pose` differs from the last one passed.
 ## `pose` lists every value _draw reads that can change during play, so a still room is not
-## rebuilt. Physics can tick twice per shown frame (60 ticks under the 30 FPS cap, or 120 ticks
-## on a 60 Hz screen), and a redraw queued from a tick is drawn after that same tick; queuing it
-## from _process below rebuilds the actor meshes once per shown frame instead.
+## rebuilt. Physics can tick twice per shown frame: 60 ticks under the 30 FPS cap, or 120 ticks
+## under the 120 FPS cap on a 60 Hz screen whose platform reports its refresh rate as 0 (the tick
+## rate then follows the cap; see opening_settings.gd shown_rate). A redraw queued from a tick is
+## drawn after that same tick; queuing it from _process below rebuilds the actor meshes once per
+## shown frame instead.
 func redraw_if_changed(pose: Array) -> void:
 	if pose != _drawn_pose:
 		_drawn_pose = pose

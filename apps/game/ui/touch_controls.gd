@@ -1,7 +1,7 @@
 class_name OpeningTouchControls
 extends Node2D
 ## Native multi-touch targets for the gameplay overlay. A finger owns a movement button
-## independently of a second finger on Pause or the room's contextual action.
+## independently of a second finger on Pause.
 
 signal direction_changed(value: float)
 signal pause_requested
