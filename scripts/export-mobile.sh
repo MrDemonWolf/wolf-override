@@ -22,7 +22,9 @@
 #   keytool -genkeypair -keystore wolf-override-debug.keystore -alias androiddebugkey -storepass android \
 #     -keypass android -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Android Debug,O=Android,C=US"
 #   base64 < wolf-override-debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64
-# then keep the keystore file somewhere safe outside the repository. After the export, the APK's
+#   base64 < wolf-override-debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64 --app dependabot
+# (Dependabot pull requests see only Dependabot secrets, so without the second copy their Android
+# leg fails) then keep the keystore file somewhere safe outside the repository. After the export, the APK's
 # signing certificate must match that key's certificate, and the log prints its SHA-256 digest.
 set -euo pipefail
 
@@ -38,7 +40,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 source "$root/scripts/godot-helpers.sh"
 cd "$root"
 
-# Resolve host tools before isolating Godot's home and generating its private debug keystore.
+# Resolve host tools and the persistent debug key before isolate_godot_home replaces HOME.
 if [[ "$target" == android ]]; then
   sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
   if [[ "$(uname -s)" == Darwin ]]; then

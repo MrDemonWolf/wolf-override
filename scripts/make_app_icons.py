@@ -47,6 +47,7 @@ WINDOWS_SIZES = (16, 32, 48, 64, 128, 256)
 
 
 def fail(message: str) -> None:
+    """Print message to stderr with the script's name and exit with status 1."""
     print(f"make_app_icons: {message}", file=sys.stderr)
     sys.exit(1)
 
@@ -87,6 +88,8 @@ def write_ico(destination: Path, pngs: list[Path]) -> None:
 
 
 def main() -> None:
+    """Check rsvg-convert and magick, then write the four icon files, checking that the Android
+    foreground stays inside its safe zone."""
     for tool in ("rsvg-convert", "magick"):
         if shutil.which(tool) is None:
             fail(f"install {tool} (librsvg and ImageMagick 7) to rebuild the app icons")

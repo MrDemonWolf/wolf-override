@@ -152,8 +152,8 @@ def title_theme(t, _noise):
 
 
 if __name__ == "__main__":
-    # Each cue seeds its own noise. Seeds 5007 and 5011 belonged to the retired tether's
-    # lead-drop and cable-drag cues and stay unused, so every file below regenerates byte for byte.
+    # Seeds 5007 and 5011 belonged to the retired tether's lead-drop and cable-drag cues. The
+    # other cues keep their seed numbers, so every file below regenerates byte for byte.
     write("title-theme", 16, -17, title_theme, (100, 800), 5012, loop=True)
     write("bay-bed", 6, -27, bay, (60, 1000), 5001, loop=True)
     write("workshop-bed", 6, -33, workshop, (95, 630), 5002, loop=True)
