@@ -658,11 +658,17 @@ func _check_workshop() -> void:
 	_expect(workshop.engineer_x > backed_away, "D returns the engineer before WOLF settles")
 	_expect(is_equal_approx(workshop.wolf_x, threshold_x), "WOLF pauses at the doorway")
 	# Walk toward WOLF and keep pushing while he comes in, looks back and lies down. The gap is
-	# measured between the two paintings at their widest, on every tick.
+	# measured between the two paintings at their widest, on every tick, and so is whether his
+	# approach backs the engineer away and whether they ever turn their back on him.
 	Input.action_press(&"move_right")
 	var closest := [INF]
+	var backed := [false, false]
+	var last_x := [workshop.engineer_x]
 	var gap := func() -> void:
 		closest[0] = minf(closest[0], _actor_gap(workshop))
+		backed[0] = backed[0] or workshop.engineer_x < last_x[0]
+		backed[1] = backed[1] or workshop.facing != 1.0
+		last_x[0] = workshop.engineer_x
 	_expect(await _until(func() -> bool:
 		gap.call()
 		return workshop.glance > 0.9), "WOLF looks back at the exit")
@@ -672,6 +678,7 @@ func _check_workshop() -> void:
 	Input.action_release(&"move_right")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
 	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
+	_expect(backed[0] and not backed[1], "Held toward WOLF, the engineer keeps facing him while his approach backs them away")
 	_expect(is_equal_approx(workshop.engineer_x, workshop.lane_end(workshop.STOP_X)), "Walking toward WOLF stops at his side")
 	await _frames(2)
 	var draws := [0]
@@ -764,23 +771,26 @@ func _check_earlier_checkpoints() -> void:
 	_expect(is_equal_approx(shop.engineer_x, DOORWAY.engineer_x) and shop.facing == DOORWAY.facing and shop.rest_pose == 0.0,
 			"The doorway checkpoint restores the engineer's mark and facing before WOLF settles")
 	# The lane follows WOLF, so while he waits in the doorway the engineer can pass the mark where
-	# he will lie, which the whole-scene limit before this build did not allow.
+	# he will lie.
 	_hold_key(KEY_D, true)
 	var passed: bool = await _until(func() -> bool: return shop.engineer_x > shop.lane_end(shop.STOP_X))
 	_hold_key(KEY_D, false)
 	_expect(passed and shop.wolf_x == shop.DOOR_X and shop.door_wait < shop.DOOR_HOLD,
 			"The engineer walks past WOLF's resting mark while he waits in the doorway")
 	await _return_to_title()
-	# A save from an older build can stand where WOLF lies; it resumes beside him at the usual gap,
-	# placed there before the first tick, so the lane end does not walk them out and turn them round.
-	_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": Workshop.STOP_X, "facing": 1.0}) == OK,
-			"A checkpoint inside WOLF's resting place can be written to slot 1")
-	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop · 100%")
-	await _press_menu("Continue")
-	if _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
+	# A save from an older build, whose lane ran to x 870, can stand where WOLF lies or beyond him;
+	# it resumes beside him at the usual gap, placed there before the first tick, so the lane end
+	# does not back them out of him.
+	for older_x: float in [Workshop.STOP_X, 860.0]:
+		_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": older_x, "facing": 1.0}) == OK,
+				"A checkpoint at x %d, inside or past WOLF's resting place, can be written to slot 1" % older_x)
+		await _press_menu("Play")
+		await _press_menu("Slot 1 · Workshop · 100%")
+		await _press_menu("Continue")
+		if not _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
+			return
 		_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
-				"A save inside WOLF's footprint resumes the engineer beside him, facing as saved")
+				"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
 		await _return_to_title()
 
 

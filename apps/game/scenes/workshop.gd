@@ -96,8 +96,9 @@ func _physics_process(delta: float) -> void:
 ## Walk the engineer for one physics tick of `delta` seconds toward `input` (-1 left to +1 right;
 ## keys, stick and touch may add up past 1, so it is clamped). The player has no control while
 ## WOLF is still entering. When WOLF walks in toward the engineer, the lane end moves with him and
-## the clamp walks the engineer ahead of him at his pace, turning them to face the way they move.
-## Emits walk_stopped once when a walk ends, which main.gd saves.
+## the clamp backs the engineer away ahead of him at his pace. Unless the player is walking away
+## from him too, they keep facing him and step backwards. Emits walk_stopped once when a walk
+## ends, which main.gd saves.
 func _walk_engineer(delta: float, input: float) -> void:
 	var direction := clampf(input, -1.0, 1.0)
 	var previous_x := engineer_x
@@ -108,8 +109,13 @@ func _walk_engineer(delta: float, input: float) -> void:
 	walked += absf(engineer_x - previous_x)
 	$Footfalls.track(walked * PI / STEP_LENGTH)
 	if not is_equal_approx(engineer_x, previous_x):
-		facing = signf(engineer_x - previous_x)
-		stride += absf(engineer_x - previous_x) * PI / STEP_LENGTH
+		# A move left with no input or right held can only be the lane end backing them off. Facing
+		# the way they move would turn their back on WOLF against the held input.
+		var backed := engineer_x < previous_x and direction >= 0.0
+		facing = signf(wolf_x - engineer_x) if backed else signf(engineer_x - previous_x)
+		# The phase is signed by the move relative to facing, so a backward move plays the gait in
+		# reverse (draw_engineer takes a signed phase) instead of walking forward while sliding back.
+		stride += (engineer_x - previous_x) * facing * PI / STEP_LENGTH
 	elif stride != 0.0:
 		stride = 0.0
 		walk_stopped.emit()
@@ -128,8 +134,8 @@ func lane_end(wolf_feet_x: float) -> float:
 	return wolf_feet_x - wolf_reach() - engineer_reach() - PERSONAL_SPACE
 
 
-## Put the engineer on a saved floor mark (world px) facing +1 right or -1 left. A mark inside
-## WOLF's footprint where he stands now, as an older build could save, moves to the lane end.
+## Put the engineer on a saved floor mark (world px) facing +1 right or -1 left. A mark inside or
+## past WOLF's footprint where he stands now, as an older build could save, moves to the lane end.
 func place_engineer(x: float, saved_facing: float) -> void:
 	engineer_x = clampf(x, WALK_MIN, walk_max())
 	facing = saved_facing
