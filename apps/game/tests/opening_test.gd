@@ -3,6 +3,8 @@ extends SceneTree
 ## scripts/check-game.sh fixes simulation at 60 frames/second. --boot-only checks the cold launch in a fresh process.
 
 const Saves := preload("res://storage/opening_saves.gd")
+const JsonFile := preload("res://storage/json_file.gd")
+const Preferences := preload("res://ui/opening_settings.gd")
 
 var boot_only := "--boot-only" in OS.get_cmdline_user_args()
 var main: PackedScene
@@ -23,6 +25,10 @@ func _run() -> void:
 		return
 	main = load(ProjectSettings.get_setting("application/run/main_scene"))
 	root.size = Vector2i(960, 540)
+	if not boot_only:
+		_check_preference_files()
+		_check_save_publish()
+		await _check_studio_retry()
 	await _launch()
 	_expect(shell.screen == &"title", "Start at the title screen")
 	var music: AudioStreamPlayer = shell.get_node("MenuMusic")
@@ -32,6 +38,9 @@ func _run() -> void:
 		return
 	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var accent := wordmark.get_theme_color("accent", "Console").to_html(false)
+	_expect(wordmark.text.contains("[color=#%s]//" % accent), "The title slashes use the theme's brand accent")
+	_check_focus_style()
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
@@ -75,6 +84,115 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 		quit(1)
 		return
 	await process_frame
+
+
+## Plant preference files the way a shared "preset" would arrive and expect restore() to run no
+## code, keep only well-typed values, and migrate the legacy ConfigFile to JSON once.
+func _check_preference_files() -> void:
+	# The payload sets this meta from its _init when ConfigFile.load builds it.
+	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init() -> void:\\n\\tEngine.set_meta(&\\\"planted_preferences\\\", true)\\n\"))"
+	_write_text(Preferences.LEGACY_PATH, "[audio]\n\nmaster=%s\ndialogue=55.0\n\n[text]\n\nlarge_captions=true\n\n[display]\n\nframe_limit=30\nfloor_reflections=Resource(\"user://planted.gd\")\n" % payload)
+	var migrated := Preferences.new()
+	migrated.restore()
+	_expect(not Engine.has_meta(&"planted_preferences"), "A planted legacy preferences file runs no code")
+	_expect(is_equal_approx(migrated.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and migrated.floor_reflections,
+			"Object and Resource values in legacy preferences fall back to defaults")
+	_expect(is_equal_approx(migrated.levels[&"Dialogue"], 55.0) and migrated.large_captions and migrated.frame_limit == 30,
+			"Plain legacy values migrate")
+	_expect(not FileAccess.file_exists(Preferences.LEGACY_PATH) and FileAccess.file_exists(Preferences.PATH),
+			"The legacy file is replaced by JSON after migrating")
+	var reread := Preferences.new()
+	reread.restore()
+	_expect(is_equal_approx(reread.levels[&"Dialogue"], 55.0) and reread.large_captions and reread.frame_limit == 30,
+			"Migrated preferences read back from JSON")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "master": payload, "large_captions": "true", "frame_limit": 45, "dialogue": 40}))
+	var typed := Preferences.new()
+	typed.restore()
+	_expect(is_equal_approx(typed.levels[&"Master"], Preferences.MIX_DEFAULTS[&"Master"]) and not typed.large_captions
+			and typed.frame_limit == Preferences.MATCH_DISPLAY and is_equal_approx(typed.levels[&"Dialogue"], 40.0),
+			"Preferences keep only well-typed JSON values")
+	_write_text(Preferences.PATH, JSON.stringify({"version": Preferences.VERSION, "dialogue": 40, "padding": "x".repeat(Preferences.MAX_BYTES)}))
+	var oversized := Preferences.new()
+	oversized.restore()
+	_expect(is_equal_approx(oversized.levels[&"Dialogue"], Preferences.MIX_DEFAULTS[&"Dialogue"]), "An oversized preferences file is ignored")
+	DirAccess.remove_absolute(Preferences.PATH)
+
+
+## Reproduce Godot 4.7.2's Windows replace, which deletes the destination before moving the new
+## file in, and expect the previous checkpoint to survive a failed move. Uses slot 2, then clears it.
+func _check_save_publish() -> void:
+	var previous := {"checkpoint": Saves.ARRIVAL}
+	var newer := {"checkpoint": Saves.CONTROL, "engineer_x": 300.0, "facing": 1.0}
+	var path := Saves._path(2)
+	_expect(Saves.write_slot(2, previous) == OK and Saves.read_slot(2) == previous, "A checkpoint publishes")
+	# The move fails after the delete, and a scanner also takes the new file, so no copy can follow.
+	JsonFile.rename_override = func(from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		DirAccess.remove_absolute(from)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) != OK and Saves.read_slot(2) == previous,
+			"A failed Windows-style replace keeps the previous checkpoint")
+	# Only the move fails; the copy fallback publishes and the backup is cleared.
+	JsonFile.rename_override = func(_from: String, to: String) -> Error:
+		DirAccess.remove_absolute(to)
+		return FAILED
+	_expect(Saves.write_slot(2, newer) == OK and Saves.read_slot(2) == newer, "A blocked move falls back to a copy")
+	JsonFile.rename_override = Callable()
+	_expect(not FileAccess.file_exists(path + JsonFile.BACKUP_SUFFIX) and not FileAccess.file_exists(path + JsonFile.TEMPORARY_SUFFIX),
+			"A finished publish leaves no backup or temporary file")
+	# A crash while copying leaves a partial slot beside the backup of the last good one.
+	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
+	_write_text(path, "{\"checkpoint\": \"con")
+	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
+	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
+			"Deleting a slot removes its backup too")
+
+
+## Fail the studio card's title load once, repair the scene file and press a key: the retry must
+## read the file again. Godot's parse errors for the planted file are muted while it loads; muting
+## also hides printerr, so the expectations run after messages are back on.
+func _check_studio_retry() -> void:
+	var broken := "user://broken_title.tscn"
+	_write_text(broken, "[gd_scene format=3]\n[node name=\"Broken\" type=\"Node\"\nnot a scene")
+	Engine.print_error_messages = false
+	var studio: Control = main.instantiate()
+	studio.title_path = broken
+	root.add_child(studio)
+	var failed := await _until(func() -> bool: return studio.load_error)
+	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
+	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
+	await _tap(KEY_ENTER)
+	var reloaded := await _until(func() -> bool: return studio.title != null)
+	Engine.print_error_messages = true
+	_expect(offered, "A failed title load offers a retry")
+	_expect(reloaded, "Retry starts a fresh load of the title")
+	studio.free()
+	DirAccess.remove_absolute(broken)
+
+
+## Keyboard and controller focus must outweigh the Primary command's resting style: compare the
+## focus ring with Primary's border composited on its fill (WCAG 2.2 non-text contrast, 3:1).
+func _check_focus_style() -> void:
+	var button: Button = shell.find_children("*", "Button", true, false)[0]
+	var focus := button.get_theme_stylebox("focus", "Button") as StyleBoxFlat
+	var primary := button.get_theme_stylebox("normal", "PrimaryAction") as StyleBoxFlat
+	var resting := primary.bg_color.lerp(Color(primary.border_color, 1.0), primary.border_color.a)
+	_expect(_contrast(focus.border_color, resting) >= 3.0, "Focus stands out from the Primary command's resting edge")
+	_expect(focus.draw_center and focus.border_width_left > primary.border_width_left, "Focus fills and widens the focused row")
+
+
+## WCAG relative-luminance contrast ratio between two opaque colours.
+func _contrast(a: Color, b: Color) -> float:
+	var first := a.srgb_to_linear().get_luminance()
+	var second := b.srgb_to_linear().get_luminance()
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+
+## Replace a user:// file with text, as a player or another program would.
+func _write_text(path: String, text: String) -> void:
+	var output := FileAccess.open(path, FileAccess.WRITE)
+	output.store_string(text)
+	output.close()
 
 
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
@@ -154,6 +272,22 @@ func _check_layout() -> void:
 	await process_frame
 
 
+## Section labels must reach Apple's 11 pt text minimum on landscape iPhones. Each entry is a
+## window in physical pixels and the screen's pixels per point: iPhone 14 Pro Max and 17 Pro (3x),
+## and the 375 pt tall iPhone SE (2x), the shortest current landscape iPhone.
+func _check_label_points(label: Label) -> void:
+	for phone: Array in [[Vector2i(2796, 1290), 3.0], [Vector2i(2622, 1206), 3.0], [Vector2i(1334, 750), 2.0]]:
+		root.size = phone[0]
+		await _frames(2)
+		# Headless windows report no stretch in get_screen_transform(), so apply the stretch from the
+		# window and visible-rect heights to the label's canvas scale.
+		var stretch := float(root.size.y) / root.get_visible_rect().size.y
+		var points: float = label.get_theme_font_size("font_size") * label.get_global_transform_with_canvas().get_scale().y * stretch / phone[1]
+		_expect(points >= 11.0, "Section labels are at least 11 pt on a %s phone (%.1f pt)" % [phone[0], points])
+	root.size = Vector2i(960, 540)
+	await _frames(2)
+
+
 ## Change volume and captions via keyboard, then confirm both survive a game relaunch.
 func _check_settings() -> void:
 	var settings := _button("Settings")
@@ -191,20 +325,25 @@ func _check_settings() -> void:
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
+	_expect(frame_limit.text == "Frame limit · Match display" and Engine.max_fps == 0, "New players start with the frame rate matched to the display")
+	_expect(ProjectSettings.get_setting("display/window/vsync/vsync_mode") == DisplayServer.VSYNC_ENABLED, "VSync paces Match display and stays on under a cap")
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
+	_expect(Engine.max_fps == 30 and Engine.physics_ticks_per_second == Preferences.MIN_POSE_TICKS, "Battery-saving frame limit applies")
+	await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
+	_expect(frame_limit.text == "Frame limit · 120 FPS" and Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
 	var reflections: Button = panel.get_node("%Reflections")
 	reflections.grab_focus()
 	await _tap(KEY_ENTER)
-	var restored := preload("res://ui/opening_settings.gd").new()
+	var restored := Preferences.new()
 	restored.restore()
 	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
 	await _tap(KEY_ENTER)
 	frame_limit.grab_focus()
 	await _tap(KEY_ENTER)
-	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
-	await _tap(KEY_ENTER)
+	restored.restore()
+	_expect(Engine.max_fps == 0 and restored.frame_limit == Preferences.MATCH_DISPLAY, "Match display is saved as a choice")
 	var preview: Label = panel.get_node("%CaptionSample")
 	var normal_px := preview.get_theme_font_size("font_size")
 	var captions := _button("Large captions")
@@ -223,6 +362,11 @@ func _check_settings() -> void:
 	_button("Controls").grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
+	var keys: String = panel.get_node("%Keyboard/Bindings").text
+	var pad: String = panel.get_node("%Controller/Bindings").text
+	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
+			"The controls reference names the agreed bindings")
+	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()

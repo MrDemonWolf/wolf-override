@@ -2,6 +2,7 @@ extends RefCounted
 ## The three opening checkpoints live in separate versioned files. Prototype saves and
 ## display preferences have their own paths and formats.
 
+const JsonFile := preload("res://storage/json_file.gd")
 const SLOT_COUNT := 3
 const VERSION := 1
 ## A checkpoint holds at most four scalars. Bound reads before parsing damaged files.
@@ -26,61 +27,44 @@ static func progress_label(state: Dictionary) -> String:
 
 ## Read a numbered slot. An empty dictionary means it is available for a new game.
 ## A damaged or newer file stays occupied until the player explicitly deletes it.
+## A save whose last publish was interrupted reads from its backup (see storage/json_file.gd).
 static func read_slot(slot: int) -> Dictionary:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
 	var path := _path(slot)
-	if not FileAccess.file_exists(path):
+	if not JsonFile.exists(path):
 		return {}
-	var input := FileAccess.open(path, FileAccess.READ)
 	var unreadable := {"checkpoint": UNREADABLE}
-	if input == null or input.get_length() > MAX_BYTES:
+	var stored: Variant = JsonFile.read(path, MAX_BYTES)
+	if stored == null:
 		return unreadable
-	var json := JSON.new()
-	if json.parse(input.get_as_text()) != OK or not json.data is Dictionary:
-		return unreadable
-	var data: Dictionary = json.data
+	var data: Dictionary = stored
 	if data.get("version") != VERSION or data.get("checkpoint") not in [BAY, ARRIVAL, CONTROL]:
 		return unreadable
 	if data.checkpoint == CONTROL or (data.checkpoint == ARRIVAL and data.has("engineer_x")):
 		var x: Variant = data.get("engineer_x")
 		var facing: Variant = data.get("facing")
-		if typeof(x) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(x)):
-			return unreadable
-		if typeof(facing) not in [TYPE_INT, TYPE_FLOAT] or absf(float(facing)) != 1.0:
+		if not JsonFile.is_number(x) or not JsonFile.is_number(facing) or absf(float(facing)) != 1.0:
 			return unreadable
 		return {"checkpoint": data.checkpoint, "engineer_x": float(x), "facing": float(data.facing)}
 	return {"checkpoint": data.checkpoint}
 
 
-## Atomically publish a whole checkpoint. A failed write leaves the previous slot available.
+## Publish a whole checkpoint. On any error, including a failed replace on Windows, the
+## previous checkpoint stays readable until a later write succeeds.
 static func write_slot(slot: int, checkpoint: Dictionary) -> Error:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
-	var path := _path(slot)
-	var temporary := path + ".%d.tmp" % OS.get_process_id()
 	var payload := checkpoint.duplicate()
 	payload["version"] = VERSION
-	var output := FileAccess.open(temporary, FileAccess.WRITE)
-	if output == null:
-		return FileAccess.get_open_error()
-	var success := output.store_string(JSON.stringify(payload, "", true, true))
-	output.flush()
-	var error := output.get_error()
-	output.close()
-	if success and error == OK:
-		error = DirAccess.rename_absolute(temporary, path)
-	elif error == OK:
-		error = ERR_FILE_CANT_WRITE
-	if error != OK:
-		DirAccess.remove_absolute(temporary)
-	return error
+	return JsonFile.write(_path(slot), payload, MAX_BYTES)
 
 
-## Delete only the confirmed slot. Retrying after a successful deletion is harmless.
+## Delete only the confirmed slot, with any backup left by an unfinished write, so the slot
+## cannot come back from it. Retrying after a successful deletion is harmless.
 static func erase(slot: int) -> Error:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
-	var path := _path(slot)
-	return DirAccess.remove_absolute(path) if FileAccess.file_exists(path) else OK
+	return JsonFile.erase(_path(slot))
 
 
+## Absolute path of a slot's file in the user-data folder.
 static func _path(slot: int) -> String:
 	return ProjectSettings.globalize_path("user://opening_slot_%d.json" % slot)

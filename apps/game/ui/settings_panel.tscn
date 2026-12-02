@@ -71,7 +71,7 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 mouse_filter = 1
 alignment = 0
-text = "Frame limit · 60 FPS"
+text = "Frame limit · Match display"
 
 [node name="Reflections" type="Button" parent="Display"]
 unique_name_in_owner = true
@@ -150,7 +150,7 @@ text = "KEYBOARD"
 [node name="Bindings" type="Label" parent="Controls/Keyboard"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Arrow keys to walk or navigate. Enter or Space selects. Esc pauses or goes back."
+text = "Left and Right arrows or A and D walk. Arrow keys move through menus. Enter or Space selects. Esc pauses and goes back."
 
 [node name="Controller" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
@@ -163,7 +163,7 @@ text = "CONTROLLER"
 [node name="Bindings" type="Label" parent="Controls/Controller"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Left stick or D-pad to walk or navigate. The south button selects. The east button pauses or goes back."
+text = "Left stick or D-pad walks and moves through menus, one step per push. A (bottom button) selects. B (right button) goes back. Start or Menu pauses."
 
 [node name="Touch" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true

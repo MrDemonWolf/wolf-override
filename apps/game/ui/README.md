@@ -9,20 +9,31 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | Control or variation | Use |
 | --- | --- |
 | `Button` | A menu command with normal, hover, pressed, disabled and focused states. |
-| `PrimaryAction` | The first action to recommend, such as Play or Continue. |
+| `PrimaryAction` | The first action to recommend, such as Play or Continue. Its lighter fill marks it at rest; it has no cyan edge, so it never looks focused. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
 | `UtilityAction` | A compact navigation command, such as Back in the fixed toolbar. |
 | `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |
 | `MenuHeading`, `SecondaryText` | Screen title and supporting information. |
-| `InstrumentLabel`, `MeterValue` | Small amber labels and numeric readings. |
+| `InstrumentLabel`, `MeterValue` | Amber section labels and numeric readings. Labels are 16 px: 11 pt on the shortest landscape iPhone (375 pt for 540 units), Apple's minimum. |
 | `CaptionGlass` | Dark panel for a caption preview. Use the active caption size from `RoomPrompt.caption_pixels()`. |
 
-Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings can read the theme palette with `get_theme_color("signal", "Console")`; paper, secondary, amber, recess, rim and grip_off are available alongside signal.
+Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings read the theme palette with `get_theme_color("signal", "Console")`. Type no colour literals in UI code; add a `Console` colour to dock_console.tres and list it here.
+
+| Token | Use |
+| --- | --- |
+| `paper`, `secondary` | Main and supporting text. |
+| `signal` | Instrument cyan for focus and live levels. |
+| `accent` | Brand cyan (#8BE3FF) from the logo and the site accent, used for the wordmark slashes. |
+| `amber` | Selected section and labels. |
+| `ink` | Backdrop behind the art and screw slots. |
+| `face`, `recess`, `rim`, `groove` | Instrument face, recessed housings, steel edges and screws, engraved rules and switch grooves. |
+| `grip_off`, `active` | A control at rest and a pressed touch control. |
 
 ## Layout and input
 
 - Let [dock_console.gd](dock_console.gd) position the scroll area and crop the art. Keep controls inside the display safe area and allow vertical scrolling when rows exceed the available height.
 - Place Back outside the scroll area on long screens. Credit links use full-width action rows and pause the roll when opened.
+- Make focus the strongest state on screen: the theme's `focus` style adds a tinted fill, a 2 px cyan ring and a 6 px left bar. Keep cyan edges off resting controls so only the focused row has one.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.
 - State should survive the loss of color. The switch moves and displays On or Off. A fader shows its percentage. A disabled action remains labelled.
