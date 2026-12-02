@@ -4,6 +4,7 @@ extends Resource
 
 @export var interior: Texture2D
 @export var service_side: Texture2D
+@export var end_grille: Texture2D
 @export var lower_rail: Texture2D
 @export var striker: Texture2D
 
@@ -16,6 +17,11 @@ const NEAR_TOP := 219.0
 const FAR_TOP := 195.0
 const NEAR_FLOOR := 388.0
 const FAR_FLOOR := 354.0
+## The rolling grille has fifteen world pixels between folded hems.
+## Crop inside the archived grille to omit its rigid outer door frame.
+const COURSE_HEIGHT := 15.0
+const WIRE := Rect2(14, 26, 118, 32)
+const HEM := Rect2(10, 9, 130, 5)
 const CATCHER := Rect2(4, 2, 646, 37)
 ## The worn yellow casing on the original lock becomes the moving shoe on the bottom rail.
 const STRIKER_FACE := Rect2(34, 52, 74, 118)
@@ -24,6 +30,13 @@ const STRIKER_FACE := Rect2(34, 52, 74, 118)
 ## Put the rear columns, roof and induction plate behind the animal, in bay pixels.
 func draw_interior(canvas: CanvasItem) -> void:
 	canvas.draw_texture_rect(interior, FOOTPRINT, false)
+	# The far glazing sits behind WOLF. Its lip catches the same overhead strip
+	# as the near pane, with a cooler tint in the shadow of the hood.
+	var rear := Rect2(210, 199, 294, 146)
+	canvas.draw_rect(rear, Color("#6a9da322"))
+	canvas.draw_line(rear.position, rear.position + Vector2(rear.size.x, 0), Color("#b5d4d65a"), 1.5)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(383, 200), Vector2(401, 200),
+			Vector2(338, 343), Vector2(330, 343)]), Color("#a7ced412"))
 
 
 ## Fill the long observation window underneath its painted mullions. The ceiling
@@ -36,33 +49,59 @@ func draw_service_side(canvas: CanvasItem) -> void:
 	canvas.draw_texture_rect(service_side, FOOTPRINT, false)
 
 
-## Project a rigid glass leaf swinging around the far jamb's two hinges. Its
-## near corner sweeps toward the workshop and ends parallel to the back wall.
+## Roll the right-end grille into its visible drum. Cropping the topmost course makes
+## the mesh and its solid hems keep their dimensions as the linked courses wind up.
 func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
-	var angle := openness * PI * 0.5
-	var top := Vector2(FAR_X, FAR_TOP)
-	var sill := Vector2(FAR_X, FAR_FLOOR - 3)
-	var sweep := 55.0 * sin(angle)
-	var edge_top := top + Vector2((NEAR_X - FAR_X) * cos(angle) + sweep, (NEAR_TOP - FAR_TOP) * cos(angle))
-	var edge_sill := sill + Vector2(edge_top.x - top.x, (NEAR_FLOOR - FAR_FLOOR) * cos(angle))
-	var outline := PackedVector2Array([top, edge_top, edge_sill, sill])
-	if absf(edge_top.x - top.x) > 0.5:
-		canvas.draw_polygon(outline, PackedColorArray([Color("#a5d8e16b"), Color("#82becb55"), Color("#4a808c36"), Color("#5e9eab47")]))
-		canvas.draw_colored_polygon(PackedVector2Array([top.lerp(edge_top, 0.15), top.lerp(edge_top, 0.37),
-				edge_top.lerp(edge_sill, 0.51), edge_top.lerp(edge_sill, 0.73)]), Color("#cee9eb32"))
-	canvas.draw_polyline(PackedVector2Array([top, edge_top, edge_sill, sill, top]), Color("#42555e"), 3.0, true)
-	canvas.draw_line(edge_top, edge_sill, Color("#a2cbd0"), 1.4, true)
-	# The keeper travels on the free edge; the deadbolt housing stays on the jamb.
-	var keeper := edge_top.lerp(edge_sill, 0.48).lerp(top.lerp(sill, 0.48), 0.18)
-	canvas.draw_rect(Rect2(keeper - Vector2(3, 5), Vector2(7, 12)), Color("#91a4a8"))
-	for height: float in [0.18, 0.82]:
-		canvas.draw_texture_rect_region(striker, Rect2(top.lerp(sill, height) - Vector2(4, 7), Vector2(8, 14)), STRIKER_FACE)
+	var bottom_near := lerpf(NEAR_FLOOR - 3.0, NEAR_TOP + 2.0, openness)
+	var bottom_far := lerpf(FAR_FLOOR - 3.0, FAR_TOP + 2.0, openness)
+	var height := bottom_near - NEAR_TOP
+	for course in ceili(height / COURSE_HEIGHT):
+		var lower := height - course * COURSE_HEIGHT
+		var upper := maxf(0.0, lower - COURSE_HEIGHT)
+		var near_high := NEAR_TOP + upper
+		var far_high := lerpf(FAR_TOP, bottom_far, upper / height)
+		var far_low := lerpf(FAR_TOP, bottom_far, lower / height)
+		var fraction := (lower - upper) / COURSE_HEIGHT
+		var source_height := WIRE.size.y * fraction
+		var mesh := Rect2(WIRE.position.x, WIRE.end.y - source_height, WIRE.size.x, source_height)
+		_end_surface(canvas, end_grille, mesh, near_high, far_high, NEAR_TOP + lower, far_low,
+				Color(0.81, 0.87, 0.92))
+		if fraction > 0.2:
+			_end_surface(canvas, end_grille, HEM, NEAR_TOP + lower - 1.6, far_low - 1.6,
+					NEAR_TOP + lower, far_low, Color(0.88, 0.93, 0.97))
+	_end_surface(canvas, lower_rail, CATCHER, bottom_near - 5, bottom_far - 5, bottom_near, bottom_far,
+			Color(0.80, 0.88, 0.92))
+	# The striker rides the bottom bar into its sloped floor receiver, then climbs
+	# away from it. Its short ochre face makes that motion readable on a phone.
+	var strike_center := Vector2(NEAR_X, bottom_near).lerp(Vector2(FAR_X, bottom_far), 0.56)
+	canvas.draw_texture_rect_region(striker, Rect2(strike_center - Vector2(4.6, 8), Vector2(9.2, 9)),
+			STRIKER_FACE, Color(0.83, 0.73, 0.56))
 
 
-## Withdraw the crossbolt into the fixed housing before the glass leaf swings.
-func draw_latch(canvas: CanvasItem, release: float) -> void:
-	var jamb := Vector2(NEAR_X, lerpf(NEAR_TOP, NEAR_FLOOR - 3, 0.48) - 6.0)
-	var reach := lerpf(12.0, 1.0, release)
-	canvas.draw_texture_rect_region(lower_rail, Rect2(jamb, Vector2(reach, 5)), CATCHER)
-	canvas.draw_line(jamb, jamb + Vector2(reach, 0), Color("#b5c3c7"), 1.4)
-	canvas.draw_texture_rect_region(striker, Rect2(jamb + Vector2(-17, -6), Vector2(20, 15)), STRIKER_FACE)
+## A crossbolt on the near jamb pins one mesh course at shoulder height. The dark
+## guide stays fixed while the steel tongue slides back inside its ochre housing.
+func draw_latch(canvas: CanvasItem, release: float, openness: float) -> void:
+	var jamb := Vector2(NEAR_X, NEAR_FLOOR - 3.0 - COURSE_HEIGHT * 6.0)
+	canvas.draw_rect(Rect2(jamb + Vector2(-19, -9), Vector2(29, 19)), Color("#182028"))
+	# The keeper travels with the grille, disappearing under the drum lip at the top.
+	var keeper := jamb + Vector2(17, -4 - openness * (NEAR_FLOOR - NEAR_TOP - 5))
+	if keeper.y > NEAR_TOP - 10:
+		canvas.draw_rect(Rect2(keeper, Vector2(7, 14)), Color("#75818a"))
+		canvas.draw_rect(Rect2(keeper + Vector2(0, 3), Vector2(7, 8)), Color("#152027"))
+	var reach := lerpf(25.0, 2.0, release)
+	canvas.draw_texture_rect_region(lower_rail, Rect2(jamb, Vector2(reach, 6)), CATCHER)
+	canvas.draw_line(jamb + Vector2(0, 1), jamb + Vector2(reach, 1), Color("#b5c3c7"), 1.5)
+	canvas.draw_texture_rect_region(striker, Rect2(jamb + Vector2(-17, -7), Vector2(20, 15)), STRIKER_FACE)
+
+
+## Map a painted rectangular atlas cut to the short return. Top and floor heights at
+## each end follow the two sloped tracks as the independent grille and catcher rise.
+func _end_surface(canvas: CanvasItem, atlas: Texture2D, cut: Rect2,
+		near_top: float, far_top: float, near_bottom: float, far_bottom: float, tint: Color) -> void:
+	var points := PackedVector2Array([Vector2(NEAR_X, near_top), Vector2(FAR_X, far_top),
+			Vector2(FAR_X, far_bottom), Vector2(NEAR_X, near_bottom)])
+	var uv := PackedVector2Array([cut.position, Vector2(cut.end.x, cut.position.y),
+			cut.end, Vector2(cut.position.x, cut.end.y)])
+	for i in uv.size():
+		uv[i] /= atlas.get_size()
+	canvas.draw_polygon(points, PackedColorArray([tint]), uv, atlas)

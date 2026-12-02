@@ -13,6 +13,7 @@ const SHELL_COLOR := Color("#9caeb3")
 const JOINT_COLOR := Color("#526168")
 
 ## The shared screen-space prompt uses the same two reference type sizes in both rooms.
+var floor_reflections := true
 var caption_size := 24
 
 func set_large_captions(enabled: bool) -> void:
@@ -62,6 +63,13 @@ func _prepare_paint() -> void:
 ## within 22 local pixels of contact so it cannot wash out the floor detail.
 func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2) -> void:
 	var incident := actor_light(feet)
+	if floor_reflections:
+		_paint_reflection(texture, points, incident)
+	_paint_triangles(texture, points, PackedColorArray([incident]))
+
+
+## Build the optional reflected mesh only when the display preference enables it.
+func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color) -> void:
 	var reflected := PackedVector2Array()
 	var tint := PackedColorArray()
 	reflected.resize(points.size())
@@ -71,7 +79,6 @@ func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2) -> vo
 		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
 		tint[idx] = incident * Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
 	_paint_triangles(texture, reflected, tint)
-	_paint_triangles(texture, points, PackedColorArray([incident]))
 
 ## The bay lights the whole shot in a shader. Other rooms can sample fixtures at the feet.
 func actor_light(_feet: Vector2) -> Color:

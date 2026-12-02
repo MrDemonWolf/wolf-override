@@ -23,6 +23,8 @@ config/custom_user_dir_name.web="godot/app_userdata/WOLF--OVERRIDE"
 
 [display]
 
+window/ios/allow_high_refresh_rate=true
+
 window/size/viewport_width=960
 window/size/viewport_height=540
 window/size/window_width_override=1280

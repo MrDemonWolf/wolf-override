@@ -38,7 +38,7 @@
       "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
       "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions.",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
-      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. The glazed right door swings around its rear hinges after the bolt clears."
+      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. Fixed glazing sits on both long faces. The right-end grille rolls up after the bolt clears."
     },
     {
       "asset_id": "opening-field-kit",

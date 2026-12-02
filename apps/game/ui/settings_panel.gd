@@ -1,7 +1,6 @@
 extends VBoxContainer
 ## The workshop's setup panel. Preferences apply immediately to the mixer, OS window and active shot.
 
-signal back_requested
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
 var _room: Node
@@ -14,10 +13,12 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_room = room
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
-	for target: Button in [%CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab, %Back]:
+	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
 		if touch_enabled:
 			target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
+	%FrameLimit.text = "Frame limit · %d FPS" % settings.frame_limit
+	%Reflections.set_pressed_no_signal(settings.floor_reflections)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
 	%Fullscreen.visible = not touch_enabled and settings.supports_fullscreen()
@@ -37,10 +38,11 @@ func _ready() -> void:
 		var tab: Button = %Tabs.get_node(String(section.name) + "Tab")
 		tab.pressed.connect(_show_section.bind(section))
 	%CaptionSize.toggled.connect(_change_captions)
+	%FrameLimit.pressed.connect(_cycle_frame_limit)
+	%Reflections.toggled.connect(_change_reflections)
 	%Motion.toggled.connect(_change_motion)
 	%Fullscreen.toggled.connect(_change_fullscreen)
 	%KeepAwake.toggled.connect(_change_screen_awake)
-	%Back.pressed.connect(back_requested.emit)
 	%Monitor.stream = _reference_tone()
 
 
@@ -96,6 +98,23 @@ func _change_motion(value: bool) -> void:
 	_settings.reduced_motion = value
 	if _room != null and _room.has_method("set_reduced_motion"):
 		_room.call("set_reduced_motion", value)
+	_save()
+
+
+## Cycle the supported render budgets and save the new choice immediately.
+func _cycle_frame_limit() -> void:
+	var limits := Preferences.FRAME_LIMITS
+	_settings.frame_limit = limits[(limits.find(_settings.frame_limit) + 1) % limits.size()]
+	_settings.apply_display()
+	%FrameLimit.text = "Frame limit · %d FPS" % _settings.frame_limit
+	_save()
+
+
+## Apply the floor treatment to the current shot and subsequent rooms.
+func _change_reflections(enabled: bool) -> void:
+	_settings.floor_reflections = enabled
+	if is_instance_valid(_room):
+		_room.set("floor_reflections", enabled)
 	_save()
 
 

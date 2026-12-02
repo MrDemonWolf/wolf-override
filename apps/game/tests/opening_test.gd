@@ -103,8 +103,25 @@ func _check_credits(origin: StringName) -> void:
 	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
 	var words := roll.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var playback: Button = shell.get_node("%CreditsBar/Playback")
+	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
+	if not shell.preferences.reduced_motion:
+		await _frames(210)
+		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
 	await _tap(KEY_DOWN)
+	var stopped := scroll.scroll_vertical
+	await _frames(12)
+	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
+	playback.pressed.emit()
+	await _frames(15)
+	_expect(scroll.scroll_vertical > stopped, "Credits resume from the same position")
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0, "Credits scroll by keyboard")
+	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
 
@@ -164,6 +181,21 @@ func _check_settings() -> void:
 	_expect(is_equal_approx(volume.value, new_volume) and shell.get_node("MenuMusic").bus == &"Music", "Changing dialogue preserves master and the music route")
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
+	var frame_limit: Button = panel.get_node("%FrameLimit")
+	frame_limit.grab_focus()
+	await _tap(KEY_ENTER)
+	_expect(Engine.max_fps == 120 and Engine.physics_ticks_per_second == 120, "120 FPS also updates actor poses at 120 ticks")
+	var reflections: Button = panel.get_node("%Reflections")
+	reflections.grab_focus()
+	await _tap(KEY_ENTER)
+	var restored := preload("res://ui/opening_settings.gd").new()
+	restored.restore()
+	_expect(restored.frame_limit == 120 and not restored.floor_reflections, "Display choices survive a preferences reload")
+	await _tap(KEY_ENTER)
+	frame_limit.grab_focus()
+	await _tap(KEY_ENTER)
+	_expect(Engine.max_fps == 30, "Battery-saving frame limit applies")
+	await _tap(KEY_ENTER)
 	var preview: Label = panel.get_node("%CaptionSample")
 	var normal_px := preview.get_theme_font_size("font_size")
 	var captions := _button("Large captions")
@@ -226,9 +258,9 @@ func _check_bay() -> bool:
 	_expect(shell.screen == &"play", "East face button resumes from pause")
 	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
 	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
-	var swinging := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
-	_expect(bay.call_strength() > 0.99, "The Director remains on the wall screen as the door swings")
-	_expect(swinging and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
+	var rising := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
+	_expect(bay.call_strength() > 0.99, "The Director remains on the wall screen as the grille rises")
+	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.LEAVE), "WOLF leaves the cage on his own")
@@ -326,7 +358,7 @@ func _check_saved_run() -> void:
 	shell.free()
 	await _launch(true)
 	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Continue")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
@@ -343,7 +375,7 @@ func _check_saved_run() -> void:
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
 	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop")
+	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Delete save")
 	_expect(root.gui_get_focus_owner() == _button("Keep save"), "Delete defaults to keeping the named slot")
 	await _tap_button(JOY_BUTTON_B)
@@ -396,7 +428,20 @@ func _check_touch_route() -> void:
 	await _touch_menu("Back")
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
-	await _touch_menu("Back")
+	var opened: Array[String] = []
+	shell.open_credit_url = func(url: String) -> Error:
+		opened.append(url)
+		return OK
+	var privacy := _button("Privacy policy")
+	if privacy:
+		shell.get_node("%Scroll").ensure_control_visible(privacy)
+		await _frames(2)
+		await _touch_tap(privacy.get_global_rect().get_center())
+	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/docs/privacy/"], "A touch on a credit link requests the matching browser URL once")
+	var toolbar_back: Button = shell.get_node("%CreditsBar/Back")
+	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
+	await _touch_tap(toolbar_back.get_global_rect().get_center())
+	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
 	await _touch_menu("Play")
 	await _touch_menu("Slot 2 · Empty")
 	if not _expect(await _wait_room("charging_bay"), "A touch on an empty slot enters the charging bay"):
@@ -540,8 +585,9 @@ func _tap_button(index: JoyButton) -> void:
 ## Use the same frame boundaries for keys and simulated physical gamepad buttons.
 func _tap_event(event: InputEvent) -> void:
 	for down: bool in [true, false]:
-		event.pressed = down
-		Input.parse_input_event(event)
+		var edge := event.duplicate() as InputEvent
+		edge.pressed = down
+		Input.parse_input_event(edge)
 		Input.flush_buffered_events()
 		await physics_frame
 

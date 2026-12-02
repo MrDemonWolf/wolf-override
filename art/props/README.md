@@ -4,9 +4,11 @@ The editable paintings for the opening live here. Godot loads the exported trans
 
 | Prop | Working file | What you can change |
 | --- | --- | --- |
-| Charging cage | [charging-stall.ora](charging-stall.ora) | Open the **Interior** and **Service side** groups to edit the steel, deck and fittings on either side of WOLF. The hinged glass door is animated in the [stall assembly](../../apps/game/scenes/charging_stall.gd). |
+| Charging cage | [charging-stall.ora](charging-stall.ora) | Open the **Interior** and **Service side** groups to edit the steel, deck and fittings on either side of WOLF. The front and rear glazing and the right-hand rolling grille are drawn in the [stall assembly](../../apps/game/scenes/charging_stall.gd). |
 | Engineer’s toolbox | [field-kit.ora](field-kit.ora) | Edit the lid, tool tray, catches, closed case and identification portrait. Toggle the closed-case layer to preview that pose. The [kit scene](../../apps/game/scenes/field_kit.tscn) places each part and the reader in the bay. |
 | Digital file | [Reader housing](../../apps/game/assets/props/service-slate.svg) and [record screen](../../apps/game/assets/props/target-file.svg) | Edit the bezel, tab and record fields in the named SVG groups. Godot imports these files directly. |
+
+The fixed panes use the sight lines of [Troax framed observation panels](https://www.troax.com/us/product/panel-st-pc/). The gate follows the guides, bottom bar and overhead coil of a [Cornell rolling grille](https://www.cornelliron.com/architect-tools-and-resources/industry-glossary).
 
 ## Put a change in the game
 

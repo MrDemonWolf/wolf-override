@@ -39,12 +39,6 @@ button_group = SubResource("Sections")
 toggle_mode = true
 text = "Controls"
 
-[node name="Back" type="Button" parent="Tabs"]
-unique_name_in_owner = true
-theme_type_variation = &"UtilityAction"
-custom_minimum_size = Vector2(58, 40)
-text = "Back"
-
 [node name="Audio" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 theme_override_constants/separation = 6
@@ -69,6 +63,18 @@ bus = &"Effects"
 unique_name_in_owner = true
 visible = false
 theme_override_constants/separation = 6
+
+[node name="FrameLimit" type="Button" parent="Display"]
+unique_name_in_owner = true
+text = "Frame limit · 60 FPS"
+
+[node name="Reflections" type="Button" parent="Display"]
+unique_name_in_owner = true
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Floor reflections"
+script = ExtResource("switch")
 
 [node name="CaptionSize" type="Button" parent="Display"]
 unique_name_in_owner = true

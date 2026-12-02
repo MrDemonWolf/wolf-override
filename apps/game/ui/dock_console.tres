@@ -20,7 +20,11 @@ spacing_top = -4
 spacing_bottom = -4
 
 [sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.038, 0.075, 0.115, 0.84)
+bg_color = Color(0.052, 0.092, 0.122, 0.96)
+border_width_left = 3
+border_width_top = 1
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
 border_width_bottom = 1
 border_color = Color(0.36, 0.48, 0.57, 0.80)
 content_margin_left = 16.0
@@ -71,7 +75,10 @@ content_margin_top = 4.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="Primary"]
-bg_color = Color(0.102, 0.2196, 0.2824, 1)
+bg_color = Color(0.082, 0.18, 0.218, 1)
+border_width_top = 1
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
 border_width_left = 3
 border_width_bottom = 1
 border_color = Color(0.5961, 0.8588, 0.9333, 1)
@@ -199,7 +206,7 @@ Button/styles/disabled = SubResource("Disabled")
 Button/colors/font_disabled_color = Color(0.5961, 0.6549, 0.6824, 1)
 PrimaryAction/base_type = &"Button"
 PrimaryAction/styles/normal = SubResource("Primary")
-PrimaryAction/fonts/font = ExtResource("heading")
+PrimaryAction/fonts/font = SubResource("Command")
 SettingsTab/base_type = &"Button"
 SettingsTab/font_sizes/font_size = 17
 SettingsTab/styles/normal = SubResource("Tab")

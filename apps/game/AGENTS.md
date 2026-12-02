@@ -1,5 +1,7 @@
 # Godot project
 
+For a new menu or gameplay screen, follow the [interface design system](ui/README.md). Check the shortest supported landscape layout with touch enabled, including the last scrollable row and the route back. For machinery, review a closed, releasing and open view at player scale with WOLF in the shot.
+
 Read the [current handoff](../../docs/next-session.md) before story or gameplay work. Cold launch runs `scenes/studio_logo.tscn`. It loads the title shell and both rooms. Play opens three local save slots. An empty slot starts the charging bay.
 
 - Keep the [asset register](assets/manifest.json) and licence texts for the retired prototype. Historical paths resolve at commit `b4d15656`.
