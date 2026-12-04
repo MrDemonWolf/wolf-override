@@ -26,7 +26,7 @@
         "apps/docs/public/art/wolf-override-favicon.png",
         "apps/docs/public/art/wolf-override-touch-icon.png",
         "apps/game/assets/brand/mobile-icon.png",
-        "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.png"
+        "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg"
       ],
       "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
       "source_reference": "WOLF’s graphite mechanical design from the project cover.",
@@ -70,7 +70,7 @@
         "apps/game/apple-icons/macos/Assets.car",
         "apps/game/apple-icons/macos/WolfIcon.icns"
       ],
-      "source_or_tool": "New mechanical wolf mascot on a separate Icon Composer gradient. Compiled with Apple actool.",
+      "source_or_tool": "Mechanical wolf mascot traced into five flat SVG colour planes with Potrace over a separate Icon Composer gradient. Compiled with Apple actool.",
       "source_reference": "apps/docs/public/press/wolf-override-mascot.png",
       "rights_review_status": "Derived from the registered provisional mechanical wolf mascot.",
       "implementation_status": "macOS and iOS application icons."
