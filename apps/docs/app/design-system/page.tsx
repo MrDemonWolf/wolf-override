@@ -328,7 +328,7 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section id="imagery" index={6} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
-          <img src={creatorThumbnail} alt="The engineer and WOLF beside a steel door, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <img src={creatorThumbnail} alt="The engineer and WOLF face each other, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
           <p className={sectionCopy}>{creditLine}</p>
@@ -338,7 +338,7 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section id="category-cover" index={7} title="Game category cover" tldr="Use the portrait cover for the game’s IGDB listing and Twitch category.">
-          <img src={categoryCover} alt="WOLF and the engineer below the WOLF//OVERRIDE title in the facility corridor." width={1086} height={1448} className="mb-5 h-auto w-64 rounded-control border border-line" loading="lazy" />
+          <img src={categoryCover} alt="The engineer and WOLF look at each other below the WOLF//OVERRIDE title." width={1086} height={1448} className="mb-5 h-auto w-64 rounded-control border border-line" loading="lazy" />
           <a className={chipLink} href={categoryCover} download>Download category cover (JPG)</a>
         </Section>
 
