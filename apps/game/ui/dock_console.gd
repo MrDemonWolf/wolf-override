@@ -57,7 +57,7 @@ func _layout() -> void:
 	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
-	wordmark.custom_minimum_size.y = 118.0
+	wordmark.custom_minimum_size.y = 155.0
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)
