@@ -7,6 +7,7 @@
       "path": "apps/docs/public/art/corridor-hero.webp",
       "published_copy": [
         "apps/docs/public/art/corridor-hero-mobile.webp",
+        "apps/game/assets/brand/title-corridor.webp",
         "apps/docs/public/press/wolf-override-social-cover.jpg",
         "apps/docs/public/press/wolf-override-category-cover.jpg"
       ],
@@ -45,7 +46,7 @@
       "source_reference": "Original WOLF//OVERRIDE name and industrial typography concept.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Two-line lettering cropped from the logo study and exported as transparent PNG and WebP. The game title combines the lettering with the mechanical wolf mascot.",
+      "modifications": "Two-line lettering cropped from the logo study and exported as transparent PNG and WebP. The game title places the mechanical wolf mascot to the left of the lettering.",
       "implementation_status": "Player-facing website and press kit."
     },
     {
