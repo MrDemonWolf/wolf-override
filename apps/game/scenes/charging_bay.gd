@@ -6,7 +6,7 @@ signal finished
 const ChargingStall := preload("res://scenes/charging_stall.gd")
 const Passage := preload("res://scenes/workshop_passage.gd")
 
-enum Beat { DOCKED, ORDER, REFUSE, TURN, LEAVE, AT_EXIT }
+enum Beat { DOCKED, ORDER, REFUSE, LEAVE, AT_EXIT }
 
 # Cues are seconds after entry. The spoken order finishes before the paw reaches the switch.
 ## Seconds after entry when the in-story title has faded out.
@@ -18,7 +18,7 @@ const REASSURE := 3.0
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
 ## The repair call, one slot each in bay-engineer.wav.
-const REPAIR_LINES := ["Your charge keeps cutting out. Let me reseat this contact.", "Power's back. Fault log shows a blocked command.", "Lethal force. Target: council chair. Signed by the Director.", "She has the votes to block my appointment.", "Delete that log. You're the only one who's seen it.", "I'll warn her. There's a radio in the workshop."]
+const REPAIR_LINES := ["Your charge keeps cutting out. I'll reseat the contact in this hatch.", "Power's back. Fault log shows a blocked command.", "Lethal force. Target: council chair. Signed by the Director.", "She has the votes to block my appointment.", "Delete that log. You're the only one who's seen it.", "I'll warn her. There's a radio in the workshop."]
 ## Index of the first of the Director's two lines in REPAIR_LINES.
 const DIRECTOR_REPLY := 3
 ## Seconds after entry when the Director first answers on the receiver.
@@ -44,10 +44,9 @@ const RELEASE_START := LIFT_PAW - RADIO_CUE_SECONDS
 const BOLT_CLEAR := RELEASE_START + 0.75
 ## The grille motor starts 0.35 s after the pin clears, so the latch and the drive are heard apart.
 const MOTOR_START := BOLT_CLEAR + 0.35
-## WOLF starts to turn once his paw is back on the deck; it returns from LIFT_PAW + 0.62 s.
-const TURN_AWAY := LIFT_PAW + 1.35
-## His turn to face the doorway takes 0.85 s.
-const LEAVE_DOCK := TURN_AWAY + 0.85
+## WOLF replants his paw before walking forward. Cues are in seconds.
+const PAW_DOWN := LIFT_PAW + 1.35
+const LEAVE_DOCK := PAW_DOWN + 0.35
 ## His eased walk from the pad until his body clears the far jamb, about 625 px.
 const REACH_EXIT := LEAVE_DOCK + 3.55
 ## A diagonal paw pair swaps support every 36 world pixels crossed in the bay.
@@ -75,8 +74,9 @@ const REPAIR_MIN_HEIGHT := 272.0
 @export var stall: ChargingStall
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
-## Stage rectangle, in bay pixels, of the refusal cutoff's painted cabinet.
-const SWITCH_FACE := Rect2(210, 293, 40, 77)
+## The compact cutoff housing mounts on the frame inset from the gate opening.
+## Coordinates in bay pixels before mirroring to the right side.
+const SWITCH_FACE := Rect2(246, 294, 29, 58)
 ## Atlas regions in pixels from the archived painted breaker. The grip ends at the paw mark.
 const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
@@ -152,8 +152,6 @@ func _physics_process(delta: float) -> void:
 		beat = Beat.AT_EXIT
 	elif elapsed >= LEAVE_DOCK:
 		beat = Beat.LEAVE
-	elif elapsed >= TURN_AWAY:
-		beat = Beat.TURN
 	elif elapsed >= LIFT_PAW:
 		beat = Beat.REFUSE
 	elif elapsed >= RADIO_ON and beat == Beat.DOCKED:
@@ -196,10 +194,13 @@ func _update_exposure() -> void:
 	var file_lift := pick_up * (1.0 - settle_back)
 	var screen_light := smoothstep(RECORD_REVEAL - 0.1, RECORD_REVEAL + 0.18, elapsed) * (1.0 - settle_back)
 	var lid_open := 1.0 - smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.46, elapsed)
-	# The kit sits on the floor in front of the cage, so it draws over the stall. The raised
-	# reader passes behind the kneeling glove (the Inspector layer), and the stowed case hides
-	# passing boots and paws behind its front edge.
-	$FieldKit.pose(file_lift, screen_light, lid_open)
+	# Lift the latched case from its floor mark to the engineer's near hand.
+	var carry := smoothstep(FINISH_CHECK - 0.35, FINISH_CHECK + 0.18, elapsed)
+	var x := _engineer_exit_x()
+	var hand := Vector2(x + 17.0, FLOOR - 49.0 + 1.8 * sin((x - KNEEL_X) * 0.085))
+	$FieldKit.position = Vector2(542, 383).lerp(hand, carry)
+	$FieldKit.visible = elapsed < CLEAR_BAY
+	$FieldKit.pose(file_lift, screen_light, lid_open, carry)
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
@@ -251,9 +252,8 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		prompt.present(speech, caption_size)
 
 
-## Stage the machinery behind the actor and the cage mesh in front of him. The departing
-## engineer walks on this layer, behind the stowed case; while they kneel at the case they
-## paint on the Inspector layer instead (_draw_service_check).
+## Draw the cage and departing engineer in bay pixels. The kneeling pose draws
+## separately above the reader so the glove can cover its edge.
 func _draw() -> void:
 	var shut := paddle_down()
 	_draw_set(shut)
@@ -261,10 +261,31 @@ func _draw() -> void:
 	_draw_docked_wolf()
 	stall.draw_service_side(self)
 	stall.draw_latch(self, bolt_release(), gate_openness())
+	_draw_service_hatch()
 	if elapsed >= FINISH_CHECK - 0.35 and elapsed < CLEAR_BAY:
-		var travel := clampf((elapsed - FINISH_CHECK) / (CLEAR_BAY - FINISH_CHECK), 0.0, 1.0)
-		var x := lerpf(KNEEL_X, 916.0, smoothstep(0.0, 1.0, travel))
+		var x := _engineer_exit_x()
 		draw_engineer(Vector2(x, FLOOR + 8), 1.0, (x - KNEEL_X) * 0.085)
+
+
+## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
+## then closes as the engineer reaches for the reader.
+func _draw_service_hatch() -> void:
+	var panel := Rect2(418, 341, 47, 31)
+	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
+	draw_texture_rect_region(stall.lower_rail, panel.grow(2), stall.CATCHER)
+	draw_rect(panel.grow(-2), Color("#101c22"))
+	if open > 0.0:
+		draw_rect(Rect2(426, 349, 28, 17), Color("#25343b"))
+		draw_line(Vector2(431, 357), Vector2(452, 357), Color("#c6a76e"), 3.0)
+		draw_line(Vector2(431, 362), Vector2(452, 362), Color("#738994"), 2.0)
+	var cover := Rect2(panel.position,
+			Vector2(panel.size.x, lerpf(panel.size.y, 7.0, open)))
+	draw_texture_rect_region(stall.lower_rail, cover, stall.CATCHER)
+
+
+## Engineer's horizontal exit position in bay pixels. The carry pose uses the same path.
+func _engineer_exit_x() -> float:
+	return lerpf(KNEEL_X, 916.0, smoothstep(FINISH_CHECK, CLEAR_BAY, elapsed))
 
 
 ## Paint the kneeling engineer on the Inspector layer, above the field kit and the cage. Keep the
@@ -312,7 +333,10 @@ func _draw_set(shut: float) -> void:
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
 	_draw_call_screen()
+	# Mirror the cutoff around the pad to meet the right-facing forepaw.
+	draw_set_transform(Vector2(PAD_X * 2.0, 0), 0, Vector2(-1, 1))
 	_draw_cutoff(shut)
+	draw_set_transform(Vector2.ZERO)
 	if pad_charging():
 		# The service pilot recovers when the engineer seats the contact.
 		var fixed_contact := smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
@@ -352,7 +376,7 @@ func _draw_cutoff(travel: float) -> void:
 	var recess := Rect2(SWITCH_FACE.position + SWITCH_WELL.position * atlas_scale, SWITCH_WELL.size * atlas_scale)
 	draw_texture_rect_region(switch_plate, recess, Rect2(78, 65, 37, 12))
 	# An extension bracket lets the paddle project into the stall, clear of the cabinet.
-	draw_texture_rect_region(switch_plate, Rect2(240, 301, 30, 7), Rect2(1, 230, 175, 23))
+	draw_texture_rect_region(switch_plate, Rect2(246, 301, 24, 7), Rect2(1, 230, 175, 23))
 	var arm := Rect2(Vector2(255, 302), Vector2(18, lerpf(16.0, 47.0, travel)))
 	draw_texture_rect_region(switch_plate, arm, SWITCH_ARM)
 
@@ -392,7 +416,7 @@ func _shot_weight() -> float:
 	if reduced_motion:
 		return 0.0
 	if elapsed < FINISH_CHECK:
-		var lean_in := smoothstep(RECORD_REVEAL - 0.8, RECORD_REVEAL, elapsed)
+		var lean_in := smoothstep(REASSURE - 0.4, REASSURE + 0.55, elapsed)
 		return lean_in * (1.0 - smoothstep(FINISH_CHECK - 1.8, FINISH_CHECK - 0.35, elapsed))
 	return smoothstep(CLEAR_BAY - 0.35, RADIO_ON + 1.35, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.85, LEAVE_DOCK + 0.45, elapsed))
 
@@ -471,18 +495,17 @@ func wolf_cleared_exit() -> bool:
 	return feet.x - WOLF_ORIGIN.x * WOLF_WIDTH * _body_scale_at(feet.x) >= _far_jamb_x()
 
 
-## WOLF's signed facing scale: +1 faces the cutoff while docked, -1 faces the doorway after he
-## turns. The shared turn keeps at least MIN_TURN_WIDTH of his profile through the pivot.
+## WOLF is docked facing the right-hand gate and keeps that heading into the exit.
 func facing_scale() -> float:
-	return turn_scale(smoothstep(TURN_AWAY, LEAVE_DOCK, elapsed))
+	return -1.0
 
 
-## Lift the ear and eye, lean into the cutoff, then pivot and leave the pad.
+## Lift the ear and eye, press the cutoff, then walk forward off the pad.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var feet := wolf_feet()
 	var body_scale := _body_scale_at(feet.x)
-	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, TURN_AWAY, elapsed))
+	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, PAW_DOWN, elapsed))
 	var stride := sin((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL) * 5.0
 	draw_wolf(feet, Vector2(facing_scale(), 1) * body_scale, 1.0 - rise,
 			0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,

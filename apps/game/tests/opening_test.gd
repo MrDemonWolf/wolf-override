@@ -543,7 +543,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return door.openness == 0.0), "Engineer clears the bay before the passage shuts")
 	_expect(bay.elapsed >= bay.CLEAR_BAY and bay.beat == bay.Beat.DOCKED, "WOLF is alone before the order")
 	var field_case: Node2D = bay.get_node("FieldKit")
-	_expect(field_case.get_node("ClosedCase").visible and not field_case.get_node("Slate").visible, "Engineer leaves the closed kit in the room")
+	_expect(not field_case.visible and field_case.get_node("ClosedCase").visible, "Engineer leaves with the latched case")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
@@ -574,12 +574,11 @@ func _check_bay() -> bool:
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
-	var narrowest := [1.0]
-	var turned := await _until(func() -> bool:
-		narrowest[0] = minf(narrowest[0], absf(bay.facing_scale()))
+	var faces_gate := [true]
+	var departed := await _until(func() -> bool:
+		faces_gate[0] = faces_gate[0] and is_equal_approx(bay.facing_scale(), -1.0)
 		return bay.beat == bay.Beat.LEAVE)
-	_expect(turned, "WOLF leaves the cage on his own")
-	_expect(narrowest[0] >= bay.MIN_TURN_WIDTH - 0.001, "WOLF keeps at least half his profile while he turns")
+	_expect(departed and faces_gate[0], "WOLF keeps his full right-facing profile and walks out nose-first")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "The end gate clears the lane before WOLF walks")
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):

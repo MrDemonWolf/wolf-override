@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- The engineer repairs the wireless pad through a visible service hatch and carries the toolbox out. WOLF refuses the order and walks nose-first through the right gate. Checked by the headless opening route.
 - Start or continue one of three local checkpoint saves from Play. Removing a slot asks for confirmation. Headless tests only; not played by hand.
 - Save slots show the percentage of the playable opening reached at the last checkpoint. Headless tests only; not played by hand.
 - A larger game title opens the scene over the charging bay. Headless tests and rendered stills only; not played by hand.
