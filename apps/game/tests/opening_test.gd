@@ -73,10 +73,8 @@ func _run() -> void:
 	if boot_only:
 		await _finish(_system_back, "Android Back on the title quits the game")
 		return
-	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
-	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
-	var accent := wordmark.get_theme_color("accent", "Console").to_html(false)
-	_expect(wordmark.text.contains("[color=#%s]//" % accent), "The title slashes use the theme's brand accent")
+	var wordmark: TextureRect = shell.get_node("%CoverWordmark")
+	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	_check_focus_style()
 	_check_asset_register()
 	await _check_layout()
@@ -382,8 +380,8 @@ func _check_layout() -> void:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
 		var heading: Control = shell.get_node(heading_path)
-		var size_name := "normal_font_size" if heading is RichTextLabel else "font_size"
-		var physical_height := heading.get_theme_font_size(size_name) * heading.get_screen_transform().get_scale().y
+		var heading_size := heading.size.y if heading is TextureRect else float(heading.get_theme_font_size("font_size"))
+		var physical_height := heading_size * heading.get_screen_transform().get_scale().y
 		_expect(physical_height >= 22.0, "%s retains a readable heading at %s" % [shell.screen, pixels])
 	root.size = Vector2i(960, 540)
 	await process_frame
@@ -643,10 +641,10 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 
 ## Compare the wide opening and the file insert on the normal timeline with both camera settings.
 func _check_bay_title(bay: Node) -> void:
-	var mark: RichTextLabel = bay.get_node("StoryMark")
+	var mark: TextureRect = bay.get_node("StoryMark")
 	var initial_frame: Transform2D = bay.transform
 	var visible_title := await _until(func() -> bool: return mark.visible and mark.modulate.a > 0.9)
-	_expect(visible_title and mark.get_parsed_text() == "WOLF//\nOVERRIDE", "The live dock carries the cover wordmark")
+	_expect(visible_title and mark.texture != null and mark.accessibility_name == "WOLF//OVERRIDE", "The live dock carries the cover wordmark")
 	_expect(bay.pad_charging() and bay.beat == bay.Beat.DOCKED, "The sleeping wolf is still on charge under the title")
 	_expect(bay.reduced_motion == shell.preferences.reduced_motion, "The bay receives the saved camera preference")
 	if bay.reduced_motion:

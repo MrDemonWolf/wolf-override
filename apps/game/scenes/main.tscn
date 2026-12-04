@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
-[ext_resource type="Texture2D" path="res://assets/title-corridor-key-art-provisional.png" id="cover"]
+[ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
 
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]

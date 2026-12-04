@@ -2,22 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5jkhylyw0klj"
-path.s3tc="res://.godot/imported/title-corridor-key-art-provisional.png-b7bbec9368fb4d698ed93554630545e9.s3tc.ctex"
-path.etc2="res://.godot/imported/title-corridor-key-art-provisional.png-b7bbec9368fb4d698ed93554630545e9.etc2.ctex"
+uid="uid://4j4goo2iyy80"
+path="res://.godot/imported/game-wordmark.png-eb9aecb264381d84048365f21b419ffb.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc", "etc2_astc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/title-corridor-key-art-provisional.png"
-dest_files=["res://.godot/imported/title-corridor-key-art-provisional.png-b7bbec9368fb4d698ed93554630545e9.s3tc.ctex", "res://.godot/imported/title-corridor-key-art-provisional.png-b7bbec9368fb4d698ed93554630545e9.etc2.ctex"]
+source_file="res://assets/brand/game-wordmark.png"
+dest_files=["res://.godot/imported/game-wordmark.png-eb9aecb264381d84048365f21b419ffb.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

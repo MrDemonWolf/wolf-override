@@ -23,20 +23,6 @@
       "implementation_status": "Painted portrait with speech-driven jaw motion on the in-world call monitor."
     },
     {
-      "asset_id": "apple-composer-icon",
-      "path": "apps/game/apple-icons/WolfIcon.icon/icon.json",
-      "published_copy": [
-        "apps/game/apple-icons/macos/Assets.car",
-        "apps/game/apple-icons/macos/WolfIcon.icns"
-      ],
-      "source_or_tool": "Existing WOLF//OVERRIDE brand vectors separated into signal ring and armour layers. Compiled with Apple actool.",
-      "source_reference": "apps/docs/public/wolf-override-mark.svg (the for-dark-bg mark of entry wolf-override-logo-mark); paths reused unchanged.",
-      "terms_reference": "The mark keeps the terms on entry wolf-override-logo-mark (https://openai.com/policies/terms-of-use/).",
-      "rights_review_status": "Derived from the registered project brand mark. Provisional branding; trademark and final asset-rights review pending, as for the mark. Not covered by the code/docs GPL license.",
-      "modifications": "Icon Composer package on a navy fill (extended sRGB 0.045, 0.105, 0.195), with a neutral shadow at 18% on each group and translucency off. On 2026-12-02 the group order was corrected: Wolf armour is now the front group, so the head covers the signal ring as in the approved mark, and the ring stroke changed from the for-light-bg #00ACED to the for-dark-bg #8BE3FF that suits the navy fill. Assets.car and WolfIcon.icns rebuilt with actool from Xcode 27.2 using the command in apps/game/apple-icons/README.md: macos/Assets.car (1,810,872 B, SHA-256 bac04c4fddda96980463eab2905de8ac748b785dc204a47abdd7547010a38c42) and macos/WolfIcon.icns (71,372 B, SHA-256 e2e83a5052a7e278c480ee595ce8667b2a213a475d88322db8135915c3f04e25). The first build (Assets.car 1,848,040 B, SHA-256 edbd4a17cd2fc43e4efbedaf6d64ef7ca55356b28fc8599f7ded32adb51d4df3) resolves at 582fc027.",
-      "implementation_status": "macOS and iOS application icons."
-    },
-    {
       "asset_id": "opening-charging-stall",
       "path": "art/props/charging-stall.ora",
       "published_copy": [
@@ -111,7 +97,9 @@
     {
       "asset_id": "rescue-crew-creator-thumbnail",
       "path": "apps/docs/public/press/rescue-crew-thumbnail.svg",
-      "published_copy": ["apps/docs/public/press/rescue-crew-thumbnail.jpg"],
+      "published_copy": [
+        "apps/docs/public/press/rescue-crew-thumbnail.jpg"
+      ],
       "source_or_tool": "Composed from the existing provisional corridor key art and the studio’s stacked game logo. ImageMagick resized the corridor, librsvg rendered the layout.",
       "source_reference": "Asset register entries title-corridor-key-art-provisional and wolf-override-logo.",
       "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
@@ -132,7 +120,10 @@
     {
       "asset_id": "opening-bay-intercom",
       "path": "apps/game/assets/audio/bay-radio.wav",
-      "published_copy": ["apps/game/assets/audio/bay-engineer.wav", "apps/game/assets/audio/lockdown.wav"],
+      "published_copy": [
+        "apps/game/assets/audio/bay-engineer.wav",
+        "apps/game/assets/audio/lockdown.wav"
+      ],
       "source_or_tool": "Original draft lines synthesized with the eSpeak NG native en-us formant voice and processed with FFmpeg; no voice recordings or MBROLA data.",
       "source_reference": "https://github.com/espeak-ng/espeak-ng",
       "terms_reference": "https://sourceforge.net/p/espeak/discussion/538920/thread/c6944a60/",
@@ -1534,6 +1525,67 @@
       "terms_reference": "CC0; this is the upstream asset-license notice. Current pack license confirmed at https://kenney.nl/assets/input-prompts",
       "modifications": "Verbatim upstream notice, which still names the older 1.1b pack; the pinned font conversion identifies its artwork version as 1.5a.",
       "implementation_status": "Bundled beside the derived controller prompt font."
+    },
+    {
+      "asset_id": "website-game-key-art",
+      "path": "apps/docs/public/art/corridor-hero.webp",
+      "published_copy": [
+        "apps/docs/public/art/corridor-hero-mobile.webp",
+        "apps/game/assets/brand/title-corridor.webp",
+        "apps/docs/public/press/wolf-override-social-cover.jpg",
+        "apps/docs/public/press/wolf-override-category-cover.jpg"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "Original corridor key art, WOLF and engineer character art, and the opening art direction sheet.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Wide and portrait generations composed separately. Both compositions show the engineer and WOLF close together and looking at each other. The mobile WebP is cropped from the wide painting; separate logo art is composited into the share card and category cover.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
+      "asset_id": "website-game-mascot",
+      "path": "apps/docs/public/press/wolf-override-mascot.png",
+      "published_copy": [
+        "apps/docs/public/art/wolf-override-mascot.webp",
+        "apps/docs/public/art/wolf-override-favicon.png",
+        "apps/docs/public/art/wolf-override-touch-icon.png",
+        "apps/game/assets/brand/mobile-icon.png",
+        "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "WOLF’s graphite mechanical design from the project cover.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Transparent 512 px master exported to header, favicon, and home-screen sizes.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
+      "asset_id": "website-game-wordmark",
+      "path": "apps/docs/public/press/wolf-override-wordmark.png",
+      "published_copy": [
+        "apps/docs/public/art/wolf-override-wordmark.webp",
+        "apps/game/assets/brand/game-wordmark.png"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "Original WOLF//OVERRIDE name and industrial typography concept.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Two-line lettering cropped from the logo study and exported as transparent PNG and WebP. The game title places the mechanical wolf mascot to the left of the lettering.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
+      "asset_id": "apple-composer-icon",
+      "path": "apps/game/apple-icons/WolfIcon.icon/icon.json",
+      "published_copy": [
+        "apps/game/apple-icons/macos/Assets.car",
+        "apps/game/apple-icons/macos/WolfIcon.icns"
+      ],
+      "source_or_tool": "Mechanical wolf mascot traced into five flat SVG colour planes with Potrace over a separate Icon Composer gradient. Compiled with Apple actool.",
+      "source_reference": "apps/docs/public/press/wolf-override-mascot.png",
+      "rights_review_status": "Derived from the registered provisional mechanical wolf mascot.",
+      "implementation_status": "macOS and iOS application icons.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "modifications": "Recompiled the vector mascot on the existing Apple gradient for macOS and iOS."
     }
   ],
   "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
