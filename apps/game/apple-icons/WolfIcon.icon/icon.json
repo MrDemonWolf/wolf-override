@@ -4,28 +4,11 @@
   },
   "groups": [
     {
-      "name": "Signal ring",
+      "name": "Mechanical wolf",
       "layers": [
         {
-          "image-name": "Signal-ring.svg",
-          "name": "Signal ring"
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.18
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      }
-    },
-    {
-      "name": "Wolf armour",
-      "layers": [
-        {
-          "image-name": "Wolf-armour.svg",
-          "name": "Wolf armour"
+          "image-name": "Wolf-mascot.png",
+          "name": "Mechanical wolf"
         }
       ],
       "shadow": {

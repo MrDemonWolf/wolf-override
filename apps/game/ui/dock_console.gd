@@ -54,11 +54,10 @@ func _layout() -> void:
 	_compact = size.y < 390.0
 	%CoverSpace.visible = poster
 	heading.visible = not cover_title and _page not in [&"credits", &"settings"]
-	var wordmark: RichTextLabel = %CoverWordmark
+	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
-	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if poster else HORIZONTAL_ALIGNMENT_LEFT
-	var title_px := clampi(roundi(size.x * 0.146), 46, 69) if poster else 55
-	wordmark.add_theme_font_size_override("normal_font_size", title_px)
+	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
+	wordmark.custom_minimum_size.y = 118.0
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)

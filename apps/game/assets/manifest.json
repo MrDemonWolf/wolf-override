@@ -23,7 +23,9 @@
       "published_copy": [
         "apps/docs/public/art/wolf-override-mascot.webp",
         "apps/docs/public/art/wolf-override-favicon.png",
-        "apps/docs/public/art/wolf-override-touch-icon.png"
+        "apps/docs/public/art/wolf-override-touch-icon.png",
+        "apps/game/assets/brand/mobile-icon.png",
+        "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.png"
       ],
       "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
       "source_reference": "WOLF’s graphite mechanical design from the project cover.",
@@ -36,7 +38,8 @@
       "asset_id": "website-game-wordmark",
       "path": "apps/docs/public/press/wolf-override-wordmark.png",
       "published_copy": [
-        "apps/docs/public/art/wolf-override-wordmark.webp"
+        "apps/docs/public/art/wolf-override-wordmark.webp",
+        "apps/game/assets/brand/game-wordmark.png"
       ],
       "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
       "source_reference": "Original WOLF//OVERRIDE name and industrial typography concept.",
@@ -66,9 +69,9 @@
         "apps/game/apple-icons/macos/Assets.car",
         "apps/game/apple-icons/macos/WolfIcon.icns"
       ],
-      "source_or_tool": "Existing WOLF//OVERRIDE brand vectors separated into signal ring and armour layers. Compiled with Apple actool.",
-      "source_reference": "apps/docs/public/brand/wolf-override-mark-for-light-bg.svg",
-      "rights_review_status": "Derived from the registered project brand mark.",
+      "source_or_tool": "New mechanical wolf mascot on a separate Icon Composer gradient. Compiled with Apple actool.",
+      "source_reference": "apps/docs/public/press/wolf-override-mascot.png",
+      "rights_review_status": "Derived from the registered provisional mechanical wolf mascot.",
       "implementation_status": "macOS and iOS application icons."
     },
     {
@@ -235,15 +238,14 @@
       "published_copy": [
         "apps/docs/public/wolf-override-mark.svg",
         "apps/docs/public/wolf-override-mark-96.png",
-        "apps/docs/public/apple-touch-icon.png",
-        "apps/game/assets/brand/mobile-icon.png"
+        "apps/docs/public/apple-touch-icon.png"
       ],
       "source_or_tool": "ChatGPT Create image in the MDW WOLF//OVERRIDE [Game] project; SVG redrawn from the generated concept",
       "source_reference": "Create Logo Mark chat in the private MDW WOLF//OVERRIDE [Game] ChatGPT project; URL retained in private art notes",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
-      "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). For the mobile test builds, the original SVG mark was rasterized on a navy background as an opaque 1024 by 1024 launcher icon.",
-      "implementation_status": "Provisional mark used by the game title, README, public landing page and website favicons (SVG, 96 px PNG and 180 px Apple touch icon). The iOS and Android export presets use the mobile PNG."
+      "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). Early mobile test builds used an opaque raster version of this mark.",
+      "implementation_status": "Earlier branding retained for the source project and legacy press-kit files."
     },
     {
       "asset_id": "wolf-override-logo",
