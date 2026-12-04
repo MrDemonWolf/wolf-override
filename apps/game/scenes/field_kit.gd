@@ -18,8 +18,10 @@ func _ready() -> void:
 	$RaisedLid.offset.y = -$RaisedLid.texture.get_height() * 0.5
 
 
-## Lift and opening are normalized distances. The screen powers down before the lid closes.
-func pose(lift: float, screen_power: float, opening: float) -> void:
+## Lift, opening and carry are normalized pose weights. Carry raises the floor shadow away. The screen powers down before the lid closes.
+func pose(lift: float, screen_power: float, opening: float, carry: float = 0.0) -> void:
+	$ClosedCase.position.y = lerpf(-17.9, 8.0, carry)
+	$ContactShadow.modulate.a = 0.86 * (1.0 - carry)
 	$Slate.position = CRADLE.lerp(IN_HAND, lift) + Vector2(0, -3.4 * sin(lift * PI))
 	$Slate.rotation = lerpf(0.0, -0.18, lift)
 	$Slate.scale = Vector2.ONE * lerpf(0.088, 0.13, lift)

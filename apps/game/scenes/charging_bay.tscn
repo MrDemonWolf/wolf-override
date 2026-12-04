@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="3"]
 [ext_resource type="Shader" path="res://assets/lighting/dock_lamps.gdshader" id="4"]
 [ext_resource type="Resource" path="res://scenes/charging_stall.tres" id="stall"]
+[ext_resource type="Texture2D" path="res://assets/props/charging-service-port.png" id="service_port"]
 [ext_resource type="Texture2D" path="res://assets/props/arm-panel.png" id="switch_plate"]
 [ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="lamp_pool"]
 
@@ -48,6 +49,7 @@ shader = ExtResource("bay_exposure")
 material = SubResource("JambMask")
 script = ExtResource("1")
 service_pose = ExtResource("service")
+service_port = ExtResource("service_port")
 stall = ExtResource("stall")
 switch_plate = ExtResource("switch_plate")
 lamp_pool = ExtResource("lamp_pool")

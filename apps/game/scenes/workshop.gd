@@ -33,10 +33,13 @@ const GAIT_RADIANS_PER_PIXEL := 0.13
 # The initial hold frames WOLF under the door light before he crosses into the room.
 const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
-## Seconds after WOLF reaches STOP_X when he starts to lower himself; the lockdown caption clears.
-const LIE_DOWN_AT := 2.4
-## Seconds after WOLF reaches STOP_X when he is fully lying down. Nothing in the room moves after it.
-const SETTLED_AT := 3.5
+## Seconds after arrival for WOLF's warning, the engineer's transmission and the Director's response.
+const SEND_AT := 3.3
+const INTERRUPT_AT := 6.2
+const LOCKDOWN_AT := 9.3
+## Seconds into lockdown when WOLF lies down and then settles.
+const LIE_DOWN_AT := LOCKDOWN_AT + 2.4
+const SETTLED_AT := LOCKDOWN_AT + 3.5
 
 var walk_speed := 0.0
 ## World px the engineer has walked in total, in either direction. It drives the boot sounds.
@@ -76,12 +79,14 @@ func _physics_process(delta: float) -> void:
 		wolf_x = move_toward(wolf_x, STOP_X, WOLF_SPEED * delta)
 	if wolf_x == STOP_X:
 		# WOLF takes in the open doorway before lowering his weight on his own.
-		if stay_age == 0.0:
+		var previous_age := stay_age
+		stay_age = minf(stay_age + delta, SETTLED_AT)
+		if previous_age < LOCKDOWN_AT and stay_age >= LOCKDOWN_AT:
 			$ShutterDrive.play()
 			$Announcement.play()
-		stay_age = minf(stay_age + delta, SETTLED_AT)
-		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, stay_age)
-		glance = smoothstep(1.08, 1.60, stay_age) * (1.0 - smoothstep(1.95, 2.54, stay_age))
+		var lockdown_age := stay_age - LOCKDOWN_AT
+		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, lockdown_age)
+		glance = smoothstep(1.08, 1.60, lockdown_age) * (1.0 - smoothstep(1.95, 2.54, lockdown_age))
 		var previous_rest := rest_pose
 		rest_pose = smoothstep(LIE_DOWN_AT, SETTLED_AT, stay_age)
 		if previous_rest < 1.0 and rest_pose == 1.0:
@@ -179,6 +184,15 @@ func _draw() -> void:
 	draw_wolf(feet, Vector2.ONE, rest_pose, glance, step, 0.0, 1.0, guarded)
 
 
-## Show the public-address caption while the shutter seals, until WOLF starts to lie down.
+## Show the warning and the interrupted transmission before the public-address cue.
 func update_prompt(prompt: RoomPrompt) -> void:
-	prompt.present("Facility lockdown." if stay_age > 0.0 and stay_age < LIE_DOWN_AT else "", caption_size, "PUBLIC ADDRESS")
+	if stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
+		prompt.present("", caption_size)
+	elif stay_age < SEND_AT:
+		prompt.present("The Director ordered me to kill you. I cut the feed.", caption_size, "WOLF")
+	elif stay_age < INTERRUPT_AT:
+		prompt.present("Then we send the fault log. Transmitting now.", caption_size, "ENGINEER")
+	elif stay_age < LOCKDOWN_AT:
+		prompt.present("I told you to delete it. Seal the facility.", caption_size, "DIRECTOR · RADIO")
+	else:
+		prompt.present("Facility lockdown.", caption_size, "PUBLIC ADDRESS")
