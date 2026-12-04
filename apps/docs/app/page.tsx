@@ -24,7 +24,7 @@ export default function Home() {
             <source media="(max-width: 767px)" srcSet="/art/corridor-hero-mobile.webp" width="760" height="603" />
             <img src="/art/corridor-hero.webp" width="1672" height="941" fetchPriority="high"
               className="h-full w-full object-cover object-[24%_center] max-md:h-auto max-md:object-top"
-              alt="The engineer and mechanical wolf face a sealed steel door in a blue-lit corridor." />
+              alt="The engineer and WOLF stand close together and look at each other in the blue-lit corridor." />
           </picture>
           <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-[#06090f] via-[#06090f]/52 to-transparent max-md:bg-gradient-to-t max-md:via-[#06090f] max-md:to-transparent" />
           <div className={`${landingWidth} grid min-h-[min(780px,94svh)] items-center pt-32 pb-12 md:grid-cols-2 max-md:pt-[min(79vw,26rem)]`}>

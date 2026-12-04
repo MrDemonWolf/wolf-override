@@ -55,7 +55,7 @@ export function pageMetadata(
 ): Metadata {
   const url = `${siteUrl}${path}`;
   // Use the site-owned brand asset so link previews remain independent of the game runtime.
-  const image = { url: `${siteUrl}${socialCover}`, width: 1280, height: 720, alt: 'WOLF and the engineer beside a lit steel door under the WOLF//OVERRIDE logo.' };
+  const image = { url: `${siteUrl}${socialCover}`, width: 1280, height: 720, alt: 'The engineer looks down at WOLF in the corridor beside the WOLF//OVERRIDE logo.' };
   const cardTitle = guide ? titleTemplate.replace('%s', title) : title;
   const card = { siteName: 'WOLF//OVERRIDE', title: cardTitle, description, url, locale: 'en_US', images: [image] };
   return {
