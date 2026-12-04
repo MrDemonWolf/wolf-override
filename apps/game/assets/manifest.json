@@ -43,12 +43,22 @@
         "apps/game/assets/props/charging-stall-interior.png",
         "apps/game/assets/props/charging-stall-front.png"
       ],
-      "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups.",
+      "source_or_tool": "Reassembled the existing painted cage frame, gate leaf and dock charger into aligned OpenRaster layers. ImageMagick exports the interior and service-side groups. OpenAI ImageGen repainted the visible front frame using the aligned layer as its reference.",
       "source_reference": "Registered source pieces dock-charger, cage-frame, cage-leaf, cage-leaf-lead and cage-lock. See art/props/README.md for the editable files and export instructions. dock-charger and cage-leaf are retired; their PNGs resolve at b4d15656, and this file keeps the layers made from them.",
       "terms_reference": "The source pieces keep the terms on their own entries (https://openai.com/policies/terms-of-use/).",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
-      "modifications": "Reassembled on a 1200×774 OpenRaster canvas (1,508,748 B, SHA-256 773e4bc29afa437e0ce2106d5d3e77a22c2652c124171b6e0912cd6e7157461a) in two top-level groups: Service side (seven layers) and Interior (six layers). scripts/export_prop_art.py flattens each group with ImageMagick 7 into a 1200×774 RGBA plate drawn at three texture pixels per world pixel: charging-stall-front.png (303,472 B, SHA-256 0a3a8cdef1851ac6469bf66e33979a2f87e9f42b72f66c7193c234aa492838d9) and charging-stall-interior.png (410,202 B, SHA-256 88248ded0accaf9eee91d84651b52e21b8a6532e533b468e483f574aecdd2d79).",
+      "modifications": "OpenRaster source (2,300,513 B, SHA-256 cf2e5c4304a8dfe71110f9525f699cc563955f5677d04ccf7bcb0fafcb5b370a). The Service side group keeps the previous layers hidden under the registered front repaint. ImageMagick flattens the visible groups: front (569,622 B, SHA-256 e508b31bc552c6a7c03fdc588eb53767d9cd990d7050cdaaf82114d53e3c83d9) and interior (410,202 B, SHA-256 88248ded0accaf9eee91d84651b52e21b8a6532e533b468e483f574aecdd2d79).",
       "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. Fixed glazing sits on both long faces. The left-end grille rolls up after the bolt clears."
+    },
+    {
+      "asset_id": "opening-charging-service-port",
+      "path": "apps/game/assets/props/charging-service-port.png",
+      "source_or_tool": "OpenAI ImageGen, AI-assisted prop painting.",
+      "source_reference": "Rendered charging bay service shot, care of the existing painted charging-stall assembly.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Alpha-trimmed and resized to a 220 px maximum dimension. The runtime paints the hinged lid over the terminal as it closes.",
+      "implementation_status": "Wireless pad service contact on the cage's near side during the engineer's repair."
     },
     {
       "asset_id": "opening-field-kit",

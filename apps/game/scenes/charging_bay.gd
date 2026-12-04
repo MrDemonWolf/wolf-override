@@ -71,6 +71,7 @@ const REPAIR_MIN_HEIGHT := 272.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var service_pose: Texture2D
+@export var service_port: Texture2D
 @export var stall: ChargingStall
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
@@ -270,17 +271,16 @@ func _draw() -> void:
 ## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
 ## then closes as the engineer reaches for the reader.
 func _draw_service_hatch() -> void:
-	var socket := Rect2(438, 344, 25, 24)
+	var socket := Rect2(438, 341, 25, 26)
 	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
-	draw_rect(socket.grow(2), Color("#33414a"))
-	draw_rect(socket, Color("#111b23"))
-	draw_line(socket.position, socket.position + Vector2(socket.size.x, 0), Color("#778187"))
 	draw_line(Vector2(451, 363), Vector2(451, 375), Color("#36434c"), 3.0, true)
-	if open > 0.0:
-		draw_circle(Vector2(448, 356), 4.0, Color("#9a7954"))
-		draw_circle(Vector2(448, 356), 2.0, Color("#26343b"))
-	var cover := Rect2(socket.position, Vector2(socket.size.x, lerpf(socket.size.y, 5.0, open)))
-	draw_texture_rect_region(stall.lower_rail, cover, stall.CATCHER)
+	draw_texture_rect(service_port, socket, false)
+	# As the lid lowers, it covers only the recessed terminal and leaves the
+	# mounting flange and fasteners visible.
+	var lid := Rect2(socket.position + Vector2(4, 7), Vector2(17, 13.0 * (1.0 - open)))
+	if lid.has_area():
+		draw_texture_rect_region(stall.lower_rail, lid, stall.CATCHER)
+		draw_rect(lid, Color("#52636d"), false, 0.8)
 
 
 ## Engineer's horizontal exit position in bay pixels. The carry pose uses the same path.
