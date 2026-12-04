@@ -26,7 +26,7 @@ export const publisherProfiles = publisherProfileLinks.map((profile) => profile.
  * The landing page's search snippet and the game's JSON-LD description. Kept under the about 155
  * characters Google shows before it trims a snippet (SEO plan, 2026-10-16).
  */
-export const siteDescription = 'WOLF//OVERRIDE is coming soon from MrDemonWolf, Inc. Meet the engineer and the mechanical wolf built for rescue, and follow the game’s development.';
+export const siteDescription = 'WOLF//OVERRIDE is an upcoming cinematic sci-fi game about an engineer and a mechanical rescue wolf. Explore the playable opening and follow development.';
 
 /**
  * How a page title reads in the browser tab and search results: the root layout's title template,

@@ -369,6 +369,7 @@
     {
       "asset_id": "title-corridor-key-art-provisional",
       "path": "apps/game/assets/title-corridor-key-art-provisional.png",
+      "published_copy": ["apps/docs/public/art/corridor-hero.webp", "apps/docs/public/art/corridor-hero-mobile.webp"],
       "published_copy": [
         "apps/docs/public/title-corridor-key-art-provisional-640.webp",
         "apps/docs/public/title-corridor-key-art-provisional-1024.webp",

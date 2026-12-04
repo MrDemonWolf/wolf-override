@@ -15,8 +15,9 @@ export const withBase = (href: string, linkBase: string) => (href.startsWith('#'
 
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [
-  ['/docs/', 'Project guide'],
-  ['/docs/changelog/', 'History'],
+  ['/#playtest', 'The game'],
+  ['/docs/', 'Docs'],
+  ['/docs/changelog/', 'Changelog'],
   [designSystemPath, 'Press kit'],
 ] as const;
 
