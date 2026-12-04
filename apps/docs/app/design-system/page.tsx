@@ -22,7 +22,7 @@ import {
   pressTextFiles,
   studioDescription,
 } from '@/lib/press-kit';
-import { creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
+import { categoryCover, creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
 
 /*
  * /design-system/: the public brand guide and press kit. Every word of copy, every file and every
@@ -45,6 +45,7 @@ const sections = [
   ['type', 'Type'],
   ['interface', 'Game menus'],
   ['imagery', 'Creator thumbnail'],
+  ['category-cover', 'Category cover'],
   ['download', 'Asset pack'],
   ['contact', 'Press contact'],
 ] as const;
@@ -63,6 +64,7 @@ function sizeOf(source: string): string {
 
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
+  ['cover/', 'Game category cover'],
   ['screenshots/', 'Gameplay screenshot'],
   ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
@@ -326,7 +328,7 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section id="imagery" index={6} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
-          <img src={creatorThumbnail} alt="The engineer and WOLF beside a steel door, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <img src={creatorThumbnail} alt="The engineer and WOLF face each other, with the game logo on the right." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
           <p className={sectionCopy}>{creditLine}</p>
@@ -335,7 +337,12 @@ export default function DesignSystemPage() {
           <p className={sectionCopy}>{aiDisclosure}</p>
         </Section>
 
-        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
+        <Section id="category-cover" index={7} title="Game category cover" tldr="Use the portrait cover for the game’s IGDB listing and Twitch category.">
+          <img src={categoryCover} alt="The engineer and WOLF look at each other below the WOLF//OVERRIDE title." width={1086} height={1448} className="mb-5 h-auto w-64 rounded-control border border-line" loading="lazy" />
+          <a className={chipLink} href={categoryCover} download>Download category cover (JPG)</a>
+        </Section>
+
+        <Section id="download" index={8} title="Asset pack" tldr="Download the logos, game cover, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
           <DownloadButton />
           <h3 className={subHeading}>What is in the zip</h3>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
@@ -372,7 +379,7 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="contact" index={8} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
+        <Section id="contact" index={9} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             {pressContact.map((contact) => (
               <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-6 py-5 hover-always:text-accent`}>

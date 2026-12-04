@@ -1,6 +1,6 @@
 # Apple app icon
 
-Open WolfIcon.icon in Icon Composer. The two vector layers use the game's signal ring and armoured wolf mark. Xcode builds the iPhone and iPad renditions from this package.
+Open WolfIcon.icon in Icon Composer. The package pairs the vector mascot with a separate navy gradient. The original vector layers remain available as references. Xcode builds the iPhone and iPad renditions from this package.
 
 After editing the artwork, rebuild the checked-in Mac catalog and legacy icon on a Mac with Xcode 26 or later. Run from this folder:
 
