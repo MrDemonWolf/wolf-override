@@ -74,9 +74,8 @@ const REPAIR_MIN_HEIGHT := 272.0
 @export var stall: ChargingStall
 @export var switch_plate: Texture2D
 @export var lamp_pool: Texture2D
-## The compact cutoff housing mounts on the frame inset from the gate opening.
-## Coordinates in bay pixels before mirroring to the right side.
-const SWITCH_FACE := Rect2(246, 294, 29, 58)
+## Inboard cutoff housing in local bay pixels, clear of the exit.
+const SWITCH_FACE := Rect2(210, 293, 40, 77)
 ## Atlas regions in pixels from the archived painted breaker. The grip ends at the paw mark.
 const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
@@ -201,6 +200,7 @@ func _update_exposure() -> void:
 	$FieldKit.position = Vector2(542, 383).lerp(hand, carry)
 	$FieldKit.visible = elapsed < CLEAR_BAY
 	$FieldKit.pose(file_lift, screen_light, lid_open, carry)
+	$FieldKit/Slate.scale.x *= -1.0
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
@@ -270,16 +270,16 @@ func _draw() -> void:
 ## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
 ## then closes as the engineer reaches for the reader.
 func _draw_service_hatch() -> void:
-	var panel := Rect2(418, 341, 47, 31)
+	var socket := Rect2(438, 344, 25, 24)
 	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
-	draw_texture_rect_region(stall.lower_rail, panel.grow(2), stall.CATCHER)
-	draw_rect(panel.grow(-2), Color("#101c22"))
+	draw_rect(socket.grow(2), Color("#33414a"))
+	draw_rect(socket, Color("#111b23"))
+	draw_line(socket.position, socket.position + Vector2(socket.size.x, 0), Color("#778187"))
+	draw_line(Vector2(451, 363), Vector2(451, 375), Color("#36434c"), 3.0, true)
 	if open > 0.0:
-		draw_rect(Rect2(426, 349, 28, 17), Color("#25343b"))
-		draw_line(Vector2(431, 357), Vector2(452, 357), Color("#c6a76e"), 3.0)
-		draw_line(Vector2(431, 362), Vector2(452, 362), Color("#738994"), 2.0)
-	var cover := Rect2(panel.position,
-			Vector2(panel.size.x, lerpf(panel.size.y, 7.0, open)))
+		draw_circle(Vector2(448, 356), 4.0, Color("#9a7954"))
+		draw_circle(Vector2(448, 356), 2.0, Color("#26343b"))
+	var cover := Rect2(socket.position, Vector2(socket.size.x, lerpf(socket.size.y, 5.0, open)))
 	draw_texture_rect_region(stall.lower_rail, cover, stall.CATCHER)
 
 
@@ -333,10 +333,7 @@ func _draw_set(shut: float) -> void:
 	_draw_light(Vector2(349, 378), Vector2(177, 16), Color(0.56, 0.86, 0.94, 0.23 * _work_light))
 
 	_draw_call_screen()
-	# Mirror the cutoff around the pad to meet the right-facing forepaw.
-	draw_set_transform(Vector2(PAD_X * 2.0, 0), 0, Vector2(-1, 1))
 	_draw_cutoff(shut)
-	draw_set_transform(Vector2.ZERO)
 	if pad_charging():
 		# The service pilot recovers when the engineer seats the contact.
 		var fixed_contact := smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
@@ -376,7 +373,7 @@ func _draw_cutoff(travel: float) -> void:
 	var recess := Rect2(SWITCH_FACE.position + SWITCH_WELL.position * atlas_scale, SWITCH_WELL.size * atlas_scale)
 	draw_texture_rect_region(switch_plate, recess, Rect2(78, 65, 37, 12))
 	# An extension bracket lets the paddle project into the stall, clear of the cabinet.
-	draw_texture_rect_region(switch_plate, Rect2(246, 301, 24, 7), Rect2(1, 230, 175, 23))
+	draw_texture_rect_region(switch_plate, Rect2(240, 301, 30, 7), Rect2(1, 230, 175, 23))
 	var arm := Rect2(Vector2(255, 302), Vector2(18, lerpf(16.0, 47.0, travel)))
 	draw_texture_rect_region(switch_plate, arm, SWITCH_ARM)
 
@@ -449,13 +446,20 @@ func _fit_room() -> void:
 	for axis in 2:
 		var margin := screen_size[axis] - STAGE_SIZE[axis] * scale[axis]
 		position[axis] = margin * 0.5 if margin > 0.0 else clampf(position[axis], margin, 0.0)
+	# Keep stage timing and art coordinates shared. Reflect the whole bay, so
+	# the gate, workshop opening, light and case remain registered together.
+	var shot_scale := scale.x
+	var shot_origin := position
+	transform = Transform2D(Vector2(-shot_scale, 0), Vector2(0, shot_scale),
+			Vector2(screen_size.x - shot_origin.x, shot_origin.y))
 	var jamb := get_global_transform_with_canvas() * Vector2(_far_jamb_x(), 0.0)
 	(material as ShaderMaterial).set_shader_parameter("jamb_screen_u", jamb.x / screen_size.x)
-	$StoryMark.scale = Vector2.ONE * fit / scale
 	var title_anchor := wide_origin + Vector2(270, 32) * fit
 	if wide_origin.y < 0.0:
 		title_anchor.y = screen_size.y * (51.0 / STAGE_SIZE.y)
-	$StoryMark.position = (title_anchor - position) / scale
+	# Typography stays screen-right readable even though the stage is reflected.
+	$StoryMark.scale = Vector2(-fit / shot_scale, fit / shot_scale)
+	$StoryMark.position = transform.affine_inverse() * title_anchor
 
 
 ## Right side of the physical aperture in stage pixels; both the walk and the mask use it.
@@ -486,7 +490,7 @@ func _body_scale_at(x: float) -> float:
 ## Expose the muzzle in stage pixels so door timing can be checked against actual entry.
 func wolf_leading_x() -> float:
 	var feet := wolf_feet()
-	return feet.x - (1.0 - WOLF_ORIGIN.x) * WOLF_WIDTH * _body_scale_at(feet.x) * facing_scale()
+	return feet.x + (1.0 - WOLF_ORIGIN.x) * WOLF_WIDTH * _body_scale_at(feet.x)
 
 
 ## The rear edge of WOLF’s painted body has cleared the far jamb in stage pixels.
@@ -495,12 +499,12 @@ func wolf_cleared_exit() -> bool:
 	return feet.x - WOLF_ORIGIN.x * WOLF_WIDTH * _body_scale_at(feet.x) >= _far_jamb_x()
 
 
-## WOLF is docked facing the right-hand gate and keeps that heading into the exit.
+## WOLF backs out before pivoting in the clear aisle. Positions are local bay pixels.
 func facing_scale() -> float:
-	return -1.0
+	return turn_scale(smoothstep(494.0 + WOLF_ORIGIN.x * WOLF_WIDTH * CLOSE_UP, 683.0, wolf_feet().x))
 
 
-## Lift the ear and eye, press the cutoff, then walk forward off the pad.
+## Lift the ear and eye, press the cutoff, then back clear of the cage and turn toward the workshop.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var feet := wolf_feet()

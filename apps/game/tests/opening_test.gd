@@ -574,11 +574,11 @@ func _check_bay() -> bool:
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
-	var faces_gate := [true]
+	var faces_inward := [true]
 	var departed := await _until(func() -> bool:
-		faces_gate[0] = faces_gate[0] and is_equal_approx(bay.facing_scale(), -1.0)
+		faces_inward[0] = faces_inward[0] and is_equal_approx(bay.facing_scale(), 1.0)
 		return bay.beat == bay.Beat.LEAVE)
-	_expect(departed and faces_gate[0], "WOLF keeps his full right-facing profile and walks out nose-first")
+	_expect(departed and faces_inward[0], "WOLF keeps his profile as he starts backing out")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "The end gate clears the lane before WOLF walks")
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
@@ -710,6 +710,10 @@ func _check_workshop() -> void:
 		backed[0] = backed[0] or workshop.engineer_x < last_x[0]
 		backed[1] = backed[1] or workshop.facing != 1.0
 		last_x[0] = workshop.engineer_x
+	_expect(await _until(func() -> bool:
+		gap.call()
+		return workshop.stay_age >= workshop.INTERRUPT_AT), "WOLF warns the engineer before the Director interrupts")
+	_expect(is_equal_approx(door.openness, 1.0), "The passage stays open through the warning and transmission")
 	_expect(await _until(func() -> bool:
 		gap.call()
 		return workshop.glance > 0.9), "WOLF looks back at the exit")

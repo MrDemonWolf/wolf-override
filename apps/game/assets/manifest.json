@@ -48,7 +48,7 @@
       "terms_reference": "The source pieces keep the terms on their own entries (https://openai.com/policies/terms-of-use/).",
       "rights_review_status": "Derived from the registered provisional AI-assisted dock art. The source pieces retain their original rights status.",
       "modifications": "Reassembled on a 1200×774 OpenRaster canvas (1,508,748 B, SHA-256 773e4bc29afa437e0ce2106d5d3e77a22c2652c124171b6e0912cd6e7157461a) in two top-level groups: Service side (seven layers) and Interior (six layers). scripts/export_prop_art.py flattens each group with ImageMagick 7 into a 1200×774 RGBA plate drawn at three texture pixels per world pixel: charging-stall-front.png (303,472 B, SHA-256 0a3a8cdef1851ac6469bf66e33979a2f87e9f42b72f66c7193c234aa492838d9) and charging-stall-interior.png (410,202 B, SHA-256 88248ded0accaf9eee91d84651b52e21b8a6532e533b468e483f574aecdd2d79).",
-      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. Fixed glazing sits on both long faces. The right-end grille rolls up after the bolt clears."
+      "implementation_status": "The lower roof, downlight housing, induction deck and fixed mesh share two aligned plates. Fixed glazing sits on both long faces. The left-end grille rolls up after the bolt clears."
     },
     {
       "asset_id": "opening-field-kit",
