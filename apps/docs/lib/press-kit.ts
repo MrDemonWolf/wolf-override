@@ -1,4 +1,4 @@
-import { creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
+import { categoryCover, creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
 
 /** Shared public brand facts and press-kit licensing, used by the page and its ZIP. */
 
@@ -131,6 +131,9 @@ const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
 /** Every file in the press kit except the three generated text files, in zip order. */
 export const pressFiles: PressFile[] = [
   ...logoFiles,
+  { zipPath: 'logo/png/wolf-override-wordmark.png', source: 'public/press/wolf-override-wordmark.png', title: 'Website wordmark (transparent PNG)' },
+  { zipPath: 'logo/png/wolf-override-mascot.png', source: 'public/press/wolf-override-mascot.png', title: 'Mechanical wolf mascot (transparent PNG)' },
+  { zipPath: 'cover/wolf-override-category-cover.jpg', source: `public${categoryCover}`, title: 'Game category cover (JPEG, 1086×1448)' },
   { zipPath: 'screenshots/workshop-opening.webp', source: `public${openingStill}`, title: 'Workshop gameplay (WebP, 932×430)' },
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
   { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },

@@ -3,6 +3,49 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "website-game-key-art",
+      "path": "apps/docs/public/art/corridor-hero.webp",
+      "published_copy": [
+        "apps/docs/public/art/corridor-hero-mobile.webp",
+        "apps/docs/public/press/wolf-override-social-cover.jpg",
+        "apps/docs/public/press/wolf-override-category-cover.jpg"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "Original corridor key art, WOLF and engineer character art, and the opening art direction sheet.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Wide and portrait generations composed separately. The mobile WebP is cropped from the wide painting; separate logo art is composited into the share card and category cover.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
+      "asset_id": "website-game-mascot",
+      "path": "apps/docs/public/press/wolf-override-mascot.png",
+      "published_copy": [
+        "apps/docs/public/art/wolf-override-mascot.webp",
+        "apps/docs/public/art/wolf-override-favicon.png",
+        "apps/docs/public/art/wolf-override-touch-icon.png"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "WOLF’s graphite mechanical design from the project cover.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Transparent 512 px master exported to header, favicon, and home-screen sizes.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
+      "asset_id": "website-game-wordmark",
+      "path": "apps/docs/public/press/wolf-override-wordmark.png",
+      "published_copy": [
+        "apps/docs/public/art/wolf-override-wordmark.webp"
+      ],
+      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
+      "source_reference": "Original WOLF//OVERRIDE name and industrial typography concept.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
+      "modifications": "Two-line lettering cropped from the logo study and exported as transparent PNG and WebP.",
+      "implementation_status": "Player-facing website and press kit."
+    },
+    {
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.webp",
       "source_or_tool": "Godot container renderer. Frame from the playable workshop at revision cac3249b, converted to WebP.",
@@ -369,7 +412,6 @@
     {
       "asset_id": "title-corridor-key-art-provisional",
       "path": "apps/game/assets/title-corridor-key-art-provisional.png",
-      "published_copy": ["apps/docs/public/art/corridor-hero.webp", "apps/docs/public/art/corridor-hero-mobile.webp"],
       "published_copy": [
         "apps/docs/public/title-corridor-key-art-provisional-640.webp",
         "apps/docs/public/title-corridor-key-art-provisional-1024.webp",

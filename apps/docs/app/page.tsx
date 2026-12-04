@@ -2,7 +2,7 @@ import Link from 'next/link';
 import SiteHeader from './site-header';
 import SiteFooter from './site-footer';
 import { card, chipLink, inlineLink, landingRoot, landingWidth, sectionCopy } from './landing-classes';
-import { pageMetadata, siteDescription } from '@/lib/seo';
+import { categoryCover, pageMetadata, siteDescription } from '@/lib/seo';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const homeTitle = 'WOLF//OVERRIDE | Cinematic sci-fi game coming soon';
@@ -20,18 +20,20 @@ export default function Home() {
       <SiteHeader linkBase="/" />
       <main id="main-content">
         <section aria-labelledby="game-title" className="relative isolate bg-[#06090f]">
-          <picture className="absolute inset-0 -z-20 block max-md:top-16">
+          <picture className="absolute inset-0 -z-20 block max-md:top-20">
             <source media="(max-width: 767px)" srcSet="/art/corridor-hero-mobile.webp" width="760" height="603" />
             <img src="/art/corridor-hero.webp" width="1672" height="941" fetchPriority="high"
-              className="h-full w-full object-cover object-[27%_center] max-md:h-auto max-md:object-top"
+              className="h-full w-full object-cover object-[24%_center] max-md:h-auto max-md:object-top"
               alt="The engineer and mechanical wolf face a sealed steel door in a blue-lit corridor." />
           </picture>
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-[#06090f] via-[#06090f]/65 to-transparent max-md:bg-gradient-to-t max-md:via-[#06090f] max-md:to-transparent" />
-          <div className={`${landingWidth} grid min-h-[min(780px,94svh)] items-center pt-32 pb-12 md:grid-cols-2 max-md:pt-[min(82vw,27rem)]`}>
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-[#06090f] via-[#06090f]/52 to-transparent max-md:bg-gradient-to-t max-md:via-[#06090f] max-md:to-transparent" />
+          <div className={`${landingWidth} grid min-h-[min(780px,94svh)] items-center pt-32 pb-12 md:grid-cols-2 max-md:pt-[min(79vw,26rem)]`}>
             <div className="md:col-start-2 md:pl-8">
               <p className="mb-4 text-sm font-semibold tracking-[.16em] text-accent uppercase">Coming soon</p>
-              <h1 id="game-title" className="font-heading text-[clamp(2.4rem,6vw,5.4rem)] leading-[.98] font-bold tracking-tight">
-                <span className="block">WOLF<span className="text-accent">//</span></span><span className="block">OVERRIDE</span>
+              <h1 id="game-title">
+                <span className="sr-only">WOLF//OVERRIDE</span>
+                <img src="/art/wolf-override-wordmark.webp" width="830" height="274" alt=""
+                  className="h-auto w-[min(100%,31rem)] max-md:w-[min(100%,22rem)]" />
               </h1>
               <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-muted">You helped build WOLF for rescue. When a repair uncovers an order he was never meant to follow, he comes looking for you.</p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -62,10 +64,14 @@ export default function Home() {
               <p className="text-muted">Read the documentation, explore the Godot source, or follow the changelog.</p>
               <Link href="/docs/" className={inlineLink}>Browse the documentation</Link>
             </div>
-            <div>
-              <h2 className="mb-3 font-heading text-2xl font-bold">Press and creators</h2>
-              <p className="text-muted">Find approved logos, screenshots, and artwork for covering the game.</p>
-              <Link href="/design-system/" className={inlineLink}>Open the press kit</Link>
+            <div className="flex items-start gap-5">
+              <img src={categoryCover} alt="WOLF//OVERRIDE category cover" width="1086" height="1448"
+                loading="lazy" className="h-auto w-24 rounded-control border border-line sm:w-32" />
+              <div>
+                <h2 className="mb-3 font-heading text-2xl font-bold">Press and creators</h2>
+                <p className="text-muted">Download the category cover, logo, mascot, and screenshots.</p>
+                <Link href="/design-system/#category-cover" className={inlineLink}>Open the press kit</Link>
+              </div>
             </div>
           </div>
         </section>

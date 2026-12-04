@@ -22,7 +22,7 @@ import {
   pressTextFiles,
   studioDescription,
 } from '@/lib/press-kit';
-import { creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
+import { categoryCover, creatorThumbnail, pageMetadata, repoUrl } from '@/lib/seo';
 
 /*
  * /design-system/: the public brand guide and press kit. Every word of copy, every file and every
@@ -45,6 +45,7 @@ const sections = [
   ['type', 'Type'],
   ['interface', 'Game menus'],
   ['imagery', 'Creator thumbnail'],
+  ['category-cover', 'Category cover'],
   ['download', 'Asset pack'],
   ['contact', 'Press contact'],
 ] as const;
@@ -63,6 +64,7 @@ function sizeOf(source: string): string {
 
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
+  ['cover/', 'Game category cover'],
   ['screenshots/', 'Gameplay screenshot'],
   ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
@@ -335,7 +337,12 @@ export default function DesignSystemPage() {
           <p className={sectionCopy}>{aiDisclosure}</p>
         </Section>
 
-        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
+        <Section id="category-cover" index={7} title="Game category cover" tldr="Use the portrait cover for the game’s IGDB listing and Twitch category.">
+          <img src={categoryCover} alt="WOLF and the engineer below the WOLF//OVERRIDE title in the facility corridor." width={1086} height={1448} className="mb-5 h-auto w-64 rounded-control border border-line" loading="lazy" />
+          <a className={chipLink} href={categoryCover} download>Download category cover (JPG)</a>
+        </Section>
+
+        <Section id="download" index={8} title="Asset pack" tldr="Download the logos, game cover, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
           <DownloadButton />
           <h3 className={subHeading}>What is in the zip</h3>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
@@ -372,7 +379,7 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="contact" index={8} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
+        <Section id="contact" index={9} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             {pressContact.map((contact) => (
               <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-6 py-5 hover-always:text-accent`}>

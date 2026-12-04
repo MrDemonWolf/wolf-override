@@ -41,15 +41,10 @@ export const metadata: Metadata = {
   },
   // Pages without their own description (the 404) use the same one as the landing page.
   description: siteDescription,
-  // SVG for browsers that take it; a 96 px PNG (a multiple of 48, as Google asks for search-result
-  // favicons) for those that do not; a 180 px opaque PNG for iOS home screens. Both PNGs are
-  // rendered from the SVG mark (apps/game/assets/manifest.json, wolf-override-logo-mark).
+  // The standalone mascot remains readable at browser-tab and home-screen sizes.
   icons: {
-    icon: [
-      { url: '/wolf-override-mark.svg', type: 'image/svg+xml' },
-      { url: '/wolf-override-mark-96.png', type: 'image/png', sizes: '96x96' },
-    ],
-    apple: { url: '/apple-touch-icon.png', sizes: '180x180' },
+    icon: { url: '/art/wolf-override-favicon.png', type: 'image/png', sizes: '96x96' },
+    apple: { url: '/art/wolf-override-touch-icon.png', sizes: '180x180' },
   },
 };
 

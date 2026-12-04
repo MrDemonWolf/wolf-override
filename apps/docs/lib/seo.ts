@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+export const categoryCover = '/press/wolf-override-category-cover.jpg';
+export const socialCover = '/press/wolf-override-social-cover.jpg';
 export const creatorThumbnail = '/press/rescue-crew-thumbnail.jpg';
 export const siteUrl = 'https://wolfoverride.mrdemonwolf.dev';
 /** The public source repository on GitHub: the game, this website and their history. */
@@ -53,7 +55,7 @@ export function pageMetadata(
 ): Metadata {
   const url = `${siteUrl}${path}`;
   // Use the site-owned brand asset so link previews remain independent of the game runtime.
-  const image = { url: `${siteUrl}${creatorThumbnail}`, width: 1280, height: 720, alt: 'WOLF and the engineer beside a lit steel door under the WOLF//OVERRIDE logo.' };
+  const image = { url: `${siteUrl}${socialCover}`, width: 1280, height: 720, alt: 'WOLF and the engineer beside a lit steel door under the WOLF//OVERRIDE logo.' };
   const cardTitle = guide ? titleTemplate.replace('%s', title) : title;
   const card = { siteName: 'WOLF//OVERRIDE', title: cardTitle, description, url, locale: 'en_US', images: [image] };
   return {
