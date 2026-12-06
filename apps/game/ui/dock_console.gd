@@ -34,6 +34,9 @@ func present_page(page: StringName) -> void:
 ## to scroll while preserving the same focus order at every display size.
 func _layout() -> void:
 	var view := get_viewport_rect().size
+	# Zero size makes the density zero and the console scale NaN for the rest of the session.
+	if view.x < 1.0 or view.y < 1.0:
+		return
 	_portrait = view.x <= view.y
 	# Squarer tablet windows have room for taller controls even when their width is modest.
 	var landscape_width := clampf(540.0 * view.aspect(), 760.0, 960.0)
@@ -54,11 +57,10 @@ func _layout() -> void:
 	_compact = size.y < 390.0
 	%CoverSpace.visible = poster
 	heading.visible = not cover_title and _page not in [&"credits", &"settings"]
-	var wordmark: RichTextLabel = %CoverWordmark
+	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
-	wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if poster else HORIZONTAL_ALIGNMENT_LEFT
-	var title_px := clampi(roundi(size.x * 0.146), 46, 69) if poster else 55
-	wordmark.add_theme_font_size_override("normal_font_size", title_px)
+	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
+	wordmark.custom_minimum_size.y = 110.0
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)

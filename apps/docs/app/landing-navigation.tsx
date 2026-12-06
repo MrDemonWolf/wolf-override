@@ -10,7 +10,7 @@ const bar =
   'block h-0.5 rounded-[2px] bg-current transition-[translate,rotate,opacity] duration-180 ease-[ease] motion-reduce:transition-none';
 
 /**
- * The phone menu (980px and below): a Menu button that opens the header's links in a panel.
+ * The phone menu (980px and below): an icon button that opens the header's links in a panel.
  * `linkBase` is prefixed to landing-section anchors: "" on the landing page, "/" on other pages,
  * where they become ordinary page links.
  */
@@ -68,7 +68,7 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
     >
       <button
         ref={triggerRef}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong bg-accent/6 px-3 py-2 font-bold text-text hover-always:bg-accent/12 phone-xs:w-11 phone-xs:justify-center phone-xs:px-0"
+        className="flex size-11 cursor-pointer items-center justify-center rounded-control border border-line-strong bg-accent/6 text-text hover-always:bg-accent/12"
         type="button"
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
         aria-expanded={isOpen}
@@ -80,7 +80,6 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
           <span className={`${bar} group-data-[open=true]:opacity-0`} />
           <span className={`${bar} group-data-[open=true]:-translate-y-1.5 group-data-[open=true]:-rotate-45`} />
         </span>
-        <span className="phone-xs:hidden">{isOpen ? 'Close' : 'Menu'}</span>
       </button>
       {/* A dropdown under the trigger; a four-column bar across the header on tablets; one column across it on phones. */}
       <nav

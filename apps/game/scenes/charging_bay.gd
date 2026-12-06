@@ -72,8 +72,8 @@ var _carrier := 0.0
 var _voice := 0.0
 ## Cache PCM once because AudioStreamWAV.data returns a copy. The scene clock also
 ## drives the muted and paused performances, independent of the output mixer.
-@onready var repair_pcm: PackedByteArray = $EngineerVoice.stream.data
-@onready var order_pcm: PackedByteArray = $Intercom.stream.data
+@onready var repair_pcm: PackedByteArray = _speech_pcm($EngineerVoice)
+@onready var order_pcm: PackedByteArray = _speech_pcm($Intercom)
 
 
 ## Follow the autonomous performance. The actor never waits
@@ -172,6 +172,17 @@ func _update_exposure() -> void:
 	var title_alpha := smoothstep(0.14, 0.52, elapsed) * (1.0 - smoothstep(TITLE_END - 0.6, TITLE_END, elapsed))
 	$StoryMark.modulate.a = title_alpha
 	$StoryMark.visible = title_alpha > 0.0
+
+
+## The jaw clock counts 16-bit mono frames at 22.05 kHz. A stereo or 44.1 kHz
+## reimport would move the mouth on the wrong part of the line, so reject it here.
+func _speech_pcm(player: AudioStreamPlayer) -> PackedByteArray:
+	var stream := player.stream as AudioStreamWAV
+	var usable := stream != null and not stream.stereo and stream.format == AudioStreamWAV.FORMAT_16_BITS and is_equal_approx(stream.mix_rate, 22050.0)
+	if not usable:
+		push_error("%s speech must be 16-bit mono 22.05 kHz WAV so the mouth matches the line." % player.name)
+		return PackedByteArray()
+	return stream.data
 
 
 ## Measure a 36 ms window of mono 22.05 kHz speech. Silence closes the lips,
@@ -337,8 +348,12 @@ func _shot_weight() -> float:
 ## wall area above the actors and update the doorway clip in normalized screen coordinates.
 func _fit_room() -> void:
 	super._fit_room()
-	var fit := scale.x
 	var screen_size := get_viewport_rect().size
+	# The wide fit bails out on a zero-size window. Dividing by that size would
+	# push NaN into the doorway mask and the title scale.
+	if screen_size.x < 1.0 or screen_size.y < 1.0 or scale.x <= 0.0:
+		return
+	var fit := scale.x
 	var wide_origin := position
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
 	var inspecting := elapsed < FINISH_CHECK

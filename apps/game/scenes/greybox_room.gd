@@ -29,6 +29,10 @@ func _ready() -> void:
 ## Desktop and taller screens keep the complete painting. Input remains in room coordinates.
 func _fit_room() -> void:
 	var available := get_viewport_rect().size
+	# A minimized or not-yet-shown window can report no pixels. Fitting it would
+	# scale the room to zero and later divide by that scale.
+	if available.x < 1.0 or available.y < 1.0:
+		return
 	var height := MIN_PHONE_HEIGHT if touch_framing else STAGE_SIZE.y
 	var fit := minf(available.x / STAGE_SIZE.x, available.y / height)
 	scale = Vector2.ONE * fit

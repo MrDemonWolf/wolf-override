@@ -82,6 +82,11 @@ func _process(delta: float) -> void:
 			load_error = title == null
 			$Stage/LoadBar.value = 1.0
 			$Stage/Status.text = "Ready"
+		elif state == ResourceLoader.THREAD_LOAD_FAILED:
+			# The failed request stays registered until it is collected. Leaving it
+			# there makes "Press to retry" fail and leaks the task if the player quits.
+			ResourceLoader.load_threaded_get(TITLE_PATH)
+			load_error = true
 		elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			load_error = true
 	if load_error:
@@ -94,9 +99,10 @@ func _process(delta: float) -> void:
 			get_tree().change_scene_to_packed(title)
 
 ## An early quit can arrive while the loader still owns resources. Join it before engine shutdown.
+## A failed load has to be collected too, or the task is still registered at shutdown.
 func _exit_tree() -> void:
 	$Signature.stop()
-	if not title and not load_error:
-		var state := ResourceLoader.load_threaded_get_status(TITLE_PATH)
-		if state in [ResourceLoader.THREAD_LOAD_IN_PROGRESS, ResourceLoader.THREAD_LOAD_LOADED]:
-			ResourceLoader.load_threaded_get(TITLE_PATH)
+	if title:
+		return
+	if ResourceLoader.load_threaded_get_status(TITLE_PATH) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_get(TITLE_PATH)

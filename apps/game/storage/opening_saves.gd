@@ -29,6 +29,7 @@ static func progress_label(state: Dictionary) -> String:
 static func read_slot(slot: int) -> Dictionary:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
 	var path := _path(slot)
+	_recover_parked(path)
 	if not FileAccess.file_exists(path):
 		return {}
 	var input := FileAccess.open(path, FileAccess.READ)
@@ -52,7 +53,7 @@ static func read_slot(slot: int) -> Dictionary:
 	return {"checkpoint": data.checkpoint}
 
 
-## Atomically publish a whole checkpoint. A failed write leaves the previous slot available.
+## Publish a whole checkpoint. A failed write leaves the previous slot available.
 static func write_slot(slot: int, checkpoint: Dictionary) -> Error:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
 	var path := _path(slot)
@@ -66,20 +67,68 @@ static func write_slot(slot: int, checkpoint: Dictionary) -> Error:
 	output.flush()
 	var error := output.get_error()
 	output.close()
-	if success and error == OK:
-		error = DirAccess.rename_absolute(temporary, path)
-	elif error == OK:
-		error = ERR_FILE_CANT_WRITE
+	if not success or error != OK:
+		DirAccess.remove_absolute(temporary)
+		return error if error != OK else ERR_FILE_CANT_WRITE
+	return _publish(temporary, path)
+
+
+## Put a finished temp file in the slot. Unix rename replaces the old file in one step,
+## so a failure leaves that checkpoint in place. Godot 4.7.2 on Windows deletes the
+## destination before MoveFileW, so a failed move would drop the previous checkpoint.
+static func _publish(temporary: String, path: String) -> Error:
+	if OS.has_feature("windows"):
+		return _publish_keeping_previous(temporary, path)
+	var error := DirAccess.rename_absolute(temporary, path)
 	if error != OK:
 		DirAccess.remove_absolute(temporary)
 	return error
 
 
+## Park the live slot, then move the temp into its place. The parked file is the
+## checkpoint a crash or a failed move can put back. Its suffix is part of the save contract.
+static func _publish_keeping_previous(temporary: String, path: String) -> Error:
+	var backup := _backup_path(path)
+	DirAccess.remove_absolute(backup)
+	if FileAccess.file_exists(path):
+		var parked := DirAccess.rename_absolute(path, backup)
+		if parked != OK:
+			DirAccess.remove_absolute(temporary)
+			return parked
+	var published := DirAccess.rename_absolute(temporary, path)
+	if published != OK:
+		if FileAccess.file_exists(backup) and not FileAccess.file_exists(path):
+			DirAccess.rename_absolute(backup, path)
+		DirAccess.remove_absolute(temporary)
+		return published
+	DirAccess.remove_absolute(backup)
+	return OK
+
+
+## A publish that stopped after parking left the slot path empty and the backup occupied.
+static func _recover_parked(path: String) -> void:
+	var backup := _backup_path(path)
+	if FileAccess.file_exists(path) or not FileAccess.file_exists(backup):
+		return
+	DirAccess.rename_absolute(backup, path)
+
+
+static func _backup_path(path: String) -> String:
+	return path + ".bak"
+
+
 ## Delete only the confirmed slot. Retrying after a successful deletion is harmless.
+## The parked copy has to go too, or the next read would bring the deleted game back.
 static func erase(slot: int) -> Error:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
 	var path := _path(slot)
-	return DirAccess.remove_absolute(path) if FileAccess.file_exists(path) else OK
+	var error := DirAccess.remove_absolute(path) if FileAccess.file_exists(path) else OK
+	var backup := _backup_path(path)
+	if FileAccess.file_exists(backup):
+		var backup_error := DirAccess.remove_absolute(backup)
+		if error == OK:
+			error = backup_error
+	return error
 
 
 static func _path(slot: int) -> String:

@@ -30,8 +30,8 @@ func _run() -> void:
 	if boot_only:
 		await _finish()
 		return
-	var wordmark: RichTextLabel = shell.get_node("%CoverWordmark")
-	_expect(wordmark.is_visible_in_tree() and wordmark.get_parsed_text().replace("\n", "") == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var wordmark: TextureRect = shell.get_node("%CoverWordmark")
+	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	await _check_layout()
 	await _check_credits(&"title")
 	await _check_settings()
@@ -140,9 +140,14 @@ func _check_layout() -> void:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
 		var heading: Control = shell.get_node(heading_path)
-		var size_name := "normal_font_size" if heading is RichTextLabel else "font_size"
-		var physical_height := heading.get_theme_font_size(size_name) * heading.get_screen_transform().get_scale().y
+		var heading_size := heading.size.y if heading is TextureRect else float(heading.get_theme_font_size("font_size"))
+		var physical_height := heading_size * heading.get_screen_transform().get_scale().y
 		_expect(physical_height >= 22.0, "%s retains a readable heading at %s" % [shell.screen, pixels])
+	root.size = Vector2i(0, 0)
+	await process_frame
+	await process_frame
+	var console: Control = shell.get_node("%Console")
+	_expect(is_finite(console.scale.x) and console.scale.x > 0.0, "A zero-size window keeps the last valid menu scale")
 	root.size = Vector2i(960, 540)
 	await process_frame
 
@@ -293,10 +298,10 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 
 ## Compare the wide opening and the file insert on the normal timeline with both camera settings.
 func _check_bay_title(bay: Node) -> void:
-	var mark: RichTextLabel = bay.get_node("StoryMark")
+	var mark: TextureRect = bay.get_node("StoryMark")
 	var initial_frame: Transform2D = bay.transform
 	var visible_title := await _until(func() -> bool: return mark.visible and mark.modulate.a > 0.9)
-	_expect(visible_title and mark.get_parsed_text() == "WOLF//\nOVERRIDE", "The live dock carries the cover wordmark")
+	_expect(visible_title and mark.texture != null and mark.accessibility_name == "WOLF//OVERRIDE", "The live dock carries the cover wordmark")
 	_expect(bay.pad_charging() and bay.beat == bay.Beat.DOCKED, "The sleeping wolf is still on charge under the title")
 	_expect(bay.reduced_motion == shell.preferences.reduced_motion, "The bay receives the saved camera preference")
 	if bay.reduced_motion:
@@ -367,6 +372,13 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	var slot_path := Saves._path(1)
+	_check_windows_publish(slot_path, FileAccess.get_file_as_string(slot_path))
+	var parked := slot_path + ".bak"
+	if _expect(DirAccess.rename_absolute(slot_path, parked) == OK, "The checkpoint can be parked beside the slot"):
+		var recovered := Saves.read_slot(1)
+		_expect(recovered.get("checkpoint") == Saves.CONTROL and is_equal_approx(float(recovered.get("engineer_x", -1.0)), x), "An interrupted save publish restores the previous checkpoint")
+		_expect(FileAccess.file_exists(slot_path) and not FileAccess.file_exists(parked), "The restored checkpoint is the live slot again")
 	await _tap(KEY_ESCAPE)
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
@@ -383,9 +395,14 @@ func _check_saved_run() -> void:
 	await _tap_button(JOY_BUTTON_B)
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
 	await _press_menu("Delete save")
+	var planted := FileAccess.open(Saves._path(1) + ".bak", FileAccess.WRITE)
+	if _expect(planted != null, "A parked copy can sit beside the slot"):
+		planted.store_string("{\"version\":1,\"checkpoint\":\"bay\"}")
+		planted.close()
 	await _press_menu("Delete save")
-	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
-			"Confirmed deletion clears exactly the selected slot")
+	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY
+			and not FileAccess.file_exists(Saves._path(1) + ".bak"),
+			"Confirmed deletion clears the slot and its parked copy")
 	await _tap(KEY_ESCAPE)
 	await _check_newer_slot()
 
@@ -569,6 +586,26 @@ func _button(caption: String) -> Button:
 			return button
 	_expect(false, "Visible button exists: " + caption)
 	return null
+
+
+## Exercise the Windows publish sequence on this machine. Godot 4.7.2 deletes the
+## destination before the move, so the game parks the live file first.
+func _check_windows_publish(path: String, original: String) -> void:
+	var temp := path + ".publish-test.tmp"
+	var replacement := "{\"checkpoint\":\"bay\",\"version\":1}"
+	var output := FileAccess.open(temp, FileAccess.WRITE)
+	if not _expect(output != null, "A publish temp file can be written"):
+		return
+	output.store_string(replacement)
+	output.close()
+	var published: Error = Saves._publish_keeping_previous(temp, path)
+	_expect(published == OK and FileAccess.get_file_as_string(path) == replacement and not FileAccess.file_exists(temp) and not FileAccess.file_exists(path + ".bak"), "The Windows publish path replaces the slot and removes the parked copy")
+	var failed: Error = Saves._publish_keeping_previous(path + ".missing.tmp", path)
+	_expect(failed != OK and FileAccess.get_file_as_string(path) == replacement and not FileAccess.file_exists(path + ".bak"), "A failed Windows publish puts the previous checkpoint back")
+	var restore := FileAccess.open(path, FileAccess.WRITE)
+	if restore != null:
+		restore.store_string(original)
+		restore.close()
 
 
 ## Let the deferred doorway signal replace the room on the next idle frame.

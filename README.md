@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE
 
-<img src="art/press/wolf-override-cover.jpg" width="240" alt="WOLF//OVERRIDE cover showing WOLF and the engineer at the workshop door">
+<img src="art/press/wolf-override-cover.jpg" width="240" alt="WOLF//OVERRIDE cover showing the engineer and WOLF looking at each other in the corridor">
 
 WOLF//OVERRIDE is a game project by Nathanial Henniges and MrDemonWolf, Inc. A mechanical wolf seeks out a familiar engineer in a dark industrial facility. The first playable scene follows them from the wireless charging bay to the workshop. Choose **Play**, then an empty save slot to start. Occupied slots show how far you reached in the playable opening.
 
