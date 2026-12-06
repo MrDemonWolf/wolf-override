@@ -34,6 +34,9 @@ func present_page(page: StringName) -> void:
 ## to scroll while preserving the same focus order at every display size.
 func _layout() -> void:
 	var view := get_viewport_rect().size
+	# Zero size makes the density zero and the console scale NaN for the rest of the session.
+	if view.x < 1.0 or view.y < 1.0:
+		return
 	_portrait = view.x <= view.y
 	# Squarer tablet windows have room for taller controls even when their width is modest.
 	var landscape_width := clampf(540.0 * view.aspect(), 760.0, 960.0)

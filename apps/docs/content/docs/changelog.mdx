@@ -18,6 +18,9 @@ A new playable opening takes the engineer and WOLF from the charging bay to the 
 
 - Play the new opening through the charging bay and workshop. WOLF moves independently while you control the engineer.
 - Start or continue one of three local saves. Slots show opening progress, and deleting a save asks for confirmation.
+- A failed cold load can be retried, and quitting during that load releases the background request.
+- An interrupted save keeps the previous checkpoint. On Windows the previous file is parked before the new one is published.
+- A charging-bay study of WOLF keeps its prompt and the standing-wolf reference in the repository. It is not a gameplay sprite.
 
 ### Art
 
@@ -48,6 +51,7 @@ A new playable opening takes the engineer and WOLF from the charging bay to the 
 ### Development
 
 - Headless checks cover startup, the opening route, and clean audio shutdown. The website export checks links and packaged press assets.
+- Headless checks also cover a Windows-style save replace, including a failed publish that puts the previous checkpoint back.
 
 ## 0.15.0 - October 16, 2026
 
