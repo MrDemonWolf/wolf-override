@@ -564,7 +564,7 @@ func _check_bay() -> bool:
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
-	_expect(bay.get_node("Intercom").playing, "The intercom plays the Director order")
+	_expect(not bay.get_node("Intercom").playing, "The playtest order uses captions while voice recording is pending")
 	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
 	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
@@ -587,7 +587,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return bay.bolt_release() > 0.0), "The lock begins to withdraw")
 	_expect(is_zero_approx(bay.gate_openness()), "The gate stays down while the bolt withdraws")
 	var rising := await _until(func() -> bool: return bay.gate_openness() > 0.0 and bay.gate_openness() < 1.0)
-	_expect(bay.call_strength() > 0.99, "The Director remains on the wall screen as the grille rises")
+	_expect(is_zero_approx(bay.call_strength()), "The private order has no picture as the grille rises")
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
@@ -688,8 +688,8 @@ func _check_bay_title(bay: Node) -> void:
 	var display: Sprite2D = bay.get_node("DirectorFeed")
 	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
-	_expect(await _until(func() -> bool: return display.visible and float(display.material.get_shader_parameter("jaw")) > 0.55), "The Director visibly speaks on the repair call")
-	_expect(await _until(func() -> bool: return display.visible and is_zero_approx(float(display.material.get_shader_parameter("jaw")))), "His mouth closes between spoken sounds")
+	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.DIRECTOR_SPEAKING), "The Director visibly speaks on the repair call")
+	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.DIRECTOR_IDLE), "His mouth closes between spoken sounds")
 
 
 ## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer

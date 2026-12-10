@@ -23,12 +23,7 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/bay-engineer.wav" id="engineer_voice"]
 
-[ext_resource type="Shader" path="res://assets/lighting/director_feed.gdshader" id="jaw_shader"]
-[ext_resource type="Texture2D" path="res://assets/props/director-feed.png" id="portrait"]
-
-[sub_resource type="ShaderMaterial" id="CallMaterial"]
-resource_local_to_scene = true
-shader = ExtResource("jaw_shader")
+[ext_resource type="Texture2D" path="res://assets/props/director-idle.png" id="portrait"]
 
 [sub_resource type="AtlasTexture" id="WallCrop"]
 atlas = ExtResource("3")
@@ -104,7 +99,6 @@ stream = ExtResource("audio_DoorDrive")
 
 [node name="DirectorFeed" type="Sprite2D" parent="."]
 visible = false
-material = SubResource("CallMaterial")
 texture = ExtResource("portrait")
 
 [node name="Exposure" type="ColorRect" parent="."]

@@ -20,7 +20,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted character art for the opening playtest; final likeness pending art review. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "Cropped and reduced to a 384×240 RGB texture: 104,053 B, SHA-256 3a5ea1f59bf1262e1d8f73dd0ad1a6f649c280aeb1e65efa49656fedc402a10a. The speaking jaw is the director_feed shader (entry director-feed-shader); no pixels were edited for it.",
-      "implementation_status": "Painted portrait with speech-driven jaw motion on the in-world call monitor."
+      "implementation_status": "Retained as a reference for the earlier playtest."
     },
     {
       "asset_id": "opening-charging-stall",
@@ -129,7 +129,7 @@
       "terms_reference": "https://sourceforge.net/p/espeak/discussion/538920/thread/c6944a60/",
       "rights_review_status": "Native synthesized output can be redistributed per eSpeak author Jonathan Duddington. Only the rendered WAV is packaged.",
       "modifications": "Repair exchange (35.2 s) and Director order (4.4 s): eSpeak NG at rate 160, engineer pitch 58 and Director pitch 37; FFmpeg band-limits Director cues to 300–3400 Hz, adjusts volume and pads each cue to 4.4 seconds. Public address remains the original eSpeak NG render. Mono 16-bit PCM at 22050 Hz.",
-      "implementation_status": "Placeholder voices for the playtest: the Director's call and the repair exchange in the charging bay (scenes/charging_bay.tscn) and the public-address lockdown line in the workshop (scenes/workshop.tscn)."
+      "implementation_status": "Bay draft voices are silent in this playtest. The repair WAV times the portrait poses. The workshop public-address clip remains audible."
     },
     {
       "asset_id": "opening-synthesized-sound",
@@ -230,7 +230,7 @@
       "terms_reference": "LICENSE",
       "rights_review_status": "Project code under GPL-3.0-or-later.",
       "modifications": "Opens the lower lip and chin of the 384×240 portrait (entry director-receiver-feed) by a jaw amount from 0 to 1 and darkens the gap, keeping the cheeks and mouth corners fixed.",
-      "implementation_status": "In use in the charging bay: the CallMaterial on the call monitor's portrait (scenes/charging_bay.tscn); charging_bay.gd drives the jaw from the voice track's level."
+      "implementation_status": "Retained as a reference for the earlier playtest."
     },
     {
       "asset_id": "wolf-override-logo-mark",
@@ -1586,6 +1586,30 @@
       "implementation_status": "macOS and iOS application icons.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "modifications": "Recompiled the vector mascot on the existing Apple gradient for macOS and iOS."
+    },
+    {
+      "asset_id": "director-call-poses",
+      "path": "apps/game/assets/props/director-idle.png",
+      "source_or_tool": "OpenAI ImageGen with existing WOLF//OVERRIDE art as reference, then cropped and resized with ImageMagick.",
+      "source_reference": "WOLF//OVERRIDE repair and call visual studies, Codex session 01a2591c-af30-7991-9447-2063d4a00e75.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art.",
+      "modifications": "Extracted and reduced to game texture size.",
+      "implementation_status": "Charging bay playtest.",
+      "published_copy": [
+        "apps/game/assets/props/director-speaking.png",
+        "apps/game/assets/props/director-listening.png"
+      ]
+    },
+    {
+      "asset_id": "engineer-service-grip",
+      "path": "apps/game/assets/characters/eng-service-grip.png",
+      "source_or_tool": "OpenAI ImageGen with existing WOLF//OVERRIDE art as reference, then cropped and resized with ImageMagick.",
+      "source_reference": "WOLF//OVERRIDE repair and call visual studies, Codex session 01a2591c-af30-7991-9447-2063d4a00e75.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art.",
+      "modifications": "Extracted and reduced to game texture size.",
+      "implementation_status": "Charging bay playtest."
     }
   ],
   "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",

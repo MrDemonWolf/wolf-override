@@ -14,7 +14,7 @@ const TITLE_END := 2.5
 ## Seconds after entry when the engineer's first line starts, half a second after the title clears.
 const REASSURE := 3.0
 ## Length of each line's slot in bay-engineer.wav and bay-radio.wav: the eSpeak NG lines are
-## padded to 4.4 s each (manifest entry opening-bay-intercom). Captions, the Director's jaw and the camera
+## padded to 4.4 s each (manifest entry opening-bay-intercom). Captions, the Director's portraits and the camera
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
 ## The repair call, one slot each in bay-engineer.wav.
@@ -71,6 +71,13 @@ const REPAIR_ZOOM := 1.85
 const REPAIR_MIN_HEIGHT := 272.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
+const SERVICE_GRIP := preload("res://assets/characters/eng-service-grip.png")
+const DIRECTOR_IDLE := preload("res://assets/props/director-idle.png")
+const DIRECTOR_SPEAKING := preload("res://assets/props/director-speaking.png")
+const DIRECTOR_LISTENING := preload("res://assets/props/director-listening.png")
+## The hatch pull tab in bay pixels. Align the glove to the same point.
+const SERVICE_TAB := Vector2(452, 351)
+
 @export var service_pose: Texture2D
 @export var service_port: Texture2D
 @export var stall: ChargingStall
@@ -109,7 +116,6 @@ var _voice := 0.0
 ## Cache PCM once because AudioStreamWAV.data returns a copy. The scene clock also
 ## drives the muted and paused performances, independent of the output mixer.
 @onready var repair_pcm: PackedByteArray = $EngineerVoice.stream.data
-@onready var order_pcm: PackedByteArray = $Intercom.stream.data
 
 
 ## Fit the Director's feed to the receiver bezel, hand the lamp positions to the dock shader and
@@ -135,8 +141,6 @@ func _physics_process(delta: float) -> void:
 	var previous_cut := paddle_down()
 	var previous_gap: float = $WorkshopPassage.openness
 	elapsed = minf(REACH_EXIT, elapsed + delta)
-	if previous_time < REASSURE and elapsed >= REASSURE:
-		$EngineerVoice.play()
 	# The charging winding falls out of the room tone once WOLF leaves the pad.
 	var room_tone: AudioStreamPlayer = $RoomTone
 	room_tone.volume_db = move_toward(room_tone.volume_db, 0.0 if pad_charging() else -3.0, delta * 7.5)
@@ -151,7 +155,6 @@ func _physics_process(delta: float) -> void:
 		$DoorDrive.play()
 	if previous_cut < 0.5 and paddle_down() >= 0.5:
 		$Cutoff.play()
-		$Intercom.stop()
 	if elapsed >= REACH_EXIT:
 		beat = Beat.AT_EXIT
 	elif elapsed >= LEAVE_DOCK:
@@ -160,7 +163,6 @@ func _physics_process(delta: float) -> void:
 		beat = Beat.REFUSE
 	elif elapsed >= RADIO_ON and beat == Beat.DOCKED:
 		beat = Beat.ORDER
-		$Intercom.play()
 	if beat == Beat.AT_EXIT:
 		ended = true
 		finished.emit()
@@ -207,7 +209,7 @@ func _update_exposure() -> void:
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
-	if _carrier > 0 and $Intercom.playing:
+	if _carrier > 0 and elapsed < LIFT_PAW:
 		var cue_time := fmod(elapsed - RADIO_ON, RADIO_CUE_SECONDS)
 		_voice = smoothstep(0.0, 0.18, cue_time) * (1.0 - smoothstep(2.6, 3.2, cue_time))
 	var feed: Sprite2D = $DirectorFeed
@@ -215,11 +217,14 @@ func _update_exposure() -> void:
 	feed.visible = strength > 0.0
 	feed.modulate.a = strength
 	if feed.visible:
-		var order := elapsed >= RADIO_ON
-		var voice_time := elapsed - (RADIO_ON if order else REASSURE)
-		var talking := order or floori(voice_time / RADIO_CUE_SECONDS) in DIRECTOR_CUES
-		var jaw := _speech_level(order_pcm if order else repair_pcm, voice_time) if talking else 0.0
-		(feed.material as ShaderMaterial).set_shader_parameter("jaw", jaw)
+		var voice_time := elapsed - REASSURE
+		var cue := floori(voice_time / RADIO_CUE_SECONDS)
+		# The draft PCM drives the poses silently until recorded performances are available.
+		var portrait := DIRECTOR_LISTENING
+		if cue in DIRECTOR_CUES:
+			portrait = DIRECTOR_SPEAKING if _speech_level(repair_pcm, voice_time) > 0.55 else DIRECTOR_IDLE
+		if feed.texture != portrait:
+			feed.texture = portrait
 	var exposure: ShaderMaterial = $Exposure.material
 	exposure.set_shader_parameter("work_light", _work_light)
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
@@ -231,7 +236,7 @@ func _update_exposure() -> void:
 
 
 ## Measure a 36 ms window of mono 22.05 kHz speech. Silence closes the lips,
-## while stressed vowels lower the jaw even when Dialogue volume is turned down.
+## and voiced sounds pick the speaking portrait.
 func _speech_level(pcm: PackedByteArray, seconds: float) -> float:
 	var start := maxi(0, floori(seconds * 22050)) * 2
 	var peak := 0
@@ -275,6 +280,10 @@ func _draw_service_hatch() -> void:
 	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
 	draw_line(Vector2(451, 363), Vector2(451, 375), Color("#36434c"), 3.0, true)
 	draw_texture_rect(service_port, socket, false)
+	if open > 0.8:
+		var tab := Rect2(SERVICE_TAB - Vector2(3, 3), Vector2(6, 6))
+		draw_rect(tab.grow(1), Color("#22272b"))
+		draw_rect(tab, Color("#bd904f"))
 	# As the lid lowers, it covers only the recessed terminal and leaves the
 	# mounting flange and fasteners visible.
 	var lid := Rect2(socket.position + Vector2(4, 7), Vector2(17, 13.0 * (1.0 - open)))
@@ -289,8 +298,8 @@ func _engineer_exit_x() -> float:
 
 
 ## Paint the kneeling engineer on the Inspector layer, above the field kit and the cage. Keep the
-## glove on the hand tool until they turn to take the reader. The near glove crosses the lower
-## left corner of the reader, leaving the file face visible. Draws nothing once they stand.
+## glove at the pull tab while repairing and lower it while giving WOLF space.
+## Draws nothing once the engineer stands.
 func _draw_service_check() -> void:
 	if elapsed >= FINISH_CHECK - 0.35:
 		return
@@ -301,14 +310,12 @@ func _draw_service_check() -> void:
 	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
 	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
 	var feet := Vector2(KNEEL_X + 6.0 * turn + 9.0 * _repair_wait(), FLOOR + 8)
-	if turn < 0.5:
-		# These landmarks match the near glove in the 291x283 kneeling painting.
-		var glove := feet + Vector2(-0.19 * check_size.x, -0.22 * check_height)
-		var working := sin(elapsed * 8.0) * (1.0 - _repair_wait())
-		var tip := glove + Vector2(-26 + 20 * _repair_wait(), -7 + working * 1.5)
-		canvas.draw_line(glove, tip, Color("#566773"), 2.4, true)
-		canvas.draw_line(glove + Vector2(-4, -1), tip, Color("#b7c7cb"), 1.05, true)
-		canvas.draw_line(tip + Vector2(0, 1), tip + Vector2(-4, -1.5), Color("#afb9b8"), 2.9, true)
+	if turn < 0.5 and _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
+		var grip_size := SERVICE_GRIP.get_size() * (82.0 / SERVICE_GRIP.get_height())
+		# The grasp is 4% across and 46% down the trimmed painting.
+		var origin := SERVICE_TAB - grip_size * Vector2(0.04, 0.46)
+		canvas.draw_texture_rect(SERVICE_GRIP, Rect2(origin, grip_size), false)
+		return
 	canvas.draw_set_transform(feet, 0, Vector2(facing, 1))
 	canvas.draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
 	canvas.draw_set_transform(Vector2.ZERO)
@@ -345,14 +352,12 @@ func _draw_set(shut: float) -> void:
 		_draw_light(PILOT_REFLECTION, Vector2(27, 11), Color("#76cdc448"))
 
 
-## Show the Director during the earlier exchange and again on the private order.
-## The second connection stays live until the paddle breaks contact.
+## The repair call uses the portrait. The later order uses the intercom indicator alone.
 func call_strength() -> float:
 	var reply := DIRECTOR_REPLY_AT
 	var call_end := FINISH_CHECK
 	var first_call := smoothstep(reply - 0.35, reply + 0.2, elapsed) * (1.0 - smoothstep(call_end, call_end + 0.4, elapsed))
-	var order_call := smoothstep(RADIO_ON - 0.35, RADIO_ON + 0.2, elapsed) * (1.0 - smoothstep(0.40, 0.55, paddle_down()))
-	return maxf(first_call, order_call)
+	return first_call
 
 
 ## Fit the caller inside the receiver bezel. The same light spills onto its steel surround.
