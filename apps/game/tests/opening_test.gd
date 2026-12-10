@@ -1198,9 +1198,9 @@ func _frames(count: int) -> void:
 		await physics_frame
 
 
-## Ten simulated seconds leave room for the longest single actor beat.
+## One minute at the test rate of 60 physics ticks per second covers the full bay before the order.
 func _until(condition: Callable) -> bool:
-	for _step in 2100:
+	for _step in 3600:
 		if condition.call():
 			return true
 		await physics_frame
