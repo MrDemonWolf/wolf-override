@@ -73,6 +73,24 @@ mouse_filter = 1
 alignment = 0
 text = "Frame limit · Match display"
 
+[node name="LowPower" type="Button" parent="Display"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Low power · 30 FPS, reflections off"
+script = ExtResource("switch")
+
+[node name="ShowFps" type="Button" parent="Display"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Show FPS"
+script = ExtResource("switch")
+
 [node name="Reflections" type="Button" parent="Display"]
 unique_name_in_owner = true
 mouse_filter = 1

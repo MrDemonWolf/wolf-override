@@ -61,6 +61,16 @@ workbench_art = ExtResource("workshop_art")
 engineer_art = ExtResource("engineer_art")
 resting_wolf_art = ExtResource("resting_wolf_art")
 
+[node name="FpsCounter" type="Label" parent="Interface"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme = ExtResource("3")
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 18
+
 [node name="CreditsBar" type="HBoxContainer" parent="Interface/Console"]
 unique_name_in_owner = true
 visible = false

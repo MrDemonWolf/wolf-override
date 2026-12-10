@@ -37,6 +37,8 @@ const MIN_POSE_TICKS := 60
 ## (greybox_room.gd redraw_if_changed), so this cap bounds the per-tick pose work alone.
 const MAX_POSE_TICKS := 240
 var frame_limit := MATCH_DISPLAY
+var low_power := false
+var show_fps := false
 var floor_reflections := true
 var keep_screen_awake := true
 
@@ -63,7 +65,7 @@ func restore() -> void:
 func save() -> Error:
 	var data := {"version": VERSION, "large_captions": large_captions, "reduced_motion": reduced_motion,
 		"fullscreen": fullscreen, "keep_screen_awake": keep_screen_awake, "frame_limit": frame_limit,
-		"floor_reflections": floor_reflections}
+		"floor_reflections": floor_reflections, "low_power": low_power, "show_fps": show_fps}
 	for bus: StringName in levels:
 		data[String(bus).to_lower()] = levels[bus]
 	return JsonFile.write(PATH, data, MAX_BYTES)
@@ -79,6 +81,8 @@ func _apply(data: Dictionary) -> void:
 	reduced_motion = _flag(data, "reduced_motion", false)
 	fullscreen = _flag(data, "fullscreen", false)
 	keep_screen_awake = _flag(data, "keep_screen_awake", true)
+	low_power = _flag(data, "low_power", false)
+	show_fps = _flag(data, "show_fps", false)
 	floor_reflections = _flag(data, "floor_reflections", true)
 	var limit: Variant = data.get("frame_limit")
 	var whole := JsonFile.is_number(limit) and float(limit) == roundf(float(limit))
@@ -141,19 +145,24 @@ func supports_fullscreen() -> bool:
 ## (display/window/vsync/vsync_mode keeps Godot's default, Enabled), so frames never tear and
 ## the refresh rate is the ceiling: a cap at or above it behaves like Match display.
 func shown_rate() -> int:
-	var refresh := roundi(DisplayServer.screen_get_refresh_rate())
+	var cap := 30 if low_power else frame_limit
+	var refresh := roundi(DisplayServer.screen_get_refresh_rate(DisplayServer.SCREEN_OF_MAIN_WINDOW))
 	if refresh <= 0:
-		return frame_limit
-	return refresh if frame_limit == MATCH_DISPLAY else mini(frame_limit, refresh)
+		return cap
+	return refresh if cap == MATCH_DISPLAY else mini(cap, refresh)
 
 
-## Apply the frame limit, then the handheld wake preference or the desktop window mode on a real display.
-func apply_display() -> void:
-	Engine.max_fps = frame_limit
+## Set the runtime cap without changing the saved cap or the OS window mode.
+func apply_frame_pacing() -> void:
+	Engine.max_fps = 30 if low_power else frame_limit
 	# The rooms update actor poses on physics ticks without interpolation. One tick per shown
 	# frame keeps motion even. Extra ticks only advance poses no frame shows, because each room
 	# rebuilds its meshes at most once per shown frame (greybox_room.gd redraw_if_changed).
 	Engine.physics_ticks_per_second = clampi(shown_rate(), MIN_POSE_TICKS, MAX_POSE_TICKS)
+
+## Apply the saved pacing and platform window or wake preference at launch.
+func apply_display() -> void:
+	apply_frame_pacing()
 	if DisplayServer.get_name() == "headless":
 		return
 	if OS.has_feature("mobile"):

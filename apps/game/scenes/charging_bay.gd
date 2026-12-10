@@ -115,6 +115,9 @@ var _voice := 0.0
 ## Fit the Director's feed to the receiver bezel, hand the lamp positions to the dock shader and
 ## let the kneeling engineer paint on their own layer above the field kit.
 func _ready() -> void:
+	var exposure: ShaderMaterial = $Exposure.material
+	exposure.set_shader_parameter("lamp_px", STALL_LAMP)
+	exposure.set_shader_parameter("pilot_px", PILOT_REFLECTION)
 	super()
 	var feed: Sprite2D = $DirectorFeed
 	feed.position = CALL_SCREEN.get_center()
@@ -164,15 +167,13 @@ func _physics_process(delta: float) -> void:
 		return
 	var feet := wolf_feet()
 	$TravelAudio.track((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL)
-	_update_exposure()
-	# The shot follows the scene clock. Refitting is a few float operations, so it runs every
-	# tick rather than tracking which of its inputs moved.
-	_fit_room()
 	redraw_if_changed([elapsed])
 
 
-## The kneeling engineer paints on the Inspector layer, which draws above the field kit.
+## Update the camera and shader once per drawn frame, even when several physics ticks ran.
 func _redraw_stage() -> void:
+	_update_exposure()
+	_fit_room()
 	super()
 	$Inspector.queue_redraw()
 
@@ -220,8 +221,6 @@ func _update_exposure() -> void:
 		var jaw := _speech_level(order_pcm if order else repair_pcm, voice_time) if talking else 0.0
 		(feed.material as ShaderMaterial).set_shader_parameter("jaw", jaw)
 	var exposure: ShaderMaterial = $Exposure.material
-	exposure.set_shader_parameter("lamp_px", STALL_LAMP)
-	exposure.set_shader_parameter("pilot_px", PILOT_REFLECTION)
 	exposure.set_shader_parameter("work_light", _work_light)
 	exposure.set_shader_parameter("speaker", _carrier * 0.24 + _voice * 0.76)
 	exposure.set_shader_parameter("charger", 1.0 if pad_charging() else 0.0)

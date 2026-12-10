@@ -22,6 +22,8 @@ const BOOT_CHECK_PASSED := "Boot check: the title is up with its score playing; 
 var room: Node
 var screen: StringName
 var preferences := Preferences.new()
+## Seconds until the optional frame counter next samples Godot.
+var _fps_sample_wait := 0.0
 var _selected_slot := 1
 var _checkpoint := ""
 var _last_saved: Dictionary = {}
@@ -329,6 +331,8 @@ func _menu_step(event: InputEvent, action: StringName) -> bool:
 
 ## Keep contextual cues in sync while the player moves and the companion acts.
 func _process(delta: float) -> void:
+	if preferences.show_fps or %FpsCounter.visible:
+		_update_fps_counter(delta)
 	if touch_enabled:
 		_watch_safe_area(delta)
 	if screen == &"play":
@@ -342,6 +346,21 @@ func _process(delta: float) -> void:
 		%Scroll.scroll_vertical = roundi(_credits_position)
 		if _credits_position >= bar.max_value - bar.page:
 			_set_credits_playing(false)
+
+
+## Refresh the measured FPS at four samples per second, inside the display safe area.
+func _update_fps_counter(delta: float) -> void:
+	%FpsCounter.visible = preferences.show_fps
+	if not preferences.show_fps:
+		_fps_sample_wait = 0.0
+		return
+	_fps_sample_wait -= delta
+	if _fps_sample_wait > 0.0:
+		return
+	_fps_sample_wait = 0.25
+	%FpsCounter.text = "%d FPS" % Engine.get_frames_per_second()
+	var safe := OpeningTouchControls.safe_rect(get_viewport())
+	%FpsCounter.position = Vector2(safe.end.x - %FpsCounter.get_minimum_size().x - 12, safe.position.y + 12)
 
 
 ## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.

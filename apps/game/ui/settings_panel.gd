@@ -16,9 +16,11 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_room = room
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
-	for target: Button in [%FrameLimit, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
+	for target: Button in [%FrameLimit, %LowPower, %ShowFps, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
 		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
+	%LowPower.set_pressed_no_signal(settings.low_power)
+	%ShowFps.set_pressed_no_signal(settings.show_fps)
 	_show_frame_limit()
 	%Reflections.set_pressed_no_signal(settings.floor_reflections)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
@@ -41,6 +43,8 @@ func _ready() -> void:
 		tab.pressed.connect(_show_section.bind(section))
 	%CaptionSize.toggled.connect(_change_captions)
 	%FrameLimit.pressed.connect(_cycle_frame_limit)
+	%LowPower.toggled.connect(_change_low_power)
+	%ShowFps.toggled.connect(_change_fps_counter)
 	%Reflections.toggled.connect(_change_reflections)
 	%Motion.toggled.connect(_change_motion)
 	%Fullscreen.toggled.connect(_change_fullscreen)
@@ -105,15 +109,31 @@ func _change_motion(value: bool) -> void:
 func _cycle_frame_limit() -> void:
 	var limits := Preferences.FRAME_LIMITS
 	_settings.frame_limit = limits[(limits.find(_settings.frame_limit) + 1) % limits.size()]
-	_settings.apply_display()
+	_settings.apply_frame_pacing()
 	_show_frame_limit()
 	_commit()
 
 
 ## Name the current frame limit on its row.
 func _show_frame_limit() -> void:
-	var limit := _settings.frame_limit
+	%FrameLimit.disabled = _settings.low_power
+	%Reflections.disabled = _settings.low_power
+	var limit := 30 if _settings.low_power else _settings.frame_limit
 	%FrameLimit.text = "Frame limit · " + ("Match display" if limit == Preferences.MATCH_DISPLAY else "%d FPS" % limit)
+
+
+## Cap rendering at 30 FPS and skip reflections until the player switches back.
+func _change_low_power(enabled: bool) -> void:
+	_settings.low_power = enabled
+	_settings.apply_frame_pacing()
+	_show_frame_limit()
+	_commit()
+
+
+## Save whether the opening shell should show the measured frame rate.
+func _change_fps_counter(enabled: bool) -> void:
+	_settings.show_fps = enabled
+	_commit()
 
 
 ## Apply the floor treatment to the current shot and subsequent rooms.

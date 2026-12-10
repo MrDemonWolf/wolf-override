@@ -33,7 +33,7 @@ var _stage_changed := true
 ## Apply the player's saved display and caption choices. main.gd calls this as the room enters;
 ## a room with more preferences overrides it and calls super().
 func apply_preferences(preferences: Preferences) -> void:
-	floor_reflections = preferences.floor_reflections
+	floor_reflections = preferences.floor_reflections and not preferences.low_power
 	set_large_captions(preferences.large_captions)
 
 
