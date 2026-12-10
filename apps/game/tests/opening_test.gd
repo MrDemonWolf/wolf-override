@@ -688,8 +688,8 @@ func _check_bay_title(bay: Node) -> void:
 	var display: Sprite2D = bay.get_node("DirectorFeed")
 	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
-	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.DIRECTOR_SPEAKING), "The Director visibly speaks on the repair call")
-	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.DIRECTOR_IDLE), "His mouth closes between spoken sounds")
+	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_speaking), "The Director visibly speaks on the repair call")
+	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_idle), "His mouth closes between spoken sounds")
 
 
 ## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer

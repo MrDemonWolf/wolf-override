@@ -25,6 +25,10 @@
 
 [ext_resource type="Texture2D" path="res://assets/props/director-idle.png" id="portrait"]
 
+[ext_resource type="Texture2D" path="res://assets/characters/eng-service-grip.png" id="grip"]
+[ext_resource type="Texture2D" path="res://assets/props/director-speaking.png" id="talk"]
+[ext_resource type="Texture2D" path="res://assets/props/director-listening.png" id="listen"]
+
 [sub_resource type="AtlasTexture" id="WallCrop"]
 atlas = ExtResource("3")
 region = Rect2(148, 247, 1140, 641.25)
@@ -44,6 +48,10 @@ shader = ExtResource("bay_exposure")
 material = SubResource("JambMask")
 script = ExtResource("1")
 service_pose = ExtResource("service")
+service_grip = ExtResource("grip")
+director_idle = ExtResource("portrait")
+director_speaking = ExtResource("talk")
+director_listening = ExtResource("listen")
 service_port = ExtResource("service_port")
 stall = ExtResource("stall")
 switch_plate = ExtResource("switch_plate")

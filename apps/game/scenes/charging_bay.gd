@@ -71,10 +71,10 @@ const REPAIR_ZOOM := 1.85
 const REPAIR_MIN_HEIGHT := 272.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
-const SERVICE_GRIP := preload("res://assets/characters/eng-service-grip.png")
-const DIRECTOR_IDLE := preload("res://assets/props/director-idle.png")
-const DIRECTOR_SPEAKING := preload("res://assets/props/director-speaking.png")
-const DIRECTOR_LISTENING := preload("res://assets/props/director-listening.png")
+@export var service_grip: Texture2D
+@export var director_idle: Texture2D
+@export var director_speaking: Texture2D
+@export var director_listening: Texture2D
 ## The hatch pull tab in bay pixels. Align the glove to the same point.
 const SERVICE_TAB := Vector2(452, 351)
 
@@ -220,9 +220,9 @@ func _update_exposure() -> void:
 		var voice_time := elapsed - REASSURE
 		var cue := floori(voice_time / RADIO_CUE_SECONDS)
 		# The draft PCM drives the poses silently until recorded performances are available.
-		var portrait := DIRECTOR_LISTENING
+		var portrait := director_listening
 		if cue in DIRECTOR_CUES:
-			portrait = DIRECTOR_SPEAKING if _speech_level(repair_pcm, voice_time) > 0.55 else DIRECTOR_IDLE
+			portrait = director_speaking if _speech_level(repair_pcm, voice_time) > 0.55 else director_idle
 		if feed.texture != portrait:
 			feed.texture = portrait
 	var exposure: ShaderMaterial = $Exposure.material
@@ -311,10 +311,10 @@ func _draw_service_check() -> void:
 	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
 	var feet := Vector2(KNEEL_X + 6.0 * turn + 9.0 * _repair_wait(), FLOOR + 8)
 	if turn < 0.5 and _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
-		var grip_size := SERVICE_GRIP.get_size() * (82.0 / SERVICE_GRIP.get_height())
+		var grip_size := service_grip.get_size() * (82.0 / service_grip.get_height())
 		# The grasp is 4% across and 46% down the trimmed painting.
 		var origin := SERVICE_TAB - grip_size * Vector2(0.04, 0.46)
-		canvas.draw_texture_rect(SERVICE_GRIP, Rect2(origin, grip_size), false)
+		canvas.draw_texture_rect(service_grip, Rect2(origin, grip_size), false)
 		return
 	canvas.draw_set_transform(feet, 0, Vector2(facing, 1))
 	canvas.draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
