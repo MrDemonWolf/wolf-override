@@ -14,7 +14,7 @@
     },
     {
       "asset_id": "director-receiver-feed",
-      "path": "apps/game/assets/props/director-feed.png",
+      "path": "art/props/director-feed.png",
       "source_or_tool": "OpenAI ImageGen through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-12-01: one generation from a text prompt, an original fictional Director portrait, cropped for the charging bay receiver.",
       "source_reference": "Text prompt only, no reference image; the prompt is kept in the session log outside the repository. Raw 1536×1024 generation SHA-256 f673085ec35118fc3abc0ae0a34a8f954455e9dd13fdb0c817c9c9a1ef2d92e7, kept outside the repository.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
@@ -224,7 +224,7 @@
     },
     {
       "asset_id": "director-feed-shader",
-      "path": "apps/game/assets/lighting/director_feed.gdshader",
+      "path": "art/props/director_feed.gdshader",
       "source_or_tool": "Project-authored Godot 4.7.2 canvas shader.",
       "source_reference": "Director call staging, first committed in ef0c1cc6 (2026-12-01).",
       "terms_reference": "LICENSE",
