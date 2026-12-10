@@ -656,7 +656,10 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	await _until(func() -> bool: return not mark.visible)
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
+	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.1) and bay.wolf_feet().x < bay.PAD_X,
+			"WOLF pulls back while the engineer waits")
 	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.6)
+	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
 	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
@@ -710,7 +713,7 @@ func _check_workshop() -> void:
 		last_x[0] = workshop.engineer_x
 	_expect(await _until(func() -> bool:
 		gap.call()
-		return workshop.stay_age >= workshop.INTERRUPT_AT), "WOLF warns the engineer before the Director interrupts")
+		return workshop.stay_age >= workshop.RADIO_CALL_AT), "WOLF warns the engineer before they try the radio")
 	_expect(is_equal_approx(door.openness, 1.0), "The passage stays open through the warning and transmission")
 	_expect(await _until(func() -> bool:
 		gap.call()

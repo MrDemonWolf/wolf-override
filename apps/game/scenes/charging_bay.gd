@@ -18,26 +18,27 @@ const REASSURE := 3.0
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
 ## The repair call, one slot each in bay-engineer.wav.
-const REPAIR_LINES := ["Your charge keeps cutting out. I'll reseat the contact in this hatch.", "Power's back. Fault log shows a blocked command.", "Lethal force. Target: council chair. Signed by the Director.", "She has the votes to block my appointment.", "Delete that log. You're the only one who's seen it.", "I'll warn her. There's a radio in the workshop."]
-## Index of the first of the Director's two lines in REPAIR_LINES.
+const REPAIR_LINES := ["Okay. I’ll wait.", "Ready?", "There. Let’s see what knocked it out.", "Close the log.", "You sent this to WOLF?", "Yes.", "Why her?", "She has the votes to stop my appointment. Delete it."]
+## Cue indices spoken by the Director, alternating with the engineer.
 const DIRECTOR_REPLY := 3
+const DIRECTOR_CUES := [DIRECTOR_REPLY, 5, 7]
 ## Seconds after entry when the Director first answers on the receiver.
 const DIRECTOR_REPLY_AT := REASSURE + DIRECTOR_REPLY * RADIO_CUE_SECONDS
-## The last of the six repair lines ends and the engineer gets up from the case. GDScript
+## The last of the eight repair lines ends and the engineer gets up from the case. GDScript
 ## constants cannot call REPAIR_LINES.size(), so opening_test.gd checks the count.
-const FINISH_CHECK := REASSURE + 6 * RADIO_CUE_SECONDS
+const FINISH_CHECK := REASSURE + 8 * RADIO_CUE_SECONDS
 ## The engineer's eased exit walk from the case to beyond the door, 429 px (x 487 to 916). Its
 ## peak pace, 1.5 × 429 / 3.9 ≈ 165 px/s, stays under the workshop walking speed of 190 px/s.
 const CLEAR_BAY := FINISH_CHECK + 3.9
 ## WOLF lies alone in the quiet bay for one second before the radio order.
 const RADIO_ON := CLEAR_BAY + 1.0
-## The second spoken repair cue is when the engineer opens the target record.
-const RECORD_REVEAL := REASSURE + RADIO_CUE_SECONDS
+## The engineer opens the target record after WOLF returns to the contact.
+const RECORD_REVEAL := REASSURE + 2 * RADIO_CUE_SECONDS
 ## The radio order, one slot each in bay-radio.wav.
-const RADIO_LINES := ["The engineer's going for the radio.", "If the council hears about this, I'm finished.", "WOLF. Kill the engineer."]
-## WOLF lifts his paw to the cutoff as the last of the three radio lines ends (count checked
+const RADIO_LINES := ["WOLF. Kill the engineer."]
+## WOLF lifts his paw to the cutoff as the single radio cue ends (count checked
 ## in opening_test.gd like FINISH_CHECK).
-const LIFT_PAW := RADIO_ON + 3 * RADIO_CUE_SECONDS
+const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS
 ## The final radio cue starts the bolt stroke. The motor waits for the pin to clear.
 const RELEASE_START := LIFT_PAW - RADIO_CUE_SECONDS
 ## The crossbolt's stroke out of its keeper takes 0.75 s.
@@ -215,7 +216,7 @@ func _update_exposure() -> void:
 	if feed.visible:
 		var order := elapsed >= RADIO_ON
 		var voice_time := elapsed - (RADIO_ON if order else REASSURE)
-		var talking := order or floori(voice_time / RADIO_CUE_SECONDS) in [DIRECTOR_REPLY, DIRECTOR_REPLY + 1]
+		var talking := order or floori(voice_time / RADIO_CUE_SECONDS) in DIRECTOR_CUES
 		var jaw := _speech_level(order_pcm if order else repair_pcm, voice_time) if talking else 0.0
 		(feed.material as ShaderMaterial).set_shader_parameter("jaw", jaw)
 	var exposure: ShaderMaterial = $Exposure.material
@@ -248,7 +249,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		speech = RADIO_LINES[cue]
 	if elapsed >= REASSURE and elapsed < FINISH_CHECK:
 		var cue := clampi(floori((elapsed - REASSURE) / RADIO_CUE_SECONDS), 0, REPAIR_LINES.size() - 1)
-		prompt.present(REPAIR_LINES[cue], caption_size, "DIRECTOR" if cue in [DIRECTOR_REPLY, DIRECTOR_REPLY + 1] else "ENGINEER")
+		prompt.present(REPAIR_LINES[cue], caption_size, "DIRECTOR" if cue in DIRECTOR_CUES else "ENGINEER")
 	else:
 		prompt.present(speech, caption_size)
 
@@ -300,12 +301,12 @@ func _draw_service_check() -> void:
 	var check_height := 82.0 + sin(elapsed * 3.0) * (1.0 - turn) - around * 3.0
 	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
 	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
-	var feet := Vector2(KNEEL_X + 6.0 * turn, FLOOR + 8)
+	var feet := Vector2(KNEEL_X + 6.0 * turn + 9.0 * _repair_wait(), FLOOR + 8)
 	if turn < 0.5:
 		# These landmarks match the near glove in the 291x283 kneeling painting.
 		var glove := feet + Vector2(-0.19 * check_size.x, -0.22 * check_height)
-		var working := sin(elapsed * 8.0)
-		var tip := glove + Vector2(-26, -7 + working * 1.5)
+		var working := sin(elapsed * 8.0) * (1.0 - _repair_wait())
+		var tip := glove + Vector2(-26 + 20 * _repair_wait(), -7 + working * 1.5)
 		canvas.draw_line(glove, tip, Color("#566773"), 2.4, true)
 		canvas.draw_line(glove + Vector2(-4, -1), tip, Color("#b7c7cb"), 1.05, true)
 		canvas.draw_line(tip + Vector2(0, 1), tip + Vector2(-4, -1.5), Color("#afb9b8"), 2.9, true)
@@ -349,8 +350,8 @@ func _draw_set(shut: float) -> void:
 ## The second connection stays live until the paddle breaks contact.
 func call_strength() -> float:
 	var reply := DIRECTOR_REPLY_AT
-	var engineer_reply := DIRECTOR_REPLY_AT + 2 * RADIO_CUE_SECONDS
-	var first_call := smoothstep(reply - 0.35, reply + 0.2, elapsed) * (1.0 - smoothstep(engineer_reply, engineer_reply + 0.4, elapsed))
+	var call_end := FINISH_CHECK
+	var first_call := smoothstep(reply - 0.35, reply + 0.2, elapsed) * (1.0 - smoothstep(call_end, call_end + 0.4, elapsed))
 	var order_call := smoothstep(RADIO_ON - 0.35, RADIO_ON + 0.2, elapsed) * (1.0 - smoothstep(0.40, 0.55, paddle_down()))
 	return maxf(first_call, order_call)
 
@@ -432,7 +433,7 @@ func _fit_room() -> void:
 		# Follow the engineer’s attention from the raised reader to the caller,
 		# then give the departing engineer the frame during their final line.
 		var reply := DIRECTOR_REPLY_AT
-		var call_frame := smoothstep(reply - 0.9, reply + 0.5, elapsed) * (1.0 - smoothstep(reply + 8.5, reply + 10.0, elapsed))
+		var call_frame := smoothstep(reply - 0.9, reply + 0.5, elapsed) * (1.0 - smoothstep(FINISH_CHECK - 1.8, FINISH_CHECK - 0.35, elapsed))
 		close_focus = close_focus.lerp(Vector2(215, 273), call_frame)
 	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
 	if wide_origin.y < 0.0:
@@ -472,8 +473,13 @@ func _far_jamb_x() -> float:
 ## behind the near steel jamb, and ends once his body clears the opening.
 func wolf_feet() -> Vector2:
 	var travel := smoothstep(LEAVE_DOCK, REACH_EXIT, elapsed)
-	var x := lerpf(PAD_X, _far_jamb_x() + WOLF_WIDTH * 0.78, travel)
+	var x := lerpf(PAD_X, _far_jamb_x() + WOLF_WIDTH * 0.78, travel) - 14.0 * _repair_wait()
 	return Vector2(x, FLOOR - 30.0 * _passage_depth(x))
+
+
+## Amount of space WOLF takes during the repair pause, from 0 to 1 on the bay clock.
+func _repair_wait() -> float:
+	return smoothstep(REASSURE - 0.7, REASSURE, elapsed) * (1.0 - smoothstep(REASSURE + 2.9, REASSURE + 4.0, elapsed))
 
 
 ## The turn into depth begins one foreleg length ahead of the first threshold contact.

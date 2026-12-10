@@ -33,9 +33,9 @@ const GAIT_RADIANS_PER_PIXEL := 0.13
 # The initial hold frames WOLF under the door light before he crosses into the room.
 const DOOR_X := 836.0
 const DOOR_HOLD := 1.4
-## Seconds after arrival for WOLF's warning, the engineer's transmission and the Director's response.
+## Seconds after arrival for WOLF's warning, the engineer's check-in and the radio call.
 const SEND_AT := 3.3
-const INTERRUPT_AT := 6.2
+const RADIO_CALL_AT := 6.2
 const LOCKDOWN_AT := 9.3
 ## Seconds into lockdown when WOLF lies down and then settles.
 const LIE_DOWN_AT := LOCKDOWN_AT + 2.4
@@ -189,10 +189,10 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	if stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
-		prompt.present("The Director ordered me to kill you. I cut the feed.", caption_size, "WOLF")
-	elif stay_age < INTERRUPT_AT:
-		prompt.present("Then we send the fault log. Transmitting now.", caption_size, "ENGINEER")
+		prompt.present("He told me to kill you.", caption_size, "WOLF")
+	elif stay_age < RADIO_CALL_AT:
+		prompt.present("Are you hurt?", caption_size, "ENGINEER")
 	elif stay_age < LOCKDOWN_AT:
-		prompt.present("I told you to delete it. Seal the facility.", caption_size, "DIRECTOR · RADIO")
+		prompt.present("Workshop to control. I need the council chair.", caption_size, "ENGINEER · RADIO")
 	else:
 		prompt.present("Facility lockdown.", caption_size, "PUBLIC ADDRESS")

@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- The opening gives WOLF room to choose during the repair and rewrites the bay and workshop dialogue. Checked by the headless opening route.
 - WOLF warns the engineer before the Director shuts down the transmission and seals the facility. Checked by the headless workshop route.
 - The engineer repairs the wireless pad through a visible service hatch and carries the toolbox out. WOLF refuses the order and backs through the left gate and turns in the aisle. Checked by the headless opening route.
 - Start or continue one of three local checkpoint saves from Play. Removing a slot asks for confirmation. Headless tests only; not played by hand.

@@ -4,7 +4,7 @@ The full game targets roughly three hours. Nathanial's story decisions for the o
 
 What the build shows today: the engineer repairs WOLF's charging contact and finds a blocked order in the fault log, targeting the council chair and signed by the Director. On the wall screen the Director gives his motive and tells the engineer to delete the log. The engineer leaves for the workshop radio to warn her. Over the radio the Director orders WOLF to kill the engineer and opens the cage. WOLF refuses by cutting the call at the intercom switch, leaves the cage on his own and follows the engineer to the workshop, where the facility locks down. The emergency radio is the next proposed playable objective.
 
-**Open for Nathanial:** the build no longer shows why WOLF trusts the engineer. Until ef0c1cc6 (December 1) the repair lines carried it: "Same as the test, WOLF. You say stop, I stop." (his first request's backstory) and "We built you for rescue." (the framing he accepted on November 30). The new repair lines replaced both. Ask him before restoring a trust beat or writing a new one.
+The trust beat starts when WOLF pulls back during the repair. The engineer pauses and waits for him to return to the pad before finishing.
 
 ## First opening playtest
 
