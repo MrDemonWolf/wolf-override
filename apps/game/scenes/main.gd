@@ -18,6 +18,7 @@ const BOOT_CHECK_ARG := "--boot-check"
 const BOOT_CHECK_PASSED := "Boot check: the title is up with its score playing; quitting cleanly."
 
 @export var settings_panel: PackedScene
+@export var save_summary: PackedScene
 
 var room: Node
 var screen: StringName
@@ -69,9 +70,6 @@ const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resum
 ## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
 ## controls within a glance without a platform call every frame.
 const SAFE_AREA_POLL := 0.25
-## Returns the display safe area in screen pixels. The headless route swaps in a stand-in,
-## because a headless display never moves its safe area.
-var display_safe_area: Callable = DisplayServer.get_display_safe_area
 var _safe_area := Rect2i()
 var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
@@ -93,13 +91,14 @@ func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
-	%Scroll.resized.connect(_keep_focus_visible, CONNECT_DEFERRED)
+	get_viewport().size_changed.connect(_refit_fps)
+	%Scroll.resized.connect(_on_scroll_resize)
 	%Toolbar.get_node("Back").pressed.connect(go_back)
 	for tab: Button in %Tabs.get_children():
 		tab.pressed.connect(_reset_scroll)
 	%Toolbar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
-	_safe_area = display_safe_area.call()
+	_safe_area = OpeningTouchControls.display_safe_area.call()
 	_show_title()
 	if OS.is_debug_build() and BOOT_CHECK_ARG in OS.get_cmdline_user_args():
 		_boot_check()
@@ -143,22 +142,41 @@ func _show_slots() -> void:
 	_show_feedback(_save_error)
 	for slot in range(1, Saves.SLOT_COUNT + 1):
 		var state := Saves.read_slot(slot)
-		var caption := "Slot %d · %s" % [slot, "Start new game" if state.is_empty() else Saves.progress_label(state)]
-		var row := _button(caption, _choose_slot.bind(slot))
-		if state.get("checkpoint", "") in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
-			_show_thumbnail(row, state.checkpoint)
+		var label := "Slot %d" % slot
+		var detail := "Start new game" if state.is_empty() else Saves.progress_label(state)
+		var row := _button(label, _choose_slot.bind(slot))
+		_describe_save(row, detail, state.get("checkpoint", ""))
 		if slot == _selected_slot:
 			row.grab_focus()
 
 
-## Paint a room beside the checkpoint name. A 76-unit workshop icon nearly fills one
-## touch row, with 14 units before the 17-unit settings-tab type. Long names wrap.
-func _show_thumbnail(row: Button, checkpoint: String) -> void:
-	row.icon = _console.checkpoint_art(checkpoint == Saves.BAY)
-	row.add_theme_constant_override("icon_max_width", 76)
-	row.add_theme_constant_override("h_separation", 14)
-	row.add_theme_font_size_override("font_size", 17)
-	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+## Keep the action and checkpoint on separate lines in a single native button.
+## Decorative thumbnails yield to the full label when space is tight.
+func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
+	var summary: VBoxContainer = save_summary.instantiate()
+	row.add_child(summary)
+	summary.get_node("Action").text = row.text
+	summary.get_node("Checkpoint").text = detail
+	row.accessibility_name = row.text + " · " + detail
+	row.text = ""
+	# The two lines need 46 UI pixels plus breathing room above and below.
+	row.custom_minimum_size.y = 60
+	if checkpoint in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
+		var art: Texture2D = _console.checkpoint_art(checkpoint == Saves.BAY)
+		row.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_theme_constant_override("icon_max_width", 76)
+		row.resized.connect(_fit_thumbnail.bind(row, summary, art))
+
+
+## The icon is 76 console units wide with a 12-unit gap and symmetric text margins.
+## Measure the current font so resizing a window restores art as soon as it fits.
+func _fit_thumbnail(row: Button, summary: VBoxContainer, art: Texture2D) -> void:
+	var line: Label = summary.get_node("Checkpoint")
+	var width := line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
+	var space := row.get_theme_constant("icon_max_width") + 12.0
+	var fits := row.size.x >= ceilf(width) + space + 2.0 * summary.offset_left
+	row.icon = art if fits else null
+	summary.offset_right = -summary.offset_left - (space if fits else 0.0)
 
 
 ## Create a save only when the player selects an empty row.
@@ -378,23 +396,37 @@ func _process(delta: float) -> void:
 			_set_credits_playing(false)
 
 
-## Refresh the measured FPS at four samples per second, inside the display safe area.
+## A screen change can move Pause or the workbench before the next quarter-second sample.
+func _refit_fps() -> void:
+	_fps_sample_wait = 0.0
+
+
+## Match the menu type scale, even on a portrait device. Keep the readout opposite
+## the menu column and to the left of the actual Pause target during touch play.
 func _update_fps_counter(delta: float) -> void:
-	%FpsCounter.visible = preferences.show_fps
-	if not preferences.show_fps:
-		_fps_sample_wait = 0.0
+	var counter: Label = %FpsCounter
+	counter.visible = preferences.show_fps
+	if not counter.visible:
+		_refit_fps()
 		return
 	_fps_sample_wait -= delta
 	if _fps_sample_wait > 0.0:
 		return
 	_fps_sample_wait = 0.25
-	%FpsCounter.text = "%d FPS" % Engine.get_frames_per_second()
+	counter.text = "%d FPS" % Engine.get_frames_per_second()
+	counter.scale = _console.scale
+	counter.reset_size()
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	# Use the actual pause target so a safe-area inset never puts numbers over it.
-	var right := safe.end.x
-	if _touch.pause_button.is_visible_in_tree():
-		right = _touch.pause_button.position.x - _touch.side * 0.5
-	%FpsCounter.position = Vector2(right - %FpsCounter.get_minimum_size().x - 12, safe.position.y + 12)
+	var inset := 10.0 * counter.scale.x
+	counter.position = safe.position + Vector2.ONE * inset
+	if screen in [&"settings", &"credits"] and %Column.get_global_rect().position.x < counter.get_global_rect().end.x:
+		# The full-width workbench leaves the right end of its nameplate free.
+		counter.position.x = %Column.get_global_rect().end.x - counter.size.x * counter.scale.x
+	if screen in [&"play", &"pause", &"confirm"]:
+		var right := safe.end.x
+		if _touch.pause_button.is_visible_in_tree():
+			right = _touch.pause_button.position.x - _touch.side * 0.5
+		counter.position.x = right - counter.size.x * counter.scale.x - inset
 
 
 ## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
@@ -433,7 +465,7 @@ func _watch_safe_area(delta: float) -> void:
 	if _safe_area_wait > 0.0:
 		return
 	_safe_area_wait = SAFE_AREA_POLL
-	var area: Rect2i = display_safe_area.call()
+	var area: Rect2i = OpeningTouchControls.display_safe_area.call()
 	if area != _safe_area:
 		_safe_area = area
 		get_viewport().size_changed.emit()
@@ -466,6 +498,7 @@ func _play() -> void:
 	get_viewport().gui_release_focus()
 	_console.hide()
 	screen = &"play"
+	_refit_fps()
 	_prompt.enable_touch(touch_enabled)
 	if touch_enabled:
 		_touch.present(room.has_method("set_touch_direction") and room.wolf_x <= room.DOOR_X)
@@ -492,8 +525,7 @@ func _show_continue() -> bool:
 	if checkpoint.is_empty():
 		return false
 	var resume := _primary_button("Continue", _continue_slot)
-	resume.text += "\nSlot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]]
-	_show_thumbnail(resume, checkpoint)
+	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]], checkpoint)
 	return true
 
 
@@ -588,7 +620,7 @@ func _show_credits() -> void:
 func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
 	var failed: bool = open_credit_url.call(url) != OK
-	_show_feedback("Couldn’t open the link. Check your browser and try again." if failed else "")
+	_show_feedback("Link failed. Check your browser and retry." if failed else "")
 	%Feedback.tooltip_text = url if failed else ""
 
 
@@ -646,6 +678,7 @@ func _confirm_title() -> void:
 ## Remove the previous form before freeing its controls so focus cannot return to stale buttons.
 func _page(next: StringName, title: String, note: String = "") -> void:
 	screen = next
+	_refit_fps()
 	_touch.hide()
 	_touch_direction(0.0)
 	_prompt.hide()
@@ -661,6 +694,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	if lead:
 		%Objective.text = note
 		note = ""
+	%FpsCounter.visible = preferences.show_fps
 	_console.present_page(next, touch_enabled)
 	_set_note(note)
 	_console.show()
@@ -676,6 +710,12 @@ func _show_feedback(message: String) -> void:
 
 ## Resizing the window or adding a warning can push the active command offscreen.
 ## Wait for the container to sort the resized rows before checking the focus owner.
+func _on_scroll_resize() -> void:
+	if not %Scroll.sort_children.is_connected(_keep_focus_visible):
+		%Scroll.sort_children.connect(_keep_focus_visible, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+
+
+## The scroll range now includes the last row, even after a two-line warning.
 func _keep_focus_visible() -> void:
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused and _menu.is_ancestor_of(focused):
@@ -696,7 +736,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	if screen == &"title":
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if caption == "Continue":
-			button.size_flags_stretch_ratio = 1.85
+			button.size_flags_stretch_ratio = 2.6
 	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
 		button.theme_type_variation = &"DeleteAction"
 	if screen == &"credits":

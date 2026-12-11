@@ -208,4 +208,4 @@ func _change_screen_awake(value: bool) -> void:
 func _commit() -> void:
 	if is_instance_valid(_room):
 		_room.apply_preferences(_settings)
-	feedback_changed.emit("" if _settings.save() == OK else "Couldn’t save settings. Changes last until you quit.")
+	feedback_changed.emit("" if _settings.save() == OK else "Can’t save settings. Check storage.")

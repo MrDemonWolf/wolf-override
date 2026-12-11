@@ -195,7 +195,12 @@ func _check_studio_retry() -> void:
 	studio.title_path = broken
 	root.add_child(studio)
 	var failed := await _until(func() -> bool: return studio.load_error)
-	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
+	root.size = Vector2i(320, 180)
+	await _frames(3)
+	var status: Label = studio.get_node("Stage/Status")
+	var offered := failed and status.text == "Load failed. Tap or press any button to retry."
+	var visible := root.get_visible_rect().grow(1).encloses(status.get_global_rect())
+	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
 	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -203,7 +208,7 @@ func _check_studio_retry() -> void:
 	await _tap(KEY_ENTER)
 	var reloaded := await _until(func() -> bool: return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered, "A failed title load offers a retry")
+	_expect(offered and visible, "The retry prompt fits a small window after a failed title load")
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
@@ -561,6 +566,14 @@ func _check_reference_navigation(panel: Node) -> void:
 	await _frames(4)
 	_expect(feedback.visible and feedback.text.contains("settings") and scroll.get_global_rect().grow(1).encloses(limit.get_global_rect()),
 			"A failed settings write keeps the warning and active control together")
+	root.size = Vector2i(320, 180)
+	await _frames(5)
+	var fullscreen: Button = panel.get_node("%Fullscreen")
+	fullscreen.grab_focus()
+	await _frames(4)
+	_expect(root.get_visible_rect().grow(1).encloses(scroll.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(fullscreen.get_global_rect()),
+			"The last setting fits below a storage warning in a small window")
+	limit.grab_focus()
 	for step in Preferences.FRAME_LIMITS.size() - 1:
 		await _tap(KEY_ENTER)
 	_expect(not feedback.visible, "The warning clears when settings can be saved again")
@@ -835,7 +848,7 @@ func _check_saved_run() -> void:
 		return
 	shell.free()
 	await _launch(true)
-	var resume := _button("Continue\nSlot 1 · Workshop")
+	var resume := _button("Continue · Slot 1 · Workshop")
 	_expect(resume != null and resume.icon != null and root.gui_get_focus_owner() == resume,
 			"Title focuses the readable save with a workshop thumbnail")
 	await _tap(KEY_ENTER)
@@ -884,7 +897,10 @@ func _check_saved_run() -> void:
 func _check_earlier_checkpoints() -> void:
 	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
 	await _press_menu("Save slots")
-	_expect(_button("Slot 1 · Workshop doorway · 50%") != null and _button("Slot 3 · Charging bay · 0%") != null,
+	var doorway := _button("Slot 1 · Workshop doorway · 50%")
+	_expect(doorway != null and doorway.get_node("SaveSummary/Action").text == "Slot 1" and doorway.get_node("SaveSummary/Checkpoint").text == "Workshop doorway · 50%",
+			"Save slots separate the slot number from its visible checkpoint and progress")
+	_expect(doorway != null and _button("Slot 3 · Charging bay · 0%") != null,
 			"Slot rows show 50% at the workshop doorway and 0% in the charging bay")
 	await _press_menu("Slot 3 · Charging bay · 0%")
 	await _press_menu("Continue")
@@ -1032,6 +1048,7 @@ func _check_touch_route() -> void:
 	root.size = Vector2i(740, 360)
 	await _frames(4)
 	_expect(not shell.get_node("%Menu").vertical, "Wide phones put title actions in one row")
+	await _check_phone_menu()
 	await _touch_menu("Save slots")
 	root.size = Vector2i(1024, 1366)
 	await _frames(4)
@@ -1087,11 +1104,18 @@ func _check_touch_route() -> void:
 	var refits: Array[int] = [0]
 	var count_refit := func() -> void: refits[0] += 1
 	root.size_changed.connect(count_refit)
-	var turned := DisplayServer.get_display_safe_area().grow_individual(-40, 0, 0, 0)
-	shell.display_safe_area = func() -> Rect2i: return turned
+	var original_area := OpeningTouchControls.display_safe_area
+	var glass := root.get_screen_transform() * root.get_visible_rect()
+	var turned := Rect2i(glass.grow_individual(-144, 0, -144, -63))
+	OpeningTouchControls.display_safe_area = func() -> Rect2i: return turned
 	await _frames(20)
 	root.size_changed.disconnect(count_refit)
 	_expect(refits[0] == 1, "A safe area that moves without a resize refits the touch layouts once")
+	var safe := OpeningTouchControls.safe_rect(root)
+	_expect(safe.position.x > 0 and safe.encloses(Rect2(deck.left.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)),
+			"The physical cutout and home indicator inset the actual thumb target")
+	OpeningTouchControls.display_safe_area = original_area
+	await _frames(20)
 	_touch_finger(deck.right.position, true, 0)
 	await _frames(35)
 	_touch_finger(deck.right.position, false, 0)
@@ -1101,6 +1125,34 @@ func _check_touch_route() -> void:
 	_touch_finger(deck.left.position, false, 0)
 	_expect(shop.engineer_x < approached_x, "Touch lets the engineer approach and step back")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "WOLF chooses to stay on the touch route")
+
+
+## A side cutout and home indicator leave all actions on the glass, including
+## the resume details. The no-cutout case exercises the compact 16:9 fallback.
+func _check_phone_menu() -> void:
+	var original_area := OpeningTouchControls.display_safe_area
+	var column: Control = shell.get_node("%Column")
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var counter: Label = shell.get_node("%FpsCounter")
+	shell.preferences.show_fps = true
+	for pixels: Vector2i in [Vector2i(568, 320), Vector2i(667, 375), Vector2i(2796, 1290)]:
+		root.size = pixels
+		var glass := root.get_screen_transform() * root.get_visible_rect()
+		var safe := Rect2i(glass.grow_individual(-156, 0, -156, -63)) if pixels.x == 2796 else Rect2i(glass)
+		OpeningTouchControls.display_safe_area = func() -> Rect2i: return safe
+		await _frames(20)
+		var usable := OpeningTouchControls.safe_rect(root).grow(1.0)
+		var summary: Label = shell.get_node("%Menu/Continue/SaveSummary/Checkpoint")
+		_expect(usable.encloses(column.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(_button("Credits").get_global_rect()),
+				"All title actions fit the safe area at %s" % pixels)
+		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
+				"Continue keeps its checkpoint on one line at %s" % pixels)
+		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CoverWordmark").get_global_rect()),
+				"The FPS counter stays clear of the wordmark at %s" % pixels)
+	OpeningTouchControls.display_safe_area = original_area
+	shell.preferences.show_fps = false
+	root.size = Vector2i(740, 360)
+	await _frames(20)
 
 
 ## A failed browser handoff keeps the link in reach and explains how to retry.
@@ -1222,11 +1274,11 @@ func _press_menu(caption: String) -> void:
 		await _tap(KEY_ENTER)
 
 
-## Look up the active menu's button by the text a player sees.
+## Find a command by its caption or the accessible name joining a save’s two lines.
 func _button(caption: String) -> Button:
 	for candidate in shell.find_children("*", "Button", true, false):
 		var button := candidate as Button
-		if button.is_visible_in_tree() and button.text == caption:
+		if button.is_visible_in_tree() and (button.text == caption or button.accessibility_name == caption):
 			return button
 	_expect(false, "Visible button exists: " + caption)
 	return null

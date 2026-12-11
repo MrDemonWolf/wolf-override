@@ -59,6 +59,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
 
 -- Accessibility --
+- Save slots show progress on a separate line. Small windows keep Settings and the FPS counter in view. Checked with headless tests and rendered stills.
 - The D-pad and arrow keys scroll the controls list. Save and link errors stay visible. Checked with headless tests and rendered stills.
 - Captions include the speaker in the accessible name. The frame counter leaves room for Pause. Checked with headless tests and rendered stills.
 - The Settings toolbar keeps its heading and Back above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.

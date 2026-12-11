@@ -13,6 +13,8 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `Button` | A menu command with normal, hover, pressed, disabled and focused states. |
 | `DeleteAction` | Destructive save command. Keep the safe action first and focused. |
 | `PrimaryAction` | The first action to recommend, such as Play or Continue. Its lighter fill marks it at rest; it has no cyan edge, so it never looks focused. |
+| `SaveAction` | First line of a [save summary](save_summary.tscn). Keep the action and checkpoint together in a single button with one accessible name. |
+| `FrameCounter` | Live FPS reading on a dark backing. Keep it clear of the title mark and the Pause button. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
 | `UtilityAction` | A compact navigation command, such as Back in the fixed toolbar. |
 | `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |

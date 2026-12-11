@@ -150,6 +150,13 @@ content_margin_right = 92.0
 content_margin_top = 7.0
 content_margin_bottom = 7.0
 
+[sub_resource type="StyleBoxFlat" id="Readout"]
+bg_color = Color(0.0353, 0.0824, 0.1294, 0.93)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxFlat" id="CaptionPlate"]
 bg_color = Color(0.0471, 0.0902, 0.1255, 1)
 border_width_left = 3
@@ -196,6 +203,8 @@ CoverWordmark/constants/paragraph_separation = 4
 HSlider/styles/slider = SubResource("FaderSlot")
 HSlider/styles/grabber_area = SubResource("FaderLevel")
 HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
+SaveAction/base_type = &"Label"
+SaveAction/fonts/font = SubResource("Command")
 MenuHeading/base_type = &"Label"
 MenuHeading/fonts/font = ExtResource("heading")
 RichTextLabel/fonts/bold_font = ExtResource("heading")
@@ -245,6 +254,8 @@ ControlReference/font_sizes/font_size = 17
 InstrumentLabel/base_type = &"Label"
 InstrumentLabel/fonts/font = ExtResource("heading")
 InstrumentLabel/font_sizes/font_size = 16
+FrameCounter/base_type = &"MeterValue"
+FrameCounter/styles/normal = SubResource("Readout")
 MeterValue/base_type = &"Label"
 MeterValue/fonts/font = ExtResource("heading")
 MeterValue/font_sizes/font_size = 17

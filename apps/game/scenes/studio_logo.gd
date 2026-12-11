@@ -37,6 +37,7 @@ func _ready() -> void:
 ## Thread-load the complete opening, including the adjacent workshop, before the title offers Play.
 func _start_load() -> void:
 	load_error = ResourceLoader.load_threaded_request(title_path, "PackedScene") != OK
+	$Stage/Status.theme_type_variation = &"SecondaryText"
 	$Stage/Status.text = "Loading"
 	$Stage/LoadBar.value = 0.0
 
@@ -91,12 +92,13 @@ func _process(delta: float) -> void:
 			$Stage/Status.text = "Ready"
 		elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			# Collect a failed request at once. Until load_threaded_get does, Godot answers a new
-			# request for the same path with the failed task, so "Press to retry" never read the file again.
+			# request for the same path with the failed task, so a retry would never read the file again.
 			if state == ResourceLoader.THREAD_LOAD_FAILED:
 				ResourceLoader.load_threaded_get(title_path)
 			load_error = true
 	if load_error:
-		$Stage/Status.text = "Load failed. Press to retry."
+		$Stage/Status.theme_type_variation = &"InstrumentLabel"
+		$Stage/Status.text = "Load failed. Tap or press any button to retry."
 	elif title and (skip_requested or elapsed >= HOLD_UNTIL):
 		fade_age += delta
 		$Stage.modulate.a = 1.0 - smoothstep(0.0, FADE_SECONDS, fade_age)

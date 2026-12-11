@@ -6,6 +6,7 @@
 
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://ui/save_summary.tscn" id="summary"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 [ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
 [ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="bay_art"]
@@ -30,6 +31,7 @@ charging_bay = ExtResource("bay")
 workshop = ExtResource("workshop")
 credit_roll = ExtResource("credits")
 settings_panel = ExtResource("settings")
+save_summary = ExtResource("summary")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 100
@@ -70,10 +72,7 @@ unique_name_in_owner = true
 visible = false
 mouse_filter = 2
 theme = ExtResource("3")
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"FrameCounter"
 
 [node name="Column" type="VBoxContainer" parent="Interface/Console"]
 unique_name_in_owner = true

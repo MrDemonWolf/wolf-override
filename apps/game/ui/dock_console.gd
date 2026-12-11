@@ -60,6 +60,7 @@ func _layout() -> void:
 	%Tabs.visible = _page == &"settings"
 
 	var cover_title := _page == &"title"
+	var tight_title := cover_title and not _touch and size.y < 500.0
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.y < 390.0
 	%CoverSpace.visible = poster
@@ -72,12 +73,12 @@ func _layout() -> void:
 	var bottom := cover_title and _touch and view.aspect() >= 1.7 and size.x >= 700.0
 	%Menu.vertical = not bottom
 	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if bottom else HORIZONTAL_ALIGNMENT_LEFT
-	wordmark.custom_minimum_size = Vector2(minf(396.0, size.x * 0.43), 98) if bottom else Vector2(0, 110)
+	wordmark.custom_minimum_size = Vector2(minf(396.0, size.x * 0.43), 98) if bottom else Vector2(0, 68 if tight_title else 110)
 	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_END if bottom else Control.SIZE_FILL
 	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
 	if bottom:
 		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	stack.add_theme_constant_override("separation", 9 if bottom else 18)
+	stack.add_theme_constant_override("separation", 9 if bottom or tight_title else 18)
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if workbench:
 		_layout_workbench(column)
@@ -87,8 +88,10 @@ func _layout() -> void:
 	var art_size := key_art.get_size()
 	if _compact and size.x < 750.0:
 		_art_rect = Rect2(Vector2.ZERO, size)
-		column.position = Vector2(pad, 12.0)
-		column.size = size - 2.0 * column.position
+		# The counter needs its own line when the menu spans the window.
+		var top := 40.0 if %FpsCounter.visible else 12.0
+		column.position = Vector2(pad, top)
+		column.size = Vector2(size.x - 2.0 * pad, size.y - top - 12.0)
 	elif _portrait:
 		# Keep the full cover composition above the controls. Other menus get
 		# a shorter crop of the same painting so their fields stay within reach.
@@ -111,6 +114,13 @@ func _layout() -> void:
 			column.position.x = pad
 			column.size.x = size.x - pad * 2.0
 	_keep_menu_reachable(column)
+	if poster:
+		# Move the painting with the title so the safe-area inset never puts
+		# the lettering across the engineer's face.
+		if %FpsCounter.visible:
+			column.position.y += 32.0
+			column.size.y -= 32.0
+		_art_rect.position.y = column.position.y - pad
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
@@ -129,6 +139,9 @@ func _keep_menu_reachable(column: VBoxContainer) -> void:
 			column.position = inside.position
 			column.size = inside.size
 	if %Toolbar.visible:
+		var height := OpeningTouchControls.MENU_ROW_HEIGHT if _touch else 40.0
+		for button: Button in [%Toolbar.get_node("Back"), %Toolbar.get_node("Playback")]:
+			button.custom_minimum_size.y = height
 		var title: Label = %ToolbarTitle
 		title.text = %Heading.text
 		title.visible = true
@@ -141,12 +154,15 @@ func _keep_menu_reachable(column: VBoxContainer) -> void:
 ## At phone widths the bench sits above the instrument. Very short windows scroll the form.
 func _layout_workbench(column: VBoxContainer) -> void:
 	var edge := clampf(size.x * 0.018, 10.0, 24.0)
-	var width := size.x - 2.0 * edge if _portrait else minf(520.0, size.x * 0.49)
+	# Keep about 340 units inside the bezel for the three tabs, switch labels
+	# and their state. The painting yields space first in a small window.
+	var usable := size.x - 2.0 * edge
+	var width := usable if _portrait else minf(usable, clampf(size.x * 0.49, 376.0, 520.0))
 	var wanted := clampf(size.y * 0.59, 460.0, 610.0) if _portrait else 560.0
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
-	var inset := 12.0 if _compact else 16.0
+	var inset := 8.0 if _compact else 16.0
 	var top := 23.0 if _compact else 32.0
 	column.position = _instrument.position + Vector2(inset, top)
 	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
@@ -210,7 +226,7 @@ func _draw() -> void:
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(ink, 0.10))
-		if _page == &"settings" and not _portrait:
+		if _page == &"settings" and not _portrait and _instrument.position.x >= size.x * 0.42:
 			_draw_workbench_characters()
 		_draw_instrument()
 		return
@@ -220,7 +236,7 @@ func _draw() -> void:
 		draw_rect(_art_rect, Color(ink, 0.85))
 	elif _portrait:
 		if %CoverSpace.visible:
-			_shade(Rect2(0, 0, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
+			_shade(Rect2(0, _art_rect.position.y, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
 		var fade := _art_rect.size.y * 0.30
 		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
 	else:
