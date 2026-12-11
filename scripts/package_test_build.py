@@ -43,6 +43,8 @@ REQUIRED_IN_PACK = [
     "assets/brand/title-corridor.webp.import", "assets/brand/game-wordmark.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
     "default_bus_layout.tres.remap", "ui/mixer_fader.tscn.remap",
+    "ui/dock_console.tres.remap", "ui/save_summary.tscn.remap", "ui/settings_panel.tscn.remap",
+    "ui/cover_wordmark.tscn.remap", "ui/room_prompt.gdc", "ui/touch_controls.gdc",
     "storage/opening_saves.gdc", "ui/opening_settings.gdc", "ui/mixer_fader.gdc", "scenes/greybox_room.gdc",
     "scenes/workshop_passage.tscn.remap", "assets/doors/workshop-slide.png.import",
 ]

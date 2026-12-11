@@ -4,16 +4,16 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 -- Gameplay --
 - An amber marker points to the workshop radio. Walking arrows hide during a call. Tall windows give the repair and call more space. Checked with headless tests and rendered stills.
 - Wide phones put title actions along the bottom. Save slots name the action, and the workshop shows how to reach the radio. Checked with headless tests and rendered stills.
-- Continue resumes the latest save. Pause shows the current room and objective. The repair and call have closer views, and the workshop radio takes input. Checked with headless tests and stills.
+- Continue resumes the latest save. Pause shows the current objective. The repair and call have closer views, and the workshop radio takes input. Checked with headless tests and stills.
 - The repair uses a visible pull tab and the receiver uses distinct portrait poses. Checked by the headless opening route.
 - Add a 30 FPS Low power mode and an optional FPS counter under Display. Low power skips character reflections and keeps the normal settings for later. Checked headlessly.
 - The opening gives WOLF room to choose during the repair and rewrites the bay and workshop dialogue. Checked by the headless opening route.
 - WOLF warns the engineer before the Director shuts down the transmission and seals the facility. Checked by the headless workshop route.
 - The engineer repairs the wireless pad through a visible service hatch and carries the toolbox out. WOLF refuses the order and backs through the left gate and turns in the aisle. Checked by the headless opening route.
-- Start or continue one of three local checkpoint saves from Play. Removing a slot asks for confirmation. Headless tests only; not played by hand.
+- Start or continue one of three local checkpoint saves from the title. Removing a slot asks for confirmation. Headless tests only; not played by hand.
 - Save slots show the percentage of the playable opening reached at the last checkpoint. Headless tests only; not played by hand.
 - A larger game title opens the scene over the charging bay. Headless tests and rendered stills only; not played by hand.
-- The charging bay opens with a spoken repair scene, and the opening runs on into the workshop without a break. Headless tests only; not played by hand.
+- The charging bay opens with a captioned repair scene, and the opening runs on into the workshop without a break. Headless tests only; not played by hand.
 - The cage's end grille rolls up while the call plays, before WOLF reaches the intercom switch. Headless tests and rendered stills only; not played by hand.
 - WOLF charges wirelessly inside the cage. Headless tests only; not played by hand.
 - In the workshop, WOLF pauses in the doorway, then walks in and settles on his own; where the engineer stands does not change what he does. From the doorway pause on, the engineer can walk the whole room while WOLF waits and always stops just short of him; as he walks in, the engineer backs away ahead of him, still facing him unless you walk away, so they can no longer walk through him. A save from an earlier build resumes where it was, or beside WOLF if that spot is inside or past him. Headless tests and rendered stills only; not played by hand.
@@ -33,7 +33,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Repainted the charging cage frame and added an illustrated terminal hatch. Checked in phone-sized container stills.
 - Settings seats the engineer at workbench height in a steel chair clear of the lamp. Resting WOLF uses his gameplay proportions. The title wordmark has more room between lines. Rendered stills only; not played by hand.
 - Credits now share the workshop console, with larger creator names and left-aligned sections. Pause highlights Resume. Rendered stills only; not played by hand.
-- The Director appears on a wall receiver in the charging bay, as a painted portrait whose jaw moves with his lines. Headless tests and rendered stills only; not played by hand.
+- The Director appears on a wall receiver in the charging bay, with separate portraits for listening, speaking and pausing. Headless tests and rendered stills only; not played by hand.
 - WOLF's charging cage has a lower roof, fixed front and rear glazing, and a right-end grille that rolls up after its bolt clears. Rendered stills only; not played by hand.
 - WOLF lifts his paws, and the engineer shifts weight with each step. Rendered stills only; the motion has not been played by hand.
 - The engineer works from a painted toolbox with a removable file reader. Rendered stills only; not played by hand.
@@ -81,13 +81,14 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
 - Settings and Credits share a pinned heading beside Back. Checked with headless tests and rendered stills.
 - Low power shows which settings change. Voice previews explain unavailable or muted audio. Checked with headless tests and rendered stills.
-- The frame limit offers Match display, the new default, which shows one frame per screen refresh, or a 30, 60 or 120 FPS cap. Switch character reflections on or off. On a 120 Hz phone the default now runs at 120 FPS. Headless tests only; frame pacing and battery use not measured on a device.
+- The frame limit offers Match display, the new default, which shows one frame per screen refresh, or a 30, 60 or 120 FPS cap. Switch character reflections on or off. On a 120 Hz phone the default targets 120 FPS. Headless tests only; frame pacing and battery use not measured on a device.
 - The themed settings panel groups audio, display and controls. Adjust master, music, dialogue and effects levels independently. Preferences apply across save slots. Headless tests only; not played by hand.
 - Rooms redraw at most once per shown frame, and only while something moves, so the 30 FPS limit also saves drawing work. Checked with a headless draw count; not measured on a device.
 - Preferences are saved in opening_settings.json. The old settings file is copied over once and deleted, and the game never runs anything it reads from either file. Headless tests with a planted settings file only.
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- The opening guide explains Continue, save recovery, voice previews and the radio. Credits identify the current art and menu references. Checked in the site build and headless Chrome.
 - The homepage presents the game as coming soon with the creator thumbnail artwork, and offers the studio's Discord and other official channels, with the changelog as a quieter link. Checked by the site's build checks.
 - The press kit includes a clean 1920×1080 gameplay screenshot, a 16:9 creator thumbnail with editable artwork, studio credits and a link to streaming permissions. Checked by the site's build checks.
 - Play the opening (formerly Get the source) covers test builds, saves, settings and the controls for keyboard, controller and touch. Checked by the site's build checks.
@@ -98,6 +99,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The project guide points to Play the opening, which keeps a link to the prototype archive. Checked by the site's build checks.
 
 -- Development --
+- Package checks now look for the shared menu theme, settings, save summaries and room controls. Checked with a macOS debug export.
 - The headless startup check now waits for the title music and verifies that its audio resources close cleanly. Checked by running the game checks.
 - Playtest targets are M-series MacBooks, iPhone and iPad, Android ARM64, and Windows on x64 and ARM64. Checked by exporting each target in CI; Windows builds also boot there.
 - The pinned Godot project keeps a headless boot check and test export presets. The asset register preserves prototype credits and source records. Checked by running the game checks.
