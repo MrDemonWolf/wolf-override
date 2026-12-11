@@ -252,8 +252,8 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 	rotated *= lerpf(1.0, target.length() / source.length(), reach)
 	return point.lerp(elbow + rotated, limb)
 
-## Draw the engineer over the floor mark with a signed walk phase in radians.
-func draw_engineer(feet: Vector2, facing: float, stride: float) -> void:
+## Draw the engineer over the floor mark with a signed walk phase in radians. An optional pose shares the standing canvas.
+func draw_engineer(feet: Vector2, facing: float, stride: float, pose: Texture2D = null) -> void:
 	var size_px := _engineer_size()
 	draw_set_transform(feet, 0, Vector2(facing, 1))
 	var points := PackedVector2Array()
@@ -267,5 +267,5 @@ func draw_engineer(feet: Vector2, facing: float, stride: float) -> void:
 		var arm := smoothstep(0.27, 0.55, uv.y) * upper
 		var weight := Vector2(-step * arm * 3.2, -absf(swing) * upper * 1.65)
 		points[idx] = (uv - ENGINEER_ORIGIN) * size_px + weight + Vector2(step * 9.5, -maxf(0.0, step) * 4.0) * leg
-	_paint(engineer_paint, points, feet)
+	_paint(pose if pose != null else engineer_paint, points, feet)
 	draw_set_transform(Vector2.ZERO)

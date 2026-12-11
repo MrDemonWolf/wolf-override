@@ -41,9 +41,10 @@ const LOCKDOWN_AT := 9.3
 const LIE_DOWN_AT := LOCKDOWN_AT + 2.4
 const SETTLED_AT := LOCKDOWN_AT + 3.5
 
-## The bench receiver occupies x 190..258 in the painting. Its desk mic is
-## just left of the engineer's mouth at this standing mark, in world pixels.
-const MIC_X := 282.0
+## Leave room for the handset between the face and the bench lamp, in world px.
+const MIC_X := 308.0
+@export var handset: Texture2D
+var _reduced_motion := false
 const RADIO_HIT := Rect2(172, 214, 99, 85)
 ## Allow three seconds for the call and two to hear the carrier fall away.
 const CALL_SECONDS := 3.0
@@ -64,6 +65,25 @@ var stride := 0.0
 var facing := 1.0
 ## Seconds since WOLF reached STOP_X, held at SETTLED_AT once he has settled.
 var stay_age := 0.0
+
+
+## Keep the full room visible for players who opt out of camera changes.
+func apply_preferences(preferences: Preferences) -> void:
+	super(preferences)
+	_reduced_motion = preferences.reduced_motion
+	_fit_room()
+
+
+## Cut to the bench while movement is locked. A 215 px high shot keeps the
+## 135 px engineer above the captions with space for the radio and lamp.
+func _fit_room() -> void:
+	super()
+	if radio_seconds <= 0.0 or _reduced_motion or get_viewport_rect().size.aspect() < 1.0:
+		return
+	var view := get_viewport_rect().size
+	scale = Vector2.ONE * minf(view.x / 420.0, view.y / 215.0)
+	position = view * 0.5 - Vector2(216, 305) * scale
+	position.x = minf(position.x, 0.0)
 
 
 ## Place the shared doorway assembly over the frame painted in the workshop plate.
@@ -111,6 +131,7 @@ func _physics_process(delta: float) -> void:
 			approaching_radio = false
 			place_engineer(MIC_X, -1.0)
 			radio_seconds = CALL_SECONDS + LISTEN_SECONDS
+			_fit_room()
 			$RadioClick.play()
 		else:
 			direction = signf(MIC_X - engineer_x)
@@ -118,6 +139,8 @@ func _physics_process(delta: float) -> void:
 		direction = 0.0
 		var sending := radio_seconds > LISTEN_SECONDS
 		radio_seconds = maxf(0.0, radio_seconds - delta)
+		if radio_seconds == 0.0:
+			_fit_room()
 		if sending and radio_seconds <= LISTEN_SECONDS:
 			$RadioClick.play()
 	_walk_engineer(delta, direction)
@@ -212,13 +235,25 @@ func actor_light(feet: Vector2) -> Color:
 	return Color(0.83, 0.86, 0.90).lerp(Color(0.84, 0.96, 1.0), overhead).lerp(Color(1.0, 0.88, 0.74), bench)
 
 
-## Paint a gooseneck mic on the existing receiver. Its lamp follows the
-## transmitter, so the status remains legible when sound is off.
+## Connect the receiver jack to the handset socket at the gloved fist.
+## The mic rests in its cradle while the engineer moves freely.
 func _draw_radio() -> void:
-	var stem := PackedVector2Array([Vector2(240, 271), Vector2(244, 247), Vector2(255, 258)])
-	draw_polyline(stem, Color("08111b"), 5.0, true)
-	draw_polyline(stem, Color("89969c"), 1.5, true)
-	draw_line(Vector2(253, 256), Vector2(261, 261), Color("101c27"), 8.0, true)
+	var jack := Vector2(236, 269)
+	var socket := Vector2(246, 277)
+	if radio_seconds > 0.0:
+		# Socket at 77% across and 22% down the right-facing source painting.
+		socket = Vector2(engineer_x, FLOOR_Y) + (Vector2(0.77, 0.22) - ENGINEER_ORIGIN) * _engineer_size() * Vector2(-1, 1)
+	else:
+		draw_rect(Rect2(240, 258, 12, 20), Color("111920"))
+		for y in [261, 264, 267]:
+			draw_line(Vector2(242, y), Vector2(250, y), Color("94a6ae"), 1.0)
+	var cord := PackedVector2Array()
+	# Twelve segments describe a hanging cable without a physics simulation.
+	for i in 13:
+		var t := i / 12.0
+		cord.append(jack.lerp(socket, t) + Vector2.DOWN * sin(t * PI) * (34.0 if radio_seconds > 0.0 else 15.0))
+	draw_polyline(cord, Color("060c13"), 3.5, true)
+	draw_polyline(cord, Color("586674"), 1.0, true)
 	var light := Color("534536")
 	if radio_seconds > LISTEN_SECONDS:
 		light = Color("ffae40")
@@ -226,7 +261,7 @@ func _draw_radio() -> void:
 		draw_rect(Rect2(197, 254, level, 3), light)
 	elif stay_age >= SETTLED_AT:
 		light = Color("83edff")
-	draw_circle(Vector2(260, 260), 2.0, light)
+	draw_circle(Vector2(228, 258), 2.0, light)
 
 
 ## Draw the engineer and WOLF against the open doorway using the shared floor marks.
@@ -236,7 +271,7 @@ func _draw() -> void:
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
 	var step := sin(wolf_x * GAIT_RADIANS_PER_PIXEL) * 4.0 if walking else 0.0
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
-	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride)
+	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride, handset if radio_seconds > 0.0 else null)
 	# The first call uses the jacket mic while the player can still walk.
 	if stay_age >= RADIO_CALL_AT and stay_age < LOCKDOWN_AT:
 		var clip := Vector2(engineer_x + facing * 6.0, FLOOR_Y - 94.0)
@@ -249,7 +284,7 @@ func _draw() -> void:
 ## Show the warning and the interrupted transmission before the public-address cue.
 func update_prompt(prompt: RoomPrompt) -> void:
 	if radio_seconds > LISTEN_SECONDS:
-		prompt.present("Emergency channel. Can anyone reach the chair?", caption_size, "ENGINEER · RADIO")
+		prompt.present("Can you reach the council chair?", caption_size, "ENGINEER · RADIO")
 	elif radio_seconds > 0.0:
 		prompt.present("[Click]", caption_size, "EMERGENCY RADIO")
 	elif stay_age >= SETTLED_AT and not approaching_radio:

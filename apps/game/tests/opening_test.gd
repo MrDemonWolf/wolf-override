@@ -761,13 +761,24 @@ func _check_workshop() -> void:
 	_hold_key(KEY_LEFT, false)
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
+	var room_scale: Vector2 = workshop.scale
 	var call := InputEventAction.new()
 	call.action = &"ui_accept"
 	call.pressed = true
 	workshop._unhandled_input(call)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
 			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "The engineer reaches the radio before calling")
+	var previous_motion: bool = shell.preferences.reduced_motion
+	shell.preferences.reduced_motion = false
+	workshop.apply_preferences(shell.preferences)
+	_expect(workshop.scale.x > room_scale.x and workshop.handset != null, "The radio has a close shot and a handset")
+	shell.preferences.reduced_motion = true
+	workshop.apply_preferences(shell.preferences)
+	_expect(workshop.scale.is_equal_approx(room_scale), "Reduced motion keeps the radio shot wide")
+	shell.preferences.reduced_motion = previous_motion
+	workshop.apply_preferences(shell.preferences)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
+	_expect(workshop.scale.is_equal_approx(room_scale), "The walking view returns after the call")
 
 
 

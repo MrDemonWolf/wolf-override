@@ -25,6 +25,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- The engineer holds a wired mic in a closer workshop shot. The charging handle and wall speaker are easier to see. Checked with rendered stills and headless tests.
 - Adjusted the engineer’s face and body proportions across four poses. Checked in rendered stills.
 - Updated the engineer’s portrait and poses across the title, settings, repair and workshop. Checked with container renders.
 - Repainted the charging cage frame and added an illustrated terminal hatch. Checked in phone-sized container stills.

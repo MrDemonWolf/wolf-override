@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/characters/eng-radio.png" id="handset"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="radio"]
 [ext_resource type="AudioStream" path="res://assets/audio/lockdown.wav" id="announcement"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="shutter"]
@@ -16,6 +17,7 @@
 
 [node name="Workshop" instance=ExtResource("room")]
 script = ExtResource("1")
+handset = ExtResource("handset")
 
 [node name="WorkshopPainting" type="TextureRect" parent="."]
 show_behind_parent = true

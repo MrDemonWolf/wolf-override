@@ -283,9 +283,10 @@ func _draw_service_hatch() -> void:
 	draw_line(Vector2(451, 363), Vector2(451, 375), Color("#36434c"), 3.0, true)
 	draw_texture_rect(service_port, socket, false)
 	if open > 0.8:
-		var tab := Rect2(SERVICE_TAB - Vector2(3, 3), Vector2(6, 6))
-		draw_rect(tab.grow(1), Color("#22272b"))
-		draw_rect(tab, Color("#bd904f"))
+		# Leave both ends of the amber pull visible around the closed glove.
+		var tab := Rect2(SERVICE_TAB - Vector2(9, 2), Vector2(17, 10))
+		draw_rect(tab, Color("#211a12"), false, 4.0)
+		draw_rect(tab, Color("#efa634"), false, 2.0)
 	# As the lid lowers, it covers only the recessed terminal and leaves the
 	# mounting flange and fasteners visible.
 	var lid := Rect2(socket.position + Vector2(4, 7), Vector2(17, 13.0 * (1.0 - open)))
@@ -374,6 +375,12 @@ func _draw_call_screen() -> void:
 	draw_texture_rect_region(stall.lower_rail, CALL_SCREEN.grow(4), stall.CATCHER)
 	draw_rect(CALL_SCREEN.grow(2), Color("#10171c"))
 	draw_rect(CALL_SCREEN, Color("#19262b"))
+	# The grille below the video stays on the wall for the later audio-only call.
+	var panel := Rect2(CALL_SCREEN.position.x, CALL_SCREEN.end.y, CALL_SCREEN.size.x, 18)
+	draw_rect(panel, Color("#172329"))
+	for y in [5, 9, 13]:
+		draw_line(panel.position + Vector2(24, y), panel.position + Vector2(126, y), Color("#060e14"), 2.0)
+	draw_circle(panel.position + Vector2(10, 9), 2.0, Color("#66e8ef") if strength > 0.0 else Color("#36434c"))
 	if strength > 0.0:
 		_draw_light(CALL_SCREEN.get_center(), CALL_SCREEN.size * 1.5, Color(0.37, 0.69, 0.76, 0.16 * strength))
 
