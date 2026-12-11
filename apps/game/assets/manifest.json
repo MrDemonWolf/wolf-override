@@ -156,9 +156,9 @@
       "asset_id": "menu-engineer-seated",
       "path": "apps/game/assets/characters/eng-seated-menu.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
-      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
+      "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 81f56e2db74892145c426f0e094aa066e3e74bc77f01b870989e2bceecd9a5f6",
+      "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 48a7a953af6671d6d92c0b87fce5f4c37a09b8b5c9bdab01653f93efbfad89fc",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "implementation_status": "Engineer playtest sprite."
     },
@@ -309,10 +309,10 @@
       "asset_id": "eng-stand",
       "path": "apps/game/assets/characters/eng-stand.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
-      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
+      "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
-      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 b53b20be788d599c57ed97a4763d5dd9b310de54647e69f444dcf0004b36955d",
+      "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 6f62570da81ef68a430796512898ff17e26be1d107154fb71b2f3c31dc73a2d8",
       "implementation_status": "Engineer playtest sprite."
     },
     {
@@ -349,10 +349,10 @@
       "asset_id": "eng-collapse-2",
       "path": "apps/game/assets/characters/eng-collapse-2.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
-      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
+      "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
-      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 c3c1c5b1ba03c37acc5f13b3fa2ce122fab1cf0f9649ffc128b74f8de2675c02",
+      "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 2296feb8a206626750b5e763a6cd22ea4402b925007aef081c4aa6f9e109900e",
       "implementation_status": "Engineer playtest sprite."
     },
     {
@@ -1604,10 +1604,10 @@
       "asset_id": "engineer-service-grip",
       "path": "apps/game/assets/characters/eng-service-grip.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
-      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
+      "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
-      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 7722a6f1f418685a43cf356401cdd01523729aa283286d81f383467f0dd34e1b",
+      "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 bea44fb7a08f636762cb04aeeb1ee3faa275b05dc23d71bf9d307171815d90d8",
       "implementation_status": "Engineer playtest sprite."
     },
     {
