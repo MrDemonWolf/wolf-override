@@ -281,15 +281,22 @@ func _draw() -> void:
 	draw_wolf(feet, Vector2.ONE, rest_pose, glance, step, 0.0, 1.0, guarded)
 
 
-## Show the warning and the interrupted transmission before the public-address cue.
+## Let dialogue finish before directing the player to the bench. The confirm action
+## works at any distance, so approaching the radio changes only the guidance.
 func update_prompt(prompt: RoomPrompt) -> void:
 	if radio_seconds > LISTEN_SECONDS:
 		prompt.present("Can you reach the council chair?", caption_size, "ENGINEER · RADIO")
 	elif radio_seconds > 0.0:
 		prompt.present("[Click]", caption_size, "EMERGENCY RADIO")
-	elif stay_age >= SETTLED_AT and not approaching_radio:
-		var hint := "Tap the radio on the bench." if touch_framing else "Press Enter or controller A to call."
-		prompt.present(hint, caption_size, "EMERGENCY RADIO")
+	elif stay_age >= SETTLED_AT:
+		if approaching_radio:
+			prompt.present("", caption_size)
+		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
+			var action := "Tap the radio on the bench." if touch_framing else "Press Enter to use the radio."
+			prompt.present("Press A to use the radio." if prompt.controller else action, caption_size, "WORKSHOP", true)
+		else:
+			var hint := "Tap the radio to call." if touch_framing else "Press Enter to call."
+			prompt.present("Press A to call." if prompt.controller else hint, caption_size, "EMERGENCY RADIO")
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:

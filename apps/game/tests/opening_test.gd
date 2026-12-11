@@ -464,6 +464,7 @@ func _check_settings() -> void:
 	var low_power: Button = panel.get_node("%LowPower")
 	low_power.grab_focus()
 	await _tap(KEY_ENTER)
+	_expect(panel.get_node("%Reflections").disabled and not panel.get_node("%Reflections").button_pressed, "Low power shows reflections off")
 	_expect(low_power.button_pressed and frame_limit.disabled and Engine.max_fps == 30,
 			"Low power overrides the 120 FPS cap without changing the player's choice")
 	var power_saved := Preferences.new()
@@ -471,6 +472,7 @@ func _check_settings() -> void:
 	_expect(power_saved.low_power and power_saved.frame_limit == 120 and power_saved.floor_reflections,
 			"Low power and the underlying display choices survive reload")
 	await _tap(KEY_ENTER)
+	_expect(not panel.get_node("%Reflections").disabled and panel.get_node("%Reflections").button_pressed, "Leaving Low power restores reflections")
 	_expect(not low_power.button_pressed and not frame_limit.disabled and Engine.max_fps == 120,
 			"Turning Low power off restores the previous cap")
 	var fps_toggle: Button = panel.get_node("%ShowFps")
@@ -543,8 +545,8 @@ func _check_bay() -> bool:
 	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
 		return false
 	for slot in range(1, 4):
-		_expect(_button("Slot %d · Empty" % slot) != null, "Fresh slot %d is empty" % slot)
-	await _press_menu("Slot 1 · Empty")
+		_expect(_button("Slot %d · Start new game" % slot) != null, "Fresh slot %d is empty" % slot)
+	await _press_menu("Slot 1 · Start new game")
 	if not _expect(_room_is("charging_bay") and Saves.read_slot(1).get("checkpoint") == Saves.BAY,
 			"Starting slot 1 saves the charging bay"):
 		return false
@@ -816,11 +818,11 @@ func _check_saved_run() -> void:
 	_expect(shell.screen == &"pause" and root.gui_get_focus_owner() == _button("Return to title"), "Cancelling Return to title refocuses its Pause row")
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
-	await _press_menu("Play")
-	await _press_menu("Slot 3 · Empty")
+	await _press_menu("Save slots")
+	await _press_menu("Slot 3 · Start new game")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
 	await _return_to_title()
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop · 100%")
 	await _press_menu("Delete save")
 	_expect(shell.get_node("%Heading").text == "Delete slot 1?" and root.gui_get_focus_owner() == _button("Keep save"),
@@ -841,7 +843,7 @@ func _check_saved_run() -> void:
 ## then resume each from its row: the bay from the dock, and the doorway with the saved engineer.
 func _check_earlier_checkpoints() -> void:
 	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	_expect(_button("Slot 1 · Workshop doorway · 50%") != null and _button("Slot 3 · Charging bay · 0%") != null,
 			"Slot rows show 50% at the workshop doorway and 0% in the charging bay")
 	await _press_menu("Slot 3 · Charging bay · 0%")
@@ -849,7 +851,7 @@ func _check_earlier_checkpoints() -> void:
 	_expect(_room_is("charging_bay") and shell.room.beat == shell.room.Beat.DOCKED and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Continue on a charging-bay slot reopens the bay with WOLF docked")
 	await _return_to_title()
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop doorway · 50%")
 	await _press_menu("Continue")
 	if not _expect(_room_is("workshop"), "Continue on a doorway slot reopens the workshop"):
@@ -871,7 +873,7 @@ func _check_earlier_checkpoints() -> void:
 	for older_x: float in [Workshop.STOP_X, 860.0]:
 		_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": older_x, "facing": 1.0}) == OK,
 				"A checkpoint at x %d, inside or past WOLF's resting place, can be written to slot 1" % older_x)
-		await _press_menu("Play")
+		await _press_menu("Save slots")
 		await _press_menu("Slot 1 · Workshop · 100%")
 		await _press_menu("Continue")
 		if not _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
@@ -904,7 +906,7 @@ func _check_damaged_slots() -> void:
 	# The menus treat every unreadable file alike; drive them with the most likely one, a cut-off write.
 	var cut_off: String = damaged["a write cut off part way"]
 	_write_text(Saves._path(1), cut_off)
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Unreadable save")
 	_expect(shell.screen == &"slot" and root.gui_get_focus_owner() == _button("Back"), "An unreadable slot cannot be silently overwritten")
 	await _press_menu("Delete save")
@@ -913,7 +915,7 @@ func _check_damaged_slots() -> void:
 	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Keep save returns focus to Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
-	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Empty") != null, "A confirmed deletion can reclaim the unreadable slot")
+	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Start new game") != null, "A confirmed deletion can reclaim the unreadable slot")
 	await _tap(KEY_ESCAPE)
 
 
@@ -984,8 +986,13 @@ func _check_touch_route() -> void:
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
 	await _touch_tap(toolbar_back.get_global_rect().get_center())
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
-	await _touch_menu("Play")
-	await _touch_menu("Slot 2 · Empty")
+	root.size = Vector2i(740, 360)
+	await _frames(4)
+	_expect(not shell.get_node("%Menu").vertical, "Wide phones put title actions in one row")
+	await _touch_menu("Save slots")
+	root.size = Vector2i(1024, 1366)
+	await _frames(4)
+	await _touch_menu("Slot 2 · Start new game")
 	if not _expect(await _wait_room("charging_bay"), "A touch on an empty slot enters the charging bay"):
 		return
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
@@ -996,7 +1003,12 @@ func _check_touch_route() -> void:
 	if not _expect(await _until(func() -> bool: return bay.beat == bay.Beat.ORDER), "The touch player can listen to the order"):
 		return
 	await _frames(2)
-	_expect(prompt.visible, "The Director has subtitles on touch")
+	_expect(prompt.visible and prompt.accessibility_name.begins_with("DIRECTOR"), "The touch caption names the Director")
+	shell.preferences.show_fps = true
+	await _frames(2)
+	_expect(shell.get_node("%FpsCounter").get_global_rect().end.x <= deck.pause_button.position.x - deck.side * 0.5,
+			"The frame counter clears the pause target")
+	shell.preferences.show_fps = false
 	if not await _until(func() -> bool: return _room_is("workshop")):
 		_expect(false, "The cutscene crosses rooms automatically")
 		return

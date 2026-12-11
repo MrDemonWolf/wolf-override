@@ -1,8 +1,7 @@
 class_name RoomPrompt
 extends Control
-## Screen-space caption strip for in-room dialogue: a speaker label over the spoken line, placed
-## just below the letterboxed stage. The opening has no interact action, so the strip shows speech
-## only and takes no input; rooms push their current line every tick through present().
+## Screen-space dialogue, objectives and controls. Rooms supply content through present().
+## Prompts take no input so the bench remains tappable behind them.
 
 ## The stage the rooms draw on. Captions sit under its letterboxed wide shot.
 const Room := preload("res://scenes/greybox_room.gd")
@@ -14,6 +13,9 @@ const CAPTION_LARGE := 32
 ## 93% (the old #09131eee literal), so the set still reads faintly behind a long line.
 const PLATE_ALPHA := 0.93
 
+## The shell tracks the last input device even while the room is paused.
+var controller := false
+var _objective := false
 var _touch_enabled := false
 var _speech := ""
 var _caption_size := CAPTION_NORMAL
@@ -39,14 +41,15 @@ func enable_touch(enabled: bool) -> void:
 
 ## Show `speech` from `speaker` at `caption_size` reference pixels. An empty line hides the strip.
 ## Rooms call this every tick, so an unchanged line returns without refitting.
-func present(speech: String, caption_size: int, speaker: String = "DIRECTOR") -> void:
+func present(speech: String, caption_size: int, speaker: String = "DIRECTOR", objective: bool = false) -> void:
 	visible = not speech.is_empty()
-	if _speech == speech and _caption_size == caption_size and _speaker == speaker:
+	if _speech == speech and _caption_size == caption_size and _speaker == speaker and _objective == objective:
 		return
+	_objective = objective
 	_speaker = speaker
 	_speech = speech
 	_caption_size = caption_size
-	accessibility_name = speech
+	accessibility_name = "%s. %s" % [speaker, speech] if visible else ""
 	_fit()
 
 
@@ -68,7 +71,22 @@ func _fit() -> void:
 	scale = Vector2.ONE * units
 	var safe := OpeningTouchControls.safe_rect(get_viewport()) if _touch_enabled else get_viewport_rect()
 	var short_window := pixels.y < 250.0 and pixels.x >= pixels.y
-	var width := minf(590.0, safe.size.x / units - 20.0)
+	var available := safe.grow(-10.0 * units)
+	if _objective:
+		# Keep the top right clear for the frame counter and Pause.
+		available.size.x *= 0.70
+	elif _touch_enabled:
+		# Read actual button bounds so the caption also fits around system insets.
+		var deck := get_node_or_null("%TouchControls") as OpeningTouchControls
+		if deck and deck.right.is_visible_in_tree():
+			var left_edge := deck.right.position.x + deck.side * 0.5 + 10.0 * units
+			if view.x >= view.y:
+				available = available.grow_individual(available.position.x - left_edge, 0, 0, 0)
+			else:
+				safe.end.y = deck.right.position.y - deck.side * 0.5
+	var width := minf(590.0, available.size.x / units)
+	if _objective:
+		width = minf(width, get_theme_default_font().get_string_size(_speech, HORIZONTAL_ALIGNMENT_LEFT, -1, _caption_size).x + 28.0)
 	# Shape and paint with the same font and width so larger captions can wrap on a phone.
 	_speech_height = get_theme_default_font().get_multiline_string_size(
 			_speech, HORIZONTAL_ALIGNMENT_LEFT, width - 26.0, _caption_size).y
@@ -78,7 +96,8 @@ func _fit() -> void:
 	var lower_margin := minf(22.0 * units, view.y * 0.027)
 	var bottom_limit := safe.end.y - lower_margin - height * units
 	var below_room := (view.y + room_height) * 0.5 + 12.0 * units
-	position = Vector2(safe.get_center().x - size.x * units * 0.5, minf(below_room, bottom_limit))
+	var left := maxf(available.position.x, safe.get_center().x - size.x * units * 0.5)
+	position = available.position if _objective else Vector2(left, minf(below_room, bottom_limit))
 	queue_redraw()
 
 
@@ -89,11 +108,11 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	var paper := get_theme_color("paper", "Console")
-	var signal_color := get_theme_color("signal", "Console")
+	var signal_color := get_theme_color("amber" if _objective else "signal", "Console")
 	draw_rect(Rect2(Vector2.ZERO, size), Color(get_theme_color("recess", "Console"), PLATE_ALPHA))
 	draw_rect(Rect2(0, 0, 3, size.y), signal_color)
 	var label_y := minf(18.0, size.y * 0.22)
-	draw_string(font, Vector2(14, label_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, signal_color)
+	draw_string(font, Vector2(14, label_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, signal_color)
 	var baseline := size.y - 8.0 - _speech_height + font.get_ascent(_caption_size)
 	draw_multiline_string(font, Vector2(13, baseline), _speech, HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 26.0, _caption_size, -1, paper)

@@ -12,6 +12,7 @@ const RoomArt := preload("res://scenes/greybox_room.gd")
 @export var resting_wolf_art: Texture2D
 var _page: StringName
 var _portrait := false
+var _touch := false
 var _compact := false
 var _art_rect := Rect2()
 var _source := Rect2()
@@ -30,7 +31,8 @@ func checkpoint_art(bay: bool) -> Texture2D:
 
 
 ## Give the title its cover composition. Other pages reserve room for immediate interaction.
-func present_page(page: StringName) -> void:
+func present_page(page: StringName, touch: bool) -> void:
+	_touch = touch
 	_page = page
 	_layout()
 
@@ -62,7 +64,17 @@ func _layout() -> void:
 	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
-	wordmark.custom_minimum_size.y = 110.0
+	# A single thumb row leaves the cover clear on wide landscape phones.
+	# A 900-unit minimum leaves room for a two-line checkpoint and three commands.
+	var bottom := cover_title and _touch and view.aspect() >= 1.85 and size.x >= 900.0
+	%Menu.vertical = not bottom
+	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if bottom else HORIZONTAL_ALIGNMENT_LEFT
+	wordmark.custom_minimum_size = Vector2(396, 98) if bottom else Vector2(0, 110)
+	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_END if bottom else Control.SIZE_FILL
+	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
+	if bottom:
+		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stack.add_theme_constant_override("separation", 9 if bottom else 18)
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
 	if _page in [&"settings", &"credits"]:
 		_layout_workbench(scroll)
@@ -96,6 +108,9 @@ func _layout() -> void:
 		var left := pad if _page in [&"pause", &"confirm"] else size.x - right_column - pad
 		scroll.position = Vector2(left, 18.0)
 		scroll.size = Vector2(right_column, size.y - 36.0)
+		if bottom:
+			scroll.position.x = pad
+			scroll.size.x = size.x - pad * 2.0
 	_keep_menu_reachable(scroll)
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
@@ -203,6 +218,8 @@ func _draw() -> void:
 		var fade := _art_rect.size.y * 0.30
 		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
 	else:
+		if not %Menu.vertical:
+			_shade(Rect2(0, size.y - 165, size.x, 165), clear, ink)
 		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(ink, 0.94), true)
 
 

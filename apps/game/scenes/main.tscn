@@ -92,7 +92,7 @@ text = "Settings"
 
 [node name="Playback" type="Button" parent="Interface/Console/CreditsBar"]
 custom_minimum_size = Vector2(0, 56)
-size_flags_horizontal = 3
+size_flags_horizontal = 10
 theme_type_variation = &"UtilityAction"
 text = "Pause scroll"
 
@@ -129,8 +129,9 @@ visible = false
 theme_type_variation = &"InstrumentLabel"
 autowrap_mode = 3
 
-[node name="Menu" type="VBoxContainer" parent="Interface/Console/Scroll/Stack"]
+[node name="Menu" type="BoxContainer" parent="Interface/Console/Scroll/Stack"]
 unique_name_in_owner = true
+vertical = true
 theme_override_constants/separation = 7
 
 [node name="Note" type="Label" parent="Interface/Console/Scroll/Stack"]

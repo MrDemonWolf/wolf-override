@@ -45,7 +45,7 @@ content_margin_top = 7.0
 content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
-bg_color = Color(0.45, 0.86, 1, 0.2)
+bg_color = Color(0.45, 0.86, 1, 0.10)
 border_width_left = 6
 border_width_top = 2
 border_width_right = 2
@@ -82,7 +82,7 @@ content_margin_top = 4.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="Primary"]
-bg_color = Color(0.094, 0.208, 0.286, 1)
+bg_color = Color(0.0863, 0.2824, 0.3882, 1)
 border_width_top = 1
 corner_radius_top_right = 5
 corner_radius_bottom_left = 5
@@ -217,6 +217,10 @@ PrimaryAction/base_type = &"Button"
 PrimaryAction/styles/normal = SubResource("Primary")
 PrimaryAction/styles/hover = SubResource("Hover")
 PrimaryAction/styles/pressed = SubResource("Pressed")
+DeleteAction/base_type = &"Button"
+DeleteAction/colors/font_color = Color(1, 0.74, 0.61, 1)
+DeleteAction/colors/font_hover_color = Color(1, 0.83, 0.73, 1)
+DeleteAction/colors/font_focus_color = Color(1, 0.83, 0.73, 1)
 PrimaryAction/fonts/font = SubResource("Command")
 SettingsTab/base_type = &"Button"
 SettingsTab/font_sizes/font_size = 17

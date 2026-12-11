@@ -22,7 +22,6 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	%LowPower.set_pressed_no_signal(settings.low_power)
 	%ShowFps.set_pressed_no_signal(settings.show_fps)
 	_show_frame_limit()
-	%Reflections.set_pressed_no_signal(settings.floor_reflections)
 	%Motion.set_pressed_no_signal(settings.reduced_motion)
 	%Fullscreen.set_pressed_no_signal(settings.fullscreen)
 	%Fullscreen.visible = not touch_enabled and settings.supports_fullscreen()
@@ -32,6 +31,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	if touch_enabled:
 		%Controls.move_child(%Touch, 0)
 	_sync_sample()
+	_sync_voice_preview()
 	%Master.slider.grab_focus()
 
 
@@ -51,14 +51,14 @@ func _ready() -> void:
 	%KeepAwake.toggled.connect(_change_screen_awake)
 	%Monitor.stream = _reference_tone()
 	%Speak.pressed.connect(_play_sample)
-	%Speed.toggled.connect(_set_slow)
 	%VoiceSample.visibility_changed.connect(_stop_sample)
 	if ProjectSettings.get_setting_with_override("audio/general/text_to_speech") and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		for voice in DisplayServer.tts_get_voices():
 			if String(voice.language).begins_with("en"):
 				%Voice.add_item("Voice · " + String(voice.name))
 				%Voice.set_item_metadata(%Voice.item_count - 1, voice.id)
-		%VoiceSample.visible = %Audio.visible and %Voice.item_count > 0
+	for control: Control in [%Voice, %Speak, %Speed]:
+		control.visible = %Voice.item_count > 0
 
 
 ## Audition the local speech engine without changing the authored scene timings.
@@ -68,9 +68,12 @@ func _play_sample() -> void:
 			gain, 1.0, 0.82 if %Speed.button_pressed else 1.0, 0, true)
 
 
-## Indicate the sample speed in words even without a focus colour.
-func _set_slow(enabled: bool) -> void:
-	%Speed.text = "Slow speech · On" if enabled else "Slow speech · Off"
+## Distinguish muted output from an unavailable device voice and from game dialogue.
+func _sync_voice_preview() -> void:
+	if %Voice.item_count == 0:
+		return
+	%Speak.disabled = _settings.volume == 0.0 or _settings.levels[&"Dialogue"] == 0.0
+	%VoiceNote.text = "Turn up Master and Dialogue to hear the sample." if %Speak.disabled else "This sample uses a device voice. Dialogue stays captioned."
 
 
 ## Keep a preview from carrying into the resumed scene.
@@ -83,13 +86,14 @@ func _stop_sample() -> void:
 func _show_section(selected: Control) -> void:
 	for section: Control in [%Audio, %Display, %Controls]:
 		section.visible = section == selected
-	%VoiceSample.visible = selected == %Audio and %Voice.item_count > 0
+	%VoiceSample.visible = selected == %Audio
 
 
 ## Route a brief reference tone through the adjusted bus. Continuing a drag changes its
 ## level without restarting it on each input event.
 func _change_volume(bus: StringName, value: float) -> void:
 	_settings.set_level(bus, value)
+	_sync_voice_preview()
 	if %Monitor.bus != bus:
 		%Monitor.stop()
 		%Monitor.bus = bus
@@ -144,8 +148,11 @@ func _cycle_frame_limit() -> void:
 
 ## Name the current frame limit on its row.
 func _show_frame_limit() -> void:
+	%PowerNote.visible = _settings.low_power
 	%FrameLimit.disabled = _settings.low_power
 	%Reflections.disabled = _settings.low_power
+	# Report the active setting while preserving the saved choice for later.
+	%Reflections.set_pressed_no_signal(_settings.floor_reflections and not _settings.low_power)
 	var limit := 30 if _settings.low_power else _settings.frame_limit
 	%FrameLimit.text = "Frame limit · " + ("Match display" if limit == Preferences.MATCH_DISPLAY else "%d FPS" % limit)
 

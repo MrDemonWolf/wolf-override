@@ -81,7 +81,7 @@ var _uses_controller := false
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
-@onready var _menu: VBoxContainer = %Menu
+@onready var _menu: BoxContainer = %Menu
 @onready var _heading: Label = %Heading
 @onready var _note: Label = %Note
 
@@ -139,7 +139,7 @@ func _show_slots() -> void:
 	_page(&"slots", "Save slots", _save_error)
 	for slot in range(1, Saves.SLOT_COUNT + 1):
 		var state := Saves.read_slot(slot)
-		var caption := "Slot %d · %s" % [slot, Saves.progress_label(state)]
+		var caption := "Slot %d · %s" % [slot, "Start new game" if state.is_empty() else Saves.progress_label(state)]
 		var row := _button(caption, _choose_slot.bind(slot))
 		if state.get("checkpoint", "") in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
 			_show_thumbnail(row, state.checkpoint)
@@ -183,7 +183,7 @@ func _show_slot_actions(state: Dictionary) -> void:
 	if state.checkpoint != Saves.UNREADABLE:
 		_primary_button("Continue", _continue_slot)
 	else:
-		_note.text = "This save could not be read."
+		%Objective.text = "This save can’t be read. Go back to keep it."
 	_button("Delete save", _confirm_delete)
 	var back := _button("Back", go_back)
 	if state.checkpoint == Saves.UNREADABLE:
@@ -201,7 +201,7 @@ func _continue_slot() -> void:
 
 ## The confirmation names the slot. Back and the initially focused button both preserve it.
 func _confirm_delete() -> void:
-	_page(&"delete", "Delete slot %d?" % _selected_slot, "Its saved progress will be lost.")
+	_page(&"delete", "Delete slot %d?" % _selected_slot, "All progress in this slot will be lost.")
 	_primary_button("Keep save", go_back)
 	_button("Delete save", _delete_slot)
 
@@ -274,7 +274,7 @@ func go_back() -> void:
 	match screen:
 		&"slots":
 			_show_title()
-			_refocus("Play")
+			_refocus("Save slots")
 		&"slot":
 			_show_slots()
 		&"delete":
@@ -373,7 +373,11 @@ func _update_fps_counter(delta: float) -> void:
 	_fps_sample_wait = 0.25
 	%FpsCounter.text = "%d FPS" % Engine.get_frames_per_second()
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	%FpsCounter.position = Vector2(safe.end.x - %FpsCounter.get_minimum_size().x - 12, safe.position.y + 12)
+	# Use the actual pause target so a safe-area inset never puts numbers over it.
+	var right := safe.end.x
+	if _touch.pause_button.is_visible_in_tree():
+		right = _touch.pause_button.position.x - _touch.side * 0.5
+	%FpsCounter.position = Vector2(right - %FpsCounter.get_minimum_size().x - 12, safe.position.y + 12)
 
 
 ## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
@@ -485,7 +489,7 @@ func _show_title() -> void:
 		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
 	if _show_continue():
-		_button("Play", _show_slots)
+		_button("Save slots", _show_slots)
 	else:
 		_primary_button("Play", _show_slots)
 	_button("Settings", show_settings)
@@ -510,7 +514,7 @@ func _show_pause() -> void:
 
 ## A storage failure outranks the legend. Otherwise name the controls of the device used
 ## last; a touch player already sees the on-screen Pause, so touch shows no legend. The
-## opening has no interact action, so Enter, Space and A only select a menu command.
+## workshop also uses the confirm binding for the radio when play resumes.
 func _pause_note() -> String:
 	if not _save_error.is_empty():
 		return _save_error
@@ -539,6 +543,7 @@ func _track_device(event: InputEvent) -> void:
 	if pad == _uses_controller:
 		return
 	_uses_controller = pad
+	_prompt.controller = pad
 	if screen == &"pause":
 		_set_note(_pause_note())
 
@@ -566,6 +571,7 @@ func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
 	if open_credit_url.call(url) != OK:
 		_set_note("Could not open " + url)
+		%Scroll.ensure_control_visible.call_deferred(_note)
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
@@ -628,8 +634,13 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		_menu.remove_child(child)
 		child.queue_free()
 	_heading.text = title
-	%Objective.visible = next == &"pause"
-	_console.present_page(next)
+	# Put the consequence ahead of the action, including on short screens.
+	var lead := next in [&"slot", &"delete", &"confirm"] or (next == &"slots" and not note.is_empty())
+	%Objective.visible = lead or next == &"pause"
+	if lead:
+		%Objective.text = note
+		note = ""
+	_console.present_page(next, touch_enabled)
 	_set_note(note)
 	_console.show()
 	%Scroll.scroll_vertical = 0
@@ -646,6 +657,12 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.name = caption
 	button.text = caption
+	if screen == &"title":
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if caption == "Continue":
+			button.size_flags_stretch_ratio = 1.85
+	if caption == "Delete save":
+		button.theme_type_variation = &"DeleteAction"
 	if caption == "Back":
 		button.theme_type_variation = &"UtilityAction"
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
