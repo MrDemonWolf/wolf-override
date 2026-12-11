@@ -67,22 +67,35 @@ func _ready() -> void:
 		control.visible = %Voice.item_count > 0
 
 
+## The speech API takes whole percentages. Two 5% faders give 0.25%,
+## so use the quietest nonzero level unless the player actually muted a bus.
+func _sample_gain() -> int:
+	var gain := float(_settings.levels[&"Dialogue"]) * _settings.volume / 100.0
+	return maxi(1, roundi(gain)) if gain > 0.0 else 0
+
+
 ## Audition the local speech engine without changing the authored scene timings.
 func _play_sample() -> void:
-	var gain := roundi(float(_settings.levels[&"Dialogue"]) * _settings.volume / 100.0)
 	_sample_started = true
 	DisplayServer.tts_speak("Workshop to control. I need the council chair.", %Voice.get_selected_metadata(),
-			gain, 1.0, 0.82 if %Speed.button_pressed else 1.0, 0, true)
+			_sample_gain(), 1.0, 0.82 if %Speed.button_pressed else 1.0, 0, true)
 
 
 ## Distinguish muted output from an unavailable device voice and from game dialogue.
 func _sync_voice_preview() -> void:
 	if %Voice.item_count == 0:
 		return
-	%Speak.disabled = _settings.volume == 0.0 or _settings.levels[&"Dialogue"] == 0.0
+	%Speak.disabled = _sample_gain() == 0
+	%VoiceNote.text = "Scene dialogue stays captioned."
 	if %Speak.disabled:
 		_stop_sample()
-	%VoiceNote.text = "Turn up Master and Dialogue to hear the sample." if %Speak.disabled else "This sample uses a device voice. Dialogue stays captioned."
+		# The note can scroll away on a phone. Keep the reason on the command.
+		var muted := "Master" if _settings.volume == 0.0 else "Dialogue"
+		if _settings.volume == 0.0 and _settings.levels[&"Dialogue"] == 0.0:
+			muted = "Master and Dialogue"
+		%Speak.text = muted + " muted"
+	else:
+		%Speak.text = "Play voice sample"
 
 
 ## Keep a preview from carrying into the resumed scene.

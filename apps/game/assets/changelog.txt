@@ -53,6 +53,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
 
 -- Audio --
+- The voice sample names muted channels and keeps a nonzero volume at the lowest slider steps. Checked headlessly and in rendered stills. Device audio still needs a listening test.
 - Audio settings can preview installed English voices at two speeds on supported devices. Startup checked headlessly. Voice quality needs a listening test.
 - The title score adds a sequenced synth pulse. Headless startup check only; not heard in a hands-on session.
 - The cover menu plays an original theme synthesized from code. The score stops when play begins. Headless tests only; not heard in a hands-on session.

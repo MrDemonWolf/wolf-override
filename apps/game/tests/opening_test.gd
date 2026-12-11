@@ -456,6 +456,7 @@ func _check_settings() -> void:
 		var live := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
 		_expect(is_equal_approx(live, levels[bus] / 100.0), "%s keeps its own live mixer level" % bus)
 	_expect(shell.get_node("MenuMusic").bus == &"Music", "The title score plays through the Music channel")
+	_check_voice_preview(panel)
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
@@ -533,6 +534,33 @@ func _check_settings() -> void:
 	await _launch(true)
 	var mix_restored := levels.keys().all(func(bus: StringName) -> bool: return is_equal_approx(shell.preferences.levels[bus], levels[bus]))
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
+
+
+## Check the actual sliders without sending text to the OS speech engine.
+## Supply a single voice name only on hosts that cannot enumerate one.
+func _check_voice_preview(panel: Node) -> void:
+	var voices: OptionButton = panel.get_node("%Voice")
+	var play: Button = panel.get_node("%Speak")
+	var placeholder := voices.item_count == 0
+	if placeholder:
+		_expect(not play.visible and panel.get_node("%VoiceNote").text.contains("No English voice"), "No device voice leaves a readable explanation")
+		voices.add_item("Test voice")
+	var master: HSlider = panel.get_node("%Master").slider
+	var dialogue: HSlider = panel.get_node("%Dialogue").slider
+	var previous := Vector2(master.value, dialogue.value)
+	master.value = 0
+	_expect(play.disabled and play.text.contains("Master"), "The disabled sample names the muted Master level")
+	dialogue.value = 0
+	_expect(play.disabled and play.text.contains("Dialogue") and play.text.contains("Master"), "Both muted channels are named on the disabled sample")
+	master.value = master.step
+	_expect(play.disabled and play.text.contains("Dialogue") and not play.text.contains("Master"), "The sample identifies the remaining muted level")
+	dialogue.value = dialogue.step
+	_expect(not play.disabled and play.text == "Play voice sample" and panel._sample_gain() == 1,
+			"The lowest positive levels restore the sample without rounding to silence")
+	master.value = previous.x
+	dialogue.value = previous.y
+	if placeholder:
+		voices.clear()
 
 
 ## Simulate losing only the pending file in the isolated test profile.
