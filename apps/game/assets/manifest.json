@@ -155,12 +155,12 @@
     {
       "asset_id": "menu-engineer-seated",
       "path": "apps/game/assets/characters/eng-seated-menu.png",
-      "source_or_tool": "OpenAI ImageGen through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-12-01 (05:54 UTC on 2026-12-02): one generation on a transparent background, an AI-assisted seated pose derived from the existing engineer painting.",
-      "source_reference": "apps/game/assets/characters/eng-stand.png, passed as an exact 154×400 reduction, for identity and painted texture; a Display settings preview render over apps/game/assets/rooms/workshop.png for lighting and scale only. Raw 1148×1371 generation SHA-256 6c75cd6b308bc5aa460e54a6472773b78683b1d9476c71d7b3d72b09d550e409, kept outside the repository.",
+      "source_or_tool": "OpenAI ImageGen and ImageMagick",
+      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "modifications": "Generated on transparent alpha, trimmed and resized to 524 by 620 pixels: 299,788 B, SHA-256 7879ab9496a9ea9e707444e517c0af81f99a626d672ccfd6ed6c4e242600a150.",
-      "rights_review_status": "Provisional AI-assisted game artwork. Integrated when Nathanial Henniges merged PR #160 on 2026-12-02; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
-      "implementation_status": "Settings menu artwork. Engineer sits in a steel chair beside the workshop bench."
+      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 81f56e2db74892145c426f0e094aa066e3e74bc77f01b870989e2bceecd9a5f6",
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "implementation_status": "Engineer playtest sprite."
     },
     {
       "asset_id": "opening-workshop-painting",
@@ -308,12 +308,12 @@
     {
       "asset_id": "eng-stand",
       "path": "apps/game/assets/characters/eng-stand.png",
-      "source_or_tool": "Codex built-in image generation tool (image_gen, edit mode, no API billing) over a script-drawn shape guide (design first: the exact silhouette and value plan drawn by the art set's tools/guides.py, then painted), sheet G02 (the engineer), Codex session 01a1473e-a266-78c2-8e6b-85a95a648554, 2026-10-16; cut out and cleaned deterministically by the art set's tools/cleanup.py (magenta key inside the guide silhouette, speck and pin-hole removal, despill, defringe, chroma clamp to the guide)",
-      "source_reference": "Whole-piece art set (scratch, 2026-10-16). Guide made from the earlier in-game art it replaces (deleted in the same change; in the repository's history): rowan-side-right-provisional.png. Painted sheet jobs/G02/out/G02-painted.png, SHA-256 b60c75b40761dcaf47c526da1e096fa811def1f2a2aaa18c712e722deb34f451; C2PA content credentials kept in the raw sheet; cut pieces are derived and carry none. The guide for this sheet was cut with soft alpha, so its exact edit target is only in the art set's job folder (jobs/G02/refs), kept outside the repository. The art set's notes, review sheets and raw sheets are kept outside the repository.",
+      "source_or_tool": "OpenAI ImageGen and ImageMagick",
+      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
-      "modifications": "One whole piece, engineer standing, side view facing right: 217x562 RGBA cut to its painted outline at 8 px per world px (27.1 x 70.2 world px at that density); registration shift [0, 2] sheet px, offset from the guide box [0.75, -0.25] world px. Copied unchanged (SHA-256 4652faeaf81e360ae74ca78bae9146497524a45b988f76c0db3c26eca81b8f68); the Godot import generates mipmaps.",
-      "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. The engineer's standing sprite (main.tscn Human/BodySprite) everywhere, at 1/8 (27.1 x 70.25 world px), soles on the floor line (Main.HUMAN_SPRITE_REST y -5.125). Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 b53b20be788d599c57ed97a4763d5dd9b310de54647e69f444dcf0004b36955d",
+      "implementation_status": "Engineer playtest sprite."
     },
     {
       "asset_id": "eng-crank-push",
@@ -348,12 +348,12 @@
     {
       "asset_id": "eng-collapse-2",
       "path": "apps/game/assets/characters/eng-collapse-2.png",
-      "source_or_tool": "Codex built-in image generation tool (image_gen, edit mode, no API billing) over a script-drawn shape guide (design first: the exact silhouette and value plan drawn by the art set's tools/guides.py, then painted), sheet G02 (the engineer), Codex session 01a1473e-a266-78c2-8e6b-85a95a648554, 2026-10-16; cut out and cleaned deterministically by the art set's tools/cleanup.py (magenta key inside the guide silhouette, speck and pin-hole removal, despill, defringe, chroma clamp to the guide)",
-      "source_reference": "Whole-piece art set (scratch, 2026-10-16). Guide made from the earlier in-game art it replaces (deleted in the same change; in the repository's history): engineer-collapse-provisional.png frame 2 (330 px cells). Painted sheet jobs/G02/out/G02-painted.png, SHA-256 b60c75b40761dcaf47c526da1e096fa811def1f2a2aaa18c712e722deb34f451; C2PA content credentials kept in the raw sheet; cut pieces are derived and carry none. The guide for this sheet was cut with soft alpha, so its exact edit target is only in the art set's job folder (jobs/G02/refs), kept outside the repository. The art set's notes, review sheets and raw sheets are kept outside the repository.",
+      "source_or_tool": "OpenAI ImageGen and ImageMagick",
+      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "pending: provisional AI-assisted character art, human reviewed. Approved for integration by Nathanial Henniges on 2026-10-16 (\"I approve of the things you gen\"). Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
-      "modifications": "One whole piece, knockdown 2: falling to the side: 291x283 RGBA cut to its painted outline at 6 px per world px (48.5 x 47.2 world px at that density); registration shift [0, 0] sheet px, offset from the guide box [0.0, 0.67] world px. Copied unchanged (SHA-256 329b41a92571bb501c5372baa3cbabab780dfca292095f96037a5c4206b9fb97); the Godot import generates mipmaps.",
-      "implementation_status": "In use in the charging bay as the engineer's kneeling service pose beside the stall (scenes/charging_bay.tscn service_pose, drawn by charging_bay.gd _draw_service_check). Earlier prototype use: In use since 2026-10-16 (art swap PR 1), replacing the earlier art. Knockdown frame 2 of 5 (Main.COLLAPSE_ART[1]: 90, 90, 135, 135 ms, the last held; Reduced Motion shows only frame 5) at its own 1/6, boots on Main.COLLAPSE_PIVOTS[1] and soles on the floor line. Checked by headless tests and rendered stills only; not seen in motion by hand."
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 c3c1c5b1ba03c37acc5f13b3fa2ce122fab1cf0f9649ffc128b74f8de2675c02",
+      "implementation_status": "Engineer playtest sprite."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1531,7 +1531,6 @@
       "path": "apps/docs/public/art/corridor-hero.webp",
       "published_copy": [
         "apps/docs/public/art/corridor-hero-mobile.webp",
-        "apps/game/assets/brand/title-corridor.webp",
         "apps/docs/public/press/wolf-override-social-cover.jpg",
         "apps/docs/public/press/wolf-override-category-cover.jpg"
       ],
@@ -1604,12 +1603,22 @@
     {
       "asset_id": "engineer-service-grip",
       "path": "apps/game/assets/characters/eng-service-grip.png",
-      "source_or_tool": "OpenAI ImageGen with existing WOLF//OVERRIDE art as reference, then cropped and resized with ImageMagick.",
-      "source_reference": "WOLF//OVERRIDE repair and call visual studies, Codex session 01a2591c-af30-7991-9447-2063d4a00e75.",
+      "source_or_tool": "OpenAI ImageGen and ImageMagick",
+      "source_reference": "Engineer title study and four pose references from 187bb8df. Earlier asset details remain at that revision.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
-      "rights_review_status": "Provisional AI-assisted playtest art.",
-      "modifications": "Extracted and reduced to game texture size.",
-      "implementation_status": "Charging bay playtest."
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Isolated from a transparent four-pose sheet and fitted to the original canvas. SHA-256 7722a6f1f418685a43cf356401cdd01523729aa283286d81f383467f0dd34e1b",
+      "implementation_status": "Engineer playtest sprite."
+    },
+    {
+      "asset_id": "engineer-playtest-cover",
+      "path": "apps/game/assets/brand/title-corridor.webp",
+      "source_or_tool": "OpenAI ImageGen and ImageMagick",
+      "source_reference": "Game corridor cover at 187bb8df and a private creator-supplied likeness reference.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Adjusted the engineer design and exported WebP at quality 91.",
+      "implementation_status": "In-game title and menu art."
     }
   ],
   "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
