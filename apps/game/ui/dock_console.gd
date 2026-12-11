@@ -3,6 +3,7 @@ extends Control
 ## use the dark right wall in landscape and the lower edge of the cover in portrait.
 
 @export var key_art: Texture2D
+@export var bay_art: Texture2D
 @export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
@@ -21,6 +22,11 @@ var _instrument := Rect2()
 func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+## Room thumbnails reuse the paintings already resident for the opening.
+func checkpoint_art(bay: bool) -> Texture2D:
+	return bay_art if bay else workbench_art
 
 
 ## Give the title its cover composition. Other pages reserve room for immediate interaction.
@@ -86,7 +92,9 @@ func _layout() -> void:
 		# Limit ultrawide cropping to keep the engineer's head and WOLF's feet together.
 		_art_rect = Rect2(0.0, 0.0, minf(size.x, size.y * 2.35), size.y)
 		var right_column := minf(450.0, size.x * 0.44)
-		scroll.position = Vector2(size.x - right_column - pad, 18.0)
+		# Pause leaves WOLF visible on the right side of the frozen workshop.
+		var left := pad if _page in [&"pause", &"confirm"] else size.x - right_column - pad
+		scroll.position = Vector2(left, 18.0)
 		scroll.size = Vector2(right_column, size.y - 36.0)
 	_keep_menu_reachable(scroll)
 	var ratio := _art_rect.size.aspect()
@@ -174,6 +182,9 @@ func _draw_instrument() -> void:
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
 	var ink := get_theme_color("ink", "Console")
+	if _page in [&"pause", &"confirm"]:
+		_shade(Rect2(Vector2.ZERO, size), Color(ink, 0.94), Color(ink, 0.48), not _portrait)
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), ink)
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)

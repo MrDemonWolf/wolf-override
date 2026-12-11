@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 [ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
+[ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="bay_art"]
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
 
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
@@ -57,6 +58,7 @@ unique_name_in_owner = true
 theme = ExtResource("3")
 script = ExtResource("2")
 key_art = ExtResource("cover")
+bay_art = ExtResource("bay_art")
 workbench_art = ExtResource("workshop_art")
 engineer_art = ExtResource("engineer_art")
 resting_wolf_art = ExtResource("resting_wolf_art")
@@ -120,6 +122,12 @@ unique_name_in_owner = true
 visible = false
 mouse_filter = 2
 size_flags_vertical = 3
+
+[node name="Objective" type="Label" parent="Interface/Console/Scroll/Stack"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"InstrumentLabel"
+autowrap_mode = 3
 
 [node name="Menu" type="VBoxContainer" parent="Interface/Console/Scroll/Stack"]
 unique_name_in_owner = true

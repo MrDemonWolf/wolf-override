@@ -62,6 +62,25 @@ bus = &"Music"
 unique_name_in_owner = true
 bus = &"Effects"
 
+[node name="VoiceSample" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="Voice" type="OptionButton" parent="VoiceSample"]
+unique_name_in_owner = true
+fit_to_longest_item = false
+clip_text = true
+accessibility_name = "Sample voice"
+
+[node name="Speed" type="Button" parent="VoiceSample"]
+unique_name_in_owner = true
+toggle_mode = true
+text = "Slow speech · Off"
+
+[node name="Speak" type="Button" parent="VoiceSample"]
+unique_name_in_owner = true
+text = "Play voice sample"
+
 [node name="Display" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false

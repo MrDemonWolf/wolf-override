@@ -141,9 +141,21 @@ func _show_slots() -> void:
 		var state := Saves.read_slot(slot)
 		var caption := "Slot %d · %s" % [slot, Saves.progress_label(state)]
 		var row := _button(caption, _choose_slot.bind(slot))
+		if state.get("checkpoint", "") in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
+			_show_thumbnail(row, state.checkpoint)
 		if slot == _selected_slot:
 			row.grab_focus()
 	_button("Back", go_back)
+
+
+## Paint a room beside the checkpoint name. A 76-unit workshop icon nearly fills one
+## touch row, with 14 units before the 17-unit settings-tab type. Long names wrap.
+func _show_thumbnail(row: Button, checkpoint: String) -> void:
+	row.icon = _console.checkpoint_art(checkpoint == Saves.BAY)
+	row.add_theme_constant_override("icon_max_width", 76)
+	row.add_theme_constant_override("h_separation", 14)
+	row.add_theme_font_size_override("font_size", 17)
+	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 ## Create a save only when the player selects an empty row.
@@ -262,6 +274,7 @@ func go_back() -> void:
 	match screen:
 		&"slots":
 			_show_title()
+			_refocus("Play")
 		&"slot":
 			_show_slots()
 		&"delete":
@@ -438,6 +451,31 @@ func _play() -> void:
 	get_tree().paused = false
 
 
+## Find the newest readable checkpoint. A tie in whole-second timestamps favors the selected slot.
+func _show_continue() -> bool:
+	var latest := -1
+	var preferred := _selected_slot
+	var checkpoint := ""
+	for slot in range(1, Saves.SLOT_COUNT + 1):
+		var state := Saves.read_slot(slot)
+		if state.is_empty() or state.checkpoint == Saves.UNREADABLE:
+			continue
+		var path := Saves._path(slot)
+		if not FileAccess.file_exists(path):
+			path += Saves.JsonFile.BACKUP_SUFFIX
+		var modified := FileAccess.get_modified_time(path)
+		if modified > latest or (modified == latest and slot == preferred):
+			latest = modified
+			checkpoint = state.checkpoint
+			_selected_slot = slot
+	if checkpoint.is_empty():
+		return false
+	var resume := _primary_button("Continue", _continue_slot)
+	resume.text += "\nSlot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]]
+	_show_thumbnail(resume, checkpoint)
+	return true
+
+
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
 	_checkpoint = ""
@@ -446,7 +484,10 @@ func _show_title() -> void:
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
-	_primary_button("Play", _show_slots)
+	if _show_continue():
+		_button("Play", _show_slots)
+	else:
+		_primary_button("Play", _show_slots)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	if OS.has_feature("pc") and not touch_enabled:
@@ -457,6 +498,10 @@ func _show_title() -> void:
 func _show_pause() -> void:
 	_save_progress()
 	_page(&"pause", "Paused", _pause_note())
+	if _checkpoint == Saves.BAY:
+		%Objective.text = "Check WOLF’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
+	else:
+		%Objective.text = "Warn the council chair."
 	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
@@ -583,6 +628,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		_menu.remove_child(child)
 		child.queue_free()
 	_heading.text = title
+	%Objective.visible = next == &"pause"
 	_console.present_page(next)
 	_set_note(note)
 	_console.show()
@@ -613,10 +659,11 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 
 
 ## Style and focus the primary action after it enters the menu tree.
-func _primary_button(caption: String, command: Callable) -> void:
+func _primary_button(caption: String, command: Callable) -> Button:
 	var button := _button(caption, command)
 	button.theme_type_variation = &"PrimaryAction"
 	button.grab_focus()
+	return button
 
 
 ## Disable immediately, then let Godot disconnect viewport signals when the room leaves the tree.

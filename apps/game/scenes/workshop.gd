@@ -41,6 +41,16 @@ const LOCKDOWN_AT := 9.3
 const LIE_DOWN_AT := LOCKDOWN_AT + 2.4
 const SETTLED_AT := LOCKDOWN_AT + 3.5
 
+## The bench receiver occupies x 190..258 in the painting. Its desk mic is
+## just left of the engineer's mouth at this standing mark, in world pixels.
+const MIC_X := 282.0
+const RADIO_HIT := Rect2(172, 214, 99, 85)
+## Allow three seconds for the call and two to hear the carrier fall away.
+const CALL_SECONDS := 3.0
+const LISTEN_SECONDS := 2.0
+var approaching_radio := false
+var radio_seconds := 0.0
+
 var walk_speed := 0.0
 ## World px the engineer has walked in total, in either direction. It drives the boot sounds.
 var walked := 0.0
@@ -93,9 +103,38 @@ func _physics_process(delta: float) -> void:
 			settled.emit()
 		if previous_rest <= 0.0 and rest_pose > 0.0:
 			$Settle.play()
-	_walk_engineer(delta, 0.0 if entering else Input.get_axis(&"move_left", &"move_right") + touch_axis)
+	var direction := 0.0 if entering else Input.get_axis(&"move_left", &"move_right") + touch_axis
+	if approaching_radio:
+		if not is_zero_approx(direction):
+			approaching_radio = false
+		elif absf(MIC_X - engineer_x) <= WALK_SPEED * delta:
+			approaching_radio = false
+			place_engineer(MIC_X, -1.0)
+			radio_seconds = CALL_SECONDS + LISTEN_SECONDS
+			$RadioClick.play()
+		else:
+			direction = signf(MIC_X - engineer_x)
+	elif radio_seconds > 0.0:
+		direction = 0.0
+		var sending := radio_seconds > LISTEN_SECONDS
+		radio_seconds = maxf(0.0, radio_seconds - delta)
+		if sending and radio_seconds <= LISTEN_SECONDS:
+			$RadioClick.play()
+	_walk_engineer(delta, direction)
 	$TravelAudio.track(wolf_x * GAIT_RADIANS_PER_PIXEL)
-	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age])
+	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age, radio_seconds])
+
+
+## Accept a bench tap or the existing confirm binding once the opening is over.
+## The engineer can reach the mic from either side without help from WOLF.
+func _unhandled_input(event: InputEvent) -> void:
+	if stay_age < SETTLED_AT or radio_seconds > 0.0:
+		return
+	var tap: bool = event is InputEventScreenTouch and event.pressed
+	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if event.is_action_pressed(&"ui_accept") or ((tap or click) and RADIO_HIT.has_point(get_global_transform_with_canvas().affine_inverse() * event.position)):
+		approaching_radio = true
+		get_viewport().set_input_as_handled()
 
 
 ## Walk the engineer for one physics tick of `delta` seconds toward `input` (-1 left to +1 right;
@@ -173,20 +212,50 @@ func actor_light(feet: Vector2) -> Color:
 	return Color(0.83, 0.86, 0.90).lerp(Color(0.84, 0.96, 1.0), overhead).lerp(Color(1.0, 0.88, 0.74), bench)
 
 
+## Paint a gooseneck mic on the existing receiver. Its lamp follows the
+## transmitter, so the status remains legible when sound is off.
+func _draw_radio() -> void:
+	var stem := PackedVector2Array([Vector2(240, 271), Vector2(244, 247), Vector2(255, 258)])
+	draw_polyline(stem, Color("08111b"), 5.0, true)
+	draw_polyline(stem, Color("89969c"), 1.5, true)
+	draw_line(Vector2(253, 256), Vector2(261, 261), Color("101c27"), 8.0, true)
+	var light := Color("534536")
+	if radio_seconds > LISTEN_SECONDS:
+		light = Color("ffae40")
+		var level := 10.0 + 8.0 * absf(sin(radio_seconds * 11.0))
+		draw_rect(Rect2(197, 254, level, 3), light)
+	elif stay_age >= SETTLED_AT:
+		light = Color("83edff")
+	draw_circle(Vector2(260, 260), 2.0, light)
+
+
 ## Draw the engineer and WOLF against the open doorway using the shared floor marks.
 func _draw() -> void:
+	_draw_radio()
 	var feet := Vector2(wolf_x, FLOOR_Y)
 	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
 	var step := sin(wolf_x * GAIT_RADIANS_PER_PIXEL) * 4.0 if walking else 0.0
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
 	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride)
+	# The first call uses the jacket mic while the player can still walk.
+	if stay_age >= RADIO_CALL_AT and stay_age < LOCKDOWN_AT:
+		var clip := Vector2(engineer_x + facing * 6.0, FLOOR_Y - 94.0)
+		draw_rect(Rect2(clip - Vector2(4, 6), Vector2(8, 12)), Color("101c27"))
+		draw_circle(clip, 2.0, Color("ffae40"))
 	guarded = maxf(guarded, smoothstep(0.05, 0.22, stay_age) * (1.0 - smoothstep(0.5, 1.2, stay_age)))
 	draw_wolf(feet, Vector2.ONE, rest_pose, glance, step, 0.0, 1.0, guarded)
 
 
 ## Show the warning and the interrupted transmission before the public-address cue.
 func update_prompt(prompt: RoomPrompt) -> void:
-	if stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
+	if radio_seconds > LISTEN_SECONDS:
+		prompt.present("Emergency channel. Can anyone reach the chair?", caption_size, "ENGINEER · RADIO")
+	elif radio_seconds > 0.0:
+		prompt.present("[Click]", caption_size, "EMERGENCY RADIO")
+	elif stay_age >= SETTLED_AT and not approaching_radio:
+		var hint := "Tap the radio on the bench." if touch_framing else "Press Enter or controller A to call."
+		prompt.present(hint, caption_size, "EMERGENCY RADIO")
+	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
 		prompt.present("He told me to kill you.", caption_size, "WOLF")

@@ -569,6 +569,7 @@ func _check_bay() -> bool:
 	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(shell.get_node("%Objective").is_visible_in_tree() and not shell.get_node("%Objective").text.is_empty(), "Pause names the objective")
 	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
@@ -679,6 +680,8 @@ func _check_bay_title(bay: Node) -> void:
 			"WOLF pulls back while the engineer waits")
 	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.6)
 	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
+	_expect(bay.get_node("Order").visible and bay.get_node("Order").get_global_transform().x.x > 0.0,
+			"The order opens upright in the reflected bay")
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
 	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
@@ -758,6 +761,13 @@ func _check_workshop() -> void:
 	_hold_key(KEY_LEFT, false)
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
+	var call := InputEventAction.new()
+	call.action = &"ui_accept"
+	call.pressed = true
+	workshop._unhandled_input(call)
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
+			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "The engineer reaches the radio before calling")
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
 
 
 
@@ -772,9 +782,10 @@ func _check_saved_run() -> void:
 		return
 	shell.free()
 	await _launch(true)
-	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop · 100%")
-	await _press_menu("Continue")
+	var resume := _button("Continue\nSlot 1 · Workshop")
+	_expect(resume != null and resume.icon != null and root.gui_get_focus_owner() == resume,
+			"Title focuses the readable save with a workshop thumbnail")
+	await _tap(KEY_ENTER)
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)

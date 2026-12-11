@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- Continue resumes the latest save. Pause shows the current room and objective. The repair and call have closer views, and the workshop radio takes input. Checked with headless tests and stills.
 - The repair uses a visible pull tab and the receiver uses distinct portrait poses. Checked by the headless opening route.
 - Add a 30 FPS Low power mode and an optional FPS counter under Display. Low power skips character reflections and keeps the normal settings for later. Checked headlessly.
 - The opening gives WOLF room to choose during the repair and rewrites the bay and workshop dialogue. Checked by the headless opening route.
@@ -24,6 +25,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- Adjusted the engineer’s face and body proportions across four poses. Checked in rendered stills.
 - Updated the engineer’s portrait and poses across the title, settings, repair and workshop. Checked with container renders.
 - Repainted the charging cage frame and added an illustrated terminal hatch. Checked in phone-sized container stills.
 - Settings seats the engineer at workbench height in a steel chair clear of the lamp. Resting WOLF uses his gameplay proportions. The title wordmark has more room between lines. Rendered stills only; not played by hand.
@@ -48,6 +50,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
 
 -- Audio --
+- Audio settings can preview installed English voices at two speeds on supported devices. Startup checked headlessly. Voice quality needs a listening test.
 - The title score adds a sequenced synth pulse. Headless startup check only; not heard in a hands-on session.
 - The cover menu plays an original theme synthesized from code. The score stops when play begins. Headless tests only; not heard in a hands-on session.
 - Hear the door run on its rail and WOLF's paws cross the threshold. The pad's hum falls away as he leaves. Headless tests only; not heard in a hands-on session.

@@ -16,7 +16,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 	_room = room
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
-	for target: Button in [%FrameLimit, %LowPower, %ShowFps, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %AudioTab, %DisplayTab, %ControlsTab]:
+	for target: Button in [%FrameLimit, %LowPower, %ShowFps, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %Voice, %Speed, %Speak, %AudioTab, %DisplayTab, %ControlsTab]:
 		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
 	%LowPower.set_pressed_no_signal(settings.low_power)
@@ -50,12 +50,40 @@ func _ready() -> void:
 	%Fullscreen.toggled.connect(_change_fullscreen)
 	%KeepAwake.toggled.connect(_change_screen_awake)
 	%Monitor.stream = _reference_tone()
+	%Speak.pressed.connect(_play_sample)
+	%Speed.toggled.connect(_set_slow)
+	%VoiceSample.visibility_changed.connect(_stop_sample)
+	if ProjectSettings.get_setting_with_override("audio/general/text_to_speech") and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
+		for voice in DisplayServer.tts_get_voices():
+			if String(voice.language).begins_with("en"):
+				%Voice.add_item("Voice · " + String(voice.name))
+				%Voice.set_item_metadata(%Voice.item_count - 1, voice.id)
+		%VoiceSample.visible = %Audio.visible and %Voice.item_count > 0
+
+
+## Audition the local speech engine without changing the authored scene timings.
+func _play_sample() -> void:
+	var gain := roundi(float(_settings.levels[&"Dialogue"]) * _settings.volume / 100.0)
+	DisplayServer.tts_speak("Workshop to control. I need the council chair.", %Voice.get_selected_metadata(),
+			gain, 1.0, 0.82 if %Speed.button_pressed else 1.0, 0, true)
+
+
+## Indicate the sample speed in words even without a focus colour.
+func _set_slow(enabled: bool) -> void:
+	%Speed.text = "Slow speech · On" if enabled else "Slow speech · Off"
+
+
+## Keep a preview from carrying into the resumed scene.
+func _stop_sample() -> void:
+	if not %VoiceSample.is_visible_in_tree() and %Voice.item_count > 0:
+		DisplayServer.tts_stop()
 
 
 ## Switch the contents of the instrument without leaving Settings or stealing tab focus.
 func _show_section(selected: Control) -> void:
 	for section: Control in [%Audio, %Display, %Controls]:
 		section.visible = section == selected
+	%VoiceSample.visible = selected == %Audio and %Voice.item_count > 0
 
 
 ## Route a brief reference tone through the adjusted bus. Continuing a drag changes its

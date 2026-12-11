@@ -66,9 +66,9 @@ const STALL_ZOOM := 1.74
 const STALL_MIN_HEIGHT := 306.0
 ## The work insert frames the engineer's hands and the case at floor level. Its lower
 ## center leaves caption space beneath the tools on the 932×430 landscape phone.
-const REPAIR_FOCUS := Vector2(451, 333)
-const REPAIR_ZOOM := 1.85
-const REPAIR_MIN_HEIGHT := 272.0
+const REPAIR_FOCUS := Vector2(421, 343)
+const REPAIR_ZOOM := 2.95
+const REPAIR_MIN_HEIGHT := 184.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
 @export var service_grip: Texture2D
@@ -90,9 +90,8 @@ const SWITCH_WELL := Rect2(71, 64, 50, 100)
 const SWITCH_ARM := Rect2(72, 78, 46, 76)
 ## Centre of the light diffuser under the service roof, in bay pixels.
 const STALL_LAMP := Vector2(329, 220)
-## The receiver sits at WOLF's eye level, just left of the service post. The Director's feed
-## is fitted to it in _ready().
-const CALL_SCREEN := Rect2(122, 244, 74, 46)
+## Half-size 300×170 portrait on the wall beside the service post, clear of the cutoff.
+const CALL_SCREEN := Rect2(45, 210, 150, 85)
 ## The wireless pad's indicator in bay pixels; its pilot lamp sits just above, and the pilot's
 ## reflection on the wet deck below. bay_exposure.gdshader receives the reflection point.
 const PAD_INDICATOR := Vector2(464, 363)
@@ -205,6 +204,9 @@ func _update_exposure() -> void:
 	$FieldKit.position = Vector2(542, 383).lerp(hand, carry)
 	$FieldKit.visible = elapsed < CLEAR_BAY
 	$FieldKit.pose(file_lift, screen_light, lid_open, carry)
+	# Keep the order readable while the camera follows the call away from the slate.
+	$Order.visible = file_lift > 0.5
+	$Order.modulate.a = smoothstep(0.5, 1.0, file_lift)
 	$FieldKit/Slate.scale.x *= -1.0
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
@@ -297,6 +299,12 @@ func _engineer_exit_x() -> float:
 	return lerpf(KNEEL_X, 916.0, smoothstep(FINISH_CHECK, CLEAR_BAY, elapsed))
 
 
+## Turn from the charging contact toward the kit before the reader lights up.
+## The actor and framing follow the same normalized interval.
+func _reader_turn() -> float:
+	return smoothstep(RECORD_REVEAL - 0.65, RECORD_REVEAL - 0.08, elapsed)
+
+
 ## Paint the kneeling engineer on the Inspector layer, above the field kit and the cage. Keep the
 ## glove at the pull tab while repairing and lower it while giving WOLF space.
 ## Draws nothing once the engineer stands.
@@ -304,7 +312,7 @@ func _draw_service_check() -> void:
 	if elapsed >= FINISH_CHECK - 0.35:
 		return
 	var canvas: Node2D = $Inspector
-	var turn := smoothstep(RECORD_REVEAL - 0.65, RECORD_REVEAL - 0.08, elapsed)
+	var turn := _reader_turn()
 	var around := sin(PI * turn)
 	var check_height := 82.0 + sin(elapsed * 3.0) * (1.0 - turn) - around * 3.0
 	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
@@ -312,8 +320,8 @@ func _draw_service_check() -> void:
 	var feet := Vector2(KNEEL_X + 6.0 * turn + 9.0 * _repair_wait(), FLOOR + 8)
 	if turn < 0.5 and _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
 		var grip_size := service_grip.get_size() * (82.0 / service_grip.get_height())
-		# The grasp is 4% across and 46% down the trimmed painting.
-		var origin := SERVICE_TAB - grip_size * Vector2(0.04, 0.46)
+		# The grasp is 6% across and 47% down the trimmed painting.
+		var origin := SERVICE_TAB - grip_size * Vector2(0.06, 0.47)
 		canvas.draw_texture_rect(service_grip, Rect2(origin, grip_size), false)
 		return
 	canvas.draw_set_transform(feet, 0, Vector2(facing, 1))
@@ -434,11 +442,11 @@ func _fit_room() -> void:
 	var inspecting := elapsed < FINISH_CHECK
 	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
 	if inspecting:
-		# Follow the engineer’s attention from the raised reader to the caller,
-		# then give the departing engineer the frame during their final line.
-		var reply := DIRECTOR_REPLY_AT
-		var call_frame := smoothstep(reply - 0.9, reply + 0.5, elapsed) * (1.0 - smoothstep(FINISH_CHECK - 1.8, FINISH_CHECK - 0.35, elapsed))
-		close_focus = close_focus.lerp(Vector2(215, 273), call_frame)
+		# Follow the turn to the case, leaving the left third free for the order.
+		# Cut to the receiver on the reply so the actor never pans behind the inset.
+		close_focus.x = lerpf(REPAIR_FOCUS.x, 526.0, _reader_turn())
+		if elapsed >= DIRECTOR_REPLY_AT:
+			close_focus = Vector2(162, 274)
 	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
 	if wide_origin.y < 0.0:
 		close_scale = minf(close_scale, screen_size.y / (REPAIR_MIN_HEIGHT if inspecting else STALL_MIN_HEIGHT))
@@ -465,6 +473,11 @@ func _fit_room() -> void:
 	# Typography stays screen-right readable even though the stage is reflected.
 	$StoryMark.scale = Vector2(-fit / shot_scale, fit / shot_scale)
 	$StoryMark.position = transform.affine_inverse() * title_anchor
+	# The 280×216 reader fills at most one third of the viewport width and half its height.
+	# Cancel the room's reflection and zoom for the text, including in reduced motion.
+	var reader_scale := minf(screen_size.x / 840.0, screen_size.y / 432.0)
+	$Order.scale = Vector2(-reader_scale, reader_scale) / shot_scale
+	$Order.position = transform.affine_inverse() * (screen_size * Vector2(0.07, 0.08))
 
 
 ## Right side of the physical aperture in stage pixels; both the walk and the mask use it.
