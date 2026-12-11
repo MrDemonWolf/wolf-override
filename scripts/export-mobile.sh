@@ -2,6 +2,7 @@
 # Create a signed ARM64 Android debug APK, or an Xcode project and unsigned iPhone/iPad device build.
 # Usage: scripts/export-mobile.sh android|ios OUTPUT_DIR
 # Android reads JAVA_HOME (JDK 17) and ANDROID_HOME or ANDROID_SDK_ROOT (Android SDK with build-tools).
+# CI=true requires a persistent key. GITHUB_ACTOR selects the setup hint for a Dependabot build.
 # iOS requires macOS with Xcode and an iPhoneOS SDK. No developer account or connected device is needed.
 # GODOT_BIN, GODOT_HOME, GODOT_TEMPLATE_ARCHIVE and EXPORT_TIMEOUT work as in scripts/export-game.sh.
 # Only the verified project's standard output names are replaced. Godot and Xcode logs stay in OUTPUT_DIR/logs.
@@ -104,12 +105,16 @@ if [[ "$target" == android ]]; then
   if [[ -n "${ANDROID_DEBUG_KEYSTORE_BASE64:-}" ]]; then
     keystore="$stage/debug.keystore"
     (umask 077 && printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | base64 --decode > "$keystore")
+    # Godot reads the file. Do not pass a second copy to every subsequent child process.
+    unset ANDROID_DEBUG_KEYSTORE_BASE64
   elif [[ -n "${GODOT_ANDROID_KEYSTORE_DEBUG_PATH:-}" ]]; then
     keystore="$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
   elif [[ "${CI:-}" == true ]]; then
-    echo "CI has no persistent Android debug key, so every APK would get a new one and could not update" >&2
-    echo "the last. Add the ANDROID_DEBUG_KEYSTORE_BASE64 repository secret; the header of" >&2
-    echo "scripts/export-mobile.sh shows how to make it." >&2
+    scope="Actions"
+    if [[ "${GITHUB_ACTOR:-}" == 'dependabot[bot]' ]]; then scope="Dependabot"; fi
+    echo "CI has no persistent Android debug key. A different key would prevent in-place updates." >&2
+    echo "Set ANDROID_DEBUG_KEYSTORE_BASE64 in the repository's $scope secrets. Use the same key" >&2
+    echo "for Actions and Dependabot. See the header of scripts/export-mobile.sh." >&2
     exit 1
   else
     keystore="$HOME/.android/debug.keystore"

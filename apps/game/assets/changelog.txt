@@ -100,6 +100,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The project guide points to Play the opening, which keeps a link to the prototype archive. Checked by the site's build checks.
 
 -- Development --
+- Only Android receives the debug signing key. Missing keys now point to the right GitHub settings. Checked both error paths and workflow syntax.
 - Site checks catch references to TTF fonts across large sets of stylesheets and malformed llms.txt headings. Checked with valid and broken exports.
 - Package checks now look for the shared menu theme, settings, save summaries and room controls. Checked with a macOS debug export.
 - The headless startup check now waits for the title music and verifies that its audio resources close cleanly. Checked by running the game checks.
