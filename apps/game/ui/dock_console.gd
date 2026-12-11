@@ -78,8 +78,11 @@ func _layout() -> void:
 	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
 	if bottom:
 		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	stack.add_theme_constant_override("separation", 9 if bottom or tight_title else 18)
-	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
+	# At 320×180, leave room for the heading, consequence and both choices
+	# without scrolling the slot number out of view on a destructive action.
+	var gap := 9 if bottom or tight_title else 18
+	stack.add_theme_constant_override("separation", 6 if _compact else gap)
+	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
 	if workbench:
 		_layout_workbench(column)
 		_keep_menu_reachable(column)

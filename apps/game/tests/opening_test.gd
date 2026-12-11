@@ -534,6 +534,12 @@ func _check_settings() -> void:
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
 
 
+## Simulate losing only the pending file in the isolated test profile.
+func _fail_publish(from: String, _to: String) -> Error:
+	DirAccess.remove_absolute(from)
+	return ERR_FILE_CANT_WRITE
+
+
 ## Read a long controls reference with a D-pad in a shallow window, then change
 ## section without scrolling back. Restore the viewport for the following route.
 func _check_reference_navigation(panel: Node) -> void:
@@ -557,10 +563,7 @@ func _check_reference_navigation(panel: Node) -> void:
 	var feedback: Label = shell.get_node("%Feedback")
 	var limit: Button = panel.get_node("%FrameLimit")
 	limit.grab_focus()
-	JsonFile.rename_override = func(from: String, _to: String) -> Error:
-		# Simulate losing the pending file without touching the last good settings.
-		DirAccess.remove_absolute(from)
-		return ERR_FILE_CANT_WRITE
+	JsonFile.rename_override = _fail_publish
 	await _tap(KEY_ENTER)
 	JsonFile.rename_override = Callable()
 	await _frames(4)
@@ -845,6 +848,39 @@ func _check_workshop() -> void:
 
 
 
+## A failed autosave should explain the consequence even when focus moves down.
+## Return to the saved mark before restoring the normal viewport and input route.
+func _check_pause_warning(saved: Dictionary) -> void:
+	JsonFile.rename_override = _fail_publish
+	shell.room.place_engineer(saved.engineer_x - 12.0, saved.facing)
+	await _tap(KEY_ESCAPE)
+	await _frames(4)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var feedback: Label = shell.get_node("%Feedback")
+	var resume := _button("Resume")
+	_expect(feedback.visible and root.gui_get_focus_owner() == resume and scroll.get_global_rect().grow(1).encloses(resume.get_global_rect()),
+			"A failed checkpoint keeps Resume visible below the warning")
+	await _press_menu("Return to title")
+	await _frames(5)
+	var warning: Label = shell.get_node("%Objective")
+	var leave := _button("Return to title")
+	_expect(root.gui_get_focus_owner() == _button("Keep playing") and warning.text.begins_with("Save failed"),
+			"A failed save defaults to keeping the game open")
+	await _tap(KEY_DOWN)
+	await _frames(3)
+	_expect(root.gui_get_focus_owner() == leave and scroll.get_global_rect().grow(1).encloses(leave.get_global_rect())
+			and scroll.scroll_vertical == 0 and scroll.get_global_rect().grow(1).encloses(warning.get_global_rect()),
+			"The heading and risk stay visible when selecting Return to title")
+	JsonFile.rename_override = Callable()
+	await _tap(KEY_ESCAPE)
+	_expect(not feedback.visible and Saves.read_slot(1).engineer_x == shell.room.engineer_x, "Back retries the write and clears the warning on success")
+	await _tap(KEY_ESCAPE)
+	shell.room.place_engineer(saved.engineer_x, saved.facing)
+	shell.preferences.show_fps = false
+	root.size = Vector2i(960, 540)
+	await _frames(4)
+
+
 ## Resume on a fresh launch with the same foot mark, closed shutter and settled companion.
 ## A second occupied slot must survive cancelling or confirming the deletion of the first.
 func _check_saved_run() -> void:
@@ -859,12 +895,20 @@ func _check_saved_run() -> void:
 	var resume := _button("Continue · Slot 1 · Workshop")
 	_expect(resume != null and resume.icon != null and root.gui_get_focus_owner() == resume,
 			"Title focuses the readable save with a workshop thumbnail")
-	await _tap(KEY_ENTER)
+	# Carry a scrolled title through play so Pause has to reset the shared scroll area.
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(5)
+	await _press_menu("Credits")
+	await _tap(KEY_ESCAPE)
+	await _frames(6)
+	await _press_menu("Continue · Slot 1 · Workshop")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	await _check_pause_warning(saved)
 	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
 	_hold_key(KEY_A, true)
 	await _frames(10)
@@ -885,6 +929,9 @@ func _check_saved_run() -> void:
 	await _return_to_title()
 	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop · 100%")
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(4)
 	await _press_menu("Delete save")
 	_expect(shell.get_node("%Heading").text == "Delete slot 1?" and root.gui_get_focus_owner() == _button("Keep save"),
 			"Delete names the slot and defaults to keeping it")
@@ -892,6 +939,14 @@ func _check_saved_run() -> void:
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
 	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Cancelling deletion refocuses Delete save")
 	await _press_menu("Delete save")
+	await _tap(KEY_DOWN)
+	await _frames(4)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	_expect(scroll.scroll_vertical == 0 and scroll.get_global_rect().grow(1).encloses(_button("Delete save").get_global_rect()),
+			"Selecting Delete save keeps the slot number and warning visible")
+	root.size = Vector2i(960, 540)
+	shell.preferences.show_fps = false
+	await _frames(4)
 	await _press_menu("Delete save")
 	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Confirmed deletion clears exactly the selected slot")

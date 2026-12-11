@@ -92,7 +92,7 @@ func _ready() -> void:
 	_touch.direction_changed.connect(_touch_direction)
 
 	get_viewport().size_changed.connect(_refit_fps)
-	%Scroll.resized.connect(_on_scroll_resize)
+	%Scroll.resized.connect(_schedule_focus_check)
 	%Toolbar.get_node("Back").pressed.connect(go_back)
 	for tab: Button in %Tabs.get_children():
 		tab.pressed.connect(_reset_scroll)
@@ -250,12 +250,13 @@ func _save_progress() -> void:
 		state["engineer_x"] = room.engineer_x
 		state["facing"] = room.facing
 	if state == _last_saved:
+		_save_error = ""
 		return
 	if Saves.write_slot(_selected_slot, state) == OK:
 		_last_saved = state
 		_save_error = ""
 	else:
-		_save_error = "Progress could not be saved. Check the available storage."
+		_save_error = "Couldn’t save. Check storage."
 
 
 ## Only the current bay can advance its slot when a deferred scene handoff arrives.
@@ -530,6 +531,7 @@ func _show_continue() -> bool:
 
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
+	_save_error = ""
 	_checkpoint = ""
 	_last_saved = {}
 	_discard_room()
@@ -668,7 +670,7 @@ func _confirm_title() -> void:
 	_save_progress()
 	var note := "Resume later from slot %d." % _selected_slot
 	if not _save_error.is_empty():
-		note = "Couldn’t save. Returning to the title will lose your latest progress."
+		note = "Save failed. You’ll lose recent progress."
 	_page(&"confirm", "Return to title?", note)
 	_primary_button("Keep playing", _play)
 	_button("Return to title", _show_title)
@@ -698,6 +700,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	_set_note(note)
 	_console.show()
 	_reset_scroll()
+	_schedule_focus_check()
 
 
 ## Reserve space above the scroll area only when a write or browser launch fails.
@@ -707,11 +710,11 @@ func _show_feedback(message: String) -> void:
 	%Feedback.tooltip_text = ""
 
 
-## Resizing the window or adding a warning can push the active command offscreen.
-## Wait for the container to sort the resized rows before checking the focus owner.
-func _on_scroll_resize() -> void:
-	if not %Scroll.sort_children.is_connected(_keep_focus_visible):
-		%Scroll.sort_children.connect(_keep_focus_visible, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+## A page switch or warning can leave focus at the old page’s scroll offset.
+## Check once after the new rows have been laid out, before the next input.
+func _schedule_focus_check() -> void:
+	if not get_tree().process_frame.is_connected(_keep_focus_visible):
+		get_tree().process_frame.connect(_keep_focus_visible, CONNECT_ONE_SHOT)
 
 
 ## The scroll range now includes the last row, even after a two-line warning.
