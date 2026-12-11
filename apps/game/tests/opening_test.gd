@@ -375,7 +375,7 @@ func _check_layout() -> void:
 		var area := root.get_visible_rect().grow(1)
 		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
 		if shell.screen == &"settings":
-			heading_path = "%SettingsTitle"
+			heading_path = "%ToolbarTitle"
 		for path in [heading_path, "%Scroll", "%Menu"]:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
@@ -972,6 +972,8 @@ func _check_touch_route() -> void:
 	await _touch_menu("Back")
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
+	var title: Label = shell.get_node("%ToolbarTitle")
+	_expect(title.is_visible_in_tree() and title.text == "Credits", "Credits uses the same pinned heading as Settings")
 	var opened: Array[String] = []
 	shell.open_credit_url = func(url: String) -> Error:
 		opened.append(url)

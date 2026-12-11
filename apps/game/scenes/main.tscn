@@ -83,7 +83,7 @@ custom_minimum_size = Vector2(80, 56)
 theme_type_variation = &"UtilityAction"
 text = "Back"
 
-[node name="SettingsTitle" type="Label" parent="Interface/Console/CreditsBar"]
+[node name="ToolbarTitle" type="Label" parent="Interface/Console/CreditsBar"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"MenuHeading"

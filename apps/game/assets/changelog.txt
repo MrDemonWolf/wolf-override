@@ -74,6 +74,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 -- Settings --
+- Settings and Credits share a pinned heading beside Back. Checked with headless tests and rendered stills.
 - Low power shows which settings change. Voice previews explain unavailable or muted audio. Checked with headless tests and rendered stills.
 - The frame limit offers Match display, the new default, which shows one frame per screen refresh, or a 30, 60 or 120 FPS cap. Switch character reflections on or off. On a 120 Hz phone the default now runs at 120 FPS. Headless tests only; frame pacing and battery use not measured on a device.
 - The themed settings panel groups audio, display and controls. Adjust master, music, dialogue and effects levels independently. Preferences apply across save slots. Headless tests only; not played by hand.

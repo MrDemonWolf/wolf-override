@@ -55,7 +55,7 @@ func _layout() -> void:
 	var heading: Label = %Heading
 	%CreditsBar.visible = _page in [&"credits", &"settings"]
 	%CreditsBar.get_node("Playback").visible = _page == &"credits"
-	%SettingsTitle.visible = _page == &"settings"
+
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.y < 390.0
@@ -80,6 +80,11 @@ func _layout() -> void:
 		_layout_workbench(scroll)
 		_keep_menu_reachable(scroll)
 		var bar: HBoxContainer = %CreditsBar
+		var title: Label = %ToolbarTitle
+		title.text = "Credits" if _page == &"credits" else "Settings"
+		title.visible = true
+		# On narrow windows move the title to the plate before clipping navigation.
+		title.visible = bar.get_combined_minimum_size().x <= scroll.size.x
 		bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
 		bar.position = scroll.position
 		var inset := bar.size.y + 6.0
@@ -186,7 +191,7 @@ func _draw_instrument() -> void:
 	# The nameplate matches the section labels (InstrumentLabel); short desktop windows use the
 	# 18-unit compact header band, which fits 11 px.
 	var plate_px := 11 if _compact else get_theme_font_size("font_size", "InstrumentLabel")
-	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
+	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE" if %ToolbarTitle.visible else %ToolbarTitle.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
 			draw_circle(Vector2(x, y), 2.1, rim, true, -1, true)
