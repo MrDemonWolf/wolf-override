@@ -49,9 +49,9 @@ var open_credit_url: Callable = OS.shell_open
 ## per second: about one 21 px body line with its 4 px gap each second.
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
-## UI pixels one Up or Down press or one stick push scrolls the roll, which the step also stops:
+## UI pixels one Up or Down press or one stick push scrolls the credits or controls:
 ## about two 21 px body lines with their 4 px gaps.
-const CREDITS_STEP := 52
+const READ_STEP := 52
 var _credits_playing := false
 var _credits_delay := 0.0
 var _credits_position := 0.0
@@ -93,8 +93,11 @@ func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
-	%CreditsBar.get_node("Back").pressed.connect(go_back)
-	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
+	%Scroll.resized.connect(_keep_focus_visible, CONNECT_DEFERRED)
+	%Toolbar.get_node("Back").pressed.connect(go_back)
+	for tab: Button in %Tabs.get_children():
+		tab.pressed.connect(_reset_scroll)
+	%Toolbar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
 	_safe_area = display_safe_area.call()
 	_show_title()
@@ -136,7 +139,8 @@ func quit_cleanly(exit_code: int = 0) -> void:
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
 func _show_slots() -> void:
-	_page(&"slots", "Save slots", _save_error)
+	_page(&"slots", "Save slots")
+	_show_feedback(_save_error)
 	for slot in range(1, Saves.SLOT_COUNT + 1):
 		var state := Saves.read_slot(slot)
 		var caption := "Slot %d · %s" % [slot, "Start new game" if state.is_empty() else Saves.progress_label(state)]
@@ -145,7 +149,6 @@ func _show_slots() -> void:
 			_show_thumbnail(row, state.checkpoint)
 		if slot == _selected_slot:
 			row.grab_focus()
-	_button("Back", go_back)
 
 
 ## Paint a room beside the checkpoint name. A 76-unit workshop icon nearly fills one
@@ -185,9 +188,8 @@ func _show_slot_actions(state: Dictionary) -> void:
 	else:
 		%Objective.text = "This save can’t be read. Go back to keep it."
 	_button("Delete save", _confirm_delete)
-	var back := _button("Back", go_back)
 	if state.checkpoint == Saves.UNREADABLE:
-		back.grab_focus()
+		%Toolbar.get_node("Back").grab_focus()
 
 
 ## Re-read before resuming so a replaced or unreadable save never starts a new run.
@@ -214,6 +216,7 @@ func _delete_slot() -> void:
 
 ## Both new games and resumed checkpoints enter through the preloaded scene route.
 func _start_slot(state: Dictionary) -> void:
+	_save_error = ""
 	_last_saved = state
 	_checkpoint = state.checkpoint
 	$MenuMusic.stop()
@@ -265,7 +268,13 @@ func show_settings() -> void:
 	_page(&"settings", "Settings")
 	var panel := settings_panel.instantiate()
 	_menu.add_child(panel)
-	panel.configure(preferences, room, touch_enabled)
+	panel.feedback_changed.connect(_show_feedback)
+	panel.configure(preferences, room, touch_enabled, %Tabs)
+
+
+## Changing sections starts at the first row, even after reading a long reference.
+func _reset_scroll() -> void:
+	%Scroll.scroll_vertical = 0
 
 
 ## Esc, controller B and Android's system Back unwind just one menu level. Closing a page
@@ -314,12 +323,20 @@ func _refocus(caption: String) -> void:
 ## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
 	_track_device(event)
-	if screen == &"credits":
+	var reading_controls: bool = screen == &"settings" and %ControlsTab.button_pressed
+	if screen == &"credits" or reading_controls:
 		var down := _menu_step(event, &"ui_down")
 		if down or _menu_step(event, &"ui_up"):
-			_set_credits_playing(false)
-			if not _step_credit_focus(down):
-				%Scroll.scroll_vertical += CREDITS_STEP if down else -CREDITS_STEP
+			if reading_controls:
+				# Up at the start should reach Back. Down from Back should enter the tabs.
+				if %Toolbar.get_node("Back").has_focus() or (not down and %Scroll.scroll_vertical == 0):
+					return
+			else:
+				_set_credits_playing(false)
+				if _step_credit_focus(down):
+					get_viewport().set_input_as_handled()
+					return
+			%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
 			get_viewport().set_input_as_handled()
 			return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
@@ -502,6 +519,7 @@ func _show_title() -> void:
 func _show_pause() -> void:
 	_save_progress()
 	_page(&"pause", "Paused", _pause_note())
+	_show_feedback(_save_error)
 	if _checkpoint == Saves.BAY:
 		%Objective.text = "Check WOLF’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
 	else:
@@ -517,7 +535,7 @@ func _show_pause() -> void:
 ## workshop also uses the confirm binding for the radio when play resumes.
 func _pause_note() -> String:
 	if not _save_error.is_empty():
-		return _save_error
+		return ""
 	if _uses_controller:
 		return pause_legend(true)
 	return "" if touch_enabled else pause_legend(false)
@@ -563,15 +581,15 @@ func _show_credits() -> void:
 		link.focus_entered.connect(_set_credits_playing.bind(false))
 	_credits_delay = CREDITS_HOLD
 	_set_credits_playing(not preferences.reduced_motion)
-	%CreditsBar.get_node("Playback").grab_focus()
+	%Toolbar.get_node("Playback").grab_focus()
 
 
 ## Stop the roll before handing off to the browser so returning preserves the reading position.
 func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
-	if open_credit_url.call(url) != OK:
-		_set_note("Could not open " + url)
-		%Scroll.ensure_control_visible.call_deferred(_note)
+	var failed: bool = open_credit_url.call(url) != OK
+	_show_feedback("Couldn’t open the link. Check your browser and try again." if failed else "")
+	%Feedback.tooltip_text = url if failed else ""
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
@@ -601,7 +619,7 @@ func _step_credit_focus(down: bool) -> bool:
 		return false
 	var target := row + (1 if down else -1)
 	if target < 0:
-		(%CreditsBar.get_node("Playback") as Button).grab_focus()
+		(%Toolbar.get_node("Playback") as Button).grab_focus()
 	elif target < links.size():
 		(links[target] as Button).grab_focus()
 	return true
@@ -611,14 +629,16 @@ func _step_credit_focus(down: bool) -> bool:
 func _set_credits_playing(playing: bool) -> void:
 	_credits_playing = playing
 	_credits_position = %Scroll.scroll_vertical
-	%CreditsBar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
+	%Toolbar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.
 func _confirm_title() -> void:
 	_save_progress()
-	var note := "Continue from slot %d." % _selected_slot
-	_page(&"confirm", "Return to title?", _save_error if not _save_error.is_empty() else note)
+	var note := "Resume later from slot %d." % _selected_slot
+	if not _save_error.is_empty():
+		note = "Couldn’t save. Returning to the title will lose your latest progress."
+	_page(&"confirm", "Return to title?", note)
 	_primary_button("Keep playing", _play)
 	_button("Return to title", _show_title)
 
@@ -634,8 +654,9 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		_menu.remove_child(child)
 		child.queue_free()
 	_heading.text = title
+	_show_feedback("")
 	# Put the consequence ahead of the action, including on short screens.
-	var lead := next in [&"slot", &"delete", &"confirm"] or (next == &"slots" and not note.is_empty())
+	var lead := next in [&"slot", &"delete", &"confirm"]
 	%Objective.visible = lead or next == &"pause"
 	if lead:
 		%Objective.text = note
@@ -643,7 +664,22 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	_console.present_page(next, touch_enabled)
 	_set_note(note)
 	_console.show()
-	%Scroll.scroll_vertical = 0
+	_reset_scroll()
+
+
+## Reserve space above the scroll area only when a write or browser launch fails.
+func _show_feedback(message: String) -> void:
+	%Feedback.text = message
+	%Feedback.visible = not message.is_empty()
+	%Feedback.tooltip_text = ""
+
+
+## Resizing the window or adding a warning can push the active command offscreen.
+## Wait for the container to sort the resized rows before checking the focus owner.
+func _keep_focus_visible() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused and _menu.is_ancestor_of(focused):
+		%Scroll.ensure_control_visible(focused)
 
 
 ## Show the secondary line under the menu, or hide it when there is nothing to say.
@@ -661,11 +697,10 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if caption == "Continue":
 			button.size_flags_stretch_ratio = 1.85
-	if caption == "Delete save":
+	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
 		button.theme_type_variation = &"DeleteAction"
-	if caption == "Back":
-		button.theme_type_variation = &"UtilityAction"
-		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if screen == &"credits":
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 48.0

@@ -273,21 +273,21 @@ func _check_credits(origin: StringName) -> void:
 	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("public address"), "Build credits name every synthesized voice")
 	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var playback: Button = shell.get_node("%CreditsBar/Playback")
+	var playback: Button = shell.get_node("%Toolbar/Playback")
 	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
 	if not shell.preferences.reduced_motion:
 		await _frames(210)
 		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
 	# A press is handled the moment it is sent, before the roll's next update, so each step lands
-	# exactly CREDITS_STEP from where the roll stood, whether it was rolling or stopped.
+	# exactly READ_STEP from where the roll stood, whether it was rolling or stopped.
 	var before := scroll.scroll_vertical
 	await _tap(KEY_DOWN)
-	_expect(scroll.scroll_vertical == before + shell.CREDITS_STEP, "Down arrow scrolls the credits one step")
+	_expect(scroll.scroll_vertical == before + shell.READ_STEP, "Down arrow scrolls the credits one step")
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
 	await _push_stick(1.0)
-	_expect(scroll.scroll_vertical == stopped + shell.CREDITS_STEP, "One stick push scrolls the credits one step")
+	_expect(scroll.scroll_vertical == stopped + shell.READ_STEP, "One stick push scrolls the credits one step")
 	stopped = scroll.scroll_vertical
 	await _tap(KEY_ENTER)
 	for _frame in RESUME_FRAMES:
@@ -299,11 +299,11 @@ func _check_credits(origin: StringName) -> void:
 			"Enter resumes the credits from the same position")
 	before = scroll.scroll_vertical
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.CREDITS_STEP, "D-pad down stops the roll and scrolls one step")
+	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.READ_STEP, "D-pad down stops the roll and scrolls one step")
 	await _tap_button(JOY_BUTTON_DPAD_UP)
 	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
 	await _tap(KEY_UP)
-	_expect(scroll.scroll_vertical == before - shell.CREDITS_STEP, "Up arrow scrolls the credits back one step")
+	_expect(scroll.scroll_vertical == before - shell.READ_STEP, "Up arrow scrolls the credits back one step")
 	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
@@ -520,12 +520,52 @@ func _check_settings() -> void:
 	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
 			"The controls reference names the agreed bindings")
 	await _check_label_points(panel.get_node("%Controller/Device"))
+	await _check_reference_navigation(panel)
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
 	var mix_restored := levels.keys().all(func(bus: StringName) -> bool: return is_equal_approx(shell.preferences.levels[bus], levels[bus]))
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
+
+
+## Read a long controls reference with a D-pad in a shallow window, then change
+## section without scrolling back. Restore the viewport for the following route.
+func _check_reference_navigation(panel: Node) -> void:
+	root.size = Vector2i(568, 320)
+	await _frames(5)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var last: Label = panel.get_node("%Controller/Bindings")
+	var tab := _button("Controls")
+	tab.grab_focus()
+	for step in 8:
+		await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(scroll.get_global_rect().end.y + 1.0 >= last.get_global_rect().end.y,
+			"The D-pad can reveal the final binding on the Controls page")
+	_expect(root.get_visible_rect().encloses(tab.get_global_rect()) and tab.get_global_rect().end.y <= scroll.get_global_rect().position.y + 1.0,
+			"Settings tabs stay above scrolled content")
+	await _tap(KEY_LEFT)
+	await _tap(KEY_ENTER)
+	await _frames(4)
+	_expect(panel.get_node("%Display").visible and scroll.scroll_vertical == 0,
+			"Switching away from a scrolled reference starts Display at the top")
+	var feedback: Label = shell.get_node("%Feedback")
+	var limit: Button = panel.get_node("%FrameLimit")
+	limit.grab_focus()
+	JsonFile.rename_override = func(from: String, _to: String) -> Error:
+		# Simulate losing the pending file without touching the last good settings.
+		DirAccess.remove_absolute(from)
+		return ERR_FILE_CANT_WRITE
+	await _tap(KEY_ENTER)
+	JsonFile.rename_override = Callable()
+	await _frames(4)
+	_expect(feedback.visible and feedback.text.contains("settings") and scroll.get_global_rect().grow(1).encloses(limit.get_global_rect()),
+			"A failed settings write keeps the warning and active control together")
+	for step in Preferences.FRAME_LIMITS.size() - 1:
+		await _tap(KEY_ENTER)
+	_expect(not feedback.visible, "The warning clears when settings can be saved again")
+	root.size = Vector2i(960, 540)
+	await _frames(3)
 
 
 ## Android's Back button and edge swipe reach the game as a window go-back request, not as
@@ -984,7 +1024,8 @@ func _check_touch_route() -> void:
 		await _frames(2)
 		await _touch_tap(privacy.get_global_rect().get_center())
 	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/docs/privacy/"], "A touch on a credit link requests the matching browser URL once")
-	var toolbar_back: Button = shell.get_node("%CreditsBar/Back")
+	await _check_credit_feedback(privacy)
+	var toolbar_back: Button = shell.get_node("%Toolbar/Back")
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
 	await _touch_tap(toolbar_back.get_global_rect().get_center())
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
@@ -1060,6 +1101,33 @@ func _check_touch_route() -> void:
 	_touch_finger(deck.left.position, false, 0)
 	_expect(shop.engineer_x < approached_x, "Touch lets the engineer approach and step back")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "WOLF chooses to stay on the touch route")
+
+
+## A failed browser handoff keeps the link in reach and explains how to retry.
+## No real browser or external URL is opened by this test.
+func _check_credit_feedback(link: Button) -> void:
+	root.size = Vector2i(568, 320)
+	await _frames(5)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var longest := _button("Research and design references")
+	_expect(longest.get_global_rect().end.x <= minf(root.get_visible_rect().end.x, scroll.get_global_rect().end.x) + 1.0,
+			"Long credit links wrap inside the shortest phone layout")
+	var original: Callable = shell.open_credit_url
+	shell.open_credit_url = func(_url: String) -> Error: return ERR_UNAVAILABLE
+	link.grab_focus()
+	await _tap(KEY_ENTER)
+	await _frames(4)
+	var notice: Label = shell.get_node("%Feedback")
+	_expect(notice.is_visible_in_tree() and notice.text.contains("browser") and
+			notice.get_global_rect().end.y <= scroll.get_global_rect().position.y + 1.0,
+			"Failed links show a recovery message above the scrolling credits")
+	_expect(root.gui_get_focus_owner() == link and scroll.get_global_rect().grow(1).encloses(link.get_global_rect()),
+			"The failed link stays visible and focused for retry")
+	shell.open_credit_url = original
+	await _tap(KEY_ENTER)
+	_expect(not notice.visible, "A successful retry clears the link error")
+	root.size = Vector2i(1024, 1366)
+	await _frames(4)
 
 
 ## Use screen-space positions and real Input dispatch so Godot performs the usual GUI mouse emulation.

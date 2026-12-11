@@ -59,6 +59,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
 
 -- Accessibility --
+- The D-pad and arrow keys scroll the controls list. Save and link errors stay visible. Checked with headless tests and rendered stills.
 - Captions include the speaker in the accessible name. The frame counter leaves room for Pause. Checked with headless tests and rendered stills.
 - The Settings toolbar keeps its heading and Back above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.
 - The controller D-pad or left stick moves from the credit roll into its links, one line or link per push, and pushing up moves up. Focusing a link pauses the roll. Headless tests only; not played with a controller.
@@ -74,6 +75,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 -- Settings --
+- Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
 - Settings and Credits share a pinned heading beside Back. Checked with headless tests and rendered stills.
 - Low power shows which settings change. Voice previews explain unavailable or muted audio. Checked with headless tests and rendered stills.
 - The frame limit offers Match display, the new default, which shows one frame per screen refresh, or a 30, 60 or 120 FPS cap. Switch character reflections on or off. On a 120 Hz phone the default now runs at 120 FPS. Headless tests only; frame pacing and battery use not measured on a device.

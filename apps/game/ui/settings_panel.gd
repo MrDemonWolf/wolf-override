@@ -1,8 +1,12 @@
 extends VBoxContainer
 ## The workshop's setup panel. Preferences apply immediately to the mixer, OS window and active shot.
 
+## The shell keeps storage failures visible while the form scrolls.
+signal feedback_changed(message: String)
+
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
+var _sample_started := false
 ## The paused room that _commit() updates, or null when Settings opens from the title.
 var _room: Node
 ## Minimum row height for mouse and controller settings, in console units.
@@ -11,12 +15,17 @@ const DESKTOP_ROW_HEIGHT := 44.0
 
 ## Configure all sections without emitting changes. Music, speech and Foley can be auditioned
 ## independently. The first focus remains on the master fader for keyboard and controller users.
-func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
+func configure(settings: Preferences, room: Node, touch_enabled: bool, tabs: HBoxContainer) -> void:
 	_settings = settings
 	_room = room
 	for channel in %Audio.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
-	for target: Button in [%FrameLimit, %LowPower, %ShowFps, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %Voice, %Speed, %Speak, %AudioTab, %DisplayTab, %ControlsTab]:
+	for section: Control in [%Audio, %Display, %Controls]:
+		var tab: Button = tabs.get_node(String(section.name) + "Tab")
+		tab.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
+		tab.pressed.connect(_show_section.bind(section))
+	(tabs.get_node("AudioTab") as Button).button_pressed = true
+	for target: Button in [%FrameLimit, %LowPower, %ShowFps, %Reflections, %CaptionSize, %Motion, %Fullscreen, %KeepAwake, %Voice, %Speed, %Speak]:
 		target.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else DESKTOP_ROW_HEIGHT
 	%CaptionSize.set_pressed_no_signal(settings.large_captions)
 	%LowPower.set_pressed_no_signal(settings.low_power)
@@ -38,9 +47,6 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool) -> void:
 func _ready() -> void:
 	for channel in %Audio.get_children():
 		channel.adjusted.connect(_change_volume)
-	for section: Control in [%Audio, %Display, %Controls]:
-		var tab: Button = %Tabs.get_node(String(section.name) + "Tab")
-		tab.pressed.connect(_show_section.bind(section))
 	%CaptionSize.toggled.connect(_change_captions)
 	%FrameLimit.pressed.connect(_cycle_frame_limit)
 	%LowPower.toggled.connect(_change_low_power)
@@ -64,6 +70,7 @@ func _ready() -> void:
 ## Audition the local speech engine without changing the authored scene timings.
 func _play_sample() -> void:
 	var gain := roundi(float(_settings.levels[&"Dialogue"]) * _settings.volume / 100.0)
+	_sample_started = true
 	DisplayServer.tts_speak("Workshop to control. I need the council chair.", %Voice.get_selected_metadata(),
 			gain, 1.0, 0.82 if %Speed.button_pressed else 1.0, 0, true)
 
@@ -73,12 +80,15 @@ func _sync_voice_preview() -> void:
 	if %Voice.item_count == 0:
 		return
 	%Speak.disabled = _settings.volume == 0.0 or _settings.levels[&"Dialogue"] == 0.0
+	if %Speak.disabled:
+		_stop_sample()
 	%VoiceNote.text = "Turn up Master and Dialogue to hear the sample." if %Speak.disabled else "This sample uses a device voice. Dialogue stays captioned."
 
 
 ## Keep a preview from carrying into the resumed scene.
 func _stop_sample() -> void:
-	if not %VoiceSample.is_visible_in_tree() and %Voice.item_count > 0:
+	if _sample_started and (%Speak.disabled or not %VoiceSample.is_visible_in_tree()):
+		_sample_started = false
 		DisplayServer.tts_stop()
 
 
@@ -198,4 +208,4 @@ func _change_screen_awake(value: bool) -> void:
 func _commit() -> void:
 	if is_instance_valid(_room):
 		_room.apply_preferences(_settings)
-	%StorageError.visible = _settings.save() != OK
+	feedback_changed.emit("" if _settings.save() == OK else "Couldn’t save settings. Changes last until you quit.")

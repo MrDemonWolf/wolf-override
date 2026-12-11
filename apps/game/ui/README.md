@@ -2,7 +2,7 @@
 
 The menus use the same visual language as the painted workshop. Cold steel frames the controls, cyan shows focus or a live level, and amber marks the selected section. Keep the cover painting visible on the title and use the workbench on Settings.
 
-Settings and Credits share the same fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. When space runs out, the heading moves to the nameplate.
+Save slots, Settings and Credits share a fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. In narrow Credits layouts, the heading can move to the nameplate. Settings tabs and storage or link errors stay above the scrolling rows.
 
 ## Use the shared theme
 

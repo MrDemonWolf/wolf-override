@@ -49,74 +49,68 @@ func _layout() -> void:
 	scale = Vector2.ONE * density
 	size = view / density
 	var pad := clampf(size.x * 0.045, 16.0, 54.0)
-	var scroll: ScrollContainer = %Scroll
-	var stack := scroll.get_child(0) as VBoxContainer
-	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page in [&"settings", &"credits"] else BoxContainer.ALIGNMENT_CENTER
+	var column: VBoxContainer = %Column
+	var stack := %Scroll.get_child(0) as VBoxContainer
+	var workbench := _page in [&"settings", &"credits"]
+	var slots := _page in [&"slots", &"slot"]
+	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
-	%CreditsBar.visible = _page in [&"credits", &"settings"]
-	%CreditsBar.get_node("Playback").visible = _page == &"credits"
+	%Toolbar.visible = workbench or slots
+	%Toolbar.get_node("Playback").visible = _page == &"credits"
+	%Tabs.visible = _page == &"settings"
 
 	var cover_title := _page == &"title"
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.y < 390.0
 	%CoverSpace.visible = poster
-	heading.visible = not cover_title and _page not in [&"credits", &"settings"]
+	heading.visible = not cover_title and not %Toolbar.visible
 	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
 	# A single thumb row leaves the cover clear on wide landscape phones.
-	# A 900-unit minimum leaves room for a two-line checkpoint and three commands.
-	var bottom := cover_title and _touch and view.aspect() >= 1.85 and size.x >= 900.0
+	# A 700-unit minimum keeps all four touch actions in reach down to 568 × 320.
+	var bottom := cover_title and _touch and view.aspect() >= 1.7 and size.x >= 700.0
 	%Menu.vertical = not bottom
 	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if bottom else HORIZONTAL_ALIGNMENT_LEFT
-	wordmark.custom_minimum_size = Vector2(396, 98) if bottom else Vector2(0, 110)
+	wordmark.custom_minimum_size = Vector2(minf(396.0, size.x * 0.43), 98) if bottom else Vector2(0, 110)
 	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_END if bottom else Control.SIZE_FILL
 	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
 	if bottom:
 		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	stack.add_theme_constant_override("separation", 9 if bottom else 18)
 	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
-	if _page in [&"settings", &"credits"]:
-		_layout_workbench(scroll)
-		_keep_menu_reachable(scroll)
-		var bar: HBoxContainer = %CreditsBar
-		var title: Label = %ToolbarTitle
-		title.text = "Credits" if _page == &"credits" else "Settings"
-		title.visible = true
-		# On narrow windows move the title to the plate before clipping navigation.
-		title.visible = bar.get_combined_minimum_size().x <= scroll.size.x
-		bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
-		bar.position = scroll.position
-		var inset := bar.size.y + 6.0
-		scroll.position.y += inset
-		scroll.size.y = maxf(1.0, scroll.size.y - inset)
+	if workbench:
+		_layout_workbench(column)
+		_keep_menu_reachable(column)
 		queue_redraw()
 		return
 	var art_size := key_art.get_size()
 	if _compact and size.x < 750.0:
 		_art_rect = Rect2(Vector2.ZERO, size)
-		scroll.position = Vector2(pad, 12.0)
-		scroll.size = size - 2.0 * scroll.position
+		column.position = Vector2(pad, 12.0)
+		column.size = size - 2.0 * column.position
 	elif _portrait:
 		# Keep the full cover composition above the controls. Other menus get
 		# a shorter crop of the same painting so their fields stay within reach.
 		var art_height := minf(size.y * 0.80, size.x * 1.5) if poster else minf(size.y * 0.48, size.x * 1.14)
 		_art_rect = Rect2(0.0, 0.0, size.x, art_height)
 		var top := pad if poster else art_height * 0.86
-		scroll.position = Vector2(pad, top)
-		scroll.size = Vector2(size.x - 2.0 * pad, size.y - top - pad)
+		column.position = Vector2(pad, top)
+		column.size = Vector2(size.x - 2.0 * pad, size.y - top - pad)
 	else:
 		# Limit ultrawide cropping to keep the engineer's head and WOLF's feet together.
 		_art_rect = Rect2(0.0, 0.0, minf(size.x, size.y * 2.35), size.y)
 		var right_column := minf(450.0, size.x * 0.44)
 		# Pause leaves WOLF visible on the right side of the frozen workshop.
 		var left := pad if _page in [&"pause", &"confirm"] else size.x - right_column - pad
-		scroll.position = Vector2(left, 18.0)
-		scroll.size = Vector2(right_column, size.y - 36.0)
+		# Leave room for Back, the three checkpoint rows and a storage notice.
+		var top := clampf(size.y * 0.19, 18.0, maxf(18.0, size.y - 350.0)) if slots else 18.0
+		column.position = Vector2(left, top)
+		column.size = Vector2(right_column, size.y - top - 18.0)
 		if bottom:
-			scroll.position.x = pad
-			scroll.size.x = size.x - pad * 2.0
-	_keep_menu_reachable(scroll)
+			column.position.x = pad
+			column.size.x = size.x - pad * 2.0
+	_keep_menu_reachable(column)
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
@@ -126,19 +120,26 @@ func _layout() -> void:
 	queue_redraw()
 
 
-## The painting reaches the glass edges, but scrollable controls stop inside mobile cutouts.
-func _keep_menu_reachable(scroll: ScrollContainer) -> void:
-	if OS.has_feature("mobile"):
+## The painting reaches the glass edges. The toolbar and scroll area share the safe width.
+func _keep_menu_reachable(column: VBoxContainer) -> void:
+	if _touch:
 		var safe := get_global_transform().affine_inverse() * OpeningTouchControls.safe_rect(get_viewport())
-		var inside := Rect2(scroll.position, scroll.size).intersection(safe)
+		var inside := Rect2(column.position, column.size).intersection(safe)
 		if inside.has_area():
-			scroll.position = inside.position
-			scroll.size = inside.size
+			column.position = inside.position
+			column.size = inside.size
+	if %Toolbar.visible:
+		var title: Label = %ToolbarTitle
+		title.text = %Heading.text
+		title.visible = true
+		# Keep playback reachable on narrow screens. The plate can carry the title.
+		if _page == &"credits" and %Toolbar.get_combined_minimum_size().x > column.size.x:
+			title.hide()
 
 
 ## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.
 ## At phone widths the bench sits above the instrument. Very short windows scroll the form.
-func _layout_workbench(scroll: ScrollContainer) -> void:
+func _layout_workbench(column: VBoxContainer) -> void:
 	var edge := clampf(size.x * 0.018, 10.0, 24.0)
 	var width := size.x - 2.0 * edge if _portrait else minf(520.0, size.x * 0.49)
 	var wanted := clampf(size.y * 0.59, 460.0, 610.0) if _portrait else 560.0
@@ -147,8 +148,8 @@ func _layout_workbench(scroll: ScrollContainer) -> void:
 	_instrument = Rect2(size.x - width - edge, y, width, height)
 	var inset := 12.0 if _compact else 16.0
 	var top := 23.0 if _compact else 32.0
-	scroll.position = _instrument.position + Vector2(inset, top)
-	scroll.size = _instrument.size - Vector2(inset * 2.0, top + inset)
+	column.position = _instrument.position + Vector2(inset, top)
+	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
 	_art_rect = Rect2(Vector2.ZERO, size)
 	if _portrait:
 		_art_rect.size.y = minf(size.y, _instrument.position.y + 65.0)
