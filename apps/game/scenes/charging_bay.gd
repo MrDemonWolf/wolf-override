@@ -480,11 +480,15 @@ func _fit_room() -> void:
 	# Typography stays screen-right readable even though the stage is reflected.
 	$StoryMark.scale = Vector2(-fit / shot_scale, fit / shot_scale)
 	$StoryMark.position = transform.affine_inverse() * title_anchor
-	# The 280×216 reader fills at most one third of the viewport width and half its height.
-	# Cancel the room's reflection and zoom for the text, including in reduced motion.
+	# Keep the 280×216 reader independent of the mirrored camera. It has a third
+	# of the wide shot, or a wider space above the actors in tall windows.
 	var reader_scale := minf(screen_size.x / 840.0, screen_size.y / 432.0)
+	var anchor := screen_size * Vector2(0.07, 0.08)
+	if screen_size.aspect() < 0.8:
+		reader_scale = minf(screen_size.x / 460.0, screen_size.y / 800.0)
+		anchor = Vector2((screen_size.x - $Order.size.x * reader_scale) * 0.5, screen_size.y * 0.12)
 	$Order.scale = Vector2(-reader_scale, reader_scale) / shot_scale
-	$Order.position = transform.affine_inverse() * (screen_size * Vector2(0.07, 0.08))
+	$Order.position = transform.affine_inverse() * anchor
 
 
 ## Right side of the physical aperture in stage pixels; both the walk and the mask use it.

@@ -272,10 +272,10 @@ func _on_wolf_settled() -> void:
 	_save_progress()
 
 
-## Reveal the movement arrows when WOLF first pauses in the doorway.
-func _on_control_ready() -> void:
+## Match the arrows to the live movement lock, including when resuming a call.
+func _sync_touch_controls() -> void:
 	if touch_enabled:
-		_touch.present(true)
+		_touch.present(room.has_method("can_walk") and room.can_walk())
 
 
 ## Open the same settings form from the title or from a frozen room.
@@ -483,12 +483,12 @@ func _enter_room(scene: PackedScene) -> void:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	else:
 		room.walk_stopped.connect(_save_progress)
+		room.walking_changed.connect(_sync_touch_controls)
 		if _checkpoint == Saves.CONTROL:
 			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
 				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
-			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
 	_play()
 
@@ -499,9 +499,8 @@ func _play() -> void:
 	_console.hide()
 	screen = &"play"
 	_refit_fps()
+	_sync_touch_controls()
 	_prompt.enable_touch(touch_enabled)
-	if touch_enabled:
-		_touch.present(room.has_method("set_touch_direction") and room.wolf_x <= room.DOOR_X)
 	get_tree().paused = false
 
 

@@ -3,7 +3,7 @@ extends "res://scenes/greybox_room.gd"
 ## locks down; the player walks the engineer from the doorway pause onward. WOLF's timing does not
 ## depend on where the engineer stands. All coordinates are world px in the 960x540 design space.
 
-signal control_ready
+signal walking_changed
 signal settled
 signal walk_stopped
 
@@ -45,7 +45,8 @@ const SETTLED_AT := LOCKDOWN_AT + 3.5
 const MIC_X := 308.0
 @export var handset: Texture2D
 var _reduced_motion := false
-const RADIO_HIT := Rect2(172, 214, 99, 85)
+## The receiver and its cue share a tap area of at least 44 points at 360 px wide.
+const RADIO_HIT := Rect2(152, 196, 120, 120)
 ## Allow three seconds for the call and two to hear the carrier fall away.
 const CALL_SECONDS := 3.0
 const LISTEN_SECONDS := 2.0
@@ -78,7 +79,7 @@ func apply_preferences(preferences: Preferences) -> void:
 ## 135 px engineer above the captions with space for the radio and lamp.
 func _fit_room() -> void:
 	super()
-	if radio_seconds <= 0.0 or _reduced_motion or get_viewport_rect().size.aspect() < 1.0:
+	if radio_seconds <= 0.0 or _reduced_motion:
 		return
 	var view := get_viewport_rect().size
 	scale = Vector2.ONE * minf(view.x / 420.0, view.y / 215.0)
@@ -102,7 +103,7 @@ func _physics_process(delta: float) -> void:
 	if entering:
 		wolf_x = move_toward(wolf_x, DOOR_X, WOLF_SPEED * delta)
 		if wolf_x == DOOR_X:
-			control_ready.emit()
+			walking_changed.emit()
 	elif door_wait < DOOR_HOLD:
 		door_wait += delta
 	else:
@@ -131,6 +132,7 @@ func _physics_process(delta: float) -> void:
 			approaching_radio = false
 			place_engineer(MIC_X, -1.0)
 			radio_seconds = CALL_SECONDS + LISTEN_SECONDS
+			walking_changed.emit()
 			_fit_room()
 			$RadioClick.play()
 		else:
@@ -140,18 +142,29 @@ func _physics_process(delta: float) -> void:
 		var sending := radio_seconds > LISTEN_SECONDS
 		radio_seconds = maxf(0.0, radio_seconds - delta)
 		if radio_seconds == 0.0:
+			walking_changed.emit()
 			_fit_room()
 		if sending and radio_seconds <= LISTEN_SECONDS:
 			$RadioClick.play()
 	_walk_engineer(delta, direction)
 	$TravelAudio.track(wolf_x * GAIT_RADIANS_PER_PIXEL)
-	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age, radio_seconds])
+	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age, approaching_radio, radio_seconds])
+
+
+## Walking is available from the doorway pause, except while using the handset.
+func can_walk() -> bool:
+	return wolf_x <= DOOR_X and radio_seconds <= 0.0
+
+
+## The same availability check gates both the bench cue and the input.
+func _radio_ready() -> bool:
+	return stay_age >= SETTLED_AT and not approaching_radio and radio_seconds <= 0.0
 
 
 ## Accept a bench tap or the existing confirm binding once the opening is over.
 ## The engineer can reach the mic from either side without help from WOLF.
 func _unhandled_input(event: InputEvent) -> void:
-	if stay_age < SETTLED_AT or radio_seconds > 0.0:
+	if not _radio_ready():
 		return
 	var tap: bool = event is InputEventScreenTouch and event.pressed
 	var click: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
@@ -262,6 +275,12 @@ func _draw_radio() -> void:
 	elif stay_age >= SETTLED_AT:
 		light = Color("83edff")
 	draw_circle(Vector2(228, 258), 2.0, light)
+	# Point to the receiver, away from the red switch beside it. The cue is
+	# static so the resting workshop still draws just once.
+	if _radio_ready():
+		var cue := PackedVector2Array([Vector2(198, 218), Vector2(212, 229), Vector2(226, 218)])
+		draw_polyline(cue, $WorkshopPainting.get_theme_color("ink", "Console"), 10.0, true)
+		draw_polyline(cue, $WorkshopPainting.get_theme_color("amber", "Console"), 5.0, true)
 
 
 ## Draw the engineer and WOLF against the open doorway using the shared floor marks.
@@ -292,11 +311,11 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		if approaching_radio:
 			prompt.present("", caption_size)
 		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
-			var action := "Tap the radio on the bench." if touch_framing else "Press Enter to use the radio."
+			var action := "Tap the radio." if touch_framing else "Press Enter to use the radio."
 			prompt.present("Press A to use the radio." if prompt.controller else action, caption_size, "WORKSHOP", true)
 		else:
 			var hint := "Tap the radio to call." if touch_framing else "Press Enter to call."
-			prompt.present("Press A to call." if prompt.controller else hint, caption_size, "EMERGENCY RADIO")
+			prompt.present("Press A to call." if prompt.controller else hint, caption_size, "EMERGENCY RADIO", true)
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:

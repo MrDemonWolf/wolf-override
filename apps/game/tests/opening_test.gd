@@ -737,6 +737,14 @@ func _check_bay_title(bay: Node) -> void:
 	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
 	_expect(bay.get_node("Order").visible and bay.get_node("Order").get_global_transform().x.x > 0.0,
 			"The order opens upright in the reflected bay")
+	root.size = Vector2i(390, 844)
+	await _frames(4)
+	var detail: Label = bay.get_node("Order/Details")
+	var reader_scale := detail.get_global_transform_with_canvas().y.length() * root.size.x / root.get_visible_rect().size.x
+	_expect(detail.get_theme_font_size("font_size") * reader_scale >= 13.0,
+			"The order remains readable in a portrait window")
+	root.size = Vector2i(960, 540)
+	await _frames(4)
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
 	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
@@ -1125,6 +1133,26 @@ func _check_touch_route() -> void:
 	_touch_finger(deck.left.position, false, 0)
 	_expect(shop.engineer_x < approached_x, "Touch lets the engineer approach and step back")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "WOLF chooses to stay on the touch route")
+	root.size = Vector2i(390, 844)
+	await _frames(4)
+	var wide: Vector2 = shop.scale
+	var radio: Rect2 = shop.get_global_transform_with_canvas() * shop.RADIO_HIT
+	var target := root.get_final_transform() * radio
+	_expect(minf(target.size.x, target.size.y) >= 44.0, "The radio accepts a thumb-sized tap in portrait")
+	_expect(prompt.visible and prompt.get_global_rect().end.y <= shop.position.y and prompt.position.y > deck.pause_button.position.y + deck.side,
+			"The radio prompt sits between Pause and the workshop in portrait")
+	shell.preferences.reduced_motion = false
+	shop.apply_preferences(shell.preferences)
+	await _touch_tap(radio.get_center())
+	if not _expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "Tapping the bench calls the radio"):
+		return
+	_expect(shop.scale.x > wide.x and not deck.left.visible and deck.pause_button.is_visible_in_tree(),
+			"The portrait call frames the handset and leaves only Pause")
+	await _touch_tap(deck.pause_button.position)
+	await _touch_menu("Resume")
+	_expect(shell.screen == &"play" and shop.radio_seconds > 0.0 and not deck.right.visible, "Resume respects the radio movement lock")
+	_expect(await _until(func() -> bool: return deck.left.is_visible_in_tree() and shop.radio_seconds <= 0.0),
+			"Walking returns as soon as the call ends")
 
 
 ## A side cutout and home indicator leave all actions on the glass, including

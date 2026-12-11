@@ -54,7 +54,7 @@ func present(speech: String, caption_size: int, speaker: String = "DIRECTOR", ob
 
 
 ## Size the type against physical window pixels independently of the letterboxed room.
-## In portrait, place the strip just below the set rather than across the actors.
+## In tall windows put instructions above the set and captions below the repair.
 ## Sizes below are local UI pixels; `units` converts them to canvas units.
 func _fit() -> void:
 	if _speech.is_empty():
@@ -72,9 +72,11 @@ func _fit() -> void:
 	var safe := OpeningTouchControls.safe_rect(get_viewport()) if _touch_enabled else get_viewport_rect()
 	var short_window := pixels.y < 250.0 and pixels.x >= pixels.y
 	var available := safe.grow(-10.0 * units)
+	var tall := view.aspect() < 0.8
 	if _objective:
-		# Keep the top right clear for the frame counter and Pause.
-		available.size.x *= 0.70
+		# On wide screens the instruction shares a line with Pause and the FPS counter.
+		if not tall:
+			available.size.x *= 0.70
 	elif _touch_enabled:
 		# Read actual button bounds so the caption also fits around system insets.
 		var deck := get_node_or_null("%TouchControls") as OpeningTouchControls
@@ -97,6 +99,10 @@ func _fit() -> void:
 	var bottom_limit := safe.end.y - lower_margin - height * units
 	var below_room := (view.y + room_height) * 0.5 + 12.0 * units
 	var left := maxf(available.position.x, safe.get_center().x - size.x * units * 0.5)
+	if tall:
+		available.position.y = maxf(available.position.y, view.y - below_room - height * units)
+		# The close repair shot places the glove below the wide shot's floor.
+		below_room = maxf(below_room, view.y * 0.73)
 	position = available.position if _objective else Vector2(left, minf(below_room, bottom_limit))
 	queue_redraw()
 
