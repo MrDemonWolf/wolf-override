@@ -84,8 +84,10 @@ const REPAIR_MIN_HEIGHT := 184.0
 @export var director_idle: Texture2D
 @export var director_speaking: Texture2D
 @export var director_listening: Texture2D
-## The hatch pull tab in bay pixels. Align the glove to the same point.
-const SERVICE_TAB := Vector2(452, 351)
+## Glove centre in the trimmed reach cel. Position the tab from the planted knees.
+const GRIP_UV := Vector2(0.06, 0.47)
+const KNEE_LINE := FLOOR + 8.0
+const SERVICE_TAB := Vector2(452, KNEE_LINE - KNEEL_HEIGHT * (1.0 - GRIP_UV.y))
 
 @export var service_pose: Texture2D
 @export var service_port: Texture2D
@@ -144,6 +146,8 @@ func _ready() -> void:
 	feed.region_rect = Rect2((source - crop) * 0.5, crop)
 	feed.scale = Vector2.ONE * (CALL_SCREEN.size.y / source.y)
 	($PaintedDock.material as ShaderMaterial).set_shader_parameter("lamps_x", LAMP_X)
+	# The kit draws on a separate layer, but must disappear behind the same jamb.
+	$FieldKit/ClosedCase.material = material
 	$Inspector.draw.connect(_draw_service_check)
 
 
@@ -183,7 +187,7 @@ func _physics_process(delta: float) -> void:
 		finished.emit()
 		return
 	var feet := wolf_feet()
-	$TravelAudio.track((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL)
+	$TravelAudio.track(_paw_phase(feet.x))
 	redraw_if_changed([elapsed])
 
 
@@ -209,7 +213,7 @@ func pad_charging() -> bool:
 ## the inspector stands so its lid and screen do not disappear between poses.
 func _update_exposure() -> void:
 	var settle_back := smoothstep(FINISH_CHECK - 1.5, FINISH_CHECK - 0.85, elapsed)
-	var pick_up := smoothstep(RECORD_REVEAL - 0.28, RECORD_REVEAL + 0.56, elapsed)
+	var pick_up := smoothstep(RECORD_REVEAL - 0.08, RECORD_REVEAL + 0.56, elapsed)
 	var file_lift := pick_up * (1.0 - settle_back)
 	var screen_light := smoothstep(RECORD_REVEAL - 0.1, RECORD_REVEAL + 0.18, elapsed) * (1.0 - settle_back)
 	var lid_open := 1.0 - smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.46, elapsed)
@@ -217,7 +221,7 @@ func _update_exposure() -> void:
 	var carry := smoothstep(FINISH_CHECK - 0.35, FINISH_CHECK + 0.18, elapsed)
 	var x := _engineer_exit_x()
 	var hand := Vector2(x + 17.0, FLOOR - 49.0 + 1.8 * sin((x - STAND_X) * 0.085))
-	$FieldKit.position = Vector2(554, FLOOR + 8).lerp(hand, carry)
+	$FieldKit.position = Vector2(554, KNEE_LINE).lerp(hand, carry)
 	$FieldKit.visible = elapsed < CLEAR_BAY
 	$FieldKit.pose(file_lift, screen_light, lid_open, carry)
 	# Dismiss the magnified record before the receiver takes over.
@@ -288,15 +292,15 @@ func _draw() -> void:
 	_draw_service_hatch()
 	if elapsed >= FINISH_CHECK - 0.35 and elapsed < CLEAR_BAY:
 		var x := _engineer_exit_x()
-		draw_engineer(Vector2(x, FLOOR + 8), 1.0, (x - STAND_X) * 0.085)
+		draw_engineer(Vector2(x, KNEE_LINE), 1.0, (x - STAND_X) * 0.085)
 
 
 ## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
 ## then closes as the engineer reaches for the reader.
 func _draw_service_hatch() -> void:
-	var socket := Rect2(438, 341, 25, 26)
+	var socket := Rect2(SERVICE_TAB - Vector2(14, 10), Vector2(25, 26))
 	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
-	draw_line(Vector2(451, 363), Vector2(451, 375), Color("#36434c"), 3.0, true)
+	draw_line(Vector2(451, socket.end.y - 4), Vector2(451, FLOOR), Color("#36434c"), 3.0, true)
 	draw_texture_rect(service_port, socket, false)
 	if open > 0.8:
 		# Leave both ends of the amber pull visible around the closed glove.
@@ -333,17 +337,27 @@ func _draw_service_check() -> void:
 	var around := sin(PI * turn)
 	var check_height := KNEEL_HEIGHT + sin(elapsed * 3.0) * (1.0 - turn) - around * 3.0
 	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
-	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
+	var facing := 1.0 if turn >= 0.5 else -1.0
 	var step_back := smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.35, elapsed)
-	var stance := KNEEL_X + 6.0 * turn + 9.0 * _repair_wait()
-	var feet := Vector2(lerpf(stance, STAND_X, step_back), FLOOR + 8)
+	# Match the planted boots in the two painted poses before turning to the case.
+	var stance := lerpf(KNEEL_X + 12.0, KNEEL_X + 6.0, turn)
+	var feet := Vector2(lerpf(stance, STAND_X, step_back), KNEE_LINE)
 	canvas.draw_texture_rect(lamp_pool, Rect2(feet - Vector2(32, 7), Vector2(64, 14)),
 			false, Color(0.02, 0.03, 0.05, 0.76))
-	if turn < 0.5 and _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
+	var at_port := _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0
+	var at_kit := turn >= 0.95 and elapsed < FINISH_CHECK - 0.85
+	if at_port or at_kit:
 		var grip_size := service_grip.get_size() * (KNEEL_HEIGHT / service_grip.get_height())
-		# The grasp is 6% across and 47% down the trimmed painting.
-		var origin := SERVICE_TAB - grip_size * Vector2(0.06, 0.47)
-		canvas.draw_texture_rect(service_grip, Rect2(origin, grip_size), false)
+		# Mirror the same reach across the planted knees. Follow the near edge
+		# of the reader in bay coordinates instead of moving it into a resting hand.
+		var target_x := SERVICE_TAB.x
+		if at_kit:
+			var housing: Sprite2D = $FieldKit/Slate/Housing
+			var edge := housing.get_rect().end.x
+			target_x = to_local(housing.to_global(Vector2(edge, 0))).x
+		canvas.draw_set_transform(Vector2(target_x, SERVICE_TAB.y), 0, Vector2(-facing, 1))
+		canvas.draw_texture_rect(service_grip, Rect2(-grip_size * GRIP_UV, grip_size), false)
+		canvas.draw_set_transform(Vector2.ZERO)
 		return
 	canvas.draw_set_transform(feet, 0, Vector2(facing, 1))
 	canvas.draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
@@ -574,14 +588,20 @@ func facing_scale() -> float:
 	return turn_scale(smoothstep(494.0 + WOLF_ORIGIN.x * WOLF_WIDTH, 683.0, wolf_feet().x))
 
 
+## Signed gait radians from the charging pad, shared by paw contacts and movement.
+func _paw_phase(x: float) -> float:
+	return (x - PAD_X) * GAIT_RADIANS_PER_PIXEL
+
+
 ## Ground WOLF at the paws, show his attention during repair, then play the cutoff and exit.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var feet := wolf_feet()
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, PAW_DOWN, elapsed))
-	var stride := sin((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL) * 5.0
+	var phase := _paw_phase(feet.x)
+	var stride := sin(phase) * 5.0
 	_draw_light(feet, Vector2(95, 13), Color(0.02, 0.03, 0.05, 0.76))
 	var attention := smoothstep(REASSURE - 0.15, REASSURE + 0.3, elapsed) * (1.0 - smoothstep(REASSURE + 3.6, REASSURE + 4.8, elapsed))
 	var awake := maxf(attention * 0.82, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
 	draw_wolf(feet, Vector2(facing_scale(), 1), 1.0 - rise,
-			0.0, stride, paw, awake, _repair_wait() * 0.36, paddle_down())
+			0.0, stride, paw, awake, _repair_wait() * 0.36, paddle_down(), phase)

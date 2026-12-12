@@ -3,9 +3,9 @@ extends Node2D
 ## clock so skipping to a checkpoint or pausing preserves the position of every part.
 
 ## Offsets from the centre of the case footprint, in kit pixels. In the raised pose the left
-## corner passes behind the engineer's near glove while their other hand steadies the edge.
+## edge stays in the extended glove as the reader comes free of the hinge.
 const CRADLE := Vector2(0, -34)
-const IN_HAND := Vector2(-33, -36)
+const IN_HAND := Vector2(-12, -47)
 ## Scale from the half-size kit atlas to kit pixels. Each 297.5 px cel spans 54 local px, or 45 bay px
 ## beside the kneeling engineer. The cels' atlas regions come from scripts/export_prop_art.py.
 const CASE_SCALE := 0.182
@@ -24,7 +24,7 @@ func pose(lift: float, screen_power: float, opening: float, carry: float = 0.0) 
 	$ContactShadow.modulate.a = 0.86 * (1.0 - carry)
 	$Slate.position = CRADLE.lerp(IN_HAND, lift) + Vector2(0, -3.4 * sin(lift * PI))
 	$Slate.rotation = lerpf(0.0, -0.18, lift)
-	$Slate.scale = Vector2.ONE * lerpf(0.088, 0.13, lift)
+	$Slate.scale = Vector2.ONE * 0.088
 	$Slate/File.modulate.a = screen_power
 	$Slate.visible = opening > 0.55
 	$RaisedLid.scale.y = CASE_SCALE * maxf(0.01, opening)

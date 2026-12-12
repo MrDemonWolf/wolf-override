@@ -17,6 +17,9 @@ var _compact := false
 var _art_rect := Rect2()
 var _source := Rect2()
 var _instrument := Rect2()
+## Console-local bounds of the settings illustration. Empty when the characters are hidden.
+var workbench_wolf_rect := Rect2()
+var _workbench_engineer_rect := Rect2()
 
 
 ## Rebuild both the artwork crop and the control layout on a display mode or window resize.
@@ -83,6 +86,8 @@ func _layout() -> void:
 	var gap := 9 if bottom or tight_title else 18
 	stack.add_theme_constant_override("separation", 6 if _compact else gap)
 	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
+	workbench_wolf_rect = Rect2()
+	_workbench_engineer_rect = Rect2()
 	if workbench:
 		_layout_workbench(column)
 		_keep_menu_reachable(column)
@@ -128,7 +133,8 @@ func _layout() -> void:
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
 	# already reserves its right half for typography, so trim its left edge sparingly.
-	var crop_x := COVER_CROP.get_center().x - crop_size.x * 0.5 if _portrait else (art_size.x - crop_size.x) * 0.09
+	# Reserve a gap between WOLF's ears and the controls on 4:3 tablets.
+	var crop_x := COVER_CROP.get_center().x - crop_size.x * 0.5 if _portrait else (art_size.x - crop_size.x) * 0.21
 	_source = Rect2(Vector2(clampf(crop_x, 0, art_size.x - crop_size.x), (art_size.y - crop_size.y) * 0.50), crop_size)
 	queue_redraw()
 
@@ -182,6 +188,8 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	if not _portrait:
 		crop_left += 95.0 * (1.0 - smoothstep(1.15, 1.55, ratio))
 	_source = Rect2(crop_left, clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
+	if _page == &"settings" and not _portrait and _instrument.position.x >= size.x * 0.42:
+		_layout_workbench_characters()
 
 
 ## Recess the setup controls behind a chamfered steel rim, cut from the same blue steel
@@ -229,8 +237,9 @@ func _draw() -> void:
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(ink, 0.10))
-		if _page == &"settings" and not _portrait and _instrument.position.x >= size.x * 0.42:
-			_draw_workbench_characters()
+		if workbench_wolf_rect.has_area():
+			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
+			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
 		_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
@@ -245,24 +254,32 @@ func _draw() -> void:
 	else:
 		if not %Menu.vertical:
 			_shade(Rect2(0, size.y - 165, size.x, 165), clear, ink)
-		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(ink, 0.94), true)
+		# Keep the wet floor highlights out of the credit line beneath the buttons.
+		var fade_end := size.x * 0.60
+		_shade(Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
+		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
 
 
 ## Place both characters on the painted workshop floor. Dimensions are console units.
-func _draw_workbench_characters() -> void:
+func _layout_workbench_characters() -> void:
 	var width := _instrument.position.x
 	var floor_y := size.y * lerpf(0.85, 0.90, smoothstep(1.15, 1.55, size.aspect()))
 	# The bench lip is at y=505 in the workshop painting. The seated sprite's
 	# wrists sit 55% of its height above the chair feet.
 	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
-	var engineer_height := (floor_y - worktop_y) / 0.55
+	# Reserve 8% on each side of WOLF. Scale both subjects together and keep
+	# the wrists on the bench when a narrow column brings the chair forward.
+	var seated_height := RoomArt.ENGINEER_HEIGHT * 0.76
+	var max_height := width * 0.84 * seated_height / RoomArt.WOLF_WIDTH
+	var engineer_height := minf((floor_y - worktop_y) / 0.55, max_height)
+	floor_y = worktop_y + engineer_height * 0.55
 	var engineer_size := Vector2(engineer_height * engineer_art.get_size().aspect(), engineer_height)
 	# The seated cutout including its chair is about three quarters of standing height.
-	var actor_scale := engineer_height / (RoomArt.ENGINEER_HEIGHT * 0.76)
+	var actor_scale := engineer_height / seated_height
 	var wolf_width := RoomArt.WOLF_WIDTH * actor_scale
 	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
-	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.83, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size), false)
-	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
+	_workbench_engineer_rect = Rect2(Vector2(width * 0.87, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size)
+	workbench_wolf_rect = Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size)
 
 
 ## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.

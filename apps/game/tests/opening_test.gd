@@ -426,6 +426,14 @@ func _check_settings() -> void:
 	if not await _open_settings():
 		return
 	await _check_layout()
+	var console: Control = shell.get_node("%Console")
+	var initial_size := root.size
+	root.size = Vector2i(1024, 768)
+	await _frames(3)
+	_expect(console.workbench_wolf_rect.has_area() and console.workbench_wolf_rect.end.x < console._instrument.position.x,
+			"Tablet Settings keeps the resting wolf clear of the controls")
+	root.size = initial_size
+	await _frames(3)
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
 		return
@@ -908,6 +916,7 @@ func _check_workshop() -> void:
 		gap.call()
 		return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
 	Input.action_release(&"move_right")
+	_expect(is_zero_approx(sin(workshop._paw_phase())), "WOLF stops at neutral stride before settling")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
 	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
 	_expect(backed[0] and not backed[1], "Held toward WOLF, the engineer keeps facing him while his approach backs them away")
@@ -1534,6 +1543,9 @@ func _check_bay_staging(bay: Node) -> void:
 			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")
 	var inspector: Node2D = bay.get_node("Inspector")
+	var grip_floor: float = bay.SERVICE_TAB.y + (1.0 - bay.GRIP_UV.y) * bay.KNEEL_HEIGHT
+	_expect(is_equal_approx(grip_floor, kit.position.y), "The reaching pose and tool kit share the same floor")
+	_expect(kit.get_node("ClosedCase").material == bay.material, "The carried kit shares the doorway mask")
 	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),
 			"The field kit draws over the cage, and the kneeling engineer over the kit")
 	var voice: AudioStream = bay.get_node("EngineerVoice").stream

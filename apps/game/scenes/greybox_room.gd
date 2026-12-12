@@ -103,10 +103,9 @@ const ENGINEER_HEIGHT := 135.0
 const WOLF_ORIGIN := Vector2(0.55, 1.0)
 const ENGINEER_ORIGIN := Vector2(0.52, 1.0)
 ## Narrowest width, as a fraction of his side profile, that WOLF shows while he turns around.
-## The paintings are side views with no three-quarter pose, so a turn squeezes the profile and
-## mirrors it at the narrowest point. Audit stills at 24% and 36% read as a flat card; at half
-## width the plates still read as a body for the frame or two around the flip.
-const MIN_TURN_WIDTH := 0.5
+## Preserve the chest and skull silhouettes during the profile flip. Replace this
+## small foreshortening when a painted three-quarter turn becomes available.
+const MIN_TURN_WIDTH := 0.82
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
 var paint_uv := PackedVector2Array()
 var paint_indices := PackedInt32Array()
@@ -199,15 +198,17 @@ func _piece_size(piece: Texture2D) -> Vector2:
 
 ## Draw the painted wolf over the feet origin. `body_scale` is signed: a negative x faces him
 ## right. Stride is a signed step in local pixels. Other pose inputs are normalized action weights;
-## a glance of 1 turns him to look behind him (see turn_scale()).
+## a glance of 1 turns him to look behind him. Gait phase is the footfall clock in radians.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 		stride: float, reach: float = 0.0, awake: float = 1.0, guarded: float = 0.0,
-		paddle_travel: float = 0.0) -> void:
+		paddle_travel: float = 0.0, gait_phase: float = 0.0) -> void:
 	var piece := _wolf_piece(rest)
 	var size_px := _piece_size(piece)
 	# WOLF pivots to check the open doorway, then turns back before folding his hind legs.
 	var actor_scale := body_scale * Vector2(turn_scale(glance), 1)
 	draw_set_transform(feet, 0, actor_scale)
+	# A mirrored stride exchanges the advancing and planted diagonals.
+	var swing := cos(gait_phase) * signf(actor_scale.x) if gait_phase != 0.0 else 0.0
 	var points := PackedVector2Array()
 	points.resize(paint_uv.size())
 	for idx in paint_uv.size():
@@ -220,10 +221,10 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 			var ear := smoothstep(0.77, 0.81, uv.x) * (1.0 - smoothstep(0.03, 0.17, uv.y))
 			point += Vector2(8, 5) * ear * guarded
 			var leg := smoothstep(0.56, 0.97, uv.y)
-			# Front and rear pairs exchange support during each step.
-			var support := cos((uv.x - 0.23) * PI * 5.0)
-			point.x += stride * leg * support * 1.6
-			point.y -= maxf(0.0, stride * support) * leg * 0.85
+			# Keep toes together around the painted paw centres at 26%, 46%, 66% and 86%.
+			var support := clampf(cos((uv.x - 0.26) * PI * 5.0) * 1.3, -1.0, 1.0)
+			point.x += stride * leg * support
+			point.y -= maxf(0.0, swing * support) * leg * 4.0
 			point.y += absf(stride) * (1.0 - leg) * 0.16
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
@@ -259,16 +260,20 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 func draw_engineer(feet: Vector2, facing: float, stride: float, pose: Texture2D = null) -> void:
 	var size_px := _engineer_size()
 	draw_set_transform(feet, 0, Vector2(facing, 1))
+	# Sound marks the sine extrema. Raise the advancing boot between those contacts.
+	var swing := sin(stride)
+	var advance := cos(stride) if stride != 0.0 else 0.0
 	var points := PackedVector2Array()
 	points.resize(paint_uv.size())
 	for idx in paint_uv.size():
 		var uv := paint_uv[idx]
 		var leg := smoothstep(0.59, 0.98, uv.y)
-		var step := sin(stride) * lerpf(-1.0, 1.0, smoothstep(0.37, 0.57, uv.x))
-		var swing := sin(stride)
+		# The 36% blend spans 19 px. A 5 px swing keeps the trouser mesh from folding.
+		var side := lerpf(-1.0, 1.0, smoothstep(0.29, 0.65, uv.x))
+		var step := swing * side
 		var upper := 1.0 - leg
 		var arm := smoothstep(0.27, 0.55, uv.y) * upper
 		var weight := Vector2(-step * arm * 3.2, -absf(swing) * upper * 1.65)
-		points[idx] = (uv - ENGINEER_ORIGIN) * size_px + weight + Vector2(step * 9.5, -maxf(0.0, step) * 4.0) * leg
+		points[idx] = (uv - ENGINEER_ORIGIN) * size_px + weight + Vector2(step * 5.0, -maxf(0.0, advance * side) * 4.0) * leg
 	_paint(pose if pose != null else engineer_paint, points, feet)
 	draw_set_transform(Vector2.ZERO)
