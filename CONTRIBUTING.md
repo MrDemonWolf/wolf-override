@@ -29,6 +29,10 @@ cd wolf-override
 bun install --frozen-lockfile
 ```
 
+In Orca, [the shared setup](orca.yaml) runs that install before the agent
+starts in a new worktree. If your local setup also installs dependencies,
+choose one source under **Hooks & cleanup** to avoid running it twice.
+
 Run the game checks and the docs checks from the repository root before
 opening a pull request:
 

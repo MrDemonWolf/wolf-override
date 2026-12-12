@@ -1,0 +1,4 @@
+# Let the docs postinstall finish generating MDX files before an agent runs checks.
+scripts:
+  setup: bun install --frozen-lockfile
+setupAgentStartupPolicy: wait-for-setup

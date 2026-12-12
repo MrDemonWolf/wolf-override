@@ -108,6 +108,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The project guide points to Play the opening, which keeps a link to the prototype archive. Checked by the site's build checks.
 
 -- Development --
+- New Orca worktrees can finish installing dependencies before the agent starts. Checked the setup command and lockfile locally.
 - Android store exports keep separate logs for every attempt and stop early if the bundle already exists. Checked both signing modes with simulated tools.
 - Android exports show the Google Play release name with the build number first. Checked with a local unsigned bundle.
 - Android and iOS store builds share one version and build number. Checked the Android bundle and unsigned iPhone and iPad app locally.
