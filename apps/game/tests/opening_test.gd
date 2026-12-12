@@ -528,7 +528,7 @@ func _check_settings() -> void:
 			"The controls reference names the agreed bindings")
 	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _check_reference_navigation(panel)
-	await _tap(KEY_ESCAPE)
+	await _check_voice_preview_exit(panel)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
@@ -579,6 +579,23 @@ func _check_voice_preview(panel: Node) -> void:
 			"The lowest positive levels restore the sample without rounding to silence")
 	master.value = previous.x
 	dialogue.value = previous.y
+
+
+## Back removes the visible voice preview with the whole panel. Verify cancellation at tree
+## exit with a fake stop command, without talking to the host speech engine.
+func _check_voice_preview_exit(panel: Node) -> void:
+	_button("Audio").grab_focus()
+	await _tap(KEY_ENTER)
+	var sample: Control = panel.get_node("%VoiceSample")
+	_expect(sample.is_visible_in_tree(), "The voice preview is visible while Audio is selected")
+	var events: Array[String] = []
+	sample.visibility_changed.connect(func() -> void: events.append("visibility changed"))
+	panel.tree_exited.connect(func() -> void:
+		events.append("preview still active" if panel._sample_started else "preview inactive"))
+	panel._cancel_voice_sample = func() -> void: events.append("preview cancelled")
+	panel._sample_started = true
+	await _tap(KEY_ESCAPE)
+	_expect(events == ["preview cancelled", "preview inactive"], "Back cancels an active preview as the panel exits without a hide signal")
 
 
 ## Simulate losing only the pending file in the isolated test profile.

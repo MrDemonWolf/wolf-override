@@ -7,6 +7,8 @@ signal feedback_changed(message: String)
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
 var _sample_started := false
+## Cancels queued previews through the system speech engine.
+var _cancel_voice_sample := DisplayServer.tts_stop
 ## Enumerates the system voices when speech is supported. An empty callable leaves the fallback.
 var _voice_query: Callable
 ## The paused room that _commit() updates, or null when Settings opens from the title.
@@ -127,7 +129,7 @@ func _on_sample_visibility_changed() -> void:
 func _stop_sample() -> void:
 	if _sample_started:
 		_sample_started = false
-		DisplayServer.tts_stop()
+		_cancel_voice_sample.call()
 
 
 ## Switch the contents of the instrument without leaving Settings or stealing tab focus.
