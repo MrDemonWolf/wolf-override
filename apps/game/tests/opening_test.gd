@@ -822,7 +822,7 @@ func _check_bay_title(bay: Node) -> void:
 	root.size = Vector2i(960, 540)
 	await _frames(4)
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
-	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
+	_expect(bay._reader_in_hand() and not file.is_visible_in_tree(), "The reader leaves the case when held in both hands")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
 	var resting_reflection: float = bay._pane_reflection_x
 	var dock: TextureRect = bay.get_node("PaintedDock")
@@ -1542,8 +1542,10 @@ func _check_bay_staging(bay: Node) -> void:
 	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay._engineer_size().x * bay.ENGINEER_ORIGIN.x,
 			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")
+	_expect(is_equal_approx(bay._piece_size(bay.wolf_standing).y, bay.ENGINEER_HEIGHT * 0.5),
+			"WOLF stands at half the engineer's height")
 	var inspector: Node2D = bay.get_node("Inspector")
-	var grip_floor: float = bay.SERVICE_TAB.y + (1.0 - bay.GRIP_UV.y) * bay.KNEEL_HEIGHT
+	var grip_floor: float = bay.SERVICE_TAB.y + (bay.PRESS.size.y - bay.FINGER.y) * bay.POSE_SCALE
 	_expect(is_equal_approx(grip_floor, kit.position.y), "The reaching pose and tool kit share the same floor")
 	_expect(kit.get_node("ClosedCase").material == bay.material, "The carried kit shares the doorway mask")
 	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),

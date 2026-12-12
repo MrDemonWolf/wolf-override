@@ -27,9 +27,19 @@ texture = ExtResource("lid")
 position = Vector2(0, -17.75)
 texture = ExtResource("tray")
 
+[node name="CaseAndLatches" type="Sprite2D" parent="."]
+position = Vector2(0, -6.1)
+texture = ExtResource("front")
+
+[node name="ClosedCase" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -17.9)
+texture = ExtResource("closed")
+
 [node name="Slate" type="Node2D" parent="."]
-position = Vector2(-1, -34)
-scale = Vector2(0.088, 0.088)
+position = Vector2(-24, -5)
+rotation = -0.15
+scale = Vector2(-0.088, 0.042)
 
 [node name="Housing" type="Sprite2D" parent="Slate"]
 texture = ExtResource("slate")
@@ -43,12 +53,3 @@ texture = ExtResource("screen")
 position = Vector2(45, 4)
 scale = Vector2(1.18, 1.1)
 texture = ExtResource("portrait")
-
-[node name="CaseAndLatches" type="Sprite2D" parent="."]
-position = Vector2(0, -6.1)
-texture = ExtResource("front")
-
-[node name="ClosedCase" type="Sprite2D" parent="."]
-visible = false
-position = Vector2(0, -17.9)
-texture = ExtResource("closed")

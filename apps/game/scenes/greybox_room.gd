@@ -93,11 +93,12 @@ func _fit_room() -> void:
 @export var wolf_standing: Texture2D
 @export var wolf_rising: Texture2D
 @export var wolf_resting: Texture2D
-const WOLF_WIDTH := 139.0
+const ENGINEER_HEIGHT := 135.0
+## Ear tips reach the standing engineer's waist. Preserve the 1028×549 painted aspect.
+const WOLF_WIDTH := ENGINEER_HEIGHT * 0.5 * 1028.0 / 549.0
 ## Cutoff grip in world pixels from the planted feet, within one foreleg arc.
 const PAW_TARGET := Vector2(-52, -34)
 const PAW_STROKE := 17.0
-const ENGINEER_HEIGHT := 135.0
 ## Feet origins as fractions of each painting, which is cropped to its silhouette. WOLF's planted
 ## paws sit 55% along his body from the tail; the engineer's boots sit just left of centre.
 const WOLF_ORIGIN := Vector2(0.55, 1.0)

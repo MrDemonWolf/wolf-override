@@ -63,7 +63,7 @@ const GRIP_X := 264.0
 const PAD_X := GRIP_X - PAW_TARGET.x
 ## Where the engineer kneels at the open case, in front of the cage's right end, in bay pixels.
 const KNEEL_X := 487.0
-## In both kneeling paintings the head reaches about 60% of standing height.
+## The upright kneeling pose reaches 60% of standing height.
 const KNEEL_HEIGHT := ENGINEER_HEIGHT * 0.60
 ## The first composition fits the charging strip above his ears and the switch beside his paw.
 const STALL_FOCUS := Vector2(333, 309)
@@ -80,14 +80,20 @@ const REPAIR_WAIT_ZOOM := 2.30
 const REPAIR_MIN_HEIGHT := 184.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
-@export var service_grip: Texture2D
 @export var director_idle: Texture2D
 @export var director_speaking: Texture2D
 @export var director_listening: Texture2D
-## Glove centre in the trimmed reach cel. Position the tab from the planted knees.
-const GRIP_UV := Vector2(0.06, 0.47)
+## Source rectangles share the boot baseline. A single scale keeps head size
+## consistent as the engineer leans down, turns and picks up the reader.
+const REST := Rect2(238, 4, 364, 503)
+const PRESS := Rect2(910, 14, 462, 493)
+const READ := Rect2(194, 521, 416, 490)
+const PICKUP := Rect2(863, 558, 520, 453)
+const POSE_SCALE := KNEEL_HEIGHT / REST.size.y
 const KNEE_LINE := FLOOR + 8.0
-const SERVICE_TAB := Vector2(452, KNEE_LINE - KNEEL_HEIGHT * (1.0 - GRIP_UV.y))
+## Tip of the extended index finger measured from PRESS's top left.
+const FINGER := Vector2(5, 148)
+const SERVICE_TAB := Vector2(452, KNEE_LINE - (PRESS.size.y - FINGER.y) * POSE_SCALE)
 
 @export var service_pose: Texture2D
 @export var service_port: Texture2D
@@ -223,11 +229,10 @@ func _update_exposure() -> void:
 	var hand := Vector2(x + 17.0, FLOOR - 49.0 + 1.8 * sin((x - STAND_X) * 0.085))
 	$FieldKit.position = Vector2(554, KNEE_LINE).lerp(hand, carry)
 	$FieldKit.visible = elapsed < CLEAR_BAY
-	$FieldKit.pose(file_lift, screen_light, lid_open, carry)
+	$FieldKit.pose(_reader_in_hand(), screen_light, lid_open, carry)
 	# Dismiss the magnified record before the receiver takes over.
 	$Order.modulate.a = smoothstep(0.5, 1.0, file_lift) * (1.0 - smoothstep(DIRECTOR_REPLY_AT - 0.3, DIRECTOR_REPLY_AT, elapsed))
 	$Order.visible = $Order.modulate.a > 0.0
-	$FieldKit/Slate.scale.x *= -1.0
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
@@ -326,42 +331,42 @@ func _reader_turn() -> float:
 	return smoothstep(RECORD_REVEAL - 0.65, RECORD_REVEAL - 0.08, elapsed)
 
 
-## Paint the kneeling engineer on the Inspector layer, above the field kit and the cage. Keep the
-## glove at the pull tab while repairing and lower it while giving WOLF space.
-## Draws nothing once the engineer stands.
+## Draw a complete pose at the same floor line each time. Source anchors
+## are measured horizontally from the left of each cel to the planted knee.
 func _draw_service_check() -> void:
 	if elapsed >= FINISH_CHECK - 0.35:
 		return
 	var canvas: Node2D = $Inspector
-	var turn := _reader_turn()
-	var around := sin(PI * turn)
-	var check_height := KNEEL_HEIGHT + sin(elapsed * 3.0) * (1.0 - turn) - around * 3.0
-	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
-	var facing := 1.0 if turn >= 0.5 else -1.0
-	var step_back := smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.35, elapsed)
-	# Match the planted boots in the two painted poses before turning to the case.
-	var stance := lerpf(KNEEL_X + 12.0, KNEEL_X + 6.0, turn)
-	var feet := Vector2(lerpf(stance, STAND_X, step_back), KNEE_LINE)
-	canvas.draw_texture_rect(lamp_pool, Rect2(feet - Vector2(32, 7), Vector2(64, 14)),
+	var cel := REST
+	var anchor := 64.0
+	var knee_x := KNEEL_X - 7.0
+	var facing := 1.0
+	if _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
+		cel = PRESS
+		anchor = FINGER.x
+		knee_x = SERVICE_TAB.x
+	elif _reader_turn() >= 0.5:
+		facing = -1.0
+		knee_x = KNEEL_X + 19.0
+		if _reader_in_hand():
+			cel = READ
+			anchor = 98.0
+		elif elapsed < FINISH_CHECK - 0.65:
+			cel = PICKUP
+			anchor = 224.0
+	var origin := Vector2(knee_x - facing * anchor * POSE_SCALE, KNEE_LINE)
+	var extent := cel.size * POSE_SCALE
+	var shadow := origin + Vector2(facing * extent.x * 0.55, 0)
+	canvas.draw_texture_rect(lamp_pool, Rect2(shadow - Vector2(32, 7), Vector2(64, 14)),
 			false, Color(0.02, 0.03, 0.05, 0.76))
-	var at_port := _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0
-	var at_kit := turn >= 0.95 and elapsed < FINISH_CHECK - 0.85
-	if at_port or at_kit:
-		var grip_size := service_grip.get_size() * (KNEEL_HEIGHT / service_grip.get_height())
-		# Mirror the same reach across the planted knees. Follow the near edge
-		# of the reader in bay coordinates instead of moving it into a resting hand.
-		var target_x := SERVICE_TAB.x
-		if at_kit:
-			var housing: Sprite2D = $FieldKit/Slate/Housing
-			var edge := housing.get_rect().end.x
-			target_x = to_local(housing.to_global(Vector2(edge, 0))).x
-		canvas.draw_set_transform(Vector2(target_x, SERVICE_TAB.y), 0, Vector2(-facing, 1))
-		canvas.draw_texture_rect(service_grip, Rect2(-grip_size * GRIP_UV, grip_size), false)
-		canvas.draw_set_transform(Vector2.ZERO)
-		return
-	canvas.draw_set_transform(feet, 0, Vector2(facing, 1))
-	canvas.draw_texture_rect(service_pose, Rect2(Vector2(-check_size.x * 0.5, -check_height), check_size), false)
+	canvas.draw_set_transform(origin, 0, Vector2(facing, 1))
+	canvas.draw_texture_rect_region(service_pose, Rect2(Vector2(0, -extent.y), extent), cel)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## The reader belongs either to the case or to the two-handed painting.
+func _reader_in_hand() -> bool:
+	return elapsed >= RECORD_REVEAL + 0.08 and elapsed < FINISH_CHECK - 1.15
 
 
 ## Compose the wet deck, steel carcass and live charger around the blocking marks in stage pixels.

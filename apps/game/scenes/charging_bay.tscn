@@ -3,7 +3,7 @@
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/props/service-slate.svg" id="reader"]
 [ext_resource type="PackedScene" path="res://scenes/field_kit.tscn" id="kit"]
-[ext_resource type="Texture2D" path="res://assets/characters/eng-collapse-2.png" id="service"]
+[ext_resource type="Texture2D" path="res://assets/characters/engineer-repair.png" id="service"]
 [ext_resource type="Shader" path="res://assets/lighting/bay_exposure.gdshader" id="bay_exposure"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 
@@ -27,7 +27,6 @@
 
 [ext_resource type="Texture2D" path="res://assets/props/director-idle.png" id="portrait"]
 
-[ext_resource type="Texture2D" path="res://assets/characters/eng-service-grip.png" id="grip"]
 [ext_resource type="Texture2D" path="res://assets/props/director-speaking.png" id="talk"]
 [ext_resource type="Texture2D" path="res://assets/props/director-listening.png" id="listen"]
 
@@ -50,7 +49,6 @@ shader = ExtResource("bay_exposure")
 material = SubResource("JambMask")
 script = ExtResource("1")
 service_pose = ExtResource("service")
-service_grip = ExtResource("grip")
 director_idle = ExtResource("portrait")
 director_speaking = ExtResource("talk")
 director_listening = ExtResource("listen")

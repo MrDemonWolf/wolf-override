@@ -3,6 +3,16 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "engineer-repair-sheet",
+      "path": "apps/game/assets/characters/engineer-repair.png",
+      "source_or_tool": "OpenAI ImageGen",
+      "source_reference": "Creator-provided private portrait and the previous engineer service sprite at 278ee4d4.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Transparent 1536x1024 four-pose sheet. Runtime crops share one scale. SHA-256 c9df6508b2c6c043750fc9c3408376a889fde3db8fe73d051592eedde818a1e6",
+      "implementation_status": "Charging bay rest, panel press, two-handed reader and pickup."
+    },
+    {
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.jpg",
       "source_or_tool": "Godot 4.7.2 rendered with tools/render/render.sh off-screen. Keyboard layout at 1920×1080.",
@@ -368,13 +378,13 @@
     },
     {
       "asset_id": "eng-collapse-2",
-      "path": "apps/game/assets/characters/eng-collapse-2.png",
+      "path": "art/characters/eng-collapse-2.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
       "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 2296feb8a206626750b5e763a6cd22ea4402b925007aef081c4aa6f9e109900e",
-      "implementation_status": "Engineer playtest sprite."
+      "implementation_status": "Archived repair pose. Superseded by engineer-repair-sheet."
     },
     {
       "asset_id": "eng-collapse-3",
@@ -1620,13 +1630,13 @@
     },
     {
       "asset_id": "engineer-service-grip",
-      "path": "apps/game/assets/characters/eng-service-grip.png",
+      "path": "art/characters/eng-service-grip.png",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
       "source_reference": "Previous engineer poses at 7d86bba6 and a private creator-supplied portrait study.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 bea44fb7a08f636762cb04aeeb1ee3faa275b05dc23d71bf9d307171815d90d8",
-      "implementation_status": "Engineer playtest sprite."
+      "implementation_status": "Archived repair pose. Superseded by engineer-repair-sheet."
     },
     {
       "asset_id": "engineer-playtest-cover",
