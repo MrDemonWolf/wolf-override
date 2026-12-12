@@ -52,6 +52,8 @@ const CALL_SECONDS := 3.0
 const LISTEN_SECONDS := 2.0
 var approaching_radio := false
 var radio_seconds := 0.0
+## The first manual call finished listening in this room instance.
+var _radio_call_completed := false
 
 var walk_speed := 0.0
 ## World px the engineer has walked in total, in either direction. It drives the boot sounds.
@@ -142,6 +144,7 @@ func _physics_process(delta: float) -> void:
 		var sending := radio_seconds > LISTEN_SECONDS
 		radio_seconds = maxf(0.0, radio_seconds - delta)
 		if radio_seconds == 0.0:
+			_radio_call_completed = true
 			walking_changed.emit()
 			_fit_room()
 		if sending and radio_seconds <= LISTEN_SECONDS:
@@ -156,9 +159,14 @@ func can_walk() -> bool:
 	return wolf_x <= DOOR_X and radio_seconds <= 0.0
 
 
-## The same availability check gates both the bench cue and the input.
+## Both the first manual call and replays can start once WOLF settles.
 func _radio_ready() -> bool:
 	return stay_age >= SETTLED_AT and not approaching_radio and radio_seconds <= 0.0
+
+
+## The amber marker leads to the first manual call; the caption offers replays.
+func _show_first_radio_marker() -> bool:
+	return _radio_ready() and not _radio_call_completed
 
 
 ## Accept a bench tap or the existing confirm binding once the opening is over.
@@ -277,7 +285,7 @@ func _draw_radio() -> void:
 	draw_circle(Vector2(228, 258), 2.0, light)
 	# Point to the receiver, away from the red switch beside it. The cue is
 	# static so the resting workshop still draws just once.
-	if _radio_ready():
+	if _show_first_radio_marker():
 		var cue := PackedVector2Array([Vector2(198, 218), Vector2(212, 229), Vector2(226, 218)])
 		draw_polyline(cue, $WorkshopPainting.get_theme_color("ink", "Console"), 10.0, true)
 		draw_polyline(cue, $WorkshopPainting.get_theme_color("amber", "Console"), 5.0, true)
@@ -310,6 +318,9 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	elif stay_age >= SETTLED_AT:
 		if approaching_radio:
 			prompt.present("", caption_size)
+		elif _radio_call_completed:
+			var replay := "Tap the radio to call again." if touch_framing else "Press Enter to call again."
+			prompt.present("Press A to call again." if prompt.controller else replay, caption_size, "EMERGENCY RADIO", true)
 		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
 			var action := "Tap the radio." if touch_framing else "Press Enter to use the radio."
 			prompt.present("Press A to use the radio." if prompt.controller else action, caption_size, "WORKSHOP", true)

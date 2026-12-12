@@ -20,6 +20,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 ### Gameplay
 
+- After the first radio call, the marker clears and the prompt shows how to call again. Checked with headless keyboard, controller and touch tests.
+
 - An amber marker points to the workshop radio. Walking arrows hide during a call. Tall windows give the repair and call more space. Checked with headless tests and rendered stills.
 
 - Wide phones put title actions along the bottom. Save slots name the action, and the workshop shows how to reach the radio. Checked with headless tests and rendered stills.
@@ -60,7 +62,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - If a checkpoint cannot be saved, the previous checkpoint stays available, including on Windows. Headless test with a simulated failed Windows file replace; not tried on Windows.
 
-- **Press to retry** on the studio card reloads the game after a failed load. Headless test only; not played by hand.
+- If the studio screen says **Load failed**, tap or press any button to retry. Checked with a headless test.
 
 - **Quit** on the title, closing the window at any time from the studio card on, and Android Back on the studio card or the title now stop every sound and wait a moment for the audio to let go before the game ends, so debug builds no longer report leaked audio at exit. Closing the window during play still saves first. Headless tests and a packaged macOS debug build only; not played by hand.
 
@@ -165,6 +167,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 ### Settings
+
+- Leaving Settings stops the voice sample. Checked the panel lifecycle headlessly. Device audio still needs a listening test.
 
 - Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
 

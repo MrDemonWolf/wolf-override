@@ -857,12 +857,11 @@ func _check_workshop() -> void:
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
 	var room_scale: Vector2 = workshop.scale
-	var call := InputEventAction.new()
-	call.action = &"ui_accept"
-	call.pressed = true
-	workshop._unhandled_input(call)
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	_expect(workshop._show_first_radio_marker(), "The available first call marks the receiver")
+	await _tap(KEY_ENTER)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
-			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "The engineer reaches the radio before calling")
+			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "Enter walks the engineer to the radio before calling")
 	var previous_motion: bool = shell.preferences.reduced_motion
 	shell.preferences.reduced_motion = false
 	workshop.apply_preferences(shell.preferences)
@@ -874,6 +873,26 @@ func _check_workshop() -> void:
 	workshop.apply_preferences(shell.preferences)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
 	_expect(workshop.scale.is_equal_approx(room_scale), "The walking view returns after the call")
+	await _frames(2)
+	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+			"Completing the first call clears the marker and offers a keyboard replay")
+	_hold_key(KEY_LEFT, true)
+	await _frames(40)
+	_hold_key(KEY_LEFT, false)
+	_expect(workshop.engineer_x < workshop.MIC_X, "The engineer can walk away from the radio after listening")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"pause", "Start/Menu pauses the workshop after the call")
+	await _tap_button(JOY_BUTTON_A)
+	_expect(_room_is("workshop") and is_zero_approx(workshop.radio_seconds) and not workshop.approaching_radio,
+			"A resumes from Pause without also starting the radio")
+	await _frames(2)
+	_expect(prompt.accessibility_name.ends_with("Press A to call again."), "The replay hint follows the controller")
+	await _tap_button(JOY_BUTTON_A)
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
+			and is_equal_approx(workshop.engineer_x, workshop.MIC_X),
+			"A walks the engineer back to the radio and calls again after resuming")
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0),
+			"The replayed call releases movement")
 
 
 
@@ -1237,6 +1256,12 @@ func _check_touch_route() -> void:
 	_expect(shell.screen == &"play" and shop.radio_seconds > 0.0 and not deck.right.visible, "Resume respects the radio movement lock")
 	_expect(await _until(func() -> bool: return deck.left.is_visible_in_tree() and shop.radio_seconds <= 0.0),
 			"Walking returns as soon as the call ends")
+	await _frames(2)
+	_expect(prompt.accessibility_name.ends_with("Tap the radio to call again.") and not shop._show_first_radio_marker(),
+			"The touch replay hint replaces the first-call marker")
+	await _touch_tap((shop.get_global_transform_with_canvas() * shop.RADIO_HIT).get_center())
+	_expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "A tap replays the call after the marker clears")
+	_expect(await _until(func() -> bool: return shop.radio_seconds <= 0.0), "Walking returns after replaying by touch")
 
 
 ## A side cutout and home indicator leave all actions on the glass, including

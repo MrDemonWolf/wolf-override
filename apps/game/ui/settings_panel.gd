@@ -57,7 +57,7 @@ func _ready() -> void:
 	%KeepAwake.toggled.connect(_change_screen_awake)
 	%Monitor.stream = _reference_tone()
 	%Speak.pressed.connect(_play_sample)
-	%VoiceSample.visibility_changed.connect(_stop_sample)
+	%VoiceSample.visibility_changed.connect(_on_sample_visibility_changed)
 	if ProjectSettings.get_setting_with_override("audio/general/text_to_speech") and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		for voice in DisplayServer.tts_get_voices():
 			if String(voice.language).begins_with("en"):
@@ -98,9 +98,20 @@ func _sync_voice_preview() -> void:
 		%Speak.text = "Play voice sample"
 
 
-## Keep a preview from carrying into the resumed scene.
+## Back removes the panel from the tree. Stop its preview even when no hide signal arrived.
+func _exit_tree() -> void:
+	_stop_sample()
+
+
+## Stop the preview when its section or an ancestor is hidden.
+func _on_sample_visibility_changed() -> void:
+	if not %VoiceSample.is_visible_in_tree():
+		_stop_sample()
+
+
+## Cancel speech only if this panel started a preview. The speech engine has no per-utterance stop.
 func _stop_sample() -> void:
-	if _sample_started and (%Speak.disabled or not %VoiceSample.is_visible_in_tree()):
+	if _sample_started:
 		_sample_started = false
 		DisplayServer.tts_stop()
 

@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- After the first radio call, the marker clears and the prompt shows how to call again. Checked with headless keyboard, controller and touch tests.
 - An amber marker points to the workshop radio. Walking arrows hide during a call. Tall windows give the repair and call more space. Checked with headless tests and rendered stills.
 - Wide phones put title actions along the bottom. Save slots name the action, and the workshop shows how to reach the radio. Checked with headless tests and rendered stills.
 - Continue resumes the latest save. Pause shows the current objective. The repair and call have closer views, and the workshop radio takes input. Checked with headless tests and stills.
@@ -22,7 +23,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - On Android, Back and the back swipe go back one menu or open Pause instead of closing the game. Back on the title or the studio card still leaves the game. Headless tests only; not tried on an Android device.
 - Phones and tablets play in either landscape direction, and the touch controls refit when the camera cutout moves to the other side. Checked in the Godot 4.7.2 export code and a headless test; not tried on a device.
 - If a checkpoint cannot be saved, the previous checkpoint stays available, including on Windows. Headless test with a simulated failed Windows file replace; not tried on Windows.
-- Press to retry on the studio card reloads the game after a failed load. Headless test only; not played by hand.
+- If the studio screen says Load failed, tap or press any button to retry. Checked with a headless test.
 - Quit on the title, closing the window at any time from the studio card on, and Android Back on the studio card or the title now stop every sound and wait a moment for the audio to let go before the game ends, so debug builds no longer report leaked audio at exit. Closing the window during play still saves first. Headless tests and a packaged macOS debug build only; not played by hand.
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
@@ -79,6 +80,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 -- Settings --
+- Leaving Settings stops the voice sample. Checked the panel lifecycle headlessly. Device audio still needs a listening test.
 - Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
 - Settings and Credits share a pinned heading beside Back. Checked with headless tests and rendered stills.
 - Low power shows which settings change. Voice previews explain unavailable or muted audio. Checked with headless tests and rendered stills.
