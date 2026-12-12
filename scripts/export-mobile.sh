@@ -238,6 +238,8 @@ if [[ "$templates" == play ]]; then
   # Hard linking within the output volume refuses to replace an earlier candidate, even in a race.
   ln "$artifact" "$destination"
   echo "Verified local bundle: $destination"
+  # The validated stamp is version-build. Play lists versionCode first in the release name.
+  printf 'Google Play release name: %s (%s)\n' "${stamp##*-}" "${stamp%-*}"
 elif [[ "$target" == android ]]; then
   filename="wolf-override-android-arm64-debug.apk"
   export_preset "$godot_bin" "$timeout_s" Android "$stage/$filename" "$export_log"
