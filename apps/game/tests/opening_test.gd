@@ -973,6 +973,7 @@ func _check_saved_run() -> void:
 	var saved := Saves.read_slot(1)
 	if not _expect(saved.get("checkpoint") == Saves.CONTROL and is_equal_approx(saved.get("engineer_x", -1.0), x), "Stopped engineer movement is saved"):
 		return
+	_expect(saved.get("radio_call_completed", false), "The manual call completion is saved")
 	shell.free()
 	await _launch(true)
 	var resume := _button("Continue · Slot 1 · Workshop")
@@ -991,6 +992,10 @@ func _check_saved_run() -> void:
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	await _frames(2)
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+			"Continue after relaunch offers a replay for the completed call")
 	await _check_pause_warning(saved)
 	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
 	_hold_key(KEY_A, true)
@@ -1072,17 +1077,39 @@ func _check_earlier_checkpoints() -> void:
 	# A save from an older build, whose lane ran to x 870, can stand where WOLF lies or beyond him;
 	# it resumes beside him at the usual gap, placed there before the first tick, so the lane end
 	# does not back them out of him.
-	for older_x: float in [Workshop.STOP_X, 860.0]:
+	for older_x: float in [Workshop.MIC_X, Workshop.STOP_X, 860.0]:
 		_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": older_x, "facing": 1.0}) == OK,
-				"A checkpoint at x %d, inside or past WOLF's resting place, can be written to slot 1" % older_x)
+				"An older checkpoint at x %d can be written to slot 1" % older_x)
 		await _press_menu("Save slots")
 		await _press_menu("Slot 1 · Workshop · 100%")
 		await _press_menu("Continue")
 		if not _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
 			return
-		_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
-				"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
+		_expect(shell.room._show_first_radio_marker(), "An older workshop save still marks the first call")
+		if older_x == Workshop.MIC_X:
+			await _check_radio_autosave_at_mic()
+		else:
+			_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
+					"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
 		await _return_to_title()
+
+
+## Starting at the receiver means the call never emits walk_stopped. Pausing mid-call still
+## saves the current position and facing, but only finishing the listening phase saves completion.
+func _check_radio_autosave_at_mic() -> void:
+	var shop: Node = shell.room
+	_expect(shop.engineer_x == Workshop.MIC_X, "The old checkpoint keeps the engineer at the receiver")
+	await _tap(KEY_ENTER)
+	_expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "Enter starts the first call at the receiver")
+	await _tap(KEY_ESCAPE)
+	var partial := Saves.read_slot(1)
+	_expect(shell.screen == &"pause" and shop.radio_seconds > 0.0 and not partial.has("radio_call_completed"),
+			"Pausing during a call does not save it as completed")
+	await _tap(KEY_ESCAPE)
+	_expect(await _until(func() -> bool: return shop.radio_seconds <= 0.0), "Resuming lets the first call finish listening")
+	var completed := Saves.read_slot(1)
+	_expect(completed.get("radio_call_completed", false) and completed.engineer_x == partial.engineer_x
+			and completed.facing == partial.facing, "Finishing the call saves completion without moving or pausing again")
 
 
 ## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the

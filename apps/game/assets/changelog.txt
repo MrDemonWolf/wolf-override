@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- Continue remembers a finished workshop radio call. Older saves still show the marker for the first call. Checked with headless saves and restarts.
 - After the first radio call, the marker clears and the prompt shows how to call again. Checked with headless keyboard, controller and touch tests.
 - An amber marker points to the workshop radio. Walking arrows hide during a call. Tall windows give the repair and call more space. Checked with headless tests and rendered stills.
 - Wide phones put title actions along the bottom. Save slots name the action, and the workshop shows how to reach the radio. Checked with headless tests and rendered stills.

@@ -241,7 +241,8 @@ func _start_slot(state: Dictionary) -> void:
 	_enter_room(charging_bay if _checkpoint == Saves.BAY else workshop)
 
 
-## Only store a changed checkpoint. Movement autosaves when the engineer stops or play pauses.
+## Only store a changed checkpoint. Autosave when the engineer stops, the first manual call
+## finishes, or play pauses.
 func _save_progress() -> void:
 	if _checkpoint.is_empty() or not is_instance_valid(room):
 		return
@@ -249,6 +250,8 @@ func _save_progress() -> void:
 	if _checkpoint in [Saves.CONTROL, Saves.ARRIVAL]:
 		state["engineer_x"] = room.engineer_x
 		state["facing"] = room.facing
+	if _checkpoint == Saves.CONTROL and room.radio_call_completed:
+		state["radio_call_completed"] = true
 	if state == _last_saved:
 		_save_error = ""
 		return
@@ -484,9 +487,10 @@ func _enter_room(scene: PackedScene) -> void:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	else:
 		room.walk_stopped.connect(_save_progress)
+		room.first_radio_call_finished.connect(_save_progress)
 		room.walking_changed.connect(_sync_touch_controls)
 		if _checkpoint == Saves.CONTROL:
-			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
+			room.restore_control(_last_saved.engineer_x, _last_saved.facing, _last_saved.get("radio_call_completed", false))
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
 				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)

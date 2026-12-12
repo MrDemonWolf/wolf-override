@@ -5,14 +5,14 @@ description: What WOLF//OVERRIDE stores on your device and where, what GitHub re
 
 **What this page is for:** what happens to your information when you play WOLF//OVERRIDE, use this website or contact the studio.
 
-Updated December 2, 2026. MrDemonWolf, Inc. operates the game and this website.
+Updated December 12, 2026. MrDemonWolf, Inc. operates the game and this website.
 
 ## Playing the game
 
 The game runs on your device. It has no account, advertising SDK, analytics or automatic gameplay reporting. Playing does not send your movements, choices or settings to the studio.
 
 - **Preferences.** Audio levels, caption size, reduced motion and display choices such as fullscreen or keeping the screen awake are kept in `opening_settings.json`. A preferences file from an earlier build, `opening_settings.cfg`, is copied into it once and then deleted.
-- **Saved progress.** Up to three slots, `opening_slot_1.json` to `opening_slot_3.json`, store the checkpoint and, in the workshop, the engineer’s position and facing direction. They contain no player name or account ID. While the game saves a slot or its preferences, a `.tmp` or `.bak` copy can sit briefly beside the file.
+- **Saved progress.** Up to three slots, `opening_slot_1.json` to `opening_slot_3.json`, store your checkpoint. In the workshop, they also record the engineer’s position, which way the engineer faces and whether you finished the radio call. They contain no player name or account ID. While the game saves a slot or its preferences, a `.tmp` or `.bak` copy can sit briefly beside the file.
 - **Local diagnostics.** Mac and Windows builds write technical logs to a `logs` folder. The game does not upload them. Phone and tablet builds write no log files. [Godot’s logging guide](https://docs.godotengine.org/en/stable/tutorials/scripting/logging.html) describes the log files.
 
 ## Where the game keeps its files

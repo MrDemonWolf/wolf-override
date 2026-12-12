@@ -5,7 +5,7 @@ extends RefCounted
 const JsonFile := preload("res://storage/json_file.gd")
 const SLOT_COUNT := 3
 const VERSION := 1
-## A checkpoint holds at most four scalars. Bound reads before parsing damaged files.
+## A checkpoint holds at most five scalars. Bound reads before parsing damaged files.
 const MAX_BYTES := 4096
 const BAY := "bay"
 const ARRIVAL := "arrival"
@@ -45,7 +45,12 @@ static func read_slot(slot: int) -> Dictionary:
 		var facing: Variant = data.get("facing")
 		if not JsonFile.is_number(x) or not JsonFile.is_number(facing) or absf(float(facing)) != 1.0:
 			return unreadable
-		return {"checkpoint": data.checkpoint, "engineer_x": float(x), "facing": float(data.facing)}
+		var state := {"checkpoint": data.checkpoint, "engineer_x": float(x), "facing": float(data.facing)}
+		# Old saves omit this optional flag. Only an explicit true records a completed call.
+		var completed: Variant = data.get("radio_call_completed")
+		if data.checkpoint == CONTROL and completed is bool and completed:
+			state["radio_call_completed"] = true
+		return state
 	return {"checkpoint": data.checkpoint}
 
 

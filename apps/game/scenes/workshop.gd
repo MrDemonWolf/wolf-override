@@ -6,6 +6,8 @@ extends "res://scenes/greybox_room.gd"
 signal walking_changed
 signal settled
 signal walk_stopped
+## Emitted once when the first manual call finishes listening.
+signal first_radio_call_finished
 
 # Ground-level blocking positions keep the doorway and the workbench in the same frame.
 const FLOOR_Y := 375.0
@@ -52,8 +54,8 @@ const CALL_SECONDS := 3.0
 const LISTEN_SECONDS := 2.0
 var approaching_radio := false
 var radio_seconds := 0.0
-## The first manual call finished listening in this room instance.
-var _radio_call_completed := false
+## The first manual call finished listening, including in a saved checkpoint.
+var radio_call_completed := false
 
 var walk_speed := 0.0
 ## World px the engineer has walked in total, in either direction. It drives the boot sounds.
@@ -144,7 +146,9 @@ func _physics_process(delta: float) -> void:
 		var sending := radio_seconds > LISTEN_SECONDS
 		radio_seconds = maxf(0.0, radio_seconds - delta)
 		if radio_seconds == 0.0:
-			_radio_call_completed = true
+			if not radio_call_completed:
+				radio_call_completed = true
+				first_radio_call_finished.emit()
 			walking_changed.emit()
 			_fit_room()
 		if sending and radio_seconds <= LISTEN_SECONDS:
@@ -166,7 +170,7 @@ func _radio_ready() -> bool:
 
 ## The amber marker leads to the first manual call; the caption offers replays.
 func _show_first_radio_marker() -> bool:
-	return _radio_ready() and not _radio_call_completed
+	return _radio_ready() and not radio_call_completed
 
 
 ## Accept a bench tap or the existing confirm binding once the opening is over.
@@ -232,7 +236,9 @@ func place_engineer(x: float, saved_facing: float) -> void:
 ## Restore the controllable checkpoint after the shutter closes. Cues belong to the original
 ## passage and settle; resuming places both actors in their finished poses without replaying them.
 ## WOLF goes to his mark first, so the engineer's saved mark is checked against where he lies.
-func restore_control(saved_x: float, saved_facing: float) -> void:
+## Keep the replay prompt when the checkpoint includes a completed manual call.
+func restore_control(saved_x: float, saved_facing: float, saved_radio_call: bool) -> void:
+	radio_call_completed = saved_radio_call
 	wolf_x = STOP_X
 	place_engineer(saved_x, saved_facing)
 	door_wait = DOOR_HOLD
@@ -318,7 +324,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	elif stay_age >= SETTLED_AT:
 		if approaching_radio:
 			prompt.present("", caption_size)
-		elif _radio_call_completed:
+		elif radio_call_completed:
 			var replay := "Tap the radio to call again." if touch_framing else "Press Enter to call again."
 			prompt.present("Press A to call again." if prompt.controller else replay, caption_size, "EMERGENCY RADIO", true)
 		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
