@@ -81,7 +81,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 -- Settings --
 - Select Audio again to check for English voices if the list was empty. Checked with a headless test that simulates a voice becoming available.
-- Leaving Settings stops the voice sample. Checked the panel lifecycle headlessly. Device audio still needs a listening test.
+- Leaving Settings stops the voice sample. A headless test confirmed Back cancels an active preview once. Device audio still needs a listening test.
 - Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
 - Settings and Credits share a pinned heading beside Back. Checked with headless tests and rendered stills.
 - Low power shows which settings change. Voice previews explain unavailable or muted audio. Checked with headless tests and rendered stills.
@@ -92,7 +92,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
-- The homepage loads smaller previews and opens the original screenshot on demand. Checked the image sizes and press downloads in automated tests.
+- The homepage loads smaller previews and opens the original screenshot on demand. Checked all 13 previews against their sources and tested downloads in Chrome, Firefox and WebKit.
 - The licensing page now confirms the full game will be free. Checked in Chrome at phone and desktop widths.
 - The opening guide explains Continue, save recovery, voice previews and the radio. Credits identify the current art and menu references. Checked in the site build and headless Chrome.
 - The homepage pairs the game's title art with a test build guide and four screenshots. The menu and full-screen viewer support keyboard and touch. Checked in headless Chrome.
@@ -105,7 +105,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The project guide points to Play the opening, which keeps a link to the prototype archive. Checked by the site's build checks.
 
 -- Development --
-- Android store exports stop early if the signed or unsigned bundle already exists and show its path. Checked with an isolated export test.
+- Android store exports keep separate logs for every attempt and stop early if the bundle already exists. Checked both signing modes with simulated tools.
 - Android exports show the Google Play release name with the build number first. Checked with a local unsigned bundle.
 - Android and iOS store builds share one version and build number. Checked the Android bundle and unsigned iPhone and iPad app locally.
 - Only Android receives the debug signing key. Missing keys now point to the right GitHub settings. Checked both error paths and workflow syntax.

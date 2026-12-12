@@ -51,6 +51,24 @@ tools/render/render.sh --name bare-smoke --driver .work/smoke-driver apps/game .
   --resolution 1280x720 --script res://review_capture/smoke_capture.gd
 ```
 
+## Refresh the website gallery
+
+1. After reviewing a replacement 1920×1080 capture, save its JPEG under the existing name in
+   `apps/docs/public/press/`. The enlarged gallery and press kit use this full-size file.
+2. From the repository root, run the preview export with Python 3.10 or later and ImageMagick 7.
+
+   ```sh
+   python3 scripts/make_brand.py --web-previews-only
+   bun run docs:test
+   ```
+
+3. Include the updated JPEG and its 320, 768 and 1536 px WebPs in the same change. Check the
+   gallery preview and the enlarged view against the same capture.
+
+The preview command also updates the landing press card from `art/press/wolf-override-cover.jpg`.
+Run it after replacing that portrait, too. The full `bun run brand:build` already refreshes
+the previews when it rebuilds the cover.
+
 ## Self-test
 
 ```sh

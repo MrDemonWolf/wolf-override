@@ -9,12 +9,24 @@
       "source_reference": "Opening scenes at df3cdfa2. WOLF resting beside the engineer, the repair, the charging bay door and the workshop radio.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "Captured the game viewport without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,590 B, SHA-256 4a6a5182206e2eb451fa301422cba30281ec1cf5ee5e177606a32e58708c7927. Earlier revision and provenance retained at df3cdfa2.",
+      "modifications": "Captured the game viewport without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,590 B, SHA-256 4a6a5182206e2eb451fa301422cba30281ec1cf5ee5e177606a32e58708c7927. Earlier revision and provenance retained at df3cdfa2. scripts/make_brand.py uses ImageMagick to export 320, 768 and 1536 px wide WebP previews at quality 82 from each full-size JPEG.",
       "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
       "published_copy": [
         "apps/docs/public/press/charging-bay.jpg",
         "apps/docs/public/press/bay-door.jpg",
-        "apps/docs/public/press/workshop-radio.jpg"
+        "apps/docs/public/press/workshop-radio.jpg",
+        "apps/docs/public/press/workshop-opening-320.webp",
+        "apps/docs/public/press/workshop-opening-768.webp",
+        "apps/docs/public/press/workshop-opening-1536.webp",
+        "apps/docs/public/press/charging-bay-320.webp",
+        "apps/docs/public/press/charging-bay-768.webp",
+        "apps/docs/public/press/charging-bay-1536.webp",
+        "apps/docs/public/press/bay-door-320.webp",
+        "apps/docs/public/press/bay-door-768.webp",
+        "apps/docs/public/press/bay-door-1536.webp",
+        "apps/docs/public/press/workshop-radio-320.webp",
+        "apps/docs/public/press/workshop-radio-768.webp",
+        "apps/docs/public/press/workshop-radio-1536.webp"
       ]
     },
     {
@@ -25,7 +37,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted character art for the opening playtest; final likeness pending art review. Integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
       "modifications": "Cropped and reduced to a 384×240 RGB texture: 104,053 B, SHA-256 3a5ea1f59bf1262e1d8f73dd0ad1a6f649c280aeb1e65efa49656fedc402a10a. The speaking jaw is the director_feed shader (entry director-feed-shader); no pixels were edited for it.",
-      "implementation_status": "Retained as a reference for the earlier playtest."
+      "implementation_status": "Reference for the earlier playtest. The current charging bay uses the three portraits in director-call-poses."
     },
     {
       "asset_id": "opening-charging-stall",
@@ -119,8 +131,11 @@
       "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "https://openai.com/policies/terms-of-use/ for the painting; the logo keeps the terms on entry wolf-override-logo.",
       "rights_review_status": "Provisional artwork, subject to final rights review. See engineer-playtest-cover and website-game-wordmark.",
-      "modifications": "A 1200×1600 portrait layout frames the two characters below the two-line vector title. 674,992 B, SHA-256 cf084d32234190142ad02daa3ccdd800a47b4eac7953b3b09374f8f411d03d7e. Earlier revision and provenance retained at df3cdfa2.",
-      "implementation_status": "README, press kit and intended directory cover for IGDB and Twitch. The earlier paintings and approvals apply to those versions only."
+      "modifications": "A 1200×1600 portrait layout frames the two characters below the two-line vector title. 674,992 B, SHA-256 cf084d32234190142ad02daa3ccdd800a47b4eac7953b3b09374f8f411d03d7e. Earlier revision and provenance retained at df3cdfa2. The homepage press card uses a 480×640 WebP made from this JPEG by scripts/make_brand.py at quality 82.",
+      "implementation_status": "README, press kit and intended directory cover for IGDB and Twitch. The earlier paintings and approvals apply to those versions only.",
+      "published_copy": [
+        "apps/docs/public/press/wolf-override-category-cover-480.webp"
+      ]
     },
     {
       "asset_id": "opening-bay-intercom",
@@ -235,7 +250,7 @@
       "terms_reference": "LICENSE",
       "rights_review_status": "Project code under GPL-3.0-or-later.",
       "modifications": "Opens the lower lip and chin of the 384×240 portrait (entry director-receiver-feed) by a jaw amount from 0 to 1 and darkens the gap, keeping the cheeks and mouth corners fixed.",
-      "implementation_status": "Retained as a reference for the earlier playtest."
+      "implementation_status": "Reference for the earlier playtest. The current charging bay uses the three portraits in director-call-poses."
     },
     {
       "asset_id": "wolf-override-logo-mark",
@@ -1596,7 +1611,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted playtest art.",
       "modifications": "Extracted and reduced to game texture size.",
-      "implementation_status": "Charging bay playtest.",
+      "implementation_status": "The charging bay receiver switches among idle, speaking and listening portraits. These replace director-receiver-feed and director-feed-shader in the playable opening.",
       "published_copy": [
         "apps/game/assets/props/director-speaking.png",
         "apps/game/assets/props/director-listening.png"
