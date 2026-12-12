@@ -2,7 +2,7 @@ import Link from 'next/link';
 import BrandLockup from './brand-lockup';
 import { landingWidth } from './landing-classes';
 import SiteCopyright from './site-copyright';
-import { footerGroups, withBase } from './site-links';
+import { footerGroups, isLandingFragment, withBase } from './site-links';
 import { creatorCredit, studioName } from '@/lib/press-kit';
 
 const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-signal';
@@ -24,14 +24,15 @@ export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
           {/* A label, not a heading: the nav's aria-label already names the group, and three H2s here
               would add empty topics to the page outline search engines and screen readers read. */}
           <p className="mt-1 mb-2 w-full font-heading text-[.76rem] leading-[1.4] font-bold tracking-[.1em] text-text uppercase">{group.title}</p>
-          {group.links.map(([href, label]) =>
-            // Off-site links use a plain anchor and an arrow that says they leave the site.
-            href.startsWith('https://') ? (
-              <a key={href} href={href} className={footerLink}>{label}&nbsp;<span aria-hidden="true">↗</span></a>
-            ) : (
-              <Link key={href} href={withBase(href, linkBase)} className={footerLink}>{label}</Link>
-            ),
-          )}
+          {group.links.map(([href, label]) => {
+            const external = href.startsWith('https://');
+            const Item = external || isLandingFragment(href) ? 'a' : Link;
+            return (
+              <Item key={href} href={withBase(href, linkBase)} className={footerLink}>
+                {label}{external && <>&nbsp;<span aria-hidden="true">↗</span></>}
+              </Item>
+            );
+          })}
         </nav>
       ))}
       <div className="col-span-full flex flex-wrap justify-between gap-4 border-t border-t-line pt-5 text-[.78rem] text-muted phone:flex-col">

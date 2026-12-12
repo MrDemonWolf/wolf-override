@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { chipLink, navLink } from './landing-classes';
-import { discordUrl, mainNavLinks, withBase } from './site-links';
+import { discordUrl, isLandingFragment, mainNavLinks, withBase } from './site-links';
 
 /** One set of links for wide and compact navigation. Escape restores focus to the menu button. */
 export default function LandingNavigation({ linkBase = '' }: { linkBase?: string }) {
@@ -34,15 +34,10 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
     };
   }, [open]);
 
-  /** Close the sheet on navigation and move keyboard focus with an in-page jump. */
+  /** Close the sheet on same-tab navigation. The browser handles fragment focus. */
   const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
-    const href = event.currentTarget.getAttribute('href');
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     setOpen(false);
-    if (href?.startsWith('#')) {
-      const title = document.getElementById(href.slice(1))?.querySelector<HTMLElement>('h2');
-      requestAnimationFrame(() => title?.focus({ preventScroll: true }));
-    }
   };
 
   return (
@@ -70,7 +65,7 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
           const href = withBase(anchor, linkBase);
           const current = linkBase && href === '/design-system/';
           const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
-          return href.startsWith('#') ? (
+          return isLandingFragment(anchor) ? (
             <a key={href} href={href} className={style} onClick={navigate}>{label}</a>
           ) : (
             <Link key={href} href={href} className={style} aria-current={current ? 'page' : undefined} onClick={navigate}>{label}</Link>

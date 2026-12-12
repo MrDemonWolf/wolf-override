@@ -10,8 +10,11 @@ import { repoUrl } from '@/lib/seo';
  * `linkBase` ("" on the landing page itself, "/" elsewhere) so they reach the landing from any page.
  */
 
-/** Returns `href` with `linkBase` in front when it is a landing-section anchor; other links are unchanged. */
-export const withBase = (href: string, linkBase: string) => (href.startsWith('#') ? `${linkBase}${href}` : href);
+/** Landing fragments use native anchors so the browser can focus the destination. */
+export const isLandingFragment = (href: string) => href.startsWith('#');
+
+/** Add the landing route when a link to one of its sections appears on another page. */
+export const withBase = (href: string, linkBase: string) => (isLandingFragment(href) ? `${linkBase}${href}` : href);
 
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [

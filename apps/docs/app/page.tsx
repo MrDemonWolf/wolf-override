@@ -59,11 +59,11 @@ export default function Home() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <section id="screenshots" aria-labelledby="screens-title"
-          className={`${landingWidth} grid items-center gap-10 py-16 lg:grid-cols-[.75fr_1.4fr] lg:gap-16 lg:py-24 phone:gap-6 phone:py-10`}>
+        <section id="screenshots" tabIndex={-1} aria-labelledby="screens-title"
+          className={`${landingWidth} grid items-center gap-10 py-16 focus-visible:outline-none lg:grid-cols-[.75fr_1.4fr] lg:gap-16 lg:py-24 phone:gap-6 phone:py-10`}>
           <div>
             <p className="hud-label mb-3">In-game screenshots</p>
-            <h2 id="screens-title" tabIndex={-1} className="font-heading text-headline font-bold tracking-tight text-balance">The opening</h2>
+            <h2 id="screens-title" className="w-fit rounded-sm font-heading text-headline font-bold tracking-tight text-balance">The opening</h2>
             <p className="mt-5 max-w-[51ch] text-lead text-muted">
               The repair starts in the charging bay. Once you’re in the workshop, walk the engineer to the radio and listen for a reply. What WOLF does next is up to him.
             </p>

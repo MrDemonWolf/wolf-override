@@ -93,6 +93,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Links to screenshots focus the gallery, and the sticky menu hides text scrolling behind it. Checked the menu, homepage and footer in Chrome, Firefox and WebKit.
 - The homepage loads smaller previews and opens the original screenshot on demand. Checked all 13 previews against their sources and tested downloads in Chrome, Firefox and WebKit.
 - The licensing page now confirms the full game will be free. Checked in Chrome at phone and desktop widths.
 - The opening guide explains Continue, save recovery, voice previews and the radio. Credits identify the current art and menu references. Checked in the site build and headless Chrome.

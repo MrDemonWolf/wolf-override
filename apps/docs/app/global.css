@@ -125,7 +125,10 @@
  * theme toggles) without a per-component rule for each of them.
  */
 @layer base {
-  :is(a, button, select, summary, [tabindex]):focus-visible {
+  /* The gallery fragment spans more than a phone screen. Highlight its accessible
+   * heading so the focus indicator stays in view and clear of the thumbnails. */
+  :is(a, button, select, summary, [tabindex]:not(:where(#screenshots))):focus-visible,
+  #screenshots:focus-visible #screens-title {
     outline: 3px solid var(--color-fd-ring) !important;
     outline-offset: 2px !important;
   }
