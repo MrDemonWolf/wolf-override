@@ -191,8 +191,6 @@
       "path": "apps/game/assets/logo-mark.svg",
       "published_copy": [
         "apps/docs/public/wolf-override-mark.svg",
-        "apps/docs/public/wolf-override-mark-96.png",
-        "apps/docs/public/apple-touch-icon.png",
         "apps/game/assets/brand/mobile-icon.png"
       ],
       "source_or_tool": "ChatGPT Create image in the MDW WOLF//OVERRIDE [Game] project; SVG redrawn from the generated concept",
@@ -200,7 +198,21 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
       "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). For the mobile test builds, the original SVG mark was rasterized on a navy background as an opaque 1024 by 1024 launcher icon.",
-      "implementation_status": "Provisional mark used by the game title, README, public landing page and website favicons (SVG, 96 px PNG and 180 px Apple touch icon). The iOS and Android export presets use the mobile PNG."
+      "implementation_status": "Original mark for the title, README, press kit and public landing page. The older website PNGs are preserved at 582fc027. The mobile presets use the original mobile PNG."
+    },
+    {
+      "asset_id": "website-wolf-favicon",
+      "path": "apps/docs/public/favicon.ico",
+      "published_copy": [
+        "apps/docs/public/wolf-override-mark-96.png",
+        "apps/docs/public/apple-touch-icon.png"
+      ],
+      "source_or_tool": "scripts/make_app_icons.py and scripts/make_brand.py with librsvg and ImageMagick.",
+      "source_reference": "Mechanical wolf drawn from the five layers of the AI-assisted Icon Composer study. Master SVG and exporter at 945a627ea49c978d5549c3d7cf0c596377d36a71.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
+      "modifications": "Generated 16, 32, 48, 64 and 96 px frames on the navy background and a 180 px Apple touch icon.",
+      "implementation_status": "Website favicon and home screen icons only."
     },
     {
       "asset_id": "wolf-override-logo",
