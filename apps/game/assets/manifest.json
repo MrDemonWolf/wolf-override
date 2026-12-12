@@ -256,6 +256,7 @@
       "asset_id": "wolf-override-logo-mark",
       "path": "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg",
       "published_copy": [
+        "apps/docs/public/favicon.ico",
         "apps/docs/public/wolf-override-mark.svg",
         "apps/docs/public/wolf-override-mark-96.png",
         "apps/docs/public/apple-touch-icon.png",
@@ -270,7 +271,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
       "modifications": "Reused the same silhouette for the 96 and 180 px site icons, 1024 px fallback, adaptive Android foreground, background and single-colour layer, and six Windows sizes. 4,853 B, SHA-256 86bdc04ded6b77f7efcaa12a7129673457ba59904fee4263d707ba71428d0c74. Earlier revision and provenance retained at df3cdfa2.",
-      "implementation_status": "Used by the site and project export presets. The two 432 px Android foregrounds fit the circular 66 dp safe zone."
+      "implementation_status": "The website favicon packages the 16, 32, 48 and 64 px launcher frames and the 96 px site PNG. The two 432 px Android foregrounds fit the circular 66 dp safe zone."
     },
     {
       "asset_id": "wolf-override-logo",

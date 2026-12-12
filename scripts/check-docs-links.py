@@ -14,12 +14,13 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 class Page(HTMLParser):
-    """Collect rendered IDs, anchor destinations and the canonical URL from HTML."""
+    """Collect rendered IDs, links, favicon declarations and the canonical URL from HTML."""
 
     def __init__(self, text):
         super().__init__()
         self.ids = set()
         self.links = []
+        self.icons = set()
         self.canonical = None
         self.feed(text)
 
@@ -32,6 +33,10 @@ class Page(HTMLParser):
             self.links.append(attrs['href'])
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonical = attrs.get('href')
+        if tag == 'link' and attrs.get('rel') in ('icon', 'apple-touch-icon') and attrs.get('href'):
+            self.links.append(attrs['href'])
+            if attrs['rel'] == 'icon':
+                self.icons.add(attrs['href'])
 
 
 def check(root):
@@ -43,6 +48,9 @@ def check(root):
         return ['index.html is missing or has no canonical URL'], 0
     origin = urlsplit(home.canonical)
     errors = []
+    # Hostname-based icon services start at the homepage, even for links to a guide.
+    if '/favicon.ico' not in home.icons:
+        errors.append('index.html does not advertise /favicon.ico')
     count = 0
     for path, page in pages.items():
         rel = path.relative_to(root).as_posix()
@@ -75,14 +83,19 @@ def self_test():
         (root / 'guide').mkdir()
         (root / 'guide/index.html').write_text('<h1 id="café">Guide</h1><a href="../">Home</a>')
         (root / 'file.zip').write_bytes(b'fixture')
-        home = '<link rel="canonical" href="https://example.test/">'
+        canonical = '<link rel="canonical" href="https://example.test/">'
+        home = canonical + '<link rel="icon" href="/favicon.ico">'
         good = '<a href="guide/?q=1#caf%C3%A9">Guide</a><a href="/file.zip">ZIP</a>'
         external = '<a href="https://other.test/missing">Other</a><a href="mailto:a@example.test">Mail</a>'
         (root / 'index.html').write_text(home + good + external)
-        assert check(root) == ([], 3), check(root)
+        assert check(root)[0] == ['index.html: /favicon.ico has no exported file']
+        (root / 'favicon.ico').write_bytes(b'fixture')
+        assert check(root) == ([], 4), check(root)
+        (root / 'index.html').write_text(canonical + '<a href="/favicon.ico">Icon</a>')
+        assert check(root)[0] == ['index.html does not advertise /favicon.ico']
         (root / 'index.html').write_text(home + '<a href="/missing/">Missing</a><a href="/guide/#absent">Bad ID</a><a href="/%2e%2e/outside">Escape</a>')
         errors, count = check(root)
-        assert count == 4 and len(errors) == 3, (errors, count)
+        assert count == 5 and len(errors) == 3, (errors, count)
         assert any('no exported file' in error for error in errors), errors
         assert any('no matching ID' in error for error in errors), errors
         assert any('escapes the export' in error for error in errors), errors

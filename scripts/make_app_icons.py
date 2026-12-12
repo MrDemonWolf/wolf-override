@@ -10,7 +10,6 @@ import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -32,6 +31,8 @@ ADAPTIVE_SCALE = 0.43
 
 # Godot 4.7.2 copies exactly these square sizes from an .ico into the .exe (TemplateModifier, icon_size[]).
 WINDOWS_SIZES = (16, 32, 48, 64, 128, 256)
+# Cover browser tabs, Orca's 64 px website lookup and the site's standalone 96 px PNG.
+FAVICON_SIZES = (16, 32, 48, 64, 96)
 
 
 def fail(message: str) -> None:
@@ -93,14 +94,12 @@ def check_safe_zone(foreground: Path) -> None:
         fail("the Android foreground reaches outside the 66 dp safe zone; check ADAPTIVE_SCALE and the master bounds")
 
 
-def write_ico(destination: Path, pngs: list[Path]) -> None:
-    """Write a Windows .ico whose entries are PNG images (supported since Windows Vista).
+def write_ico(destination: Path, blobs: list[bytes]) -> None:
+    """Pack square PNG bytes in order into a browser or Windows ICO file.
 
-    ImageMagick stores every size as an uncompressed bitmap (about 370 KB for these six); PNG entries keep
-    the file near 31 KB, the same encoding Godot uses when it builds the .exe icon from a PNG itself.
+    PNG entries keep the small browser frames compact and use the same encoding as Godot's .exe icons.
     Each ICONDIRENTRY stores 0 for a 256 px width or height, as the format requires.
     """
-    blobs = [png.read_bytes() for png in pngs]
     offset = 6 + 16 * len(blobs)
     entries = b""
     for blob in blobs:
@@ -118,7 +117,11 @@ def main() -> None:
 
     (OUT / "mobile-icon.png").write_bytes(render(tile(1024)))
     (PUBLIC / "apple-touch-icon.png").write_bytes(render(tile(180)))
-    (PUBLIC / "wolf-override-mark-96.png").write_bytes(render(tile(96)))
+    # Render shared sizes once so the browser and launcher use identical pixels.
+    frames = {size: render(tile(size)) for size in sorted(set(WINDOWS_SIZES) | set(FAVICON_SIZES))}
+    (PUBLIC / "wolf-override-mark-96.png").write_bytes(frames[96])
+    write_ico(PUBLIC / "favicon.ico", [frames[size] for size in FAVICON_SIZES])
+    write_ico(OUT / "wolf-override.ico", [frames[size] for size in WINDOWS_SIZES])
 
     centre = LAYER_PX // 2
     for layer, ink in (("foreground", ""), ("monochrome", "#ffffff")):
@@ -130,13 +133,6 @@ def main() -> None:
     field = f'<rect width="100%" height="100%" fill="{NAVY}"/>'
     (OUT / "android-icon-background.png").write_bytes(render(svg(LAYER_PX, LAYER_PX, field, "background")))
 
-    with tempfile.TemporaryDirectory() as scratch:
-        pngs = []
-        for size in WINDOWS_SIZES:
-            png = Path(scratch) / f"{size}.png"
-            png.write_bytes(render(tile(size)))
-            pngs.append(png)
-        write_ico(OUT / "wolf-override.ico", pngs)
     print("Rebuilt the mobile, Android adaptive and themed, Windows and site icons.")
 
 
