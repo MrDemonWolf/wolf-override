@@ -830,9 +830,11 @@ func _check_bay_title(bay: Node) -> void:
 			"Low power keeps the authored shot and holds the glass reflection still")
 	bay.apply_preferences(shell.preferences)
 	var display: Sprite2D = bay.get_node("DirectorFeed")
-	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
+	var feed_rect := display.transform * display.get_rect()
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_speaking), "The Director visibly speaks on the repair call")
+	_expect(not bay.get_node("Order").visible and is_equal_approx(display.scale.x, display.scale.y),
+			"The first reply clears the enlarged reader and preserves the portrait's proportions")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_idle), "His mouth closes between spoken sounds")
 
 
@@ -1528,6 +1530,8 @@ func _check_captions(floor_y: float) -> void:
 
 ## Check the bay's layering and the facts its timeline and lighting take from other files.
 func _check_bay_staging(bay: Node) -> void:
+	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay._engineer_size().x * bay.ENGINEER_ORIGIN.x,
+			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")
 	var inspector: Node2D = bay.get_node("Inspector")
 	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),

@@ -79,10 +79,13 @@ func draw_end_gate(canvas: CanvasItem, openness: float) -> void:
 			STRIKER_FACE, Color(0.83, 0.73, 0.56))
 
 
-## A crossbolt on the near jamb pins one mesh course at shoulder height. The dark
+## The tenth grille seam keeps the housing above the kneeling service position.
+const LATCH_Y := NEAR_FLOOR - 3.0 - COURSE_HEIGHT * 10.0
+
+## A crossbolt on the near jamb pins the grille near the header. The dark
 ## guide stays fixed while the steel tongue slides back inside its ochre housing.
 func draw_latch(canvas: CanvasItem, release: float, openness: float) -> void:
-	var jamb := Vector2(NEAR_X, NEAR_FLOOR - 3.0 - COURSE_HEIGHT * 6.0)
+	var jamb := Vector2(NEAR_X, LATCH_Y)
 	canvas.draw_rect(Rect2(jamb + Vector2(-19, -9), Vector2(29, 19)), Color("#182028"))
 	# The keeper travels with the grille, disappearing under the drum lip at the top.
 	var keeper := jamb + Vector2(17, -4 - openness * (NEAR_FLOOR - NEAR_TOP - 5))
