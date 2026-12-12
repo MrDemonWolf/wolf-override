@@ -6,7 +6,7 @@
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.jpg",
       "source_or_tool": "Godot 4.7.2 rendered with tools/render/render.sh off-screen. Keyboard layout at 1920×1080.",
-      "source_reference": "Opening scenes at df3cdfa2. The engineer at the workbench, WOLF by the door, the charging bay and the radio.",
+      "source_reference": "Opening scenes at df3cdfa2. WOLF resting beside the engineer, the repair, the charging bay door and the workshop radio.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
       "modifications": "Captured the game viewport without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,590 B, SHA-256 4a6a5182206e2eb451fa301422cba30281ec1cf5ee5e177606a32e58708c7927. Earlier revision and provenance retained at df3cdfa2.",

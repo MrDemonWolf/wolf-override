@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { contrastRatio, readToken, resolveBrandColors } from './brand-colors';
-import { aiDisclosure, creatorCredit, logoColourways, logoLightCyan, pressFiles } from './press-kit';
+import { aiDisclosure, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts, logoLightCyan, logoPath, pressFiles, stillPath } from './press-kit';
 
 /*
  * Checks for the design-system page's data (lib/press-kit.ts, lib/brand-colors.ts). The zip itself is
@@ -30,7 +30,7 @@ for (const file of pressFiles) assert.ok(existsSync(path.join(process.cwd(), fil
 assert.equal(new Set(pressFiles.map((file) => file.zipPath)).size, pressFiles.length, 'Two press kit files share a zip path');
 
 // The logo-only cyan the page names is the one the light-background logo files really draw with.
-for (const layout of ['stacked', 'horizontal', 'mark']) {
+for (const { id: layout } of logoLayouts) {
   const svg = readFileSync(path.join(process.cwd(), `public/brand/wolf-override-${layout}-for-light-bg.svg`), 'utf8').toLowerCase();
   assert.ok(svg.includes(logoLightCyan), `The ${layout} logo for light backgrounds does not use ${logoLightCyan}`);
 }
@@ -43,9 +43,29 @@ assert.ok(creatorsPage.includes('<CreditLine />') && !creatorsPage.includes(crea
 
 // Keep the same disclosure in the press kit and the restored game credits.
 assert.ok(readFileSync(path.join(process.cwd(), '../game/ui/credits.tscn'), 'utf8').includes(aiDisclosure), 'Game and press kit AI disclosures differ');
-assert.deepEqual(pressFiles.filter((file) => !file.zipPath.startsWith('logo/')).map((file) => file.zipPath), [
-  'screenshots/workshop-opening.jpg',
-  'creator/rescue-crew-thumbnail.jpg',
-  'creator/rescue-crew-thumbnail.svg',
-], 'Current gameplay and creator files accompany the logos');
+// The preview, individual links and archive must all describe the same vector and raster set.
+const downloads = new Set(pressFiles.map(downloadUrl));
+assert.equal(downloads.size, pressFiles.length);
+for (const { id, pixels } of logoLayouts) {
+  for (const { id: colour } of logoColourways) {
+    const svgPath = logoPath(id, colour);
+    const pngPath = logoPath(id, colour, 'png');
+    assert.ok(downloads.has(svgPath) && downloads.has(pngPath));
+    const vector = readFileSync(`public${svgPath}`, 'utf8');
+    assert.match(vector, /<title>WOLF\/\/OVERRIDE /);
+    assert.doesNotMatch(vector, /<image|<text|<script|<foreignObject/);
+    assert.equal(vector.includes('id="mascot"'), id !== 'wordmark');
+    assert.equal(vector.includes('id="slashes"'), id !== 'mark');
+    const png = readFileSync(`public${pngPath}`);
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, pixels === '512' ? '512x512' : pixels);
+  }
+}
+for (const { file } of gameplay) assert.ok(downloads.has(stillPath(file)), file);
+for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',
+  'creator/rescue-crew-thumbnail.jpg', 'creator/rescue-crew-thumbnail.svg']) {
+  assert.ok(pressFiles.some(({ zipPath }) => zipPath === file), file);
+}
+const creator = readFileSync('public/press/rescue-crew-thumbnail.svg', 'utf8');
+assert.match(creator, /id="corridor".+data:image\/jpeg;base64,/);
+assert.match(creator, /<g id="title"/);
 console.log(`Press kit data checks passed (${pressFiles.length} files, ${colours.length} colours).`);

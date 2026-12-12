@@ -1,7 +1,7 @@
 import type { BreadcrumbItem } from 'fumadocs-core/breadcrumb';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
 import { gameName, studioName } from '@/lib/brand';
-import { creatorThumbnail, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
+import { socialCover, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 /*
@@ -60,7 +60,7 @@ export function homeStructuredData(): JsonLdObject {
         alternateName: gameName.alternateNames,
         description: siteDescription,
         url: `${siteUrl}/`,
-        image: `${siteUrl}${creatorThumbnail}`,
+        image: `${siteUrl}${socialCover}`,
         inLanguage: 'en',
         author: { '@id': ids.author },
         creator: { '@id': ids.author },

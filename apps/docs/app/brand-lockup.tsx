@@ -1,12 +1,9 @@
 import Link from 'next/link';
 import { gameName } from '@/lib/brand';
+import { logoPath } from '@/lib/press-kit';
 
-/*
- * The approved horizontal WOLF//OVERRIDE logo (wolf mark plus the name in Montserrat 800 outlines,
- * approved by Nathanial Henniges on 2026-10-19). The SVG is 1620x320 including 25 units of clear
- * space on every side, so it is drawn by height with its width following that 81:16 ratio.
- */
-const logoClass = 'h-10 w-auto phone:h-9 phone-xs:h-8';
+// The mechanical wolf and one-line title share a 1620 × 320 viewBox. Let the width shrink in the guide.
+const logoClass = 'h-auto w-52 max-w-full phone:w-44 phone-xs:w-40';
 const logoSize = { width: 203, height: 40 } as const;
 
 /**
@@ -29,10 +26,10 @@ export default function BrandLockup({
   prefetch?: boolean;
 }) {
   return (
-    <Link href="/" aria-label={`${gameName.name} home`} prefetch={prefetch} className={`inline-flex flex-none items-center ${className}`}>
-      {themed && <img src="/brand/wolf-override-horizontal-for-light-bg.svg" alt="" {...logoSize} className={`${logoClass} dark:hidden`} />}
+    <Link href="/" aria-label={`${gameName.name} home`} prefetch={prefetch} className={`inline-flex min-h-11 min-w-0 items-center ${className}`}>
+      {themed && <img src={logoPath('horizontal', 'for-light-bg')} alt="" {...logoSize} className={`${logoClass} dark:hidden`} />}
       <img
-        src="/brand/wolf-override-horizontal-for-dark-bg.svg"
+        src={logoPath('horizontal', 'for-dark-bg')}
         alt=""
         {...logoSize}
         className={`${logoClass} ${themed ? 'hidden dark:block' : ''}`}

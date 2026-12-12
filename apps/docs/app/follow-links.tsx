@@ -2,7 +2,7 @@ import { chipLink } from './landing-classes';
 import { pressLinks } from '@/lib/press-kit';
 
 /**
- * The studio's official channels as outlined pill links ("Follow the game"): the landing page's
+ * The studio's official channels as outlined links ("Follow the game"): the landing page's
  * follow row and the design-system page's press contact section. The list is `pressLinks` in
  * lib/press-kit.ts, the profiles Nathanial Henniges confirmed, so both pages always offer the same
  * channels. `skip` leaves out a channel the page already shows as its main button (by label).

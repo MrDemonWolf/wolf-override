@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { DocsBody, DocsDescription, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
+import { DocsBody, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import { GuidePage } from '@/app/docs/guide-page';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getMDXComponents } from '@/mdx-components';
@@ -14,11 +14,10 @@ type PageProps = { params: Promise<{ slug?: string[] }> };
 /**
  * Reading width for the guide's running text: about 70 characters per line, the upper end of the
  * 45 to 75 character range usually advised for comfortable reading. Only text blocks (the
- * description, paragraphs, lists, quotes and headings) are capped; tables, cards, screenshots and
+ * paragraphs, lists, quotes and headings) are capped; tables, cards, screenshots and
  * code blocks keep the full column, so wide tables do not start scrolling sooner.
  */
-const readingWidth = 'max-w-[70ch]';
-const bodyReadingWidth = '[&>:is(p,ul,ol,blockquote,h2,h3,h4)]:max-w-[70ch]';
+const bodyReadingWidth = '[overflow-wrap:anywhere] [&>:is(p,ul,ol,blockquote,h2,h3,h4)]:max-w-[70ch]';
 
 /**
  * The copyright line under every guide page, below Fumadocs' previous and next page links (its
@@ -39,10 +38,10 @@ export default async function Page({ params }: PageProps) {
   const MDX = page.data.body;
 
   return (
-    <GuidePage toc={page.data.toc} full={page.data.full} footer={{ children: guideFooter }}>
+    <GuidePage toc={page.data.toc} full={page.data.full} footer={{ children: guideFooter, className: '[overflow-wrap:anywhere] [&_svg]:mx-0' }}>
       <JsonLd data={breadcrumbStructuredData(page.url)} />
-      <DocsTitle id="main-content" tabIndex={-1}>{page.data.title}</DocsTitle>
-      <DocsDescription className={readingWidth}>{page.data.description}</DocsDescription>
+      <DocsTitle id="main-content" tabIndex={-1} className="[overflow-wrap:anywhere]">{page.data.title}</DocsTitle>
+      {/* Each guide opens with its purpose. Keep the search description in metadata to avoid two introductions. */}
       <DocsBody className={bodyReadingWidth}>
         <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />
       </DocsBody>

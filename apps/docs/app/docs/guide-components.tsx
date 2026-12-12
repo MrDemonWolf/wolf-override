@@ -74,16 +74,9 @@ type LinkCardsProps = {
   columns?: 2 | 3;
 };
 
-/*
- * Glass link card: a primary-tinted border and gradient over the page background, lifted 2px on
- * hover (not under reduced motion). The prose link styles still apply underneath (font weight and
- * the .8 opacity on hover); the underline and link colour are replaced here. The tints mix in
- * sRGB like the stylesheet they replace (the /opacity modifiers mix in OKLab), and the gradient
- * keeps a second, empty `none` layer over the background colour: with a single layer Chrome
- * anti-aliases the rounded corners one colour step differently.
- */
+/** A single focus target for each action, using the guide's own theme in either colour scheme. */
 const linkCard =
-  'flex flex-col gap-[.35rem] rounded-card border border-[color-mix(in_srgb,var(--color-fd-border)_68%,var(--color-fd-primary)_32%)] bg-[color-mix(in_srgb,var(--color-fd-background)_84%,transparent)] bg-[image:linear-gradient(145deg,color-mix(in_srgb,var(--color-fd-primary)_11%,transparent),transparent_72%),none] px-5 py-[1.15rem] text-fd-foreground no-underline inset-shadow-[0_1px_rgb(255_255_255/.17)] shadow-[0_10px_24px_rgba(0,8,26,.08)] backdrop-blur-lg backdrop-saturate-130 transition-[border-color,translate,box-shadow] duration-180 ease-[ease] hover-always:-translate-y-0.5 hover-always:border-fd-primary hover-always:inset-shadow-[0_1px_rgb(255_255_255/.2)] hover-always:shadow-[0_14px_30px_rgba(0,8,26,.12)] motion-reduce:transition-none motion-reduce:hover-always:translate-y-0';
+  'flex min-w-0 flex-col gap-1 rounded-card border border-fd-border bg-fd-card px-5 py-4 text-fd-foreground no-underline transition-colors hover-always:border-fd-primary hover-always:bg-fd-accent hover-always:opacity-100 motion-reduce:transition-none';
 
 /** A labelled navigation of link cards; `columns` sets the grid (see {@link LinkCardsProps}). */
 export function LinkCards({ label, links, variant = 'cards', columns = 2 }: LinkCardsProps) {
@@ -97,8 +90,8 @@ export function LinkCards({ label, links, variant = 'cards', columns = 2 }: Link
     <nav className={`grid gap-[.85rem] ${grid} ${actions ? 'mt-5 mb-7' : 'mt-6 mb-9'}`} aria-label={label}>
       {links.map(({ href, title, description }) => (
         <a key={href} href={href} className={`${linkCard} ${actions ? 'min-h-22 justify-center' : 'min-h-24 guide-phone:min-h-0'}`}>
-          <strong className={actions ? 'text-[1rem]' : 'text-[1rem]/[1.35]'}>{title}</strong>
-          <span className="text-[.88rem]/[1.45] text-fd-muted-foreground">{description}</span>
+          <strong className={actions ? 'text-[1rem]' : 'text-[1rem]/[1.35]'}>{title} <span aria-hidden="true" className="text-fd-primary">→</span></strong>
+          <span className="text-[.94rem]/[1.5] font-normal text-fd-muted-foreground">{description}</span>
         </a>
       ))}
     </nav>

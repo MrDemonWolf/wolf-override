@@ -90,8 +90,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 -- Website --
 - The opening guide explains Continue, save recovery, voice previews and the radio. Credits identify the current art and menu references. Checked in the site build and headless Chrome.
-- The homepage presents the game as coming soon with the creator thumbnail artwork, and offers the studio's Discord and other official channels, with the changelog as a quieter link. Checked by the site's build checks.
-- The press kit includes a clean 1920×1080 gameplay screenshot, a 16:9 creator thumbnail with editable artwork, studio credits and a link to streaming permissions. Checked by the site's build checks.
+- The homepage pairs the game's title art with a test build guide and four screenshots. The menu and full-screen viewer support keyboard and touch. Checked in headless Chrome.
+- The press kit previews the new cover and all logo variants. Download individual files or get the full kit with editable creator art and credits. Checked against the ZIP and site export.
 - Play the opening (formerly Get the source) covers test builds, saves, settings and the controls for keyboard, controller and touch. Checked by the site's build checks.
 - Credits list how each piece of the opening's art was made, including every AI-made piece. Checked against the asset register and the site's build checks.
 - Terms, privacy and creator permissions explain local storage and how to stream and monetize gameplay videos. The privacy policy says where the game keeps its files on each device and how the studio handles messages sent to it. Checked by the site's build checks; not reviewed by a lawyer.
