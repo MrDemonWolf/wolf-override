@@ -1,7 +1,10 @@
 """Run python3 -B -m unittest scripts.test_store_build. No SDK, signing key or store access."""
 
 import json
+import os
 import plistlib
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -61,3 +64,46 @@ class StoreBuildTests(unittest.TestCase):
         for invalid in [xml.replace(store.PACKAGE, "other.game"), xml.replace("<application", '<application android:debuggable="true"')]:
             with patch("subprocess.check_output", return_value=invalid), self.assertRaises(ValueError):
                 store.verify(bundle, "1.0.0", 1)
+
+    def test_unsigned_export_rejects_existing_candidate_before_templates(self):
+        """Run the shell entry point in a disposable tree with no SDK or signing tools."""
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            tools = root / "bin"
+            scripts = root / "scripts"
+            preset = root / "apps/game/export_presets.cfg"
+            tools.mkdir()
+            scripts.mkdir()
+            preset.parent.mkdir(parents=True)
+            shutil.copyfile(store.PRESET, preset)
+            for name in ("export-mobile.sh", "godot-helpers.sh", "store_build.py"):
+                shutil.copyfile(store.ROOT / "scripts" / name, scripts / name)
+            (scripts / "store-version.json").write_text('{"version":"1.0.0","build":1}')
+
+            # Supply only the Git responses and executable presence checks needed for preflight.
+            git = tools / "git"
+            git.write_text('#!/bin/sh\ncase "$1" in\n'
+                           'status) exit 0;;\nrev-parse) echo abc12345;;\n'
+                           'archive) tar -cf - apps/game;;\n*) exit 2;;\nesac\n')
+            git.chmod(0o755)
+            for executable in ("bin/keytool", "bin/bundletool", "platform-tools/adb",
+                               "build-tools/fake/apksigner", "build-tools/fake/aapt",
+                               "scripts/get-export-templates.sh"):
+                path = root / executable
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('#!/bin/sh\necho "Unexpected tool call: $0" >&2\nexit 99\n')
+                path.chmod(0o755)
+
+            output = root / "output"
+            candidate = output / "android-1.0.0-1-abc12345/wolf-override-1.0.0-1-abc12345-unsigned.aab"
+            candidate.parent.mkdir(parents=True)
+            candidate.write_bytes(b"previous candidate")
+            result = subprocess.run(
+                ["bash", str(scripts / "export-mobile.sh"), "android-store", str(output)],
+                env={"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "HOME": str(root),
+                     "JAVA_HOME": str(root), "ANDROID_HOME": str(root), "STORE_UNSIGNED": "1"},
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn(f"A candidate already exists at {candidate}", result.stderr)
+            self.assertEqual(candidate.read_bytes(), b"previous candidate")

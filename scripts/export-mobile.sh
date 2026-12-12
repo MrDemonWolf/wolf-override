@@ -129,7 +129,8 @@ sign_play_bundle() (
     echo "The WOLF//OVERRIDE upload key is unavailable. Use STORE_UNSIGNED=1 for a local check." >&2
     exit 1
   fi
-  password="$(security find-generic-password -a "$alias_name" -s com.mrdemonwolf.wolfoverride.google-play-upload -w)"
+  # Resolve the user's Keychain with the host home while Godot keeps its isolated home.
+  password="$(HOME="$host_home" security find-generic-password -a "$alias_name" -s com.mrdemonwolf.wolfoverride.google-play-upload -w)"
   local options=(-keystore "$key" -storetype PKCS12 -storepass:env WOLF_PLAY_PASS)
   WOLF_PLAY_PASS="$password" "$JAVA_HOME/bin/jarsigner" "${options[@]}" -signedjar "$signed" "$unsigned" "$alias_name"
   WOLF_PLAY_PASS="$password" "$JAVA_HOME/bin/jarsigner" -verify -strict "${options[@]}" "$signed" "$alias_name"
@@ -190,23 +191,29 @@ fi
 godot_bin="${GODOT_BIN:-godot}"
 timeout_s="${EXPORT_TIMEOUT:-600}"
 data_home="${GODOT_HOME:-$stage/godot-home}"
-scripts/get-export-templates.sh "$data_home" "$templates"
 store_tool="$root/scripts/store_build.py"
 if [[ "$mode" == release ]]; then
-  data_home="$(cd "$data_home" && pwd)"
   if [[ "$godot_bin" == */* && "$godot_bin" != /* ]]; then godot_bin="$root/$godot_bin"; fi
   revision="$(git rev-parse HEAD)"
   git archive "$revision" apps/game | tar -xf - -C "$stage"
-  cd "$stage"
-  stamp="$(python3 -I "$store_tool" stage apps/game/export_presets.cfg)"
+  stamp="$(python3 -I "$store_tool" stage "$stage/apps/game/export_presets.cfg")"
   out="$out/$target-$stamp-${revision:0:8}"
-  mkdir -p "$out"
   if [[ "$target" == android ]]; then
     filename="wolf-override-$stamp-${revision:0:8}"
-    if [[ "${STORE_UNSIGNED:-0}" != 1 && -e "$out/$filename.aab" ]]; then
-      echo "A signed candidate already exists at $out/$filename.aab. Check it before building again." >&2
+    destination="$out/$filename.aab"
+    if [[ "${STORE_UNSIGNED:-0}" == 1 ]]; then destination="$out/$filename-unsigned.aab"; fi
+    if [[ -e "$destination" || -L "$destination" ]]; then
+      echo "A candidate already exists at $destination. Verify it or choose a different output directory." >&2
       exit 1
     fi
+  fi
+  mkdir -p "$out"
+fi
+scripts/get-export-templates.sh "$data_home" "$templates"
+if [[ "$mode" == release ]]; then
+  data_home="$(cd "$data_home" && pwd)"
+  cd "$stage"
+  if [[ "$target" == android ]]; then
     # Install before importing. Installing during export makes the editor rescan mid-build.
     template_dir="$(godot_template_dir "$data_home")"
     build=apps/game/android/build
@@ -234,9 +241,11 @@ if [[ "$templates" == play ]]; then
   fi
   bundletool validate --bundle="$artifact" > "$out/logs/android/bundle.txt"
   python3 -I "$store_tool" check "$artifact"
-  destination="$out/$(basename "$artifact")"
   # Hard linking within the output volume refuses to replace an earlier candidate, even in a race.
-  ln "$artifact" "$destination"
+  if ! python3 -I -c 'import os, sys; os.link(sys.argv[1], sys.argv[2])' "$artifact" "$destination"; then
+    echo "Could not publish $destination. Check that the path is available or choose a different output directory." >&2
+    exit 1
+  fi
   echo "Verified local bundle: $destination"
   # The validated stamp is version-build. Play lists versionCode first in the release name.
   printf 'Google Play release name: %s (%s)\n' "${stamp##*-}" "${stamp%-*}"
