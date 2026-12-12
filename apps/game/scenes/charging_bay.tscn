@@ -69,7 +69,8 @@ texture = SubResource("WallCrop")
 expand_mode = 1
 
 [node name="FieldKit" parent="." instance=ExtResource("kit")]
-position = Vector2(542, 383)
+position = Vector2(554, 383)
+scale = Vector2(0.84, 0.84)
 modulate = Color(0.83, 0.84, 0.88, 1)
 
 [node name="Inspector" type="Node2D" parent="."]

@@ -2,11 +2,11 @@ extends Node2D
 ## A field reader docks inside the lid of the illustrated service case. The bay owns the pose
 ## clock so skipping to a checkpoint or pausing preserves the position of every part.
 
-## Offsets from the centre of the case footprint, in bay pixels. In the raised pose the left
+## Offsets from the centre of the case footprint, in kit pixels. In the raised pose the left
 ## corner passes behind the engineer's near glove while their other hand steadies the edge.
 const CRADLE := Vector2(0, -34)
-const IN_HAND := Vector2(-17, -33)
-## Scale from the half-size kit atlas to bay pixels, so each 297.5 px case cel spans 54 bay px
+const IN_HAND := Vector2(-33, -36)
+## Scale from the half-size kit atlas to kit pixels. Each 297.5 px cel spans 54 local px, or 45 bay px
 ## beside the kneeling engineer. The cels' atlas regions come from scripts/export_prop_art.py.
 const CASE_SCALE := 0.182
 

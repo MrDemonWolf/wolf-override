@@ -94,6 +94,9 @@ func _fit_room() -> void:
 @export var wolf_rising: Texture2D
 @export var wolf_resting: Texture2D
 const WOLF_WIDTH := 139.0
+## Cutoff grip in world pixels from the planted feet, within one foreleg arc.
+const PAW_TARGET := Vector2(-52, -34)
+const PAW_STROKE := 17.0
 const ENGINEER_HEIGHT := 135.0
 ## Feet origins as fractions of each painting, which is cropped to its silhouette. WOLF's planted
 ## paws sit 55% along his body from the tail; the engineer's boots sit just left of centre.
@@ -243,7 +246,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, travel: float) -> Vector2:
 	var elbow := _wolf_point(Vector2(0.722, 0.625), size_px, 0.0)
 	var toe := _wolf_point(Vector2(0.865, 0.978), size_px, 0.0)
-	var goal := Vector2(-90.0, lerpf(-59.0, -29.0, travel)) / 1.75
+	var goal := PAW_TARGET + Vector2.DOWN * PAW_STROKE * travel
 	var foreleg_axis := lerpf(0.722, 0.865, smoothstep(0.62, 0.98, uv.y))
 	var limb := (1.0 - smoothstep(0.05, 0.09, absf(uv.x - foreleg_axis))) * smoothstep(0.53, 0.68, uv.y)
 	var source := toe - elbow

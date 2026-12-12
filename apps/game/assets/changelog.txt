@@ -29,6 +29,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- WOLF keeps the same size from the charging bay to the workshop. The case fits the engineer’s grip and the call screen sits inside the cabinet. Checked in rendered phone and desktop views.
 - The wider repair shot keeps WOLF’s face and the tool case in view as he pulls back. Checked at 667×375.
 - The charging bay adds contact shadows and a moving glass reflection that stays still in Low power and Reduced motion. Checked with rendered stills.
 - The engineer holds a wired mic in a closer workshop shot. The charging handle and wall speaker are easier to see. Checked with rendered stills and headless tests.

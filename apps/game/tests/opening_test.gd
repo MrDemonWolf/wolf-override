@@ -843,7 +843,9 @@ func _check_bay_wait_framing(bay: Node) -> void:
 	await _frames(2)
 	bay.set_reduced_motion(false)
 	var stage_to_canvas: Transform2D = bay.get_global_transform_with_canvas()
-	var muzzle_to_feet: float = (1.0 - bay.WOLF_ORIGIN.x) * bay.WOLF_WIDTH * bay.CLOSE_UP
+	var muzzle_to_feet: float = (1.0 - bay.WOLF_ORIGIN.x) * bay.WOLF_WIDTH
+	_expect(is_equal_approx(bay.wolf_leading_x() - bay.wolf_feet().x, muzzle_to_feet),
+			"The bay uses the workshop body length before WOLF approaches the door")
 	var front_of_wolf: Vector2 = bay.wolf_feet() - Vector2(muzzle_to_feet, 0.0)
 	var field_case: Sprite2D = bay.get_node("FieldKit/CaseAndLatches")
 	var case_bounds := field_case.get_global_transform_with_canvas() * field_case.get_rect()
