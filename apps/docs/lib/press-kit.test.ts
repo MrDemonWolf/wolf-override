@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { contrastRatio, readToken, resolveBrandColors } from './brand-colors';
-import { aiDisclosure, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts, logoLightCyan, logoPath, pressFiles, stillPath } from './press-kit';
+import {
+  aiDisclosure, categoryCoverPreview, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts,
+  logoLightCyan, logoPath, pressFiles, stillDisplayWidths, stillPath, stillPreviewPath, stillThumbWidth,
+} from './press-kit';
+import { gameArtwork } from './seo';
 
 /*
  * Checks for the design-system page's data (lib/press-kit.ts, lib/brand-colors.ts). The zip itself is
@@ -60,7 +64,28 @@ for (const { id, pixels } of logoLayouts) {
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, pixels === '512' ? '512x512' : pixels);
   }
 }
-for (const { file } of gameplay) assert.ok(downloads.has(stillPath(file)), file);
+/** Read a checked-in WebP preview and confirm the download list still points to originals. */
+function previewBytes(url: string): number {
+  assert.ok(!downloads.has(url), `Landing preview must stay out of the press kit: ${url}`);
+  const image = readFileSync(`public${url}`);
+  assert.equal(image.toString('ascii', 0, 4), 'RIFF', url);
+  assert.equal(image.toString('ascii', 8, 12), 'WEBP', url);
+  return image.length;
+}
+
+// Budget the hero, all four thumbnails, the press card and the largest first gallery image.
+const hero = pressFiles.find((file) => downloadUrl(file) === gameArtwork);
+assert.ok(hero, 'The original hero artwork is missing from the kit');
+let initialImageBytes = readFileSync(hero.source).length + previewBytes(categoryCoverPreview.src);
+for (const { file } of gameplay) {
+  assert.ok(downloads.has(stillPath(file)), file);
+  initialImageBytes += previewBytes(stillPreviewPath(file, stillThumbWidth));
+  for (const width of stillDisplayWidths) {
+    const bytes = previewBytes(stillPreviewPath(file, width));
+    if (file === gameplay[0].file && width === stillDisplayWidths.at(-1)) initialImageBytes += bytes;
+  }
+}
+assert.ok(initialImageBytes < 1_000_000, `Landing artwork exceeds 1 MB: ${initialImageBytes} bytes`);
 for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',
   'creator/rescue-crew-thumbnail.jpg', 'creator/rescue-crew-thumbnail.svg']) {
   assert.ok(pressFiles.some(({ zipPath }) => zipPath === file), file);

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Rebuild WOLF//OVERRIDE logos, icons, covers and sharing images from the game's three masters.
 
-Usage: python3 scripts/make_brand.py [--store-dir PATH]
+Usage: python3 scripts/make_brand.py [--store-dir PATH | --web-previews-only]
 Needs rsvg-convert and ImageMagick 7 on PATH. No environment variables.
-Store exports are optional, outside the website. Gameplay stills come from tools/render separately.
+Store exports are optional, outside the website. Gameplay originals come from tools/render separately.
 """
 
 import argparse
@@ -121,11 +121,33 @@ def covers(store: Path | None) -> None:
         (store / "wolf-override-play-icon-512.png").write_bytes(encode(render(icons.tile(512)), "PNG32"))
 
 
+def web_previews() -> None:
+    """Write small static WebPs beside the original press assets using widths in pixels."""
+    def resize(source: Path, name: str, width: int) -> None:
+        """Scale a press original to the requested width, preserving its aspect ratio and stripping metadata."""
+        subprocess.run(["magick", str(source), "-resize", str(width), "-strip",
+                        "-quality", "82", str(PRESS / f"{name}-{width}.webp")], check=True)
+
+    # 320 px covers the four-up strip on high-density displays. The main view fills
+    # up to about 768 CSS px, so supply that width and a double-density version.
+    for name in ("workshop-opening", "charging-bay", "bay-door", "workshop-radio"):
+        for width in (320, 768, 1536):
+            resize(PRESS / f"{name}.jpg", name, width)
+
+    # The landing press card caps the portrait at 160 CSS px.
+    resize(ART / "wolf-override-cover.jpg", "wolf-override-category-cover", 480)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--store-dir", type=Path, help="Also write the Play, IGDB and GitHub images here.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--store-dir", type=Path, help="Also write the Play, IGDB and GitHub images here.")
+    mode.add_argument("--web-previews-only", action="store_true", help="Resize existing art for the landing gallery and press card.")
     args = parser.parse_args()
-    icons.main()
-    logos()
-    covers(args.store_dir)
-    print("Rebuilt the game title, logo library, portrait, creator artwork and link previews.")
+    if not args.web_previews_only:
+        icons.main()
+        logos()
+        covers(args.store_dir)
+        print("Rebuilt the game title, logo library, portrait, creator artwork and link previews.")
+    web_previews()
+    print("Rebuilt the landing gallery and press card previews.")

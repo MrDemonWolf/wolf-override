@@ -66,8 +66,16 @@ export const gameplay = [
   { file: 'workshop-radio', title: 'The emergency radio', alt: 'The engineer listens at the workbench. The radio clicks under an amber lamp.' },
 ] as const;
 
-/** The indexed stills keep one URL across the gallery and file downloads. */
+/** Full-resolution gameplay original for the enlarged view and press downloads. */
 export const stillPath = (file: string) => `/press/${file}.jpg`;
+
+/** Gallery thumbnail and display widths in pixels, matching scripts/make_brand.py. */
+export const stillThumbWidth = 320;
+export const stillDisplayWidths = [768, 1536] as const;
+export const stillPreviewPath = (file: string, width: number) => `/press/${file}-${width}.webp`;
+
+/** Small portrait for the landing press card. The press kit links to the full cover. */
+export const categoryCoverPreview = { src: '/press/wolf-override-category-cover-480.webp', width: 480, height: 640 };
 
 /** Current facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [

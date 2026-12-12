@@ -4,8 +4,8 @@ import SiteFooter from './site-footer';
 import GameGallery from './game-gallery';
 import FollowLinks from './follow-links';
 import { chipLink, inlineLink, landingRoot, landingWidth, primaryButton } from './landing-classes';
-import { artworkAlt, categoryCover, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
-import { designSystemPath, gameName, logoPath, releaseStatus } from '@/lib/press-kit';
+import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
+import { categoryCoverPreview, designSystemPath, gameName, logoPath, releaseStatus } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const homeTitle = `${gameName.name} · A sci-fi adventure`;
@@ -80,7 +80,7 @@ export default function Home() {
               <FollowLinks className="mt-4" />
             </div>
             <div className="flex flex-wrap items-start gap-6 phone:gap-4">
-              <img src={categoryCover} alt="" width={1200} height={1600} loading="lazy" className="h-auto w-[30%] max-w-40 flex-none rounded-control ring-1 ring-white/15" />
+              <img {...categoryCoverPreview} alt="" loading="lazy" decoding="async" className="h-auto w-[30%] max-w-40 flex-none rounded-control ring-1 ring-white/15" />
               <div className="min-w-0 flex-[1_1_11rem]">
                 <h2 className="font-heading text-title font-bold">Press &amp; creators</h2>
                 <p className="mt-4 leading-relaxed text-muted">Download the cover, logos, gameplay screenshots and a thumbnail for your video.</p>
