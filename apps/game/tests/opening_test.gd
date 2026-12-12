@@ -798,8 +798,9 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	await _until(func() -> bool: return not mark.visible)
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
-	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.1) and bay.wolf_feet().x < bay.PAD_X,
+	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.6) and bay.wolf_feet().x < bay.PAD_X,
 			"WOLF pulls back while the engineer waits")
+	await _check_bay_wait_framing(bay)
 	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.6)
 	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
 	_expect(bay.get_node("Order").visible and bay.get_node("Order").get_global_transform().x.x > 0.0,
@@ -815,14 +816,43 @@ func _check_bay_title(bay: Node) -> void:
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
 	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
+	var resting_reflection: float = bay._pane_reflection_x
+	var dock: TextureRect = bay.get_node("PaintedDock")
+	var dock_rect := dock.get_rect()
 	bay.set_reduced_motion(false)
 	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
-	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	_expect(not is_equal_approx(bay._pane_reflection_x, resting_reflection) and dock.get_rect() == dock_rect,
+			"The close shot moves the near-glass reflection while the painted dock stays registered")
+	var low_power := Preferences.new()
+	low_power.low_power = true
+	bay.apply_preferences(low_power)
+	_expect(bay.scale.x > wide_scale and is_equal_approx(bay._pane_reflection_x, resting_reflection),
+			"Low power keeps the authored shot and holds the glass reflection still")
+	bay.apply_preferences(shell.preferences)
 	var display: Sprite2D = bay.get_node("DirectorFeed")
 	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_speaking), "The Director visibly speaks on the repair call")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_idle), "His mouth closes between spoken sounds")
+
+
+## Keep the resting muzzle and the case inside the repair insert on a 667×375 landscape screen.
+func _check_bay_wait_framing(bay: Node) -> void:
+	var original_size := root.size
+	root.size = Vector2i(667, 375)
+	await _frames(2)
+	bay.set_reduced_motion(false)
+	var stage_to_canvas: Transform2D = bay.get_global_transform_with_canvas()
+	var muzzle_to_feet: float = (1.0 - bay.WOLF_ORIGIN.x) * bay.WOLF_WIDTH * bay.CLOSE_UP
+	var front_of_wolf: Vector2 = bay.wolf_feet() - Vector2(muzzle_to_feet, 0.0)
+	var field_case: Sprite2D = bay.get_node("FieldKit/CaseAndLatches")
+	var case_bounds := field_case.get_global_transform_with_canvas() * field_case.get_rect()
+	# Leave a small margin so the painted edge is clear of the phone's viewport edge.
+	var padded_frame := root.get_visible_rect().grow(-8.0)
+	_expect(padded_frame.has_point(stage_to_canvas * front_of_wolf) and padded_frame.encloses(case_bounds),
+			"The phone repair shot frames WOLF's muzzle and the kit with room at the edges")
+	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	root.size = original_size
 
 
 ## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer

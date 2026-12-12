@@ -39,13 +39,14 @@ func draw_interior(canvas: CanvasItem) -> void:
 			Vector2(338, 343), Vector2(330, 343)]), Color("#a7ced412"))
 
 
-## Fill the long observation window underneath its painted mullions. The ceiling
-## strip reflects near the top, leaving the animal's silhouette visible below.
-func draw_service_side(canvas: CanvasItem) -> void:
+## Fill the near window beneath its painted mullions. Only the ceiling reflection
+## shifts by reflection_x bay pixels as the viewing angle changes.
+func draw_service_side(canvas: CanvasItem, reflection_x: float) -> void:
 	var pane := Rect2(169, 228, 298, 148)
 	canvas.draw_rect(pane, Color("#74afbd13"))
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(190, 229), Vector2(235, 229),
-			Vector2(191, 301), Vector2(170, 301)]), Color("#b8e2e912"))
+	var offset := Vector2(reflection_x, 0.0)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(190, 229) + offset, Vector2(235, 229) + offset,
+			Vector2(191, 301) + offset, Vector2(170, 301) + offset]), Color("#b8e2e934"))
 	canvas.draw_texture_rect(service_side, FOOTPRINT, false)
 
 

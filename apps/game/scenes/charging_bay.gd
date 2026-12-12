@@ -68,6 +68,8 @@ const STALL_MIN_HEIGHT := 306.0
 ## center leaves caption space beneath the tools on the 932×430 landscape phone.
 const REPAIR_FOCUS := Vector2(421, 343)
 const REPAIR_ZOOM := 2.95
+## At 16:9 this wider repair framing leaves room beyond WOLF's resting muzzle and the case.
+const REPAIR_WAIT_ZOOM := 2.42
 const REPAIR_MIN_HEIGHT := 184.0
 ## Painted pieces from the archived dock set. Its gate, induction deck and near jamb
 ## remain separate so animation can pass behind the mesh, across the pad and into the doorway.
@@ -104,11 +106,15 @@ const PAD_RELEASE_X := 472.0
 ## The two ceiling practicals painted on the dock plate (dock-mid.png), as bay x. The fittings
 ## drawn in _draw_set() and the dock_lamps.gdshader wash both use them.
 const LAMP_X := Vector2(126, 578)
+## Align the near reflection with the left pane at the wide shot's viewing angle.
+const PANE_REFLECTION_REST_X := 48.0
 
 var beat := Beat.DOCKED
 var elapsed := 0.0
 var ended := false
 var reduced_motion := false
+var _low_power := false
+var _pane_reflection_x := PANE_REFLECTION_REST_X
 var _work_light := 0.0
 var _carrier := 0.0
 var _voice := 0.0
@@ -267,7 +273,7 @@ func _draw() -> void:
 	_draw_set(shut)
 	stall.draw_end_gate(self, gate_openness())
 	_draw_docked_wolf()
-	stall.draw_service_side(self)
+	stall.draw_service_side(self, _pane_reflection_x)
 	stall.draw_latch(self, bolt_release(), gate_openness())
 	_draw_service_hatch()
 	if elapsed >= FINISH_CHECK - 0.35 and elapsed < CLEAR_BAY:
@@ -319,6 +325,8 @@ func _draw_service_check() -> void:
 	var check_size := service_pose.get_size() * (check_height / service_pose.get_height())
 	var facing := (1.0 if turn >= 0.5 else -1.0) * (1.0 - around * 0.33)
 	var feet := Vector2(KNEEL_X + 6.0 * turn + 9.0 * _repair_wait(), FLOOR + 8)
+	canvas.draw_texture_rect(lamp_pool, Rect2(feet - Vector2(32, 7), Vector2(64, 14)),
+			false, Color(0.02, 0.03, 0.05, 0.76))
 	if turn < 0.5 and _repair_wait() < 0.5 and elapsed < RECORD_REVEAL - 1.0:
 		var grip_size := service_grip.get_size() * (82.0 / service_grip.get_height())
 		# The grasp is 6% across and 47% down the trimmed painting.
@@ -414,9 +422,10 @@ func _draw_light(center: Vector2, extent: Vector2, tint: Color) -> void:
 	draw_texture_rect(lamp_pool, Rect2(center - extent * 0.5, extent), false, tint)
 
 
-## Add the camera preference to the display and caption choices every room takes.
+## Apply the bay camera and glass-motion preferences, including while paused.
 func apply_preferences(preferences: Preferences) -> void:
 	super(preferences)
+	_low_power = preferences.low_power
 	set_reduced_motion(preferences.reduced_motion)
 
 
@@ -424,7 +433,10 @@ func apply_preferences(preferences: Preferences) -> void:
 func set_reduced_motion(enabled: bool) -> void:
 	reduced_motion = enabled
 	if is_inside_tree():
+		var previous_reflection := _pane_reflection_x
 		_fit_room()
+		if not is_equal_approx(previous_reflection, _pane_reflection_x):
+			queue_redraw()
 
 
 ## Ease into the file when the dialogue names its subject, and back out before the engineer
@@ -448,13 +460,16 @@ func _fit_room() -> void:
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
 	var inspecting := elapsed < FINISH_CHECK
 	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
+	var close_zoom := STALL_ZOOM
 	if inspecting:
 		# Follow the turn to the case, leaving the left third free for the order.
 		# Cut to the receiver on the reply so the actor never pans behind the inset.
-		close_focus.x = lerpf(REPAIR_FOCUS.x, 526.0, _reader_turn())
+		var turn := _reader_turn()
+		close_focus.x = lerpf(REPAIR_FOCUS.x, 526.0, turn)
+		close_zoom = lerpf(REPAIR_WAIT_ZOOM, REPAIR_ZOOM, turn)
 		if elapsed >= DIRECTOR_REPLY_AT:
 			close_focus = Vector2(162, 274)
-	var close_scale := fit * (REPAIR_ZOOM if inspecting else STALL_ZOOM)
+	var close_scale := fit * close_zoom
 	if wide_origin.y < 0.0:
 		close_scale = minf(close_scale, screen_size.y / (REPAIR_MIN_HEIGHT if inspecting else STALL_MIN_HEIGHT))
 		# As spare ceiling falls out of the frame, lower the view to keep the paw above captions.
@@ -462,6 +477,11 @@ func _fit_room() -> void:
 	var weight := _shot_weight()
 	scale = Vector2.ONE * lerpf(fit, close_scale, weight)
 	var focus := wide_focus.lerp(close_focus, weight)
+	# The near glass catches the ceiling at a different angle to the rear pane. Keep
+	# the streak inside the pane's left section and leave a clear view of WOLF's face.
+	_pane_reflection_x = PANE_REFLECTION_REST_X
+	if not _low_power and not reduced_motion:
+		_pane_reflection_x += clampf((wide_focus.x - focus.x) * 0.5, -45.0, 45.0)
 	position = screen_size * 0.5 - focus * scale
 	for axis in 2:
 		var margin := screen_size[axis] - STAGE_SIZE[axis] * scale[axis]
@@ -538,13 +558,15 @@ func facing_scale() -> float:
 	return turn_scale(smoothstep(494.0 + WOLF_ORIGIN.x * WOLF_WIDTH * CLOSE_UP, 683.0, wolf_feet().x))
 
 
-## Lift the ear and eye, press the cutoff, then back clear of the cage and turn toward the workshop.
+## Ground WOLF at the paws, show his attention during repair, then play the cutoff and exit.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var feet := wolf_feet()
 	var body_scale := _body_scale_at(feet.x)
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, PAW_DOWN, elapsed))
 	var stride := sin((feet.x - PAD_X) * GAIT_RADIANS_PER_PIXEL) * 5.0
+	_draw_light(feet, Vector2(95, 13) * body_scale, Color(0.02, 0.03, 0.05, 0.76))
+	var attention := smoothstep(REASSURE - 0.15, REASSURE + 0.3, elapsed) * (1.0 - smoothstep(REASSURE + 3.6, REASSURE + 4.8, elapsed))
+	var awake := maxf(attention * 0.82, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
 	draw_wolf(feet, Vector2(facing_scale(), 1) * body_scale, 1.0 - rise,
-			0.0, stride, paw, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed), 0.0,
-			paddle_down())
+			0.0, stride, paw, awake, _repair_wait() * 0.36, paddle_down())
