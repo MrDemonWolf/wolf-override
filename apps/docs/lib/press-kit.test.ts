@@ -29,6 +29,23 @@ for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-
 for (const file of pressFiles) assert.ok(existsSync(path.join(process.cwd(), file.source)), `Missing press kit file ${file.source}`);
 assert.equal(new Set(pressFiles.map((file) => file.zipPath)).size, pressFiles.length, 'Two press kit files share a zip path');
 
+// Read the six-byte ICO header and each 16-byte directory entry. A renamed PNG or a
+// missing 64 px frame can pass a file-existence check while breaking website icon pickers.
+const favicon = readFileSync('public/favicon.ico');
+const sizes = [16, 32, 48, 64, 96];
+assert.deepEqual([...favicon.subarray(0, 6)], [0, 0, 1, 0, sizes.length, 0], 'Invalid favicon directory');
+for (const [index, size] of sizes.entries()) {
+  const entry = 6 + index * 16;
+  assert.deepEqual([...favicon.subarray(entry, entry + 2)], [size, size], 'Unexpected favicon dimensions');
+  const length = favicon.readUInt32LE(entry + 8);
+  const offset = favicon.readUInt32LE(entry + 12);
+  const frame = favicon.subarray(offset, offset + length);
+  assert.equal(frame.length, length, 'Truncated favicon frame');
+  assert.equal(frame.toString('hex', 0, 8), '89504e470d0a1a0a', 'Expected a PNG frame');
+  assert.deepEqual([frame.readUInt32BE(16), frame.readUInt32BE(20)], [size, size]);
+  if (size === 96) assert.deepEqual(frame, readFileSync('public/wolf-override-mark-96.png'));
+}
+
 // The logo-only cyan the page names is the one the light-background logo files really draw with.
 for (const layout of ['stacked', 'horizontal', 'mark']) {
   const svg = readFileSync(path.join(process.cwd(), `public/brand/wolf-override-${layout}-for-light-bg.svg`), 'utf8').toLowerCase();
