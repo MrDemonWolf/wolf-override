@@ -456,7 +456,7 @@ func _check_settings() -> void:
 		var live := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
 		_expect(is_equal_approx(live, levels[bus] / 100.0), "%s keeps its own live mixer level" % bus)
 	_expect(shell.get_node("MenuMusic").bus == &"Music", "The title score plays through the Music channel")
-	_check_voice_preview(panel)
+	await _check_voice_preview(panel)
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
@@ -537,14 +537,34 @@ func _check_settings() -> void:
 
 
 ## Check the actual sliders without sending text to the OS speech engine.
-## Supply a single voice name only on hosts that cannot enumerate one.
+## On the headless host, exercise Audio against an empty-then-ready voice list.
 func _check_voice_preview(panel: Node) -> void:
 	var voices: OptionButton = panel.get_node("%Voice")
 	var play: Button = panel.get_node("%Speak")
-	var placeholder := voices.item_count == 0
-	if placeholder:
+	if voices.item_count == 0:
 		_expect(not play.visible and panel.get_node("%VoiceNote").text.contains("No English voice"), "No device voice leaves a readable explanation")
-		voices.add_item("Test voice")
+		var queries := [0]
+		panel._voice_query = func() -> Array[Dictionary]:
+			queries[0] += 1
+			if queries[0] == 1:
+				return []
+			return [
+				{"language": "en_US", "name": "Test voice", "id": "first"},
+				{"language": "en_GB", "name": "Alternate voice", "id": "second"},
+				{"language": "fr_FR", "name": "Other language", "id": "other"}
+			]
+		var audio := _button("Audio")
+		audio.grab_focus()
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 1 and not play.visible and panel.get_node("%VoiceNote").text.contains("Select Audio again"),
+				"An empty supported speech engine offers a retry on Audio")
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 2 and play.visible and voices.item_count == 2, "Selecting Audio again finds the available English voices")
+		if voices.item_count > 1:
+			voices.select(1)
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 2 and voices.item_count == 2 and voices.get_selected_metadata() == "second",
+				"Selecting Audio with voices available keeps the current choice and avoids duplicates")
 	var master: HSlider = panel.get_node("%Master").slider
 	var dialogue: HSlider = panel.get_node("%Dialogue").slider
 	var previous := Vector2(master.value, dialogue.value)
@@ -559,8 +579,6 @@ func _check_voice_preview(panel: Node) -> void:
 			"The lowest positive levels restore the sample without rounding to silence")
 	master.value = previous.x
 	dialogue.value = previous.y
-	if placeholder:
-		voices.clear()
 
 
 ## Simulate losing only the pending file in the isolated test profile.

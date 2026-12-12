@@ -7,6 +7,8 @@ signal feedback_changed(message: String)
 const Preferences := preload("res://ui/opening_settings.gd")
 var _settings: Preferences
 var _sample_started := false
+## Enumerates the system voices when speech is supported. An empty callable leaves the fallback.
+var _voice_query: Callable
 ## The paused room that _commit() updates, or null when Settings opens from the title.
 var _room: Node
 ## Minimum row height for mouse and controller settings, in console units.
@@ -40,7 +42,7 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool, tabs: HBo
 	if touch_enabled:
 		%Controls.move_child(%Touch, 0)
 	_sync_sample()
-	_sync_voice_preview()
+	_refresh_voices()
 	%Master.slider.grab_focus()
 
 
@@ -59,12 +61,24 @@ func _ready() -> void:
 	%Speak.pressed.connect(_play_sample)
 	%VoiceSample.visibility_changed.connect(_on_sample_visibility_changed)
 	if ProjectSettings.get_setting_with_override("audio/general/text_to_speech") and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
-		for voice in DisplayServer.tts_get_voices():
+		_voice_query = DisplayServer.tts_get_voices
+
+
+## Retry a single enumeration if the speech engine had no English voices when the panel opened.
+## Leave populated options alone so changing tabs preserves the player's selection.
+func _refresh_voices() -> void:
+	if %Voice.item_count > 0:
+		return
+	if _voice_query.is_valid():
+		for voice: Dictionary in _voice_query.call():
 			if String(voice.language).begins_with("en"):
 				%Voice.add_item("Voice · " + String(voice.name))
 				%Voice.set_item_metadata(%Voice.item_count - 1, voice.id)
 	for control: Control in [%Voice, %Speak, %Speed]:
 		control.visible = %Voice.item_count > 0
+	if %Voice.item_count == 0 and _voice_query.is_valid():
+		%VoiceNote.text = "No English voice found. Select Audio again to retry."
+	_sync_voice_preview()
 
 
 ## The speech API takes whole percentages. Two 5% faders give 0.25%,
@@ -121,6 +135,8 @@ func _show_section(selected: Control) -> void:
 	for section: Control in [%Audio, %Display, %Controls]:
 		section.visible = section == selected
 	%VoiceSample.visible = selected == %Audio
+	if selected == %Audio:
+		_refresh_voices()
 
 
 ## Route a brief reference tone through the adjusted bus. Continuing a drag changes its
