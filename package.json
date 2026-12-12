@@ -7,6 +7,7 @@
     "apps/*"
   ],
   "scripts": {
+    "brand:build": "python3 scripts/make_brand.py",
     "check:copies": "python3 scripts/check-copies.py --base origin/main",
     "docs:dev": "bun run --filter docs dev",
     "docs:check": "bun run --filter docs types:check",

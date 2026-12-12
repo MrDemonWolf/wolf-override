@@ -5,12 +5,17 @@
     {
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.jpg",
-      "source_or_tool": "Godot 4.7.2 container renderer (tools/render/render.sh), 1920x1080 desktop window with touch controls off: the workshop as WOLF walks in from the doorway, captured at revision 582fc027 on 2026-12-02.",
-      "source_reference": "apps/game/scenes/workshop.tscn at revision 582fc027, rendered off-screen at 1920×1080 by tools/render/render.sh.",
+      "source_or_tool": "Godot 4.7.2 rendered with tools/render/render.sh off-screen. Keyboard layout at 1920×1080.",
+      "source_reference": "Opening scenes at df3cdfa2. The engineer at the workbench, WOLF by the door, the charging bay and the radio.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "ImageMagick JPEG export at quality 90 with metadata stripped: 1920×1080, 446,602 B, SHA-256 8b45de07bb88635204bed6592b823a0c7e68d92f95dfe6d26a6437dfdfb21f4f. Rendered in software, so its pixels differ slightly from a GPU capture. Replaces the 932×430 phone capture (workshop-opening.webp, revision cac3249b, 129,522 B, SHA-256 d7e4d41b1647b8933cecf62ea4b629f8c8a2cde02c63c4cdea6bd664010e2625) that showed the touch buttons; it resolves at 582fc027.",
-      "implementation_status": "Packed as screenshots/workshop-opening.jpg in the press kit zip (apps/docs/lib/press-kit.ts, openingStill) and shown in the design-system page's gameplay section. The homepage showed the earlier WebP from commit d37740a8 until commit 19cf5b32 (both 2026-12-01) replaced it with the creator thumbnail."
+      "modifications": "Captured the game viewport without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,590 B, SHA-256 4a6a5182206e2eb451fa301422cba30281ec1cf5ee5e177606a32e58708c7927. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
+      "published_copy": [
+        "apps/docs/public/press/charging-bay.jpg",
+        "apps/docs/public/press/bay-door.jpg",
+        "apps/docs/public/press/workshop-radio.jpg"
+      ]
     },
     {
       "asset_id": "director-receiver-feed",
@@ -87,12 +92,12 @@
     {
       "asset_id": "workshop-settings-guide",
       "path": "apps/docs/public/press/workshop-settings.webp",
-      "source_or_tool": "Game screenshot from the repository container renderer; ImageMagick WebP export.",
-      "source_reference": "apps/game/ui/settings_panel.tscn",
+      "source_or_tool": "Godot 4.7.2 container renderer and ImageMagick.",
+      "source_reference": "apps/game/ui/settings_panel.tscn, Display tab.",
       "terms_reference": "GPL-3.0-or-later for the project code and UI shown (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1",
       "rights_review_status": "Captured game UI, including the registered provisional workshop art and bundled fonts.",
-      "modifications": "1280×720 capture converted to WebP with ImageMagick: 94,130 B, SHA-256 40fcec6f6b045088f97bd12e1953fd06a7f428d8d46e230dc24d0c31d2061a15.",
-      "implementation_status": "Game menu example on the design system page."
+      "modifications": "1280×720 desktop capture encoded as WebP at quality 92. 160,912 B, SHA-256 8ae9b22500f5b01041711c419bf7fe6d6dd9b3dd8f8d9ff8f2a97b66b718b77a. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Display controls shown in the brand guide."
     },
     {
       "asset_id": "rescue-crew-creator-thumbnail",
@@ -100,22 +105,22 @@
       "published_copy": [
         "apps/docs/public/press/rescue-crew-thumbnail.jpg"
       ],
-      "source_or_tool": "Composed from the existing provisional corridor key art and the studio’s stacked game logo. ImageMagick resized the corridor, librsvg rendered the layout.",
-      "source_reference": "Asset register entries title-corridor-key-art-provisional and wolf-override-logo.",
+      "source_or_tool": "scripts/make_brand.py, librsvg and ImageMagick.",
+      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
       "rights_review_status": "Creator use under the press-kit asset terms. The source art retains its provisional status.",
-      "modifications": "1280×720 SVG with an embedded corridor image and intact vector logo; space beneath the logo for episode lettering.",
-      "implementation_status": "Creator template (SVG) and ready-to-use JPEG in the press kit zip (creator/), shown on the design-system page. The JPEG is also the site's link-preview image (og:image, apps/docs/lib/seo.ts), the homepage hero (apps/docs/app/page.tsx) and the VideoGame structured-data image (apps/docs/lib/structured-data.tsx)."
+      "modifications": "The 1280×720 editable SVG embeds the current corridor artwork and keeps the title in its own vector group. Exported a JPEG for creators. 601,948 B, SHA-256 53f2649c6a85a5f151e60c952a435922fed3d5cd0815dfdcef509cd93aa72f9c. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Press kit and creator downloads."
     },
     {
       "asset_id": "portrait-directory-cover",
       "path": "art/press/wolf-override-cover.jpg",
-      "source_or_tool": "Painting: OpenAI image generation through the Codex built-in image generation tool (image_gen), Codex session 01a225b8-642c-7b03-857d-76b5f38d412e, 2026-11-30: one generation using the provisional corridor key art as the reference. Title: the approved stacked logo, composited on 2026-12-02 with rsvg-convert 2.63.4 and ImageMagick 7.1.2 in place of the name the image model had painted.",
-      "source_reference": "Reference image: apps/game/assets/title-corridor-key-art-provisional.png (entry title-corridor-key-art-provisional). The prompt asked for a portrait 3:4 box cover with the title lettered WOLF// over OVERRIDE; it is kept in the session log outside the repository. Raw 1086×1448 PNG SHA-256 b3d187af8c6669c136949ea366578e8f44ef31ef3fa6326b753c971d6b3e2b41, kept outside the repository. Logo: entry wolf-override-logo (apps/docs/public/brand/wolf-override-stacked-for-dark-bg.svg, rendered unchanged). The first version, with the painted lettering, is in Git history at commit 582fc027.",
+      "source_or_tool": "scripts/make_brand.py using the current AI-assisted game title painting.",
+      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "https://openai.com/policies/terms-of-use/ for the painting; the logo keeps the terms on entry wolf-override-logo.",
-      "rights_review_status": "Provisional AI-assisted promotional art. The first version, whose title lettering was painted by the image model, was integrated when Nathanial Henniges merged PR #157 on 2026-12-01; no separate written approval of the artwork is recorded. The recomposed cover with the approved logo waits for his visual approval before any IGDB or Twitch upload. Final commercial asset-rights review remains open; not covered by the code/docs GPL license.",
-      "modifications": "First version (582fc027): the generated PNG converted to JPEG at quality 93 with macOS sips, no pixel edits; 1086×1448, 679,934 B, SHA-256 384be6289b8a0b319b91483139aa875f8c9d0a691184773dc01f7d1719162965. Current version (2026-12-02): 1086x1448 (3:4) JPEG. The image model painted 'WOLF// OVERRIDE' across rows 40-374 in its own lettering, which the brand guide does not allow and which could not be removed without repainting the background, so rows 0-383 are cropped away and replaced by the landing ink #080F1B. The painting from row 384 down is unchanged apart from JPEG re-encoding and fades in over its first 220 rows. The stacked for-dark-bg logo, rendered 700 px wide (logo.png), sits centred at x 193, y 20. Command, with old.jpg the 582fc027 file: magick -size 1086x1448 xc:'#080f1b' ( old.jpg -crop 1086x1064+0+384 +repage ( -size 1086x220 gradient:black-white -size 1086x844 xc:white -append ) -alpha off -compose copy-opacity -composite ) -geometry +0+384 -compose over -composite logo.png -geometry +193+20 -composite -strip -sampling-factor 4:2:0 -quality 96 wolf-override-cover.jpg (562,912 B, SHA-256 88c1de1a49a75a0d6fb75bf6b8f5f1ca4b57d60c65a4326ad511375c9cbaf021).",
-      "implementation_status": "Shown at the top of README.md. Made as the portrait 3:4 directory cover for the game's IGDB and Twitch listing; not used by the game or the website."
+      "rights_review_status": "Provisional artwork, subject to final rights review. See engineer-playtest-cover and website-game-wordmark.",
+      "modifications": "A 1200×1600 portrait layout frames the two characters below the two-line vector title. 674,992 B, SHA-256 cf084d32234190142ad02daa3ccdd800a47b4eac7953b3b09374f8f411d03d7e. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "README, press kit and intended directory cover for IGDB and Twitch. The earlier paintings and approvals apply to those versions only."
     },
     {
       "asset_id": "opening-bay-intercom",
@@ -234,7 +239,7 @@
     },
     {
       "asset_id": "wolf-override-logo-mark",
-      "path": "apps/game/assets/logo-mark.svg",
+      "path": "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg",
       "published_copy": [
         "apps/docs/public/wolf-override-mark.svg",
         "apps/docs/public/wolf-override-mark-96.png",
@@ -242,27 +247,27 @@
         "apps/game/assets/brand/mobile-icon.png",
         "apps/game/assets/brand/android-icon-foreground.png",
         "apps/game/assets/brand/android-icon-background.png",
-        "apps/game/assets/brand/wolf-override.ico"
+        "apps/game/assets/brand/wolf-override.ico",
+        "apps/game/assets/brand/android-icon-monochrome.png"
       ],
-      "source_or_tool": "ChatGPT Create image in the MDW WOLF//OVERRIDE [Game] project; SVG redrawn from the generated concept",
-      "source_reference": "Create Logo Mark chat in the private MDW WOLF//OVERRIDE [Game] ChatGPT project; URL retained in private art notes",
+      "source_or_tool": "scripts/make_app_icons.py and scripts/make_brand.py with librsvg and ImageMagick.",
+      "source_reference": "Five Potrace layers from the AI-assisted mechanical WOLF study in the Apple Icon Composer project. The earlier front-facing logo is preserved in the history at df3cdfa2.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional branding; trademark and final asset-rights review pending. Not covered by the code/docs GPL license.",
-      "modifications": "Simplified the generated concept into original SVG paths using the public docs navy, cyan and white palette. The published docs copy adds a 160 px intrinsic width and height so Markdown renderers such as GitHub show it at mark size; the game copy keeps the bare 512 viewBox for Godot import. Website icons rendered from the published SVG on 2026-10-16 with rsvg-convert (librsvg) and ImageMagick, no other edits: wolf-override-mark-96.png (96x96, transparent) for browsers without SVG favicons, and apple-touch-icon.png (180x180, the mark at 148 px centred on the opaque #101e2c landing surface colour, since iOS fills transparency with black). The platform app icons are rendered from apps/docs/public/wolf-override-mark.svg by scripts/make_app_icons.py (rsvg-convert and ImageMagick, byte-stable rebuilds, no other edits): mobile-icon.png, the whole 512-unit mark canvas at 1024 by 1024 on the mark's own navy #091533 (unchanged since the first mobile builds; the script reproduces it byte for byte); android-icon-foreground.png, a transparent 432 px Android adaptive-icon layer added on 2026-12-02 with the mark drawn at 292 px so its enclosing circle (radius 128 px) sits inside the 66 dp safe zone, which the script checks; android-icon-background.png, the matching 432 px #091533 layer; and wolf-override.ico, the mobile-icon art rendered separately at 16, 32, 48, 64, 128 and 256 px as PNG entries for Windows.",
-      "implementation_status": "Provisional mark used by the website favicons (SVG, 96 px PNG and 180 px Apple touch icon; apps/docs/app/layout.tsx), the design-system page and the press kit zip (apps/docs/lib/press-kit.ts). The iOS preset uses the mobile PNG as its fallback icon, and the macOS and iOS app icons derive from the mark (entry apple-composer-icon). The Android preset uses the mobile PNG as the icon before Android 8.0 and the two adaptive layers from 8.0 on; Godot also shows those layers as the Android 12+ splash icon and colour. Both Windows presets embed wolf-override.ico in the .exe, and project.godot's windows_native_icon passes the same file to the running window (Godot's startup code; not yet seen on a Windows machine). The game copy apps/game/assets/logo-mark.svg was retired with the prototype (commit 19e501cf) and resolves at b4d15656; the game title, the README and the landing page no longer show the standalone mark."
+      "modifications": "Reused the same silhouette for the 96 and 180 px site icons, 1024 px fallback, adaptive Android foreground, background and single-colour layer, and six Windows sizes. 4,853 B, SHA-256 86bdc04ded6b77f7efcaa12a7129673457ba59904fee4263d707ba71428d0c74. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Used by the site and project export presets. The two 432 px Android foregrounds fit the circular 66 dp safe zone."
     },
     {
       "asset_id": "wolf-override-logo",
       "path": "apps/docs/public/brand/wolf-override-horizontal-for-dark-bg.svg",
       "published_copy": [
-        "apps/docs/public/brand/wolf-override-horizontal-for-light-bg.svg",
         "apps/docs/public/brand/wolf-override-horizontal-1200x400-for-dark-bg.png",
         "apps/docs/public/brand/wolf-override-horizontal-1200x400-for-light-bg.png",
         "apps/docs/public/brand/wolf-override-horizontal-1200x400-mono-navy.png",
         "apps/docs/public/brand/wolf-override-horizontal-1200x400-mono-white.png",
+        "apps/docs/public/brand/wolf-override-horizontal-for-light-bg.svg",
         "apps/docs/public/brand/wolf-override-horizontal-mono-navy.svg",
         "apps/docs/public/brand/wolf-override-horizontal-mono-white.svg",
-        "apps/docs/public/brand/wolf-override-mark-512-for-dark-bg.png",
         "apps/docs/public/brand/wolf-override-mark-512-for-light-bg.png",
         "apps/docs/public/brand/wolf-override-mark-512-mono-navy.png",
         "apps/docs/public/brand/wolf-override-mark-512-mono-white.png",
@@ -278,12 +283,12 @@
         "apps/docs/public/brand/wolf-override-stacked-mono-navy.svg",
         "apps/docs/public/brand/wolf-override-stacked-mono-white.svg"
       ],
-      "source_or_tool": "Made by code on 2026-10-18 (a Python build script kept outside the repository with the logo set's notes) from the approved wolf mark (entry wolf-override-logo-mark, apps/docs/public/wolf-override-mark.svg, paths reused unchanged) and the name WOLF OVERRIDE set in Montserrat weight 800, shaped with HarfBuzz and converted to outlined SVG paths, so the files need no font. That is the October 18 spelling, kept as history; on 2026-11-29 the exports were rebuilt with the current name, WOLF//OVERRIDE (commit fbe1e4c3; see modifications).",
-      "source_reference": "Logo set built and reviewed in scratch on 2026-10-18 (horizontal, stacked, mark and wordmark layouts in for-dark-bg, for-light-bg, mono-white and mono-navy colours); only the files the website uses are kept here. Montserrat: https://fonts.google.com/specimen/Montserrat (same family as entry montserrat-variable-font).",
-      "terms_reference": "Montserrat outlines under the SIL Open Font License 1.1 (license text in apps/game/assets/fonts/Montserrat-OFL.txt and apps/docs/app/fonts/Montserrat-OFL.txt); the wolf mark keeps the terms on entry wolf-override-logo-mark (https://openai.com/policies/terms-of-use/).",
-      "rights_review_status": "Provisional branding approved by Nathanial Henniges on 2026-10-19. Trademark and final asset-rights review pending, as for the mark. Not covered by the code/docs GPL license.",
-      "modifications": "Horizontal layout: the mark left, the name right under a cyan rule, 25 units of clear space on every side (1620x320 viewBox). for-dark-bg: white name, #8BE3FF rule and ring (October 19 file: 4,843 B, SHA-256 cce2dfd41bea23e162501084eddb3747cb5682ea0a048a9e74cfb8cbaae72036). for-light-bg: navy #091533 name, #00ACED rule and ring so they show on light grounds (October 19 file: 4,843 B, SHA-256 6fa18c574823be1ad9985e6151f8ca5060f906c97e639efbc872fda480fe8512). Copied unchanged from the logo set. Until the November 25 reset (commit 19e501cf) the stacked for-dark-bg layout was also baked into apps/docs/public/share-card.jpg (entry title-corridor-key-art-provisional), which resolves at b4d15656. Press kit set added 2026-10-19 for the design-system page (apps/docs/app/design-system/page.tsx) and the press kit zip, copied unchanged from the same approved logo set: the stacked layout (1331x647 viewBox) and the horizontal mono-navy and mono-white SVGs; the mark for-light-bg, mono-navy and mono-white SVGs (398x450 viewBox, the approved mark paths with clear space; the dark mark is the existing apps/docs/public/wolf-override-mark.svg, not a second copy); and PNG exports made by the same build with rsvg-convert: stacked 1500x1000, horizontal 1200x400 and mark 512x512, each in for-dark-bg, for-light-bg, mono-navy and mono-white. The 64 px and wordmark exports and the universal variant were left out (no clear space at 64 px; universal dropped in review). On November 29 (commit fbe1e4c3) the horizontal and stacked exports restored the two Montserrat slash outlines, so the horizontal SVGs now measure 5,082 B each: for-dark-bg SHA-256 26fb71d3f255943105ff658ffd4f135de500ac52d470bd79635cf5fb51c93c06, for-light-bg SHA-256 5a717b884ab5901cb6b6534dc8b0824505721eb7c0cbb5de7d2ea644bc7b0277. The same commit regenerated every other horizontal and stacked export. The unlettered wolf mark retains its original geometry; only the title text inside its SVGs changed to the new name. Source glyphs are Montserrat Variable at weight 800, shaped with HarfBuzz 15.2.0. The two slashes retain the original twenty-unit tracking. Transparent PNGs were rendered with librsvg 2.63.4.",
-      "implementation_status": "In use on the website since 2026-10-19 (apps/docs/app/brand-lockup.tsx): the landing header and footer show the for-dark-bg logo (the landing is dark only); the guide's navigation bar shows for-light-bg on the light theme and for-dark-bg on the dark one. Drawn 40 px tall (36 px on phones, 32 px at 360 px wide and below). Checked in headless browser screenshots at 320, 390 and 1440 px wide; no overflow. Not used by the game, whose title is live text (ui/cover_wordmark.tscn). Since 2026-10-19 the full colourway set is shown and offered for download on /design-system/ and packed in apps/docs/public/press/wolf-override-press-kit.zip. Link previews have used the creator thumbnail (entry rescue-crew-creator-thumbnail) since commit 90ac8bf9 (2026-12-01); the stacked PNGs stay in the press kit. The earlier composite JPEG is archived at b4d15656."
+      "source_or_tool": "scripts/make_brand.py from the mechanical wolf and title SVGs.",
+      "source_reference": "wolf-override-logo-mark and website-game-wordmark. The previous Montserrat logo set remains in history at df3cdfa2.",
+      "terms_reference": "Studio press kit terms at https://wolfoverride.mrdemonwolf.dev/design-system/#terms. See wolf-override-logo-mark and website-game-wordmark.",
+      "rights_review_status": "Provisional game identity. Trademark and final rights review remain open. The 2026-10-19 approval applied to the earlier logo.",
+      "modifications": "Horizontal, stacked, standalone wolf and title-only layouts each have two colour and two single-ink treatments. SVG and PNG exports. 5,893 B, SHA-256 16d18034454e9d3acb08d104f700810f6447e0702d2ccb4f119fec6dce7f1ca3. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Site headers, footer, brand guide and press kit."
     },
     {
       "asset_id": "wolf-override-cover-provisional",
@@ -1528,49 +1533,46 @@
     },
     {
       "asset_id": "website-game-key-art",
-      "path": "apps/docs/public/art/corridor-hero.webp",
-      "published_copy": [
-        "apps/docs/public/art/corridor-hero-mobile.webp",
-        "apps/docs/public/press/wolf-override-social-cover.jpg",
-        "apps/docs/public/press/wolf-override-category-cover.jpg"
-      ],
-      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
-      "source_reference": "Original corridor key art, WOLF and engineer character art, and the opening art direction sheet.",
+      "path": "apps/docs/public/press/wolf-override-social-cover.jpg",
+      "published_copy": [],
+      "source_or_tool": "scripts/make_brand.py from existing AI-assisted game artwork.",
+      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Wide and portrait generations composed separately. Both compositions show the engineer and WOLF close together and looking at each other. The mobile WebP is cropped from the wide painting; separate logo art is composited into the share card and category cover.",
-      "implementation_status": "Player-facing website and press kit."
+      "modifications": "Reframed the same image for the 1200×630 link preview and the website. Full-size unlettered art is copied from the game at build time. 294,224 B, SHA-256 0b1a830a053f81299db3d2cf2176e477339483bc3b0f704a273e1caf93ce5ed9. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Open Graph and social sharing image. The site uses the game painting directly for the hero."
     },
     {
       "asset_id": "website-game-mascot",
-      "path": "apps/docs/public/press/wolf-override-mascot.png",
-      "published_copy": [
-        "apps/docs/public/art/wolf-override-mascot.webp",
-        "apps/docs/public/art/wolf-override-favicon.png",
-        "apps/docs/public/art/wolf-override-touch-icon.png",
-        "apps/game/assets/brand/mobile-icon.png",
-        "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg"
-      ],
-      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
-      "source_reference": "WOLF’s graphite mechanical design from the project cover.",
+      "path": "apps/docs/public/brand/wolf-override-mark-512-for-dark-bg.png",
+      "published_copy": [],
+      "source_or_tool": "scripts/make_brand.py from the Icon Composer vector.",
+      "source_reference": "Five Potrace layers from the AI-assisted mechanical WOLF study in the Apple Icon Composer project. The earlier front-facing logo is preserved in the history at df3cdfa2.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Transparent 512 px master exported to header, favicon, and home-screen sizes.",
-      "implementation_status": "Player-facing website and press kit."
+      "modifications": "Transparent 512×512 PNG on the same canvas as the site SVG. 34,024 B, SHA-256 089a7e5827e0296c8efb9979ff4c14cde5b70130591a88066ad899f75ecb3e4b. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Press kit mark for dark backgrounds."
     },
     {
       "asset_id": "website-game-wordmark",
-      "path": "apps/docs/public/press/wolf-override-wordmark.png",
+      "path": "art/press/wordmark.svg",
       "published_copy": [
-        "apps/docs/public/art/wolf-override-wordmark.webp",
-        "apps/game/assets/brand/game-wordmark.png"
+        "apps/game/assets/brand/game-wordmark.png",
+        "apps/docs/public/brand/wolf-override-wordmark-1624x532-for-dark-bg.png",
+        "apps/docs/public/brand/wolf-override-wordmark-1624x532-for-light-bg.png",
+        "apps/docs/public/brand/wolf-override-wordmark-1624x532-mono-navy.png",
+        "apps/docs/public/brand/wolf-override-wordmark-1624x532-mono-white.png",
+        "apps/docs/public/brand/wolf-override-wordmark-for-dark-bg.svg",
+        "apps/docs/public/brand/wolf-override-wordmark-for-light-bg.svg",
+        "apps/docs/public/brand/wolf-override-wordmark-mono-navy.svg",
+        "apps/docs/public/brand/wolf-override-wordmark-mono-white.svg"
       ],
-      "source_or_tool": "OpenAI ImageGen with project art references and human-directed layout. ImageMagick for web and listing exports.",
-      "source_reference": "Original WOLF//OVERRIDE name and industrial typography concept.",
+      "source_or_tool": "SVG path construction based on the AI-assisted title study. Generated exports use scripts/make_brand.py.",
+      "source_reference": "Two-line WOLF//OVERRIDE artwork from apps/game/assets/brand/game-wordmark.png at df3cdfa2.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Two-line lettering cropped from the logo study and exported as transparent PNG and WebP. The game title places the mechanical wolf mascot to the left of the lettering.",
-      "implementation_status": "Player-facing website and press kit."
+      "modifications": "Rebuilt clean outlines for both rows of the original title. Scaled for presentation on the website and at twice the menu texture resolution in Godot. 1,510 B, SHA-256 813141e31fa8c8a31a98b3450ed2f554116242c0ed52a8c24dd0214802aaf8ab. Earlier revision and provenance retained at df3cdfa2.",
+      "implementation_status": "Game title and transparent wordmark family for the landing page and press kit."
     },
     {
       "asset_id": "apple-composer-icon",
@@ -1580,7 +1582,7 @@
         "apps/game/apple-icons/macos/WolfIcon.icns"
       ],
       "source_or_tool": "Mechanical wolf mascot traced into five flat SVG colour planes with Potrace over a separate Icon Composer gradient. Compiled with Apple actool.",
-      "source_reference": "apps/docs/public/press/wolf-override-mascot.png",
+      "source_reference": "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg",
       "rights_review_status": "Derived from the registered provisional mechanical wolf mascot.",
       "implementation_status": "macOS and iOS application icons.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",

@@ -38,7 +38,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - WOLF lifts his paws, and the engineer shifts weight with each step. Rendered stills only; the motion has not been played by hand.
 - The engineer works from a painted toolbox with a removable file reader. Rendered stills only; not played by hand.
 - The camera moves closer when the engineer opens a work file. Reduced motion keeps the wide view. Headless tests and rendered stills only; not played by hand.
-- The Mac, iPhone and iPad app icon shows the wolf in front of its light-cyan signal ring, as in the approved mark. Checked in the rebuilt Mac icon file and the exported iOS project; not yet seen on a device.
+- The title, app icons and website share the mechanical wolf from the Apple icon. Checked in container renders, a rebuilt Mac icon and exported artwork.
 - The intercom uses separate painted layers for the cabinet, switch recess and steel handle that moves under WOLF's paw. Rendered stills only; not played by hand.
 - Wide phones show the whole workshop walking lane. A light along the charging pad goes dark when WOLF steps off. Headless tests and phone-sized rendered stills only; not tried on a phone.
 - The blue MrDemonWolf company mark fades in on black above a live loading bar. The WOLF//OVERRIDE title appears over the charging bay when a new game begins. Headless tests and rendered stills only; not played by hand.
@@ -48,9 +48,9 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - WOLF keeps at least half his outline while he turns around, instead of thinning to a flat card. Headless test and rendered stills only; the turn has not been played by hand.
 - Touch buttons, the settings panel, the loading bar, the caption plate and the title slashes take their colours from the shared menu palette. Rendered stills only; not played by hand.
 - The credit roll's headings take the brand cyan and the menu amber from the same palette, so its CREATED BY line moves from its own amber (#EFBA78) to the menu's (#EDBD89). Checked by the headless credits test and a rendered still; not played by hand.
-- Android test builds have an adaptive launcher icon: the whole wolf mark fits inside every launcher shape instead of being cropped, and the Android 12+ launch screen uses the game's navy. Android 13 themed icons still show Godot's monochrome logo. Checked in the exported APK with simulated launcher masks; not tried on a device.
-- Windows x64 and ARM64 test builds show the wolf mark as their program and window icon instead of Godot's. Checked in the exported .exe files; not run on Windows.
-- The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
+- Android includes a single-colour wolf for themed icons. Checked both foregrounds against the 66 dp safe zone.
+- The Windows icon carries the wolf at six sizes. Checked the icon file, without running Windows.
+- The new directory cover shows the engineer and WOLF together under the two-line title. Checked at thumbnail size.
 
 -- Audio --
 - The voice sample names muted channels and keeps a nonzero volume at the lowest slider steps. Checked headlessly and in rendered stills. Device audio still needs a listening test.
@@ -124,7 +124,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Android test builds are always signed with the same debug key, so a new build installs over the last one. Moving to the first such build needs one uninstall, and CI needs the ANDROID_DEBUG_KEYSTORE_BASE64 secret. Checked with repeated local exports; not installed on a device.
 - Mac exports from the Godot editor no longer need a template inside the editor cache; export-game.sh builds it into apps/game/.export-templates/. Checked with a headless macOS export after clearing the cache.
 - The iOS export no longer writes the 120 Hz ProMotion key twice, because Godot already sets it. Checked in the exported Info.plist.
-- scripts/make_app_icons.py rebuilds the mobile, Android and Windows app icons from the wolf mark. Checked by rebuilding them byte for byte.
+- bun run brand:build exports the same artwork for the game, site and store listings. Checked by rebuilding the files twice.
 - The local game check fails on even a single object leaked at exit, and first proves it can catch one with a probe that must run cleanly. Checked headlessly against deliberately broken copies.
 - The Windows startup check in CI boots the console build with --boot-check, which leaves through the game's own clean quit once the title music plays, and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Its first Windows runs caught the title music leaked at exit. The local game check boots the same way, also closes the window on the studio card and in Settings with its test tone playing, and proves that a quit without the wait for the audio mixer fails on the title and on the studio card. Checked headlessly and on a packaged macOS debug build; not yet rerun on Windows runners.
 - The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, one credit step per stick push, exact arrow and D-pad steps, focus after cancelling and the safe-area refit. Checked headlessly; each new check failed against a deliberately broken copy.

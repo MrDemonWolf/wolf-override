@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE - A Game Coming Soon from MrDemonWolf, Inc.
 
-![WOLF//OVERRIDE cover showing WOLF and the engineer at a steel door](art/press/wolf-override-cover.jpg)
+![WOLF//OVERRIDE cover showing the engineer and WOLF looking at each other in a blue-lit corridor](art/press/wolf-override-cover.jpg)
 
 WOLF//OVERRIDE is a side-view game by Nathanial Henniges, in
 development at MrDemonWolf, Inc. You play the engineer, and WOLF is a
@@ -24,7 +24,7 @@ Coming soon. Follow along while it is built.
 - **Test builds:** Mac (Apple silicon), Windows x64 and ARM64, and
   Android, plus an iPhone and iPad build through Xcode.
 - **Creator friendly:** written permission to stream and monetize your
-  gameplay, and a press kit with logos and a creator thumbnail.
+  gameplay, and a press kit with logos, cover art and a creator thumbnail.
 
 ## Getting Started
 
@@ -151,8 +151,8 @@ and its guides stay in the repository's history.
 - **Code and docs:** Copyright 2026 MrDemonWolf, Inc., under
   [GPL-3.0-or-later](LICENSE).
 - **Cover art:** the cover above (`art/press/wolf-override-cover.jpg`)
-  is provisional promotional art: a painting made with OpenAI image
-  generation, with the approved logo set over it. It belongs to
+  uses the current AI-assisted title painting and the two-line game
+  logo. It belongs to
   MrDemonWolf, Inc., all rights reserved, and is not covered by the GPL.
   Its final rights review is open.
 - **Game art:** the opening's paintings and props, the provisional logo

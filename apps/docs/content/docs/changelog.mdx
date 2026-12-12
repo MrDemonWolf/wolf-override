@@ -90,7 +90,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The camera moves closer when the engineer opens a work file. **Reduced motion** keeps the wide view. Headless tests and rendered stills only; not played by hand.
 
-- The Mac, iPhone and iPad app icon shows the wolf in front of its light-cyan signal ring, as in the approved mark. Checked in the rebuilt Mac icon file and the exported iOS project; not yet seen on a device.
+- The title, app icons and website share the mechanical wolf from the Apple icon. Checked in container renders, a rebuilt Mac icon and exported artwork.
 
 - The intercom uses separate painted layers for the cabinet, switch recess and steel handle that moves under WOLF's paw. Rendered stills only; not played by hand.
 
@@ -110,11 +110,11 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The credit roll's headings take the brand cyan and the menu amber from the same palette, so its **CREATED BY** line moves from its own amber (#EFBA78) to the menu's (#EDBD89). Checked by the headless credits test and a rendered still; not played by hand.
 
-- Android test builds have an adaptive launcher icon: the whole wolf mark fits inside every launcher shape instead of being cropped, and the Android 12+ launch screen uses the game's navy. Android 13 themed icons still show Godot's monochrome logo. Checked in the exported APK with simulated launcher masks; not tried on a device.
+- Android includes a single-colour wolf for themed icons. Checked both foregrounds against the 66 dp safe zone.
 
-- Windows x64 and ARM64 test builds show the wolf mark as their program and window icon instead of Godot's. Checked in the exported .exe files; not run on Windows.
+- The Windows icon carries the wolf at six sizes. Checked the icon file, without running Windows.
 
-- The portrait directory cover and README preview show the approved WOLF//OVERRIDE logo instead of lettering painted by the image model. It waits for Nathanial's approval before any IGDB or Twitch upload. Checked in a before-and-after contact sheet only.
+- The new directory cover shows the engineer and WOLF together under the two-line title. Checked at thumbnail size.
 
 ### Audio
 
@@ -252,7 +252,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 - The iOS export no longer writes the 120 Hz ProMotion key twice, because Godot already sets it. Checked in the exported Info.plist.
 
-- `scripts/make_app_icons.py` rebuilds the mobile, Android and Windows app icons from the wolf mark. Checked by rebuilding them byte for byte.
+- `bun run brand:build` exports the same artwork for the game, site and store listings. Checked by rebuilding the files twice.
 
 - The local game check fails on even a single object leaked at exit, and first proves it can catch one with a probe that must run cleanly. Checked headlessly against deliberately broken copies.
 

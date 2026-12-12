@@ -10,7 +10,8 @@
 | `check-copies.py` | Fails on copied code (6 or more matching lines in two places) |
 | `check-docs-export.sh`, `check-docs-links.py` | Guard the built site in `apps/docs/out` |
 | `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt`; fails when a Next version line does not say how it was checked |
-| `make_app_icons.py` | Renders the mobile, Android adaptive and Windows app icons from the wolf mark |
+| `make_app_icons.py` | Renders launcher icons and favicons from the Apple Icon Composer wolf |
+| `make_brand.py` | `bun run brand:build` rebuilds the icons, title, logo library and promotional artwork. Add `--store-dir .work/store/branding` for Play, IGDB and GitHub exports. |
 | `export-game.sh`, `export-mobile.sh`, `get-godot.sh`, `get-export-templates.sh`, `package_test_build.py` | Builds and test packages |
 | `store_build.py`, `store-version.json` | Shared store version and build number. Run `bun run ship:prep` once per new candidate, then `bun run ship:android` and `bun run ship:ios` for the same revision. |
 | `add_ios_icon.py` | Puts the shared Icon Composer icon into the Xcode project; `export-mobile.sh ios` runs it |
