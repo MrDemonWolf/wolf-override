@@ -405,8 +405,7 @@ func _refit_fps() -> void:
 	_fps_sample_wait = 0.0
 
 
-## Match the menu type scale, even on a portrait device. Keep the readout opposite
-## the menu column and to the left of the actual Pause target during touch play.
+## Update the frame reading at most four times per second.
 func _update_fps_counter(delta: float) -> void:
 	var counter: Label = %FpsCounter
 	counter.visible = preferences.show_fps
@@ -418,11 +417,36 @@ func _update_fps_counter(delta: float) -> void:
 		return
 	_fps_sample_wait = 0.25
 	counter.text = "%d FPS" % Engine.get_frames_per_second()
+	_fit_fps_counter(counter)
+
+
+## Place the frame reading in canvas units. In compact touch play, put it below Pause
+## so the counter and the objective keep their positions as the number changes.
+func _fit_fps_counter(counter: Label) -> void:
 	counter.scale = _console.scale
+	var view := get_viewport().get_visible_rect().size
+	var compact_touch_play := screen == &"play" and touch_enabled and _touch.pause_button.is_visible_in_tree() \
+			and RoomPrompt.uses_compact_touch_layout(view, RoomPrompt.touch_font_scale(view, Vector2(get_window().size)))
+	if compact_touch_play:
+		# Leave room for four digits and the themed horizontal padding before laying out the plate.
+		var font := counter.get_theme_font("font")
+		var style := counter.get_theme_stylebox("normal")
+		counter.custom_minimum_size.x = font.get_string_size(
+				"8888 FPS", HORIZONTAL_ALIGNMENT_LEFT, -1, counter.get_theme_font_size("font_size")).x + style.get_minimum_size().x
+		counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		counter.custom_minimum_size.x = 0.0
+		counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	counter.reset_size()
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
 	var inset := 10.0 * counter.scale.x
 	counter.position = safe.position + Vector2.ONE * inset
+	if compact_touch_play:
+		var extent := counter.size * counter.scale
+		var pause_bottom := _touch.pause_button.position.y + _touch.side * 0.5
+		var preferred := Vector2(safe.end.x - extent.x - inset, pause_bottom + inset)
+		counter.position = preferred.clamp(safe.position, (safe.end - extent).max(safe.position))
+		return
 	if screen in [&"settings", &"credits"] and %Column.get_global_rect().position.x < counter.get_global_rect().end.x:
 		# The full-width workbench leaves the right end of its nameplate free.
 		counter.position.x = %Column.get_global_rect().end.x - counter.size.x * counter.scale.x

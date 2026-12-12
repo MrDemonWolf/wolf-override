@@ -1316,14 +1316,85 @@ func _check_touch_route() -> void:
 	await _touch_tap(deck.pause_button.position)
 	await _touch_menu("Resume")
 	_expect(shell.screen == &"play" and shop.radio_seconds > 0.0 and not deck.right.visible, "Resume respects the radio movement lock")
+	await _check_touch_caption_sizes(prompt, deck)
 	_expect(await _until(func() -> bool: return deck.left.is_visible_in_tree() and shop.radio_seconds <= 0.0),
 			"Walking returns as soon as the call ends")
 	await _frames(2)
 	_expect(prompt.accessibility_name.ends_with("Tap the radio to call again.") and not shop._show_first_radio_marker(),
 			"The touch replay hint replaces the first-call marker")
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(4)
+	_check_compact_touch_prompt(prompt, deck)
+	_check_compact_fps(prompt, deck)
+	shell.preferences.show_fps = false
+	root.size = Vector2i(390, 844)
+	await _frames(4)
 	await _touch_tap((shop.get_global_transform_with_canvas() * shop.RADIO_HIT).get_center())
 	_expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "A tap replays the call after the marker clears")
 	_expect(await _until(func() -> bool: return shop.radio_seconds <= 0.0), "Walking returns after replaying by touch")
+
+
+## Change only the sampled text while the compact replay is visible. The whole FPS backing
+## must stay in the touch-safe canvas area, clear of the objective and touch buttons.
+func _check_compact_fps(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var counter: Label = shell.get_node("%FpsCounter")
+	_expect(counter.visible, "The FPS reading can be enabled during compact touch play")
+	var pause_bottom := deck.pause_button.position.y + deck.side * 0.5
+	var arrow_top := deck.left.position.y - deck.side * 0.5
+	var safe := OpeningTouchControls.safe_rect(root)
+	var small := Rect2()
+	for sample: String in ["60 FPS", "999 FPS"]:
+		counter.text = sample
+		shell._fit_fps_counter(counter)
+		var bounds := counter.get_global_rect()
+		_expect(safe.encloses(bounds) and bounds.position.y > pause_bottom and bounds.end.y < arrow_top
+				and not bounds.intersects(prompt.get_global_rect()),
+				"%s clears the compact replay prompt and stays between the touch buttons" % sample)
+		if small.has_area():
+			_expect(bounds.is_equal_approx(small), "The compact FPS plate stays still when the digit count changes")
+		small = bounds
+
+
+## Compare the live call's font scale in rendered px and preserve the portrait route.
+func _check_touch_caption_sizes(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var original_size := root.size
+	for pixels: Vector2i in [Vector2i(932, 430), Vector2i(2796, 1290), original_size]:
+		root.size = pixels
+		await _frames(4)
+		var rendered_scale := (root.get_final_transform() * prompt.get_global_transform()).get_scale().y
+		# Each tested phone is taller or wider than 1.85:1, including portrait.
+		var expected_scale := minf(pixels.x, pixels.y) / 440.0
+		# The expanded viewport rounds its canvas to whole pixels before the final transform.
+		_expect(absf(rendered_scale - expected_scale) < 0.01,
+				"Caption scale stays proportional at %s (got %.4f, expected %.4f)" % [pixels, rendered_scale, expected_scale])
+	root.size = Vector2i(320, 180)
+	await _frames(4)
+	var saved_size: int = shell.room.caption_size
+	for caption_size: int in [RoomPrompt.CAPTION_NORMAL, RoomPrompt.CAPTION_LARGE]:
+		shell.room.caption_size = caption_size
+		await _frames(2)
+		_check_compact_touch_prompt(prompt, deck)
+	shell.room.caption_size = saved_size
+	root.size = original_size
+	await _frames(4)
+
+
+## The 320x180 caption should fit its speaker and clear every visible touch target in canvas units.
+func _check_compact_touch_prompt(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var bounds := prompt.get_global_rect()
+	var rendered_scale := (root.get_final_transform() * prompt.get_global_transform()).get_scale().y
+	var body_px := rendered_scale * prompt._body_size
+	var expected_body := Vector2(15.0, 16.0) if prompt._caption_size == RoomPrompt.CAPTION_LARGE else Vector2(12.0, 13.0)
+	_expect(body_px >= expected_body.x and body_px <= expected_body.y, "The compact caption keeps a readable body size")
+	var speaker_width := prompt.get_theme_default_font().get_string_size(
+			prompt._speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, RoomPrompt.SPEAKER_SIZE).x
+	_expect(prompt.visible and is_equal_approx(rendered_scale * RoomPrompt.SPEAKER_SIZE, 11.0)
+			and prompt.size.x >= speaker_width + 28.0 and root.get_visible_rect().encloses(bounds),
+			"The compact caption has a readable speaker label and fits on screen")
+	for button: TouchScreenButton in [deck.left, deck.right, deck.pause_button]:
+		var target := Rect2(button.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)
+		_expect(not button.is_visible_in_tree() or not bounds.intersects(target), "The compact caption clears %s" % button.name)
 
 
 ## A side cutout and home indicator leave all actions on the glass, including
