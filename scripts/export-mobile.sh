@@ -49,6 +49,7 @@ cd "$root"
 # Resolve host paths before isolate_godot_home replaces HOME.
 host_home="$HOME"
 templates="$target"
+store_tool="$root/scripts/store_build.py"
 if [[ "$mode" == release ]]; then
   # Source and counter must travel together so both platforms can be rebuilt at the same SHA.
   if [[ -n "$(git status --porcelain -- apps/game scripts/store-version.json)" ]]; then
@@ -56,6 +57,24 @@ if [[ "$mode" == release ]]; then
     exit 1
   fi
   unset ANDROID_DEBUG_KEYSTORE_BASE64 GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD
+  revision="$(git rev-parse HEAD)"
+  if [[ "$target" == android ]]; then
+    # Resolve the requested output before checking tools or unpacking the game snapshot.
+    stamp="$(python3 -I "$store_tool" show)"
+    candidate_id="$stamp-${revision:0:8}"
+    filename="wolf-override-$candidate_id"
+    play_mode=signed
+    bundle_name="$filename.aab"
+    if [[ "${STORE_UNSIGNED:-0}" == 1 ]]; then
+      play_mode=unsigned
+      bundle_name="$filename-unsigned.aab"
+    fi
+    destination="$out/android-$candidate_id/$bundle_name"
+    if [[ -e "$destination" || -L "$destination" ]]; then
+      echo "A candidate already exists at $destination. Verify it or choose a different output directory." >&2
+      exit 1
+    fi
+  fi
 fi
 if [[ "$target" == android ]]; then
   sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
@@ -83,7 +102,7 @@ if [[ "$target" == android ]]; then
   if [[ "$mode" == release ]]; then
     templates=play
     command -v bundletool >/dev/null || { echo "Install bundletool to validate Play exports." >&2; exit 1; }
-    if [[ "${STORE_UNSIGNED:-0}" != 1 && ( "$(uname -s)" != Darwin || "${CI:-}" == true ) ]]; then
+    if [[ "$play_mode" == signed && ( "$(uname -s)" != Darwin || "${CI:-}" == true ) ]]; then
       echo "Play signing runs locally on macOS. Use STORE_UNSIGNED=1 to check the bundle elsewhere." >&2
       exit 1
     fi
@@ -191,23 +210,26 @@ fi
 godot_bin="${GODOT_BIN:-godot}"
 timeout_s="${EXPORT_TIMEOUT:-600}"
 data_home="${GODOT_HOME:-$stage/godot-home}"
-store_tool="$root/scripts/store_build.py"
 if [[ "$mode" == release ]]; then
   if [[ "$godot_bin" == */* && "$godot_bin" != /* ]]; then godot_bin="$root/$godot_bin"; fi
-  revision="$(git rev-parse HEAD)"
   git archive "$revision" apps/game | tar -xf - -C "$stage"
-  stamp="$(python3 -I "$store_tool" stage "$stage/apps/game/export_presets.cfg")"
-  out="$out/$target-$stamp-${revision:0:8}"
-  if [[ "$target" == android ]]; then
-    filename="wolf-override-$stamp-${revision:0:8}"
-    destination="$out/$filename.aab"
-    if [[ "${STORE_UNSIGNED:-0}" == 1 ]]; then destination="$out/$filename-unsigned.aab"; fi
-    if [[ -e "$destination" || -L "$destination" ]]; then
-      echo "A candidate already exists at $destination. Verify it or choose a different output directory." >&2
-      exit 1
-    fi
+  staged_stamp="$(python3 -I "$store_tool" stage "$stage/apps/game/export_presets.cfg")"
+  # A counter change after preflight would send the bundle to a path for a different build.
+  if [[ "$templates" == play && "$staged_stamp" != "$stamp" ]]; then
+    echo "The store counter changed during export setup. Check the current build before retrying." >&2
+    exit 1
   fi
+  stamp="$staged_stamp"
+  out="$out/$target-$stamp-${revision:0:8}"
   mkdir -p "$out"
+fi
+log_dir="$out/logs/$target"
+if [[ "$templates" == play ]]; then
+  log_dir="$log_dir-$play_mode"
+  mkdir -p "$log_dir"
+  # A unique directory keeps a retry or concurrent build from changing another attempt's logs.
+  log_dir="$(mktemp -d "$log_dir/run.XXXXXX")"
+  echo "Play export logs: $log_dir"
 fi
 scripts/get-export-templates.sh "$data_home" "$templates"
 if [[ "$mode" == release ]]; then
@@ -225,21 +247,21 @@ if [[ "$mode" == release ]]; then
   fi
 fi
 isolate_godot_home "$data_home"
-mkdir -p "$out/logs/$target"
-import_game "$godot_bin" "$out/logs/$target" "$timeout_s"
-export_log="$out/logs/$target/export.log"
+mkdir -p "$log_dir"
+import_game "$godot_bin" "$log_dir" "$timeout_s"
+export_log="$log_dir/export.log"
 
 if [[ "$templates" == play ]]; then
   unsigned="$stage/$filename-unsigned.aab"
   export_preset "$godot_bin" "$timeout_s" Android "$unsigned" "$export_log" release
   python3 -I "$root/scripts/package_test_build.py" verify-android "$unsigned"
   artifact="$unsigned"
-  if [[ "${STORE_UNSIGNED:-0}" != 1 ]]; then
+  if [[ "$play_mode" == signed ]]; then
     python3 -I "$store_tool" check "$unsigned"
     artifact="$stage/$filename.aab"
     sign_play_bundle "$unsigned" "$artifact"
   fi
-  bundletool validate --bundle="$artifact" > "$out/logs/android/bundle.txt"
+  bundletool validate --bundle="$artifact" > "$log_dir/bundle.txt"
   python3 -I "$store_tool" check "$artifact"
   # Hard linking within the output volume refuses to replace an earlier candidate, even in a race.
   if ! python3 -I -c 'import os, sys; os.link(sys.argv[1], sys.argv[2])' "$artifact" "$destination"; then

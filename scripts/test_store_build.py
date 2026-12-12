@@ -65,8 +65,8 @@ class StoreBuildTests(unittest.TestCase):
             with patch("subprocess.check_output", return_value=invalid), self.assertRaises(ValueError):
                 store.verify(bundle, "1.0.0", 1)
 
-    def test_unsigned_export_rejects_existing_candidate_before_templates(self):
-        """Run the shell entry point in a disposable tree with no SDK or signing tools."""
+    def test_android_store_guards_and_log_paths(self):
+        """Run each preflight and stop at template setup without exporting or signing."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             tools = root / "bin"
@@ -86,6 +86,9 @@ class StoreBuildTests(unittest.TestCase):
                            'status) exit 0;;\nrev-parse) echo abc12345;;\n'
                            'archive) tar -cf - apps/game;;\n*) exit 2;;\nesac\n')
             git.chmod(0o755)
+            uname = tools / "uname"
+            uname.write_text("#!/bin/sh\necho Darwin\n")
+            uname.chmod(0o755)
             for executable in ("bin/keytool", "bin/bundletool", "platform-tools/adb",
                                "build-tools/fake/apksigner", "build-tools/fake/aapt",
                                "scripts/get-export-templates.sh"):
@@ -94,16 +97,40 @@ class StoreBuildTests(unittest.TestCase):
                 path.write_text('#!/bin/sh\necho "Unexpected tool call: $0" >&2\nexit 99\n')
                 path.chmod(0o755)
 
-            output = root / "output"
-            candidate = output / "android-1.0.0-1-abc12345/wolf-override-1.0.0-1-abc12345-unsigned.aab"
-            candidate.parent.mkdir(parents=True)
-            candidate.write_bytes(b"previous candidate")
-            result = subprocess.run(
-                ["bash", str(scripts / "export-mobile.sh"), "android-store", str(output)],
-                env={"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "HOME": str(root),
-                     "JAVA_HOME": str(root), "ANDROID_HOME": str(root), "STORE_UNSIGNED": "1"},
-                capture_output=True, text=True, check=False,
-            )
-            self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertIn(f"A candidate already exists at {candidate}", result.stderr)
-            self.assertEqual(candidate.read_bytes(), b"previous candidate")
+            def run(output, mode, tool_root):
+                """Run preflight with stub tools or a deliberately missing SDK."""
+                return subprocess.run(
+                    ["bash", str(scripts / "export-mobile.sh"), "android-store", str(output)],
+                    env={"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "HOME": str(root),
+                         "JAVA_HOME": str(tool_root), "ANDROID_HOME": str(tool_root),
+                         "STORE_UNSIGNED": "1" if mode == "unsigned" else "0"},
+                    capture_output=True, text=True, check=False,
+                )
+
+            for mode, other in (("signed", "unsigned"), ("unsigned", "signed")):
+                with self.subTest(mode=mode):
+                    output = root / mode
+                    release = output / "android-1.0.0-1-abc12345"
+                    bundles = {"signed": release / "wolf-override-1.0.0-1-abc12345.aab",
+                               "unsigned": release / "wolf-override-1.0.0-1-abc12345-unsigned.aab"}
+                    release.mkdir(parents=True)
+                    bundles[other].write_bytes(b"previous candidate")
+                    previous_logs = release / "logs" / f"android-{other}" / "run.previous"
+                    previous_logs.mkdir(parents=True)
+                    (previous_logs / "export.log").write_text("previous log")
+                    attempts = release / "logs" / f"android-{mode}"
+                    for _ in range(2):
+                        result = run(output, mode, root)
+                        self.assertEqual(result.returncode, 99, result.stderr)
+                        self.assertIn("Unexpected tool call: scripts/get-export-templates.sh", result.stderr)
+                        self.assertIn(f"Play export logs: {attempts}/run.", result.stdout)
+                    self.assertEqual(len(list(attempts.glob("run.*"))), 2)
+                    self.assertEqual((previous_logs / "export.log").read_text(), "previous log")
+                    self.assertEqual(bundles[other].read_bytes(), b"previous candidate")
+
+                    bundles[mode].write_bytes(b"existing candidate")
+                    result = run(output, mode, root / "missing-sdk")
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertIn(f"A candidate already exists at {bundles[mode]}", result.stderr)
+                    self.assertEqual(bundles[mode].read_bytes(), b"existing candidate")
+                    self.assertEqual(len(list(attempts.glob("run.*"))), 2)
