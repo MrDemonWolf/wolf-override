@@ -88,7 +88,7 @@ func _fit_room() -> void:
 		position.y = margin.y * PHONE_CEILING_SHARE
 
 ## The cutouts face right in the source paintings. Metrics are in the workshop's world pixels:
-## the figure is 135 px tall and the wolf comes just above its waist at the ear.
+## the figure is 135 px tall and the wolf reaches the waist at the ear.
 @export var engineer_paint: Texture2D
 @export var wolf_standing: Texture2D
 @export var wolf_rising: Texture2D
@@ -99,10 +99,17 @@ const WOLF_WIDTH := ENGINEER_HEIGHT * 0.5 * 1028.0 / 549.0
 ## Cutoff grip in world pixels from the planted feet, within one foreleg arc.
 const PAW_TARGET := Vector2(-52, -34)
 const PAW_STROKE := 17.0
-## Feet origins as fractions of each painting, which is cropped to its silhouette. WOLF's planted
-## paws sit 55% along his body from the tail; the engineer's boots sit just left of centre.
+## WOLF’s planted paws sit 55% along the painting from the tail.
 const WOLF_ORIGIN := Vector2(0.55, 1.0)
-const ENGINEER_ORIGIN := Vector2(0.52, 1.0)
+## Both six-cel sheets share 512 px tiles and a boot baseline at source row 500.
+## The neutral pose spans 491 px from crown to sole. Pivot each cel at the hips.
+const CEL_SCALE := ENGINEER_HEIGHT / 491.0
+const HIP_X := [256, 242, 249, 254, 258, 232]
+const SPECIAL_CEL := 5
+## Distance between the contact heels in the painted stride, in world px.
+const STEP_LENGTH := 216.0 * CEL_SCALE
+var _cel_uv: Array[PackedVector2Array] = []
+var _cel_points: Array[PackedVector2Array] = []
 ## Narrowest width, as a fraction of his side profile, that WOLF shows while he turns around.
 ## Preserve the chest and skull silhouettes during the profile flip. Replace this
 ## small foreshortening when a painted three-quarter turn becomes available.
@@ -122,17 +129,30 @@ func _prepare_paint() -> void:
 				var bottom := top + PAINT_GRID.x + 1
 				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
 
+	# Cache the six poses once. Walking only changes the selected UVs, never the face.
+	for cel in HIP_X.size():
+		var uvs := PackedVector2Array()
+		var points := PackedVector2Array()
+		var tile := Vector2(cel % 3, floori(cel / 3.0)) * 512.0
+		for uv in paint_uv:
+			var local := Vector2(uv.x * 512.0, uv.y * 500.0)
+			uvs.append((tile + local) / engineer_paint.get_size())
+			points.append((local - Vector2(HIP_X[cel], 500)) * CEL_SCALE)
+		_cel_uv.append(uvs)
+		_cel_points.append(points)
+
+
 ## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
 ## within 22 local pixels of contact so it cannot wash out the floor detail.
-func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2) -> void:
+func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2, uvs: PackedVector2Array) -> void:
 	var incident := actor_light(feet)
 	if floor_reflections:
-		_paint_reflection(texture, points, incident)
-	_paint_triangles(texture, points, PackedColorArray([incident]))
+		_paint_reflection(texture, points, incident, uvs)
+	_paint_triangles(texture, points, PackedColorArray([incident]), uvs)
 
 
 ## Build the optional reflected mesh only when the display preference enables it.
-func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color) -> void:
+func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color, uvs: PackedVector2Array) -> void:
 	var reflected := PackedVector2Array()
 	var tint := PackedColorArray()
 	reflected.resize(points.size())
@@ -141,16 +161,16 @@ func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident:
 		var depth := maxf(0.0, -points[idx].y * 0.50)
 		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
 		tint[idx] = incident * Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
-	_paint_triangles(texture, reflected, tint)
+	_paint_triangles(texture, reflected, tint, uvs)
 
 ## The bay lights the whole shot in a shader. Other rooms can sample fixtures at the feet.
 func actor_light(_feet: Vector2) -> Color:
 	return Color.WHITE
 
 ## Send the same indexed UVs to the canvas for the painted body and its reflection.
-func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray) -> void:
+func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray, uvs: PackedVector2Array) -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), paint_indices, points,
-			tint, paint_uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+			tint, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 ## The lying, half-risen, and standing views each register their feet to the same floor origin.
 func _wolf_piece(rest: float) -> Texture2D:
@@ -176,14 +196,9 @@ func wolf_reach() -> float:
 	return WOLF_WIDTH * maxf(WOLF_ORIGIN.x, 1.0 - WOLF_ORIGIN.x)
 
 
-## Farthest the standing engineer's painting reaches from the boots on either side, in world px.
+## Reserve the widest stride, from the hip to the leading toe of the first contact.
 func engineer_reach() -> float:
-	return _engineer_size().x * maxf(ENGINEER_ORIGIN.x, 1.0 - ENGINEER_ORIGIN.x)
-
-
-## The standing engineer painting scaled to ENGINEER_HEIGHT, in world px.
-func _engineer_size() -> Vector2:
-	return engineer_paint.get_size() * (ENGINEER_HEIGHT / engineer_paint.get_height())
+	return (406.0 - HIP_X[1]) * CEL_SCALE
 
 
 ## Signed horizontal scale for a turn `progress` from 0 (facing the start side, +1) to 1 (facing
@@ -230,7 +245,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
-	_paint(piece, points, feet)
+	_paint(piece, points, feet, paint_uv)
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
@@ -257,24 +272,25 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 	rotated *= lerpf(1.0, target.length() / source.length(), reach)
 	return point.lerp(elbow + rotated, limb)
 
-## Draw the engineer over the floor mark with a signed walk phase in radians. An optional pose shares the standing canvas.
-func draw_engineer(feet: Vector2, facing: float, stride: float, pose: Texture2D = null) -> void:
-	var size_px := _engineer_size()
+## Convert total boot travel in world pixels to radians for poses and sound.
+static func boot_phase(distance: float) -> float:
+	return distance * PI / STEP_LENGTH
+
+
+## Signed phase in radians. Heel strikes land on the same sine extrema as travel.gd.
+## The last cel is a receiver pose in the workshop or a one-knee lift in the bay.
+static func engineer_cel(phase: float, special: bool) -> int:
+	if special:
+		return SPECIAL_CEL
+	if is_zero_approx(phase):
+		return 0
+	return 1 + posmod(roundi(phase / (PI * 0.5)) - 1, 4)
+
+
+## Draw one complete painted pose above the floor mark, with the same light and
+## wet floor reflection as WOLF. The optional carry sheet includes the case.
+func draw_engineer(feet: Vector2, facing: float, stride: float, special := false, sheet: Texture2D = null) -> void:
+	var cel := engineer_cel(stride, special)
 	draw_set_transform(feet, 0, Vector2(facing, 1))
-	# Sound marks the sine extrema. Raise the advancing boot between those contacts.
-	var swing := sin(stride)
-	var advance := cos(stride) if stride != 0.0 else 0.0
-	var points := PackedVector2Array()
-	points.resize(paint_uv.size())
-	for idx in paint_uv.size():
-		var uv := paint_uv[idx]
-		var leg := smoothstep(0.59, 0.98, uv.y)
-		# The 36% blend spans 19 px. A 5 px swing keeps the trouser mesh from folding.
-		var side := lerpf(-1.0, 1.0, smoothstep(0.29, 0.65, uv.x))
-		var step := swing * side
-		var upper := 1.0 - leg
-		var arm := smoothstep(0.27, 0.55, uv.y) * upper
-		var weight := Vector2(-step * arm * 3.2, -absf(swing) * upper * 1.65)
-		points[idx] = (uv - ENGINEER_ORIGIN) * size_px + weight + Vector2(step * 5.0, -maxf(0.0, advance * side) * 4.0) * leg
-	_paint(pose if pose != null else engineer_paint, points, feet)
+	_paint(sheet if sheet != null else engineer_paint, _cel_points[cel], feet, _cel_uv[cel])
 	draw_set_transform(Vector2.ZERO)

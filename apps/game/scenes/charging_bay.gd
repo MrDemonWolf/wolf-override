@@ -30,9 +30,12 @@ const DIRECTOR_REPLY_AT := REASSURE + DIRECTOR_REPLY * RADIO_CUE_SECONDS
 ## constants cannot call REPAIR_LINES.size(), so opening_test.gd checks the count.
 const FINISH_CHECK := REASSURE + 8 * RADIO_CUE_SECONDS
 ## Start the walk outside the far edge of the grille, beside the latched kit.
-const STAND_X := ChargingStall.FAR_X + 30.0
-## Cut from the receiver after the case has reached the hand.
-const EXIT_CUT := FINISH_CHECK + 0.4
+const STAND_X := ChargingStall.FAR_X + 47.0
+## Take the handle after the lid latches, before the first walking step.
+const TAKE_CASE := FINISH_CHECK - 0.35
+@export var carry_sheet: Texture2D
+## Hold on the lifting pose for a quarter second after the final line.
+const FIRST_STEP := FINISH_CHECK + 0.25
 const CLEAR_BAY := FINISH_CHECK + 3.9
 ## WOLF lies alone in the quiet bay for one second before the radio order.
 const RADIO_ON := CLEAR_BAY + 1.0
@@ -152,8 +155,6 @@ func _ready() -> void:
 	feed.region_rect = Rect2((source - crop) * 0.5, crop)
 	feed.scale = Vector2.ONE * (CALL_SCREEN.size.y / source.y)
 	($PaintedDock.material as ShaderMaterial).set_shader_parameter("lamps_x", LAMP_X)
-	# The kit draws on a separate layer, but must disappear behind the same jamb.
-	$FieldKit/ClosedCase.material = material
 	$Inspector.draw.connect(_draw_service_check)
 
 
@@ -194,6 +195,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var feet := wolf_feet()
 	$TravelAudio.track(_paw_phase(feet.x))
+	$Footfalls.track(boot_phase(_engineer_exit_x() - STAND_X))
 	redraw_if_changed([elapsed])
 
 
@@ -223,13 +225,9 @@ func _update_exposure() -> void:
 	var file_lift := pick_up * (1.0 - settle_back)
 	var screen_light := smoothstep(RECORD_REVEAL - 0.1, RECORD_REVEAL + 0.18, elapsed) * (1.0 - settle_back)
 	var lid_open := 1.0 - smoothstep(FINISH_CHECK - 0.85, FINISH_CHECK - 0.46, elapsed)
-	# Lift the latched case from its floor mark to the engineer's near hand.
-	var carry := smoothstep(FINISH_CHECK - 0.35, FINISH_CHECK + 0.18, elapsed)
-	var x := _engineer_exit_x()
-	var hand := Vector2(x + 17.0, FLOOR - 49.0 + 1.8 * sin((x - STAND_X) * 0.085))
-	$FieldKit.position = Vector2(554, KNEE_LINE).lerp(hand, carry)
-	$FieldKit.visible = elapsed < CLEAR_BAY
-	$FieldKit.pose(_reader_in_hand(), screen_light, lid_open, carry)
+	# The carrying cels include the handle and box, so the floor kit yields once.
+	$FieldKit.visible = elapsed < TAKE_CASE
+	$FieldKit.pose(_reader_in_hand(), screen_light, lid_open)
 	# Dismiss the magnified record before the receiver takes over.
 	$Order.modulate.a = smoothstep(0.5, 1.0, file_lift) * (1.0 - smoothstep(DIRECTOR_REPLY_AT - 0.3, DIRECTOR_REPLY_AT, elapsed))
 	$Order.visible = $Order.modulate.a > 0.0
@@ -295,9 +293,9 @@ func _draw() -> void:
 	stall.draw_service_side(self, _pane_reflection_x)
 	stall.draw_latch(self, bolt_release(), gate_openness())
 	_draw_service_hatch()
-	if elapsed >= FINISH_CHECK - 0.35 and elapsed < CLEAR_BAY:
+	if elapsed >= TAKE_CASE and elapsed < CLEAR_BAY:
 		var x := _engineer_exit_x()
-		draw_engineer(Vector2(x, KNEE_LINE), 1.0, (x - STAND_X) * 0.085)
+		draw_engineer(Vector2(x, KNEE_LINE), 1.0, boot_phase(x - STAND_X), elapsed < FIRST_STEP, carry_sheet)
 
 
 ## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
@@ -322,7 +320,7 @@ func _draw_service_hatch() -> void:
 
 ## Engineer's horizontal exit position in bay pixels. The carry pose uses the same path.
 func _engineer_exit_x() -> float:
-	return lerpf(STAND_X, 916.0, smoothstep(FINISH_CHECK, CLEAR_BAY, elapsed))
+	return lerpf(STAND_X, 916.0, smoothstep(FIRST_STEP, CLEAR_BAY, elapsed))
 
 
 ## Turn from the charging contact toward the kit before the reader lights up.
@@ -334,7 +332,7 @@ func _reader_turn() -> float:
 ## Draw a complete pose at the same floor line each time. Source anchors
 ## are measured horizontally from the left of each cel to the planted knee.
 func _draw_service_check() -> void:
-	if elapsed >= FINISH_CHECK - 0.35:
+	if elapsed >= TAKE_CASE:
 		return
 	var canvas: Node2D = $Inspector
 	var cel := REST
@@ -475,7 +473,7 @@ func set_reduced_motion(enabled: bool) -> void:
 func _shot_weight() -> float:
 	if reduced_motion:
 		return 0.0
-	if elapsed < EXIT_CUT:
+	if elapsed < FINISH_CHECK:
 		return smoothstep(REASSURE - 0.4, REASSURE + 0.55, elapsed)
 	return smoothstep(CLEAR_BAY - 0.35, RADIO_ON + 1.35, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.85, LEAVE_DOCK + 0.45, elapsed))
 
@@ -488,7 +486,7 @@ func _fit_room() -> void:
 	var screen_size := get_viewport_rect().size
 	var wide_origin := position
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
-	var inspecting := elapsed < EXIT_CUT
+	var inspecting := elapsed < FINISH_CHECK
 	var close_focus := REPAIR_FOCUS if inspecting else STALL_FOCUS
 	var close_zoom := STALL_ZOOM
 	var minimum_height := REPAIR_MIN_HEIGHT if inspecting else STALL_MIN_HEIGHT
@@ -499,9 +497,9 @@ func _fit_room() -> void:
 		close_focus.x = lerpf(REPAIR_FOCUS.x, 548.0, turn)
 		close_zoom = lerpf(REPAIR_WAIT_ZOOM, REPAIR_ZOOM, turn)
 		if elapsed >= DIRECTOR_REPLY_AT:
-			# Cut on dialogue beats. Hold the last reply through the pickup.
+			# Cut on dialogue beats. Hold through the final line.
 			var cue := floori((elapsed - REASSURE) / RADIO_CUE_SECONDS)
-			if cue in DIRECTOR_CUES or elapsed >= FINISH_CHECK:
+			if cue in DIRECTOR_CUES:
 				close_focus = CALL_SCREEN.get_center() + Vector2(0, 12)
 				close_zoom = 5.2
 				# The receiver needs only three face heights plus a caption gutter.

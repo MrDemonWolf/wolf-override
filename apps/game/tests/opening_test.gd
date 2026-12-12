@@ -690,6 +690,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return door.openness == 0.0), "Engineer clears the bay before the passage shuts")
 	_expect(bay.elapsed >= bay.CLEAR_BAY and bay.beat == bay.Beat.DOCKED, "WOLF is alone before the order")
 	var field_case: Node2D = bay.get_node("FieldKit")
+	_expect(bay.get_node("Footfalls").last_contact == 6, "The bay exit covers six boot contacts")
 	_expect(not field_case.visible and field_case.get_node("ClosedCase").visible, "Engineer leaves with the latched case")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
@@ -943,7 +944,7 @@ func _check_workshop() -> void:
 	var previous_motion: bool = shell.preferences.reduced_motion
 	shell.preferences.reduced_motion = false
 	workshop.apply_preferences(shell.preferences)
-	_expect(workshop.scale.x > room_scale.x and workshop.handset != null, "The radio has a close shot and a handset")
+	_expect(workshop.scale.x > room_scale.x and workshop.engineer_cel(workshop.stride, workshop.radio_seconds > 0.0) == workshop.SPECIAL_CEL, "The radio has a close shot and a handset")
 	shell.preferences.reduced_motion = true
 	workshop.apply_preferences(shell.preferences)
 	_expect(workshop.scale.is_equal_approx(room_scale), "Reduced motion keeps the radio shot wide")
@@ -1539,7 +1540,7 @@ func _check_captions(floor_y: float) -> void:
 
 ## Check the bay's layering and the facts its timeline and lighting take from other files.
 func _check_bay_staging(bay: Node) -> void:
-	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay._engineer_size().x * bay.ENGINEER_ORIGIN.x,
+	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay.engineer_reach(),
 			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")
 	_expect(is_equal_approx(bay._piece_size(bay.wolf_standing).y, bay.ENGINEER_HEIGHT * 0.5),
@@ -1547,7 +1548,10 @@ func _check_bay_staging(bay: Node) -> void:
 	var inspector: Node2D = bay.get_node("Inspector")
 	var grip_floor: float = bay.SERVICE_TAB.y + (bay.PRESS.size.y - bay.FINGER.y) * bay.POSE_SCALE
 	_expect(is_equal_approx(grip_floor, kit.position.y), "The reaching pose and tool kit share the same floor")
-	_expect(kit.get_node("ClosedCase").material == bay.material, "The carried kit shares the doorway mask")
+	_expect(bay.carry_sheet.get_size() == bay.engineer_paint.get_size(), "Both walk sheets share the same grid")
+	for i in 5:
+		_expect(bay.engineer_cel(i * PI * 0.5, false) == i, "Idle, heel strikes and passing poses follow the gait")
+	_expect(bay.engineer_cel(-PI * 0.5, false) == 3, "Backing away reverses the stride")
 	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),
 			"The field kit draws over the cage, and the kneeling engineer over the kit")
 	var voice: AudioStream = bay.get_node("EngineerVoice").stream

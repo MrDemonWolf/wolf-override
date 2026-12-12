@@ -14,10 +14,8 @@ func _ready() -> void:
 	$RaisedLid.offset.y = -$RaisedLid.texture.get_height() * 0.5
 
 
-## Hide the docked copy during the two-handed pose. Carry raises the floor shadow away. The screen powers down before the lid closes.
-func pose(in_hand: bool, screen_power: float, opening: float, carry: float = 0.0) -> void:
-	$ClosedCase.position.y = lerpf(-17.9, 8.0, carry)
-	$ContactShadow.modulate.a = 0.86 * (1.0 - carry)
+## Hide the docked copy during the two-handed pose. The screen powers down before the lid closes.
+func pose(in_hand: bool, screen_power: float, opening: float) -> void:
 	$Slate/File.modulate.a = screen_power
 	$Slate.visible = not in_hand and opening > 0.55
 	$RaisedLid.scale.y = CASE_SCALE * maxf(0.01, opening)

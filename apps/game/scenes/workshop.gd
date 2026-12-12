@@ -17,14 +17,9 @@ const WALK_SPEED := 190.0
 ## World px/s² that reach walking pace in one eighth of a second, so a tap moves at once but
 ## still eases in. Releasing the input plants the boots immediately.
 const WALK_ACCEL := WALK_SPEED / 0.125
-## World px walked per boot contact: one contact per half gait cycle, with the drawn stride
-## advancing 10 rad/s at walking pace (about 3.2 contacts per second).
-const STEP_LENGTH := WALK_SPEED * PI / 10.0
 ## Left end of the engineer's lane in world px, at the workbench.
 const WALK_MIN := 75.0
 ## Smallest gap, in world px, kept between the engineer's painting and WOLF's wherever he stands.
-## Under a sixth of the engineer's 52 px painted width, so they read as standing beside him, never
-## inside him.
 const PERSONAL_SPACE := 8.0
 ## WOLF's wary walk in world px/s, a little over half the engineer's pace. From the doorway mark
 ## to STOP_X (286 px) it takes 2.7 s.
@@ -46,7 +41,6 @@ const SETTLED_AT := LOCKDOWN_AT + 3.5
 
 ## Leave room for the handset between the face and the bench lamp, in world px.
 const MIC_X := 308.0
-@export var handset: Texture2D
 var _reduced_motion := false
 ## The receiver and its cue share a tap area of at least 44 points at 360 px wide.
 const RADIO_HIT := Rect2(152, 196, 120, 120)
@@ -205,7 +199,8 @@ func _walk_engineer(delta: float, input: float) -> void:
 	walk_speed = move_toward(walk_speed, direction * WALK_SPEED, WALK_ACCEL * delta) if direction != 0.0 else 0.0
 	engineer_x = clampf(engineer_x + walk_speed * delta, WALK_MIN, walk_max())
 	walked += absf(engineer_x - previous_x)
-	$Footfalls.track(walked * PI / STEP_LENGTH)
+	var phase := boot_phase(walked)
+	$Footfalls.track(phase)
 	if not is_equal_approx(engineer_x, previous_x):
 		# A move left with no input or right held can only be the lane end backing them off. Facing
 		# the way they move would turn their back on WOLF against the held input.
@@ -213,7 +208,7 @@ func _walk_engineer(delta: float, input: float) -> void:
 		facing = signf(wolf_x - engineer_x) if backed else signf(engineer_x - previous_x)
 		# The phase is signed by the move relative to facing, so a backward move plays the gait in
 		# reverse (draw_engineer takes a signed phase) instead of walking forward while sliding back.
-		stride += (engineer_x - previous_x) * facing * PI / STEP_LENGTH
+		stride = -phase if backed else phase
 	elif stride != 0.0:
 		stride = 0.0
 		walk_stopped.emit()
@@ -227,7 +222,7 @@ func walk_max() -> float:
 
 ## Rightmost engineer feet position, in world px, with WOLF's feet at `wolf_feet_x` (world px):
 ## PERSONAL_SPACE short of his painting, measured to his longer side because his glance back
-## mirrors him. lane_end(STOP_X), about x 438, is where the engineer stands beside him at rest.
+## mirrors him. lane_end(STOP_X), about x 427, is where the engineer stands beside him at rest.
 func lane_end(wolf_feet_x: float) -> float:
 	return wolf_feet_x - wolf_reach() - engineer_reach() - PERSONAL_SPACE
 
@@ -274,8 +269,8 @@ func _draw_radio() -> void:
 	var jack := Vector2(236, 269)
 	var socket := Vector2(246, 277)
 	if radio_seconds > 0.0:
-		# Socket at 77% across and 22% down the right-facing source painting.
-		socket = Vector2(engineer_x, FLOOR_Y) + (Vector2(0.77, 0.22) - ENGINEER_ORIGIN) * _engineer_size() * Vector2(-1, 1)
+		# In the radio cel the jack is at (298, 118), measured from the tile origin.
+		socket = Vector2(engineer_x, FLOOR_Y) + Vector2(HIP_X[SPECIAL_CEL] - 298, 118 - 500) * CEL_SCALE
 	else:
 		draw_rect(Rect2(240, 258, 12, 20), Color("111920"))
 		for y in [261, 264, 267]:
@@ -316,7 +311,7 @@ func _draw() -> void:
 	var span := lerpf(WOLF_WIDTH * 0.78, WOLF_WIDTH, rest_pose)
 	draw_texture_rect(FALLOFF, Rect2(feet - Vector2(span * 0.5, 7), Vector2(span, 14)), false, shadow)
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
-	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride, handset if radio_seconds > 0.0 else null)
+	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride, radio_seconds > 0.0)
 	# The first call uses the jacket mic while the player can still walk.
 	if stay_age >= RADIO_CALL_AT and stay_age < LOCKDOWN_AT:
 		var clip := Vector2(engineer_x + facing * 6.0, FLOOR_Y - 94.0)

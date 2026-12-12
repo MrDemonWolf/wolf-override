@@ -1,15 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://assets/characters/eng-radio.png" id="handset"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="radio"]
 [ext_resource type="AudioStream" path="res://assets/audio/lockdown.wav" id="announcement"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="shutter"]
 [ext_resource type="AudioStream" path="res://assets/audio/workshop-bed.wav" id="audio_RoomTone"]
-[ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
 [ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
-[ext_resource type="Script" path="res://audio/travel.gd" id="travel_audio"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
 [ext_resource type="Script" path="res://scenes/workshop.gd" id="1"]
 
@@ -18,7 +15,6 @@
 
 [node name="Workshop" instance=ExtResource("room")]
 script = ExtResource("1")
-handset = ExtResource("handset")
 
 [node name="WorkshopPainting" type="TextureRect" parent="."]
 show_behind_parent = true
@@ -44,16 +40,6 @@ stream = ExtResource("announcement")
 [node name="ShutterDrive" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
 stream = ExtResource("shutter")
-
-[node name="Footfalls" type="Node" parent="." node_paths=PackedStringArray("contact")]
-script = ExtResource("travel_audio")
-contact = NodePath("Boot")
-even_pitch = 1.04
-odd_pitch = 0.96
-
-[node name="Boot" type="AudioStreamPlayer" parent="Footfalls"]
-bus = &"Effects"
-stream = ExtResource("audio_Boot")
 
 [node name="Settle" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

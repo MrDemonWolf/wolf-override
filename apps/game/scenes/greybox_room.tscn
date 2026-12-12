@@ -1,9 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
+
 [ext_resource type="Script" path="res://audio/travel.gd" id="travel_audio"]
 [ext_resource type="AudioStream" path="res://assets/audio/wolf-paw.wav" id="paw"]
 [ext_resource type="Script" path="res://scenes/greybox_room.gd" id="room"]
-[ext_resource type="Texture2D" path="res://assets/characters/eng-stand.png" id="engineer_paint"]
+[ext_resource type="Texture2D" path="res://assets/characters/engineer-walk.png" id="engineer_paint"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-stand.png" id="wolf_standing"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-rise.png" id="wolf_rising"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="wolf_resting"]
@@ -23,3 +25,13 @@ contact = NodePath("Paw")
 [node name="Paw" type="AudioStreamPlayer" parent="TravelAudio"]
 bus = &"Effects"
 stream = ExtResource("paw")
+
+[node name="Footfalls" type="Node" parent="." node_paths=PackedStringArray("contact")]
+script = ExtResource("travel_audio")
+contact = NodePath("Boot")
+even_pitch = 1.04
+odd_pitch = 0.96
+
+[node name="Boot" type="AudioStreamPlayer" parent="Footfalls"]
+bus = &"Effects"
+stream = ExtResource("audio_Boot")

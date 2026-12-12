@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/characters/engineer-carry.png" id="carry"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/props/service-slate.svg" id="reader"]
 [ext_resource type="PackedScene" path="res://scenes/field_kit.tscn" id="kit"]
@@ -48,6 +49,7 @@ shader = ExtResource("bay_exposure")
 [node name="ChargingBay" instance=ExtResource("room")]
 material = SubResource("JambMask")
 script = ExtResource("1")
+carry_sheet = ExtResource("carry")
 service_pose = ExtResource("service")
 director_idle = ExtResource("portrait")
 director_speaking = ExtResource("talk")
