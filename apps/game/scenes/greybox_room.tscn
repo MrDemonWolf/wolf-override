@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/characters/engineer-steps.png" id="steps"]
+
 [ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="audio_Boot"]
 
 [ext_resource type="Script" path="res://audio/travel.gd" id="travel_audio"]
@@ -14,6 +16,7 @@
 [node name="Room" type="Node2D"]
 script = ExtResource("room")
 engineer_paint = ExtResource("engineer_paint")
+step_sheet = ExtResource("steps")
 wolf_standing = ExtResource("wolf_standing")
 wolf_rising = ExtResource("wolf_rising")
 wolf_resting = ExtResource("wolf_resting")

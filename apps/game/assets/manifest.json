@@ -3,6 +3,16 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "engineer-steps-sheet",
+      "path": "apps/game/assets/characters/engineer-steps.png",
+      "source_or_tool": "OpenAI ImageGen",
+      "source_reference": "Engineer walk and carry sheets at bf48f2c1.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review.",
+      "modifications": "Transparent 1536x1024 sheet. Registered each intermediate pose at the hip and supporting sole. SHA-256 ced276d3736c9cf35723fc5c1a8d02481dba874a8c5263f3da1fbbee00bc1ee0",
+      "implementation_status": "Intermediate walking poses for the workshop and the charging bay exit."
+    },
+    {
       "asset_id": "engineer-carry-sheet",
       "path": "apps/game/assets/characters/engineer-carry.png",
       "source_or_tool": "OpenAI ImageGen",

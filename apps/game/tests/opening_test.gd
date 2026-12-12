@@ -1549,6 +1549,17 @@ func _check_bay_staging(bay: Node) -> void:
 	var grip_floor: float = bay.SERVICE_TAB.y + (bay.PRESS.size.y - bay.FINGER.y) * bay.POSE_SCALE
 	_expect(is_equal_approx(grip_floor, kit.position.y), "The reaching pose and tool kit share the same floor")
 	_expect(bay.carry_sheet.get_size() == bay.engineer_paint.get_size(), "Both walk sheets share the same grid")
+	_expect(bay.step_sheet.get_size() == bay.engineer_paint.get_size(), "Step UVs share the same sheet dimensions")
+	for carrying in [false, true]:
+		var seen := {}
+		for step in range(1, 9):
+			var phase: float = bay.boot_phase(step * bay.STEP_LENGTH / 4.0)
+			var cel: int = bay.engineer_cel(phase, false, carrying)
+			seen[cel] = true
+			_expect(cel > 0 and cel != bay.SPECIAL_CEL and cel < bay._cel_uv.size(), "Each step selects a walking pose")
+			if step % 2 == 1:
+				_expect((cel >= 10) == carrying, "Intermediate steps keep the case in the correct hand")
+		_expect(seen.size() == 8, "A complete stride uses eight distinct poses")
 	for i in 5:
 		_expect(bay.engineer_cel(i * PI * 0.5, false) == i, "Idle, heel strikes and passing poses follow the gait")
 	_expect(bay.engineer_cel(-PI * 0.5, false) == 3, "Backing away reverses the stride")

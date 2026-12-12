@@ -106,6 +106,15 @@ const WOLF_ORIGIN := Vector2(0.55, 1.0)
 const CEL_SCALE := ENGINEER_HEIGHT / 491.0
 const HIP_X := [256, 242, 249, 254, 258, 232]
 const SPECIAL_CEL := 5
+## Four intermediate steps per row, empty-handed above and carrying below.
+## Each pair records hip x and sole y in its 384 by 512 source tile.
+@export var step_sheet: Texture2D
+const STEP_ANCHORS := [
+	Vector2(196, 488), Vector2(166, 495), Vector2(179, 493), Vector2(155, 492),
+	Vector2(196, 489), Vector2(166, 496), Vector2(179, 495), Vector2(155, 493),
+]
+## Clockwise from the passing pose. Contacts remain at a quarter and three quarters.
+const WALK_CYCLE := [4, 9, 1, 6, 2, 7, 3, 8]
 ## Distance between the contact heels in the painted stride, in world px.
 const STEP_LENGTH := 216.0 * CEL_SCALE
 var _cel_uv: Array[PackedVector2Array] = []
@@ -129,17 +138,27 @@ func _prepare_paint() -> void:
 				var bottom := top + PAINT_GRID.x + 1
 				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
 
-	# Cache the six poses once. Walking only changes the selected UVs, never the face.
+	# Both sets of sheets use the same canvas size and boot line in world space.
 	for cel in HIP_X.size():
-		var uvs := PackedVector2Array()
-		var points := PackedVector2Array()
-		var tile := Vector2(cel % 3, floori(cel / 3.0)) * 512.0
-		for uv in paint_uv:
-			var local := Vector2(uv.x * 512.0, uv.y * 500.0)
-			uvs.append((tile + local) / engineer_paint.get_size())
-			points.append((local - Vector2(HIP_X[cel], 500)) * CEL_SCALE)
-		_cel_uv.append(uvs)
-		_cel_points.append(points)
+		_cache_pose(cel, 3, Vector2(HIP_X[cel], 500))
+	for cel in STEP_ANCHORS.size():
+		_cache_pose(cel, 4, STEP_ANCHORS[cel])
+
+
+## Register one tile by its hip and supporting sole, in source pixels. Store
+## the mesh once so a step only changes the selected pose and its texture.
+func _cache_pose(cel: int, columns: int, anchor: Vector2) -> void:
+	var uvs := PackedVector2Array()
+	var points := PackedVector2Array()
+	var canvas := engineer_paint.get_size()
+	var extent := Vector2(canvas.x / columns, canvas.y * 0.5)
+	var tile := Vector2(cel % columns, floori(float(cel) / columns)) * extent
+	for uv in paint_uv:
+		var local := Vector2(uv.x * extent.x, uv.y * anchor.y)
+		uvs.append((tile + local) / canvas)
+		points.append((local - anchor) * CEL_SCALE)
+	_cel_uv.append(uvs)
+	_cel_points.append(points)
 
 
 ## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
@@ -278,19 +297,24 @@ static func boot_phase(distance: float) -> float:
 
 
 ## Signed phase in radians. Heel strikes land on the same sine extrema as travel.gd.
-## The last cel is a receiver pose in the workshop or a one-knee lift in the bay.
-static func engineer_cel(phase: float, special: bool) -> int:
+## Special poses hold the radio or lift the case independently of the walk clock.
+static func engineer_cel(phase: float, special: bool, carrying := false) -> int:
 	if special:
 		return SPECIAL_CEL
 	if is_zero_approx(phase):
 		return 0
-	return 1 + posmod(roundi(phase / (PI * 0.5)) - 1, 4)
+	var index := posmod(roundi(phase * WALK_CYCLE.size() / TAU), WALK_CYCLE.size())
+	var cel: int = WALK_CYCLE[index]
+	return cel + 4 if carrying and cel >= HIP_X.size() else cel
 
 
 ## Draw one complete painted pose above the floor mark, with the same light and
 ## wet floor reflection as WOLF. The optional carry sheet includes the case.
 func draw_engineer(feet: Vector2, facing: float, stride: float, special := false, sheet: Texture2D = null) -> void:
-	var cel := engineer_cel(stride, special)
+	var cel := engineer_cel(stride, special, sheet != null)
+	var texture := sheet if sheet != null else engineer_paint
+	if cel >= HIP_X.size():
+		texture = step_sheet
 	draw_set_transform(feet, 0, Vector2(facing, 1))
-	_paint(sheet if sheet != null else engineer_paint, _cel_points[cel], feet, _cel_uv[cel])
+	_paint(texture, _cel_points[cel], feet, _cel_uv[cel])
 	draw_set_transform(Vector2.ZERO)
