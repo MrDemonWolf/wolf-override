@@ -16,7 +16,11 @@ import {
   gameName,
   logoColourways,
   logoLightCyan,
-  openingStill,
+  logoLayouts,
+  logoPath,
+  gameplay,
+  stillPath,
+  downloadUrl,
   pressContact,
   pressFiles,
   pressKitPath,
@@ -24,7 +28,7 @@ import {
   studioDescription,
   studioName,
 } from '@/lib/press-kit';
-import { creatorThumbnail, creatorThumbnailAlt, pageMetadata, repoUrl } from '@/lib/seo';
+import { categoryCover, creatorThumbnail, creatorThumbnailAlt, gameArtwork, gameHook, pageMetadata, repoUrl, siteUrl, socialCover } from '@/lib/seo';
 
 /*
  * /design-system/: the public brand guide and press kit. Every word of copy, every file and every
@@ -46,7 +50,7 @@ const sections = [
   ['colours', 'Colours'],
   ['type', 'Type'],
   ['interface', 'Game screens'],
-  ['imagery', 'Creator thumbnail'],
+  ['imagery', 'Creator art'],
   ['download', 'Asset pack'],
   ['contact', 'Press contact'],
 ] as const;
@@ -65,41 +69,25 @@ function sizeOf(source: string): string {
 
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
-  ['screenshots/', 'Gameplay screenshot'],
+  ['art/', 'Cover and key art'],
+  ['screenshots/', 'Gameplay screenshots'],
   ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
   ['logo/png/', 'Logo and wolf mark, PNG'],
 ] as const;
 
-// The three logo layouts, shown in every colourway on the ground each is made for.
-const layouts = [
-  { id: 'stacked', title: 'Stacked', use: 'Recommended. Square-ish and 3:2 spaces: store tiles, IGDB, posters.', minimum: 'At least 150 px wide.', box: 'h-24' },
-  { id: 'horizontal', title: 'Horizontal', use: 'Wide spaces: website headers, stream and social banners.', minimum: 'At least 160 px wide (32 px tall).', box: 'h-12' },
-  { id: 'mark', title: 'Wolf mark', use: 'Small and square spaces: avatars, profile pictures, icons.', minimum: 'At least 40 px tall; finer details blur below that.', box: 'h-20' },
-] as const;
-
-/** The SVG of one layout in one colourway. The dark mark is the site's favicon mark, not a second copy. */
-function logoSrc(layout: string, colourway: string): string {
-  return layout === 'mark' && colourway === 'for-dark-bg' ? '/wolf-override-mark.svg' : `/brand/wolf-override-${layout}-${colourway}.svg`;
-}
-
 // Tile ground per colourway: navy for the dark and white versions, near-white for the light and navy ones.
 const groundFor = (colourway: string) => (colourway === 'for-dark-bg' || colourway === 'mono-white' ? 'bg-panel' : 'bg-[#f4f9fd]');
 
-// Small-caps label above a section's heading, and the heading itself; smaller than the landing's
-// section titles because this page is a reference sheet, read section by section.
-const kicker = 'hud-label mb-3';
-const sectionHeading = 'mb-4 text-title font-bold';
 const sectionBox = `${landingWidth} border-t border-t-line py-16 phone:py-12`;
 const subHeading = 'mt-10 mb-3 font-heading text-[1.15rem] font-bold';
 
-/** One section of the page: an anchor target with its number, heading and a one-line TL;DR. */
-function Section({ id, index, title, tldr, children }: { id: SectionId; index: number; title: string; tldr: string; children: ReactNode }) {
+/** Direct section links share the heading as a keyboard focus destination. */
+function Section({ id, title, intro, children }: { id: SectionId; title: string; intro: string; children: ReactNode }) {
   return (
     <section id={id} className={sectionBox} aria-labelledby={`${id}-title`}>
-      <p className={kicker}>{String(index).padStart(2, '0')}</p>
-      <h2 id={`${id}-title`} tabIndex={-1} className={sectionHeading}>{title}</h2>
-      <p className={`${sectionCopy} text-lead`}><strong className="text-text">TL;DR:</strong> {tldr}</p>
+      <h2 id={`${id}-title`} tabIndex={-1} className="mb-3 font-heading text-title font-bold">{title}</h2>
+      <p className={`${sectionCopy} text-lead`}>{intro}</p>
       {children}
     </section>
   );
@@ -121,6 +109,15 @@ function CopyBlock({ label, paragraphs }: { label: string; paragraphs: readonly 
   );
 }
 
+/** Replace long public URLs in the offline terms with named guide links on the page. */
+function UsageTerm({ text }: { text: string }) {
+  for (const [url, label] of [['/docs/creators/', 'creator permissions'], ['/docs/credits/', 'credits']]) {
+    const [before, after] = text.split(siteUrl + url);
+    if (after !== undefined) return <li>{before}<Link className={textLink} href={url}>{label}</Link>{after}</li>;
+  }
+  return <li>{text}</li>;
+}
+
 /** One "don't" example: the real logo file with a misuse applied, and what it shows. */
 function DontTile({ label, children, ground = 'bg-panel' }: { label: string; children: ReactNode; ground?: string }) {
   return (
@@ -134,15 +131,15 @@ function DontTile({ label, children, ground = 'bg-panel' }: { label: string; chi
   );
 }
 
-/** The download button for the whole kit: one per page, in the TL;DR and repeated at the file list. */
+/** Show the actual ZIP size before a reader starts a download. */
 function DownloadButton() {
   return (
     <a
       href={pressKitPath}
       download
-      className={primaryButton}
+      className={`${primaryButton} flex-wrap gap-y-1`}
     >
-      Download the press kit
+      Download press kit
       <span className="font-sans text-caption font-normal">ZIP · {sizeOf(`public${pressKitPath}`)}</span>
     </a>
   );
@@ -159,28 +156,35 @@ export default function DesignSystemPage() {
     <div data-landing="" className={landingRoot}>
       <SiteHeader linkBase="/" />
       <main id="design-system-main">
-        <section className={`${landingWidth} pt-40 pb-16 phone:pt-36 phone:pb-12`} aria-labelledby="main-content">
-          <p className={kicker}>Press kit &amp; brand guide</p>
-          <h1 id="main-content" tabIndex={-1} className="mb-6 text-headline font-bold tracking-[-.04em]">
-            {gameName.name} design system
-          </h1>
-          <ul className={`${bulletList} mb-8 max-w-[62ch] text-lead`}>
-            <li><strong className="text-text">What this is:</strong> how to show the game: its name, logo, colours, fonts and credits.</li>
-            <li><strong className="text-text">Who it is for:</strong> press, streamers, creators and anyone making something about the game.</li>
-            <li><strong className="text-text">The short rule:</strong> use the files as they are, and credit &ldquo;{creditLine}&rdquo;.</li>
-          </ul>
-          <DownloadButton />
-          <p className="mt-3 text-caption text-muted">Creator thumbnail, editable artwork, logos, project facts and credits.</p>
-          <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2">
+        <section className={`${landingWidth} pt-12 pb-8 lg:pt-16 phone:pt-8`} aria-labelledby="main-content">
+          <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
+            <div>
+              <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
+              <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-bold tracking-tight">
+                Press kit &amp; brand guide
+              </h1>
+              <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <DownloadButton />
+                <a className={inlineLink} href="#download">Browse files <span aria-hidden="true">↓</span></a>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
+            </div>
+            <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
+              <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
+              <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
+            </a>
+          </div>
+          <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-x-5 gap-y-1 phone:mt-6">
             {sections.map(([id, title]) => (
-              <a key={id} href={`#${id}`} className={chipLink}>
+              <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border-b border-transparent font-heading text-sm font-semibold text-muted hover-always:border-signal hover-always:text-signal">
                 {title}
               </a>
             ))}
           </nav>
         </section>
 
-        <Section id="name" index={1} title="Name" tldr={`Write ${gameName.name}: two forward slashes, no spaces.`}>
+        <Section id="name" title="Name" intro={`Write ${gameName.name} with two forward slashes and no spaces.`}>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-6`}>
               <h3 className="mb-3 font-heading font-bold text-accent">Do</h3>
@@ -200,27 +204,35 @@ export default function DesignSystemPage() {
             </div>
           </div>
           <h3 className={subHeading}>Approved copy</h3>
-          <p className={sectionCopy}>Paste these as they are. They are approved, spoiler-free and fit common listing limits.</p>
+          <p className={sectionCopy}>Use these lines in your article or video description.</p>
           <div className="grid gap-4">
+            <CopyBlock label="About the game" paragraphs={[gameHook]} />
             <CopyBlock label="About the studio" paragraphs={[studioDescription]} />
             <CopyBlock label="Credit line" paragraphs={[creditLine, creatorCredit]} />
           </div>
         </Section>
 
-        <Section id="logo" index={2} title="Logo" tldr="Pick the layout that fits the space and the version made for its background. Never change the files.">
-          {layouts.map((layout) => (
+        <Section id="logo" title="Logo" intro="Choose a layout and a background. Use SVG for printing or scaling, and PNG for apps that need an image.">
+          {logoLayouts.map((layout) => (
             <div key={layout.id} className="mt-8 first-of-type:mt-2">
               <h3 className="mb-1 font-heading text-[1.15rem] font-bold">{layout.title}</h3>
-              <p className="mb-4 leading-[1.6] text-muted">{layout.use} {layout.minimum}</p>
-              <div className="grid grid-cols-4 gap-4 compact:grid-cols-2 phone:grid-cols-2 phone-xs:grid-cols-1">
+              <p className="mb-4 leading-[1.6] text-muted">{layout.use}</p>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-4 md:grid-cols-4 compact:grid-cols-2">
                 {logoColourways.map((colourway) => (
-                  <figure key={colourway.id} className={`${card} overflow-hidden`}>
-                    <a href={logoSrc(layout.id, colourway.id)} download className={`flex h-36 items-center justify-center p-5 ${groundFor(colourway.id)}`}>
-                      <img src={logoSrc(layout.id, colourway.id)} alt={`${layout.title} logo, ${colourway.title.toLowerCase()}`} className={`${layout.box} w-auto max-w-full object-contain`} loading="lazy" decoding="async" />
-                    </a>
-                    <figcaption className="px-4 py-3 text-caption">
-                      <strong className="block text-text">{colourway.title}</strong>
-                      <span className="text-muted">{layout.id === 'mark' && 'markNote' in colourway ? colourway.markNote : colourway.note}</span>
+                  <figure key={colourway.id} className={`${card} flex min-w-0 flex-col overflow-hidden`}>
+                    <div className={`flex h-36 items-center justify-center p-5 phone:h-28 phone:p-3 ${groundFor(colourway.id)}`}>
+                      <img src={logoPath(layout.id, colourway.id)} alt="" className="h-auto max-h-full w-auto max-w-full object-contain" loading="lazy" decoding="async" />
+                    </div>
+                    <figcaption className="flex flex-1 flex-col px-4 pt-4 pb-2 text-sm phone:px-3">
+                      <strong className="text-text">{colourway.title}</strong>
+                      <span className="mt-1 mb-2 text-muted">{layout.id === 'mark' && 'markNote' in colourway ? colourway.markNote : colourway.note}</span>
+                      <span className="mt-auto flex flex-wrap gap-x-4">
+                        {(['svg', 'png'] as const).map((format) => (
+                          <a key={format} download href={logoPath(layout.id, colourway.id, format)}
+                            aria-label={`Download ${layout.title}, ${colourway.title}, ${format.toUpperCase()}`}
+                            className={`${inlineLink} min-w-11 font-semibold`}>{format.toUpperCase()}</a>
+                        ))}
+                      </span>
                     </figcaption>
                   </figure>
                 ))}
@@ -229,40 +241,40 @@ export default function DesignSystemPage() {
           ))}
           <h3 className={subHeading}>Clear space and size</h3>
           <ul className={`${bulletList} max-w-[62ch]`}>
-            <li><strong className="text-text">Clear space:</strong> every file already has a margin built in. Keep at least that much empty space around the logo; about a quarter of the letter height on each side.</li>
+            <li>Leave at least a quarter of a letter’s height clear on each side of the logo.</li>
             <li><strong className="text-text">Don&apos;t crop</strong> into that margin or put text or other logos inside it.</li>
-            <li><strong className="text-text">Minimum sizes</strong> are listed under each layout above. Smaller than that, use the wolf mark.</li>
+            <li>Use the wolf mark alone when there’s too little room for the full title.</li>
             <li><strong className="text-text">Busy pictures:</strong> use a one-colour version, or put the logo on a calm, dark part of the picture.</li>
           </ul>
           <h3 className={subHeading}>Don&apos;t change the logo</h3>
           <p className={sectionCopy}>Each example below is the real logo file with one mistake applied.</p>
           <div className="grid grid-cols-3 gap-4 compact:grid-cols-2 phone:grid-cols-1">
             <DontTile label="Stretch or squash it.">
-              <img src={logoSrc('stacked', 'for-dark-bg')} alt="" className="h-16 w-56 max-w-full object-fill" />
+              <img src={logoPath('stacked', 'for-dark-bg')} alt="" className="h-16 w-56 max-w-full object-fill" />
             </DontTile>
             <DontTile label="Recolour it or swap its colours.">
-              <img src={logoSrc('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto hue-rotate-[150deg] saturate-200" />
+              <img src={logoPath('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto hue-rotate-[150deg] saturate-200" />
             </DontTile>
             <DontTile label="Add glows, shadows, outlines or other effects.">
-              <img src={logoSrc('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto drop-shadow-[0_0_10px_#ff4fd8]" />
+              <img src={logoPath('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto drop-shadow-[0_0_10px_#ff4fd8]" />
             </DontTile>
             <DontTile label="Rotate or tilt it.">
-              <img src={logoSrc('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto -rotate-12" />
+              <img src={logoPath('stacked', 'for-dark-bg')} alt="" className="h-20 w-auto -rotate-12" />
             </DontTile>
             <DontTile label="Put the colour version on busy art." ground="bg-linear-to-r from-blue-800 via-amber-500 to-red-600">
-              <img src={logoSrc('stacked', 'for-light-bg')} alt="" className="h-20 w-auto" />
+              <img src={logoPath('stacked', 'for-light-bg')} alt="" className="h-20 w-auto" />
             </DontTile>
             <DontTile label="Redraw the mark or retype the name in another font.">
-              <span className="flex items-center gap-3">
-                <img src={logoSrc('mark', 'for-dark-bg')} alt="" className="h-14 w-auto" />
-                <span className="font-serif text-[1.6rem] italic">Wolf Override</span>
+              <span className="flex min-w-0 items-center gap-3">
+                <img src={logoPath('mark', 'for-dark-bg')} alt="" className="h-14 w-auto" />
+                <span className="min-w-0 font-serif text-[min(1.6rem,28px)] italic">{gameName.former}</span>
               </span>
             </DontTile>
           </div>
         </Section>
 
-        <Section id="colours" index={3} title="Colours" tldr="Deep navy grounds, white text, bright cyan accents. On white, use the deep cyan.">
-          <ul className="grid grid-cols-4 gap-4 compact:grid-cols-2 phone:grid-cols-2 phone-xs:grid-cols-1">
+        <Section id="colours" title="Colours" intro="Deep navy grounds, white text, bright cyan accents. On white, use the deep cyan.">
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-4 md:grid-cols-4 compact:grid-cols-2">
             {colours.map((colour) => (
               <li key={colour.token} className={`${card} overflow-hidden`}>
                 {/* The swatch shows the pair its contrast is measured on: the colour as a ground with Text on it, or as text on its ground. */}
@@ -290,16 +302,16 @@ export default function DesignSystemPage() {
             <li><strong className="text-text">Cyan is an accent,</strong> not a background for long text.</li>
             <li><strong className="text-text">On white,</strong> the bright cyan is too faint ({cyanOnWhite}:1). Use the deep cyan, or the logo made for light backgrounds.</li>
             <li>
-              <strong className="text-text">Logo cyan <code className="font-mono text-accent">{logoLightCyan.toUpperCase()}</code></strong> is the rule and ring in the logo for light backgrounds. It belongs to the logo files only: don&apos;t use it for text ({logoCyanOnWhite}:1 on white).
+              <strong className="text-text">Logo cyan <code className="font-mono text-accent">{logoLightCyan.toUpperCase()}</code></strong> colours the slashes and the wolf’s eye on light backgrounds. Keep it out of body text ({logoCyanOnWhite}:1 on white).
             </li>
           </ul>
         </Section>
 
-        <Section id="type" index={4} title="Type" tldr="Montserrat for headings, Roboto for text. Both are free under the SIL Open Font License.">
+        <Section id="type" title="Type" intro="Montserrat for headings, Roboto for text. Both are free under the SIL Open Font License.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-6`}>
               <p className="hud-label mb-3 text-muted">Headings · Montserrat Bold</p>
-              <p className="mb-3 font-heading text-[2.2rem] leading-[1.1] font-bold tracking-[-.03em]">{gameName.name}</p>
+              <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-bold tracking-[-.03em]">{gameName.name}</p>
               <p className="leading-[1.6] text-muted">Bold (700) for headings, Semibold (600) for small labels in capitals. The logo uses its own outlines; don&apos;t retype it.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Montserrat">Get Montserrat <span aria-hidden="true">↗</span></a>
             </div>
@@ -316,18 +328,30 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="interface" index={5} title="Game screens" tldr="A clean gameplay frame for articles, and how the menus look. The menu-building rules live with the game's code.">
-          <img src={openingStill} alt="The engineer stands by the lamp-lit workbench as WOLF walks into the workshop from the lit doorway." width={1920} height={1080} className="mb-3 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
-          <p className={sectionCopy}>Download the <a className={textLink} href={openingStill} download>1920 × 1080 gameplay screenshot</a> (JPEG). It has no menus or touch buttons on it.</p>
-          <img src="/press/workshop-settings.webp" alt="In-game audio settings beside the painted workshop bench. Cyan and amber distinguish the focused tab and selected section." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
-          <p className={sectionCopy}>The title menu sits over the corridor artwork, and Settings sits beside the workshop bench, with the same steel buttons throughout.</p>
-          <p className={sectionCopy}>On the two-line in-game logo, keep the slashes with WOLF and leave clear space above OVERRIDE. Use the downloadable landscape or cover artwork for listing artwork and the transparent logo for layouts that already have a background.</p>
+        <Section id="interface" title="Game screens" intro="Download any of these four frames from the playable opening at 1920 × 1080.">
+          <div className="mb-8 grid grid-cols-2 gap-6 phone:grid-cols-1">
+            {gameplay.map(({ file, title, alt }) => (
+              <a key={file} href={stillPath(file)} download className="group">
+                <img src={stillPath(file)} alt={alt} width={1920} height={1080} className="h-auto w-full rounded-control" loading="lazy" decoding="async" />
+                <span className="flex min-h-11 items-center justify-between gap-3 text-muted group-hover:text-accent">
+                  <span>{title}</span><span className={textLink}>JPEG ↓</span>
+                </span>
+              </a>
+            ))}
+          </div>
+          <h3 className={subHeading}>Display settings</h3>
+          <img src="/press/workshop-settings.webp" alt="The Display tab beside the workbench shows the frame limit, low power mode and a caption preview." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           {/* One home per fact: the menu rules (theme styles, row sizes, Back and focus behaviour) are
               in the game's interface guide, which changes with the code; this page only links to it. */}
           <p className={sectionCopy}>Building a menu for the game? Follow the <a className={textLink} href={`${repoUrl}/blob/main/apps/game/ui/README.md`}>game interface guide</a>.</p>
         </Section>
 
-        <Section id="imagery" index={6} title="Creator thumbnail" tldr="Use the finished image for a stream or video. The editable version has space for an episode title.">
+        <Section id="imagery" title="Creator art" intro="Use the finished image for a stream or video. The editable version has space for an episode title.">
+          <div className="mb-5 flex flex-wrap gap-3">
+            <a className={chipLink} href={categoryCover} download>Portrait cover</a>
+            <a className={chipLink} href={socialCover} download>Link preview</a>
+            <a className={chipLink} href={gameArtwork} download>Artwork without text</a>
+          </div>
           <img src={creatorThumbnail} alt={creatorThumbnailAlt} width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/docs/creators/">creator permissions</a>.</p>
@@ -337,10 +361,10 @@ export default function DesignSystemPage() {
           <p className={sectionCopy}>{aiDisclosure}</p>
         </Section>
 
-        <Section id="download" index={7} title="Asset pack" tldr="Download the logos, gameplay screenshot, creator thumbnail, credits and usage terms together, or pick individual files below.">
+        <Section id="download" title="Asset pack" intro="Get the full kit or choose individual files by format.">
           <DownloadButton />
-          <h3 className={subHeading}>What is in the zip</h3>
-          <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
+          <h3 className={subHeading}>Inside the ZIP</h3>
+          <div className="grid gap-3">
             <section className={`${card} p-6`} aria-labelledby="text-files-title">
               <h4 id="text-files-title" className="mb-3 font-heading font-bold">Text files</h4>
               <ul className={bulletList}>
@@ -350,31 +374,31 @@ export default function DesignSystemPage() {
               </ul>
             </section>
             {fileGroups.map(([folder, title]) => (
-              <section key={folder} className={`${card} p-6`} aria-labelledby={`files-${folder.replaceAll('/', '-')}title`}>
-                <h4 id={`files-${folder.replaceAll('/', '-')}title`} className="mb-3 font-heading font-bold">{title}</h4>
-                <ul className="flex flex-col gap-1">
+              <details key={folder} className={`${card} px-5`}>
+                <summary className="cursor-pointer py-4 font-heading font-semibold">{title}</summary>
+                <ul className="grid gap-x-8 gap-y-1 pb-4 md:grid-cols-2">
                   {pressFiles.filter((file) => file.zipPath.startsWith(folder)).map((file) => (
                     <li key={file.zipPath}>
-                      <a href={file.source.slice('public'.length)} download className="flex min-h-11 items-center justify-between gap-3 leading-[1.4] text-muted hover-always:text-accent">
+                      <a href={downloadUrl(file)} download className="flex min-h-11 items-center justify-between gap-3 leading-[1.4] text-muted hover-always:text-accent">
                         <span>{file.title}</span>
                         <span className="flex-none text-caption">{sizeOf(file.source)}</span>
                       </a>
                     </li>
                   ))}
                 </ul>
-              </section>
+              </details>
             ))}
           </div>
           <h3 id="terms" className={subHeading}>How you may use these files</h3>
           <ul className={`${bulletList} max-w-[70ch]`}>
-            {assetTerms.map((term) => <li key={term}>{term}</li>)}
+            {assetTerms.map((term) => <UsageTerm key={term} text={term} />)}
           </ul>
           <p className={`${sectionCopy} mt-4`}>
             These are the press terms. The <Link className={textLink} href="/docs/legal/">Legal page</Link> covers the licences for everything else in the project.
           </p>
         </Section>
 
-        <Section id="contact" index={8} title="Press contact" tldr="Ask on Discord, or reach the studio through its website.">
+        <Section id="contact" title="Press contact" intro="Ask on Discord, or reach the studio through its website.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             {pressContact.map((contact) => (
               <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-6 py-5 hover-always:text-accent`}>

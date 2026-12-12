@@ -69,11 +69,6 @@ while IFS= read -r page; do
   fi
 done <<< "$pages"
 
-if find "$out" -name '*.css' -print0 | xargs -0 grep -li '\.ttf' 2>/dev/null | grep -q .; then
-  echo "FAIL  an exported stylesheet references a .ttf font (fonts ship as WOFF2)" >&2
-  status=1
-fi
-
 # Crawl files (apps/docs/app/robots.ts and sitemap.ts): robots.txt advertises the sitemap, and
 # every guide URL in the sitemap carries its Git date (the landing page has none by design).
 if ! grep -q '^Sitemap: https://' "$out/robots.txt" 2>/dev/null; then
@@ -95,12 +90,20 @@ else
   fi
 fi
 
-# Structured data (apps/docs/lib/structured-data.tsx): the landing page carries the site graph and
-# every guide page one BreadcrumbList; each block must parse as JSON, or search engines drop it.
+# Check each stylesheet directly. With xargs and pipefail, a grep batch with no matches
+# could hide a forbidden font in a different batch, as could an early exit by grep -q.
 if ! python3 -I - "$out" <<'PY'
 import json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
 failed = False
+for stylesheet in sorted(out.rglob('*.css')):
+    if b'.ttf' in stylesheet.read_bytes().lower():
+        print(f'FAIL  {stylesheet.relative_to(out)} references a .ttf font (fonts ship as WOFF2)', file=sys.stderr)
+        failed = True
+        break
+
+# The landing page carries the site graph and every guide page one BreadcrumbList.
+# Each block must parse as JSON, or search engines drop it.
 for page in sorted(out.rglob('*.html')):
     rel = page.relative_to(out).as_posix()
     if rel.startswith('_next/'):
@@ -139,7 +142,8 @@ done < <(find "$out/docs" -name index.html | sort)
 # llms.txt files (apps/docs/app/llms*, lib/source.ts): the index opens with the project H1 and
 # summary, the full text has no [#heading-id] suffixes, no Markdown copy has a raw component tag, and every guide page
 # has the Markdown copy its rel=alternate link names.
-if ! head -n 3 "$out/llms.txt" 2>/dev/null | tr '\n' ' ' | grep -q '^# WOLF//OVERRIDE  > '; then
+# Keep the line breaks so a one-line heading cannot masquerade as a separate summary.
+if ! intro="$(head -n 3 "$out/llms.txt" 2>/dev/null)" || [[ "$intro" != $'# WOLF//OVERRIDE\n\n> '?* ]]; then
   echo "FAIL  llms.txt is missing or does not start with '# WOLF//OVERRIDE' and a '> ' summary" >&2
   status=1
 fi

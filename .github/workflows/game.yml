@@ -70,6 +70,8 @@ jobs:
           find scripts tools -name '*.sh' -print0 | xargs -0 shellcheck -x -S warning
       - name: Copy check catches its planted copies
         run: python3 -I -B scripts/check-copies.py --self-test
+      - name: Verify mobile store numbering without signing
+        run: python3 -B -m unittest scripts.test_store_build
       # render.sh's exit status and its name checks (Codex review findings M1 and M2), against a
       # stand-in docker: no container or Godot, a second or two. It runs validate_names.sh --self-test too.
       - name: render.sh self-test

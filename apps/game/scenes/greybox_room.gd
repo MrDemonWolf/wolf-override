@@ -88,22 +88,41 @@ func _fit_room() -> void:
 		position.y = margin.y * PHONE_CEILING_SHARE
 
 ## The cutouts face right in the source paintings. Metrics are in the workshop's world pixels:
-## the figure is 135 px tall and the wolf comes just above its waist at the ear.
+## the figure is 135 px tall and the wolf reaches the waist at the ear.
 @export var engineer_paint: Texture2D
 @export var wolf_standing: Texture2D
 @export var wolf_rising: Texture2D
 @export var wolf_resting: Texture2D
-const WOLF_WIDTH := 139.0
 const ENGINEER_HEIGHT := 135.0
-## Feet origins as fractions of each painting, which is cropped to its silhouette. WOLF's planted
-## paws sit 55% along his body from the tail; the engineer's boots sit just left of centre.
+## Ear tips reach the standing engineer's waist. Preserve the 1028×549 painted aspect.
+const WOLF_WIDTH := ENGINEER_HEIGHT * 0.5 * 1028.0 / 549.0
+## Cutoff grip in world pixels from the planted feet, within one foreleg arc.
+const PAW_TARGET := Vector2(-52, -34)
+const PAW_STROKE := 17.0
+## WOLF’s planted paws sit 55% along the painting from the tail.
 const WOLF_ORIGIN := Vector2(0.55, 1.0)
-const ENGINEER_ORIGIN := Vector2(0.52, 1.0)
+## Both six-cel sheets share 512 px tiles and a boot baseline at source row 500.
+## The neutral pose spans 491 px from crown to sole. Pivot each cel at the hips.
+const CEL_SCALE := ENGINEER_HEIGHT / 491.0
+const HIP_X := [256, 242, 249, 254, 258, 232]
+const SPECIAL_CEL := 5
+## Four intermediate steps per row, empty-handed above and carrying below.
+## Each pair records hip x and sole y in its 384 by 512 source tile.
+@export var step_sheet: Texture2D
+const STEP_ANCHORS := [
+	Vector2(196, 488), Vector2(166, 495), Vector2(179, 493), Vector2(155, 492),
+	Vector2(196, 489), Vector2(166, 496), Vector2(179, 495), Vector2(155, 493),
+]
+## Clockwise from the passing pose. Contacts remain at a quarter and three quarters.
+const WALK_CYCLE := [4, 9, 1, 6, 2, 7, 3, 8]
+## Distance between the contact heels in the painted stride, in world px.
+const STEP_LENGTH := 216.0 * CEL_SCALE
+var _cel_uv: Array[PackedVector2Array] = []
+var _cel_points: Array[PackedVector2Array] = []
 ## Narrowest width, as a fraction of his side profile, that WOLF shows while he turns around.
-## The paintings are side views with no three-quarter pose, so a turn squeezes the profile and
-## mirrors it at the narrowest point. Audit stills at 24% and 36% read as a flat card; at half
-## width the plates still read as a body for the frame or two around the flip.
-const MIN_TURN_WIDTH := 0.5
+## Preserve the chest and skull silhouettes during the profile flip. Replace this
+## small foreshortening when a painted three-quarter turn becomes available.
+const MIN_TURN_WIDTH := 0.82
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
 var paint_uv := PackedVector2Array()
 var paint_indices := PackedInt32Array()
@@ -119,17 +138,40 @@ func _prepare_paint() -> void:
 				var bottom := top + PAINT_GRID.x + 1
 				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
 
+	# Both sets of sheets use the same canvas size and boot line in world space.
+	for cel in HIP_X.size():
+		_cache_pose(cel, 3, Vector2(HIP_X[cel], 500))
+	for cel in STEP_ANCHORS.size():
+		_cache_pose(cel, 4, STEP_ANCHORS[cel])
+
+
+## Register one tile by its hip and supporting sole, in source pixels. Store
+## the mesh once so a step only changes the selected pose and its texture.
+func _cache_pose(cel: int, columns: int, anchor: Vector2) -> void:
+	var uvs := PackedVector2Array()
+	var points := PackedVector2Array()
+	var canvas := engineer_paint.get_size()
+	var extent := Vector2(canvas.x / columns, canvas.y * 0.5)
+	var tile := Vector2(cel % columns, floori(float(cel) / columns)) * extent
+	for uv in paint_uv:
+		var local := Vector2(uv.x * extent.x, uv.y * anchor.y)
+		uvs.append((tile + local) / canvas)
+		points.append((local - anchor) * CEL_SCALE)
+	_cel_uv.append(uvs)
+	_cel_points.append(points)
+
+
 ## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
 ## within 22 local pixels of contact so it cannot wash out the floor detail.
-func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2) -> void:
+func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2, uvs: PackedVector2Array) -> void:
 	var incident := actor_light(feet)
 	if floor_reflections:
-		_paint_reflection(texture, points, incident)
-	_paint_triangles(texture, points, PackedColorArray([incident]))
+		_paint_reflection(texture, points, incident, uvs)
+	_paint_triangles(texture, points, PackedColorArray([incident]), uvs)
 
 
 ## Build the optional reflected mesh only when the display preference enables it.
-func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color) -> void:
+func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color, uvs: PackedVector2Array) -> void:
 	var reflected := PackedVector2Array()
 	var tint := PackedColorArray()
 	reflected.resize(points.size())
@@ -138,16 +180,16 @@ func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident:
 		var depth := maxf(0.0, -points[idx].y * 0.50)
 		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
 		tint[idx] = incident * Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
-	_paint_triangles(texture, reflected, tint)
+	_paint_triangles(texture, reflected, tint, uvs)
 
 ## The bay lights the whole shot in a shader. Other rooms can sample fixtures at the feet.
 func actor_light(_feet: Vector2) -> Color:
 	return Color.WHITE
 
 ## Send the same indexed UVs to the canvas for the painted body and its reflection.
-func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray) -> void:
+func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray, uvs: PackedVector2Array) -> void:
 	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), paint_indices, points,
-			tint, paint_uv, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
+			tint, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 ## The lying, half-risen, and standing views each register their feet to the same floor origin.
 func _wolf_piece(rest: float) -> Texture2D:
@@ -173,14 +215,9 @@ func wolf_reach() -> float:
 	return WOLF_WIDTH * maxf(WOLF_ORIGIN.x, 1.0 - WOLF_ORIGIN.x)
 
 
-## Farthest the standing engineer's painting reaches from the boots on either side, in world px.
+## Reserve the widest stride, from the hip to the leading toe of the first contact.
 func engineer_reach() -> float:
-	return _engineer_size().x * maxf(ENGINEER_ORIGIN.x, 1.0 - ENGINEER_ORIGIN.x)
-
-
-## The standing engineer painting scaled to ENGINEER_HEIGHT, in world px.
-func _engineer_size() -> Vector2:
-	return engineer_paint.get_size() * (ENGINEER_HEIGHT / engineer_paint.get_height())
+	return (406.0 - HIP_X[1]) * CEL_SCALE
 
 
 ## Signed horizontal scale for a turn `progress` from 0 (facing the start side, +1) to 1 (facing
@@ -196,15 +233,17 @@ func _piece_size(piece: Texture2D) -> Vector2:
 
 ## Draw the painted wolf over the feet origin. `body_scale` is signed: a negative x faces him
 ## right. Stride is a signed step in local pixels. Other pose inputs are normalized action weights;
-## a glance of 1 turns him to look behind him (see turn_scale()).
+## a glance of 1 turns him to look behind him. Gait phase is the footfall clock in radians.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 		stride: float, reach: float = 0.0, awake: float = 1.0, guarded: float = 0.0,
-		paddle_travel: float = 0.0) -> void:
+		paddle_travel: float = 0.0, gait_phase: float = 0.0) -> void:
 	var piece := _wolf_piece(rest)
 	var size_px := _piece_size(piece)
 	# WOLF pivots to check the open doorway, then turns back before folding his hind legs.
 	var actor_scale := body_scale * Vector2(turn_scale(glance), 1)
 	draw_set_transform(feet, 0, actor_scale)
+	# A mirrored stride exchanges the advancing and planted diagonals.
+	var swing := cos(gait_phase) * signf(actor_scale.x) if gait_phase != 0.0 else 0.0
 	var points := PackedVector2Array()
 	points.resize(paint_uv.size())
 	for idx in paint_uv.size():
@@ -217,15 +256,15 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 			var ear := smoothstep(0.77, 0.81, uv.x) * (1.0 - smoothstep(0.03, 0.17, uv.y))
 			point += Vector2(8, 5) * ear * guarded
 			var leg := smoothstep(0.56, 0.97, uv.y)
-			# Front and rear pairs exchange support during each step.
-			var support := cos((uv.x - 0.23) * PI * 5.0)
-			point.x += stride * leg * support * 1.6
-			point.y -= maxf(0.0, stride * support) * leg * 0.85
+			# Keep toes together around the painted paw centres at 26%, 46%, 66% and 86%.
+			var support := clampf(cos((uv.x - 0.26) * PI * 5.0) * 1.3, -1.0, 1.0)
+			point.x += stride * leg * support
+			point.y -= maxf(0.0, swing * support) * leg * 4.0
 			point.y += absf(stride) * (1.0 - leg) * 0.16
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
-	_paint(piece, points, feet)
+	_paint(piece, points, feet, paint_uv)
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
@@ -243,7 +282,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, travel: float) -> Vector2:
 	var elbow := _wolf_point(Vector2(0.722, 0.625), size_px, 0.0)
 	var toe := _wolf_point(Vector2(0.865, 0.978), size_px, 0.0)
-	var goal := Vector2(-90.0, lerpf(-59.0, -29.0, travel)) / 1.75
+	var goal := PAW_TARGET + Vector2.DOWN * PAW_STROKE * travel
 	var foreleg_axis := lerpf(0.722, 0.865, smoothstep(0.62, 0.98, uv.y))
 	var limb := (1.0 - smoothstep(0.05, 0.09, absf(uv.x - foreleg_axis))) * smoothstep(0.53, 0.68, uv.y)
 	var source := toe - elbow
@@ -252,20 +291,30 @@ func _reach_paddle(point: Vector2, uv: Vector2, size_px: Vector2, reach: float, 
 	rotated *= lerpf(1.0, target.length() / source.length(), reach)
 	return point.lerp(elbow + rotated, limb)
 
-## Draw the engineer over the floor mark with a signed walk phase in radians.
-func draw_engineer(feet: Vector2, facing: float, stride: float) -> void:
-	var size_px := _engineer_size()
+## Convert total boot travel in world pixels to radians for poses and sound.
+static func boot_phase(distance: float) -> float:
+	return distance * PI / STEP_LENGTH
+
+
+## Signed phase in radians. Heel strikes land on the same sine extrema as travel.gd.
+## Special poses hold the radio or lift the case independently of the walk clock.
+static func engineer_cel(phase: float, special: bool, carrying := false) -> int:
+	if special:
+		return SPECIAL_CEL
+	if is_zero_approx(phase):
+		return 0
+	var index := posmod(roundi(phase * WALK_CYCLE.size() / TAU), WALK_CYCLE.size())
+	var cel: int = WALK_CYCLE[index]
+	return cel + 4 if carrying and cel >= HIP_X.size() else cel
+
+
+## Draw one complete painted pose above the floor mark, with the same light and
+## wet floor reflection as WOLF. The optional carry sheet includes the case.
+func draw_engineer(feet: Vector2, facing: float, stride: float, special := false, sheet: Texture2D = null) -> void:
+	var cel := engineer_cel(stride, special, sheet != null)
+	var texture := sheet if sheet != null else engineer_paint
+	if cel >= HIP_X.size():
+		texture = step_sheet
 	draw_set_transform(feet, 0, Vector2(facing, 1))
-	var points := PackedVector2Array()
-	points.resize(paint_uv.size())
-	for idx in paint_uv.size():
-		var uv := paint_uv[idx]
-		var leg := smoothstep(0.59, 0.98, uv.y)
-		var step := sin(stride) * lerpf(-1.0, 1.0, smoothstep(0.37, 0.57, uv.x))
-		var swing := sin(stride)
-		var upper := 1.0 - leg
-		var arm := smoothstep(0.27, 0.55, uv.y) * upper
-		var weight := Vector2(-step * arm * 3.2, -absf(swing) * upper * 1.65)
-		points[idx] = (uv - ENGINEER_ORIGIN) * size_px + weight + Vector2(step * 9.5, -maxf(0.0, step) * 4.0) * leg
-	_paint(engineer_paint, points, feet)
+	_paint(texture, _cel_points[cel], feet, _cel_uv[cel])
 	draw_set_transform(Vector2.ZERO)

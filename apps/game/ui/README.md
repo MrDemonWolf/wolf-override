@@ -2,6 +2,8 @@
 
 The menus use the same visual language as the painted workshop. Cold steel frames the controls, cyan shows focus or a live level, and amber marks the selected section. Keep the cover painting visible on the title and use the workbench on Settings.
 
+Save slots, Settings and Credits share a fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. In narrow Credits layouts, the heading can move to the nameplate. Settings tabs and storage or link errors stay above the scrolling rows.
+
 ## Use the shared theme
 
 Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its child controls inherit the fonts, surfaces and focus outlines. Choose a control’s `theme_type_variation` in the Inspector. Scene-level loading lets Godot import the fonts before it needs the theme on a fresh checkout.
@@ -9,7 +11,10 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | Control or variation | Use |
 | --- | --- |
 | `Button` | A menu command with normal, hover, pressed, disabled and focused states. |
+| `DeleteAction` | Destructive save command. Keep the safe action first and focused. |
 | `PrimaryAction` | The first action to recommend, such as Play or Continue. Its lighter fill marks it at rest; it has no cyan edge, so it never looks focused. |
+| `SaveAction` | First line of a [save summary](save_summary.tscn). Keep the action and checkpoint together in a single button with one accessible name. |
+| `FrameCounter` | Live FPS reading on a dark backing. Keep it clear of the title mark and the Pause button. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
 | `UtilityAction` | A compact navigation command, such as Back in the fixed toolbar. |
 | `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |

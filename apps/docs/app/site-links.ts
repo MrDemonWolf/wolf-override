@@ -1,4 +1,4 @@
-import { designSystemPath } from '@/lib/press-kit';
+import { designSystemPath, pressLinks } from '@/lib/press-kit';
 import { repoUrl } from '@/lib/seo';
 
 /*
@@ -6,19 +6,26 @@ import { repoUrl } from '@/lib/seo';
  * and the design-system page. A plain module, not a component file, so both the server-rendered
  * header and footer and the client phone menu can import it.
  *
- * Links to landing sections are written "#story"; `withBase` prefixes them with the page's
+ * Links to landing sections are written "#screenshots"; `withBase` prefixes them with the page's
  * `linkBase` ("" on the landing page itself, "/" elsewhere) so they reach the landing from any page.
  */
 
-/** Returns `href` with `linkBase` in front when it is a landing-section anchor; other links are unchanged. */
-export const withBase = (href: string, linkBase: string) => (href.startsWith('#') ? `${linkBase}${href}` : href);
+/** Landing fragments use native anchors so the browser can focus the destination. */
+export const isLandingFragment = (href: string) => href.startsWith('#');
+
+/** Add the landing route when a link to one of its sections appears on another page. */
+export const withBase = (href: string, linkBase: string) => (isLandingFragment(href) ? `${linkBase}${href}` : href);
 
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [
-  ['/docs/', 'Project guide'],
-  ['/docs/changelog/', 'History'],
+  ['#screenshots', 'Screenshots'],
+  ['/docs/', 'Guide'],
+  ['/docs/changelog/', 'Changelog'],
   [designSystemPath, 'Press kit'],
 ] as const;
+
+/** The studio's confirmed invite, shared with the press guide. */
+export const discordUrl = pressLinks.find((profile) => profile.label === 'Discord')!.url;
 
 /** Credit, licensing and source links shared by the landing and press pages. */
 export const footerGroups = [

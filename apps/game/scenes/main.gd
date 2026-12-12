@@ -18,6 +18,7 @@ const BOOT_CHECK_ARG := "--boot-check"
 const BOOT_CHECK_PASSED := "Boot check: the title is up with its score playing; quitting cleanly."
 
 @export var settings_panel: PackedScene
+@export var save_summary: PackedScene
 
 var room: Node
 var screen: StringName
@@ -49,9 +50,9 @@ var open_credit_url: Callable = OS.shell_open
 ## per second: about one 21 px body line with its 4 px gap each second.
 const CREDITS_HOLD := 3.0
 const CREDITS_SPEED := 22.0
-## UI pixels one Up or Down press or one stick push scrolls the roll, which the step also stops:
+## UI pixels one Up or Down press or one stick push scrolls the credits or controls:
 ## about two 21 px body lines with their 4 px gaps.
-const CREDITS_STEP := 52
+const READ_STEP := 52
 var _credits_playing := false
 var _credits_delay := 0.0
 var _credits_position := 0.0
@@ -69,9 +70,6 @@ const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resum
 ## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
 ## controls within a glance without a platform call every frame.
 const SAFE_AREA_POLL := 0.25
-## Returns the display safe area in screen pixels. The headless route swaps in a stand-in,
-## because a headless display never moves its safe area.
-var display_safe_area: Callable = DisplayServer.get_display_safe_area
 var _safe_area := Rect2i()
 var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
@@ -81,7 +79,7 @@ var _uses_controller := false
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
 @onready var _console: Control = %Console
-@onready var _menu: VBoxContainer = %Menu
+@onready var _menu: BoxContainer = %Menu
 @onready var _heading: Label = %Heading
 @onready var _note: Label = %Note
 
@@ -93,10 +91,14 @@ func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
 
-	%CreditsBar.get_node("Back").pressed.connect(go_back)
-	%CreditsBar.get_node("Playback").pressed.connect(_toggle_credits)
+	get_viewport().size_changed.connect(_refit_fps)
+	%Scroll.resized.connect(_schedule_focus_check)
+	%Toolbar.get_node("Back").pressed.connect(go_back)
+	for tab: Button in %Tabs.get_children():
+		tab.pressed.connect(_reset_scroll)
+	%Toolbar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
-	_safe_area = display_safe_area.call()
+	_safe_area = OpeningTouchControls.display_safe_area.call()
 	_show_title()
 	if OS.is_debug_build() and BOOT_CHECK_ARG in OS.get_cmdline_user_args():
 		_boot_check()
@@ -136,14 +138,45 @@ func quit_cleanly(exit_code: int = 0) -> void:
 
 ## Selecting an empty slot begins the opening. Existing games offer resume and deletion.
 func _show_slots() -> void:
-	_page(&"slots", "Save slots", _save_error)
+	_page(&"slots", "Save slots")
+	_show_feedback(_save_error)
 	for slot in range(1, Saves.SLOT_COUNT + 1):
 		var state := Saves.read_slot(slot)
-		var caption := "Slot %d · %s" % [slot, Saves.progress_label(state)]
-		var row := _button(caption, _choose_slot.bind(slot))
+		var label := "Slot %d" % slot
+		var detail := "Start new game" if state.is_empty() else Saves.progress_label(state)
+		var row := _button(label, _choose_slot.bind(slot))
+		_describe_save(row, detail, state.get("checkpoint", ""))
 		if slot == _selected_slot:
 			row.grab_focus()
-	_button("Back", go_back)
+
+
+## Keep the action and checkpoint on separate lines in a single native button.
+## Decorative thumbnails yield to the full label when space is tight.
+func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
+	var summary: VBoxContainer = save_summary.instantiate()
+	row.add_child(summary)
+	summary.get_node("Action").text = row.text
+	summary.get_node("Checkpoint").text = detail
+	row.accessibility_name = row.text + " · " + detail
+	row.text = ""
+	# The two lines need 46 UI pixels plus breathing room above and below.
+	row.custom_minimum_size.y = 60
+	if checkpoint in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
+		var art: Texture2D = _console.checkpoint_art(checkpoint == Saves.BAY)
+		row.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		row.add_theme_constant_override("icon_max_width", 76)
+		row.resized.connect(_fit_thumbnail.bind(row, summary, art))
+
+
+## The icon is 76 console units wide with a 12-unit gap and symmetric text margins.
+## Measure the current font so resizing a window restores art as soon as it fits.
+func _fit_thumbnail(row: Button, summary: VBoxContainer, art: Texture2D) -> void:
+	var line: Label = summary.get_node("Checkpoint")
+	var width := line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
+	var space := row.get_theme_constant("icon_max_width") + 12.0
+	var fits := row.size.x >= ceilf(width) + space + 2.0 * summary.offset_left
+	row.icon = art if fits else null
+	summary.offset_right = -summary.offset_left - (space if fits else 0.0)
 
 
 ## Create a save only when the player selects an empty row.
@@ -171,11 +204,10 @@ func _show_slot_actions(state: Dictionary) -> void:
 	if state.checkpoint != Saves.UNREADABLE:
 		_primary_button("Continue", _continue_slot)
 	else:
-		_note.text = "This save could not be read."
+		%Objective.text = "This save can’t be read. Go back to keep it."
 	_button("Delete save", _confirm_delete)
-	var back := _button("Back", go_back)
 	if state.checkpoint == Saves.UNREADABLE:
-		back.grab_focus()
+		%Toolbar.get_node("Back").grab_focus()
 
 
 ## Re-read before resuming so a replaced or unreadable save never starts a new run.
@@ -189,7 +221,7 @@ func _continue_slot() -> void:
 
 ## The confirmation names the slot. Back and the initially focused button both preserve it.
 func _confirm_delete() -> void:
-	_page(&"delete", "Delete slot %d?" % _selected_slot, "Its saved progress will be lost.")
+	_page(&"delete", "Delete slot %d?" % _selected_slot, "All progress in this slot will be lost.")
 	_primary_button("Keep save", go_back)
 	_button("Delete save", _delete_slot)
 
@@ -202,13 +234,15 @@ func _delete_slot() -> void:
 
 ## Both new games and resumed checkpoints enter through the preloaded scene route.
 func _start_slot(state: Dictionary) -> void:
+	_save_error = ""
 	_last_saved = state
 	_checkpoint = state.checkpoint
 	$MenuMusic.stop()
 	_enter_room(charging_bay if _checkpoint == Saves.BAY else workshop)
 
 
-## Only store a changed checkpoint. Movement autosaves when the engineer stops or play pauses.
+## Only store a changed checkpoint. Autosave when the engineer stops, the first manual call
+## finishes, or play pauses.
 func _save_progress() -> void:
 	if _checkpoint.is_empty() or not is_instance_valid(room):
 		return
@@ -216,13 +250,16 @@ func _save_progress() -> void:
 	if _checkpoint in [Saves.CONTROL, Saves.ARRIVAL]:
 		state["engineer_x"] = room.engineer_x
 		state["facing"] = room.facing
+	if _checkpoint == Saves.CONTROL and room.radio_call_completed:
+		state["radio_call_completed"] = true
 	if state == _last_saved:
+		_save_error = ""
 		return
 	if Saves.write_slot(_selected_slot, state) == OK:
 		_last_saved = state
 		_save_error = ""
 	else:
-		_save_error = "Progress could not be saved. Check the available storage."
+		_save_error = "Couldn’t save. Check storage."
 
 
 ## Only the current bay can advance its slot when a deferred scene handoff arrives.
@@ -239,10 +276,10 @@ func _on_wolf_settled() -> void:
 	_save_progress()
 
 
-## Reveal the movement arrows when WOLF first pauses in the doorway.
-func _on_control_ready() -> void:
+## Match the arrows to the live movement lock, including when resuming a call.
+func _sync_touch_controls() -> void:
 	if touch_enabled:
-		_touch.present(true)
+		_touch.present(room.has_method("can_walk") and room.can_walk())
 
 
 ## Open the same settings form from the title or from a frozen room.
@@ -253,7 +290,13 @@ func show_settings() -> void:
 	_page(&"settings", "Settings")
 	var panel := settings_panel.instantiate()
 	_menu.add_child(panel)
-	panel.configure(preferences, room, touch_enabled)
+	panel.feedback_changed.connect(_show_feedback)
+	panel.configure(preferences, room, touch_enabled, %Tabs)
+
+
+## Changing sections starts at the first row, even after reading a long reference.
+func _reset_scroll() -> void:
+	%Scroll.scroll_vertical = 0
 
 
 ## Esc, controller B and Android's system Back unwind just one menu level. Closing a page
@@ -262,6 +305,7 @@ func go_back() -> void:
 	match screen:
 		&"slots":
 			_show_title()
+			_refocus("Save slots")
 		&"slot":
 			_show_slots()
 		&"delete":
@@ -301,12 +345,20 @@ func _refocus(caption: String) -> void:
 ## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
 	_track_device(event)
-	if screen == &"credits":
+	var reading_controls: bool = screen == &"settings" and %ControlsTab.button_pressed
+	if screen == &"credits" or reading_controls:
 		var down := _menu_step(event, &"ui_down")
 		if down or _menu_step(event, &"ui_up"):
-			_set_credits_playing(false)
-			if not _step_credit_focus(down):
-				%Scroll.scroll_vertical += CREDITS_STEP if down else -CREDITS_STEP
+			if reading_controls:
+				# Up at the start should reach Back. Down from Back should enter the tabs.
+				if %Toolbar.get_node("Back").has_focus() or (not down and %Scroll.scroll_vertical == 0):
+					return
+			else:
+				_set_credits_playing(false)
+				if _step_credit_focus(down):
+					get_viewport().set_input_as_handled()
+					return
+			%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
 			get_viewport().set_input_as_handled()
 			return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
@@ -348,19 +400,61 @@ func _process(delta: float) -> void:
 			_set_credits_playing(false)
 
 
-## Refresh the measured FPS at four samples per second, inside the display safe area.
+## A screen change can move Pause or the workbench before the next quarter-second sample.
+func _refit_fps() -> void:
+	_fps_sample_wait = 0.0
+
+
+## Update the frame reading at most four times per second.
 func _update_fps_counter(delta: float) -> void:
-	%FpsCounter.visible = preferences.show_fps
-	if not preferences.show_fps:
-		_fps_sample_wait = 0.0
+	var counter: Label = %FpsCounter
+	counter.visible = preferences.show_fps
+	if not counter.visible:
+		_refit_fps()
 		return
 	_fps_sample_wait -= delta
 	if _fps_sample_wait > 0.0:
 		return
 	_fps_sample_wait = 0.25
-	%FpsCounter.text = "%d FPS" % Engine.get_frames_per_second()
+	counter.text = "%d FPS" % Engine.get_frames_per_second()
+	_fit_fps_counter(counter)
+
+
+## Place the frame reading in canvas units. In compact touch play, put it below Pause
+## so the counter and the objective keep their positions as the number changes.
+func _fit_fps_counter(counter: Label) -> void:
+	counter.scale = _console.scale
+	var view := get_viewport().get_visible_rect().size
+	var compact_touch_play := screen == &"play" and touch_enabled and _touch.pause_button.is_visible_in_tree() \
+			and RoomPrompt.uses_compact_touch_layout(view, RoomPrompt.touch_font_scale(view, Vector2(get_window().size)))
+	if compact_touch_play:
+		# Leave room for four digits and the themed horizontal padding before laying out the plate.
+		var font := counter.get_theme_font("font")
+		var style := counter.get_theme_stylebox("normal")
+		counter.custom_minimum_size.x = font.get_string_size(
+				"8888 FPS", HORIZONTAL_ALIGNMENT_LEFT, -1, counter.get_theme_font_size("font_size")).x + style.get_minimum_size().x
+		counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	else:
+		counter.custom_minimum_size.x = 0.0
+		counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	counter.reset_size()
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	%FpsCounter.position = Vector2(safe.end.x - %FpsCounter.get_minimum_size().x - 12, safe.position.y + 12)
+	var inset := 10.0 * counter.scale.x
+	counter.position = safe.position + Vector2.ONE * inset
+	if compact_touch_play:
+		var extent := counter.size * counter.scale
+		var pause_bottom := _touch.pause_button.position.y + _touch.side * 0.5
+		var preferred := Vector2(safe.end.x - extent.x - inset, pause_bottom + inset)
+		counter.position = preferred.clamp(safe.position, (safe.end - extent).max(safe.position))
+		return
+	if screen in [&"settings", &"credits"] and %Column.get_global_rect().position.x < counter.get_global_rect().end.x:
+		# The full-width workbench leaves the right end of its nameplate free.
+		counter.position.x = %Column.get_global_rect().end.x - counter.size.x * counter.scale.x
+	if screen in [&"play", &"pause", &"confirm"]:
+		var right := safe.end.x
+		if _touch.pause_button.is_visible_in_tree():
+			right = _touch.pause_button.position.x - _touch.side * 0.5
+		counter.position.x = right - counter.size.x * counter.scale.x - inset
 
 
 ## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
@@ -399,7 +493,7 @@ func _watch_safe_area(delta: float) -> void:
 	if _safe_area_wait > 0.0:
 		return
 	_safe_area_wait = SAFE_AREA_POLL
-	var area: Rect2i = display_safe_area.call()
+	var area: Rect2i = OpeningTouchControls.display_safe_area.call()
 	if area != _safe_area:
 		_safe_area = area
 		get_viewport().size_changed.emit()
@@ -417,12 +511,13 @@ func _enter_room(scene: PackedScene) -> void:
 		room.connect("finished", _arrive_workshop.bind(room), CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	else:
 		room.walk_stopped.connect(_save_progress)
+		room.first_radio_call_finished.connect(_save_progress)
+		room.walking_changed.connect(_sync_touch_controls)
 		if _checkpoint == Saves.CONTROL:
-			room.restore_control(_last_saved.engineer_x, _last_saved.facing)
+			room.restore_control(_last_saved.engineer_x, _last_saved.facing, _last_saved.get("radio_call_completed", false))
 		else:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
 				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
-			room.control_ready.connect(_on_control_ready, CONNECT_ONE_SHOT)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
 	_play()
 
@@ -432,21 +527,49 @@ func _play() -> void:
 	get_viewport().gui_release_focus()
 	_console.hide()
 	screen = &"play"
+	_refit_fps()
+	_sync_touch_controls()
 	_prompt.enable_touch(touch_enabled)
-	if touch_enabled:
-		_touch.present(room.has_method("set_touch_direction") and room.wolf_x <= room.DOOR_X)
 	get_tree().paused = false
+
+
+## Find the newest readable checkpoint. A tie in whole-second timestamps favors the selected slot.
+func _show_continue() -> bool:
+	var latest := -1
+	var preferred := _selected_slot
+	var checkpoint := ""
+	for slot in range(1, Saves.SLOT_COUNT + 1):
+		var state := Saves.read_slot(slot)
+		if state.is_empty() or state.checkpoint == Saves.UNREADABLE:
+			continue
+		var path := Saves._path(slot)
+		if not FileAccess.file_exists(path):
+			path += Saves.JsonFile.BACKUP_SUFFIX
+		var modified := FileAccess.get_modified_time(path)
+		if modified > latest or (modified == latest and slot == preferred):
+			latest = modified
+			checkpoint = state.checkpoint
+			_selected_slot = slot
+	if checkpoint.is_empty():
+		return false
+	var resume := _primary_button("Continue", _continue_slot)
+	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]], checkpoint)
+	return true
 
 
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
+	_save_error = ""
 	_checkpoint = ""
 	_last_saved = {}
 	_discard_room()
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
-	_primary_button("Play", _show_slots)
+	if _show_continue():
+		_button("Save slots", _show_slots)
+	else:
+		_primary_button("Play", _show_slots)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	if OS.has_feature("pc") and not touch_enabled:
@@ -457,6 +580,11 @@ func _show_title() -> void:
 func _show_pause() -> void:
 	_save_progress()
 	_page(&"pause", "Paused", _pause_note())
+	_show_feedback(_save_error)
+	if _checkpoint == Saves.BAY:
+		%Objective.text = "Check WOLF’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
+	else:
+		%Objective.text = "Warn the council chair."
 	_primary_button("Resume", go_back)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
@@ -465,10 +593,10 @@ func _show_pause() -> void:
 
 ## A storage failure outranks the legend. Otherwise name the controls of the device used
 ## last; a touch player already sees the on-screen Pause, so touch shows no legend. The
-## opening has no interact action, so Enter, Space and A only select a menu command.
+## workshop also uses the confirm binding for the radio when play resumes.
 func _pause_note() -> String:
 	if not _save_error.is_empty():
-		return _save_error
+		return ""
 	if _uses_controller:
 		return pause_legend(true)
 	return "" if touch_enabled else pause_legend(false)
@@ -494,6 +622,7 @@ func _track_device(event: InputEvent) -> void:
 	if pad == _uses_controller:
 		return
 	_uses_controller = pad
+	_prompt.controller = pad
 	if screen == &"pause":
 		_set_note(_pause_note())
 
@@ -513,14 +642,15 @@ func _show_credits() -> void:
 		link.focus_entered.connect(_set_credits_playing.bind(false))
 	_credits_delay = CREDITS_HOLD
 	_set_credits_playing(not preferences.reduced_motion)
-	%CreditsBar.get_node("Playback").grab_focus()
+	%Toolbar.get_node("Playback").grab_focus()
 
 
 ## Stop the roll before handing off to the browser so returning preserves the reading position.
 func _open_credit_link(url: String) -> void:
 	_set_credits_playing(false)
-	if open_credit_url.call(url) != OK:
-		_set_note("Could not open " + url)
+	var failed: bool = open_credit_url.call(url) != OK
+	_show_feedback("Link failed. Check your browser and retry." if failed else "")
+	%Feedback.tooltip_text = url if failed else ""
 
 
 ## Pause in place or resume from the reader's current position. At the end, replay from the top.
@@ -550,7 +680,7 @@ func _step_credit_focus(down: bool) -> bool:
 		return false
 	var target := row + (1 if down else -1)
 	if target < 0:
-		(%CreditsBar.get_node("Playback") as Button).grab_focus()
+		(%Toolbar.get_node("Playback") as Button).grab_focus()
 	elif target < links.size():
 		(links[target] as Button).grab_focus()
 	return true
@@ -560,14 +690,16 @@ func _step_credit_focus(down: bool) -> bool:
 func _set_credits_playing(playing: bool) -> void:
 	_credits_playing = playing
 	_credits_position = %Scroll.scroll_vertical
-	%CreditsBar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
+	%Toolbar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.
 func _confirm_title() -> void:
 	_save_progress()
-	var note := "Continue from slot %d." % _selected_slot
-	_page(&"confirm", "Return to title?", _save_error if not _save_error.is_empty() else note)
+	var note := "Resume later from slot %d." % _selected_slot
+	if not _save_error.is_empty():
+		note = "Save failed. You’ll lose recent progress."
+	_page(&"confirm", "Return to title?", note)
 	_primary_button("Keep playing", _play)
 	_button("Return to title", _show_title)
 
@@ -575,6 +707,7 @@ func _confirm_title() -> void:
 ## Remove the previous form before freeing its controls so focus cannot return to stale buttons.
 func _page(next: StringName, title: String, note: String = "") -> void:
 	screen = next
+	_refit_fps()
 	_touch.hide()
 	_touch_direction(0.0)
 	_prompt.hide()
@@ -583,10 +716,40 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 		_menu.remove_child(child)
 		child.queue_free()
 	_heading.text = title
-	_console.present_page(next)
+	_show_feedback("")
+	# Put the consequence ahead of the action, including on short screens.
+	var lead := next in [&"slot", &"delete", &"confirm"]
+	%Objective.visible = lead or next == &"pause"
+	if lead:
+		%Objective.text = note
+		note = ""
+	%FpsCounter.visible = preferences.show_fps
+	_console.present_page(next, touch_enabled)
 	_set_note(note)
 	_console.show()
-	%Scroll.scroll_vertical = 0
+	_reset_scroll()
+	_schedule_focus_check()
+
+
+## Reserve space above the scroll area only when a write or browser launch fails.
+func _show_feedback(message: String) -> void:
+	%Feedback.text = message
+	%Feedback.visible = not message.is_empty()
+	%Feedback.tooltip_text = ""
+
+
+## A page switch or warning can leave focus at the old page’s scroll offset.
+## Check once after the new rows have been laid out, before the next input.
+func _schedule_focus_check() -> void:
+	if not get_tree().process_frame.is_connected(_keep_focus_visible):
+		get_tree().process_frame.connect(_keep_focus_visible, CONNECT_ONE_SHOT)
+
+
+## The scroll range now includes the last row, even after a two-line warning.
+func _keep_focus_visible() -> void:
+	var focused := get_viewport().gui_get_focus_owner()
+	if focused and _menu.is_ancestor_of(focused):
+		%Scroll.ensure_control_visible(focused)
 
 
 ## Show the secondary line under the menu, or hide it when there is nothing to say.
@@ -600,9 +763,14 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.name = caption
 	button.text = caption
-	if caption == "Back":
-		button.theme_type_variation = &"UtilityAction"
-		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	if screen == &"title":
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if caption == "Continue":
+			button.size_flags_stretch_ratio = 2.6
+	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
+		button.theme_type_variation = &"DeleteAction"
+	if screen == &"credits":
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 48.0
@@ -613,10 +781,11 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 
 
 ## Style and focus the primary action after it enters the menu tree.
-func _primary_button(caption: String, command: Callable) -> void:
+func _primary_button(caption: String, command: Callable) -> Button:
 	var button := _button(caption, command)
 	button.theme_type_variation = &"PrimaryAction"
 	button.grab_focus()
+	return button
 
 
 ## Disable immediately, then let Godot disconnect viewport signals when the room leaves the tree.

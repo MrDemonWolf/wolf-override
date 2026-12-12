@@ -6,8 +6,10 @@
 
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
+[ext_resource type="PackedScene" path="res://ui/save_summary.tscn" id="summary"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 [ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
+[ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="bay_art"]
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
 
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
@@ -20,6 +22,8 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/title-theme.wav" id="music"]
 
+[sub_resource type="ButtonGroup" id="Sections"]
+
 [node name="Opening" type="Node"]
 process_mode = 3
 script = ExtResource("1")
@@ -27,6 +31,7 @@ charging_bay = ExtResource("bay")
 workshop = ExtResource("workshop")
 credit_roll = ExtResource("credits")
 settings_panel = ExtResource("settings")
+save_summary = ExtResource("summary")
 
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 100
@@ -57,6 +62,7 @@ unique_name_in_owner = true
 theme = ExtResource("3")
 script = ExtResource("2")
 key_art = ExtResource("cover")
+bay_art = ExtResource("bay_art")
 workbench_art = ExtResource("workshop_art")
 engineer_art = ExtResource("engineer_art")
 resting_wolf_art = ExtResource("resting_wolf_art")
@@ -66,66 +72,114 @@ unique_name_in_owner = true
 visible = false
 mouse_filter = 2
 theme = ExtResource("3")
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"FrameCounter"
 
-[node name="CreditsBar" type="HBoxContainer" parent="Interface/Console"]
+[node name="Column" type="VBoxContainer" parent="Interface/Console"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Toolbar" type="HBoxContainer" parent="Interface/Console/Column"]
 unique_name_in_owner = true
 visible = false
 theme_override_constants/separation = 10
 
-[node name="Back" type="Button" parent="Interface/Console/CreditsBar"]
+[node name="Back" type="Button" parent="Interface/Console/Column/Toolbar"]
 custom_minimum_size = Vector2(80, 56)
 theme_type_variation = &"UtilityAction"
 text = "Back"
 
-[node name="SettingsTitle" type="Label" parent="Interface/Console/CreditsBar"]
+[node name="ToolbarTitle" type="Label" parent="Interface/Console/Column/Toolbar"]
 unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 28
 text = "Settings"
 
-[node name="Playback" type="Button" parent="Interface/Console/CreditsBar"]
+[node name="Playback" type="Button" parent="Interface/Console/Column/Toolbar"]
 custom_minimum_size = Vector2(0, 56)
-size_flags_horizontal = 3
+size_flags_horizontal = 10
 theme_type_variation = &"UtilityAction"
 text = "Pause scroll"
 
-[node name="Scroll" type="ScrollContainer" parent="Interface/Console"]
+[node name="Tabs" type="HBoxContainer" parent="Interface/Console/Column"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 3
+
+[node name="AudioTab" type="Button" parent="Interface/Console/Column/Tabs"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"SettingsTab"
+size_flags_horizontal = 3
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Audio"
+button_pressed = true
+
+[node name="DisplayTab" type="Button" parent="Interface/Console/Column/Tabs"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"SettingsTab"
+size_flags_horizontal = 3
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Display"
+
+[node name="ControlsTab" type="Button" parent="Interface/Console/Column/Tabs"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"SettingsTab"
+size_flags_horizontal = 3
+button_group = SubResource("Sections")
+toggle_mode = true
+text = "Controls"
+
+[node name="Feedback" type="Label" parent="Interface/Console/Column"]
+unique_name_in_owner = true
+visible = false
+theme_type_variation = &"InstrumentLabel"
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Interface/Console/Column"]
+size_flags_vertical = 3
 unique_name_in_owner = true
 horizontal_scroll_mode = 0
 scroll_deadzone = 10
 follow_focus = true
 
-[node name="Stack" type="VBoxContainer" parent="Interface/Console/Scroll"]
+[node name="Stack" type="VBoxContainer" parent="Interface/Console/Column/Scroll"]
 size_flags_horizontal = 3
 size_flags_vertical = 3
 alignment = 1
 theme_override_constants/separation = 18
 
-[node name="Heading" type="Label" parent="Interface/Console/Scroll/Stack"]
+[node name="Heading" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
 theme_type_variation = &"MenuHeading"
 autowrap_mode = 3
 
-[node name="CoverWordmark" parent="Interface/Console/Scroll/Stack" instance=ExtResource("wordmark")]
+[node name="CoverWordmark" parent="Interface/Console/Column/Scroll/Stack" instance=ExtResource("wordmark")]
 unique_name_in_owner = true
 visible = false
 
-[node name="CoverSpace" type="Control" parent="Interface/Console/Scroll/Stack"]
+[node name="CoverSpace" type="Control" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
 visible = false
 mouse_filter = 2
 size_flags_vertical = 3
 
-[node name="Menu" type="VBoxContainer" parent="Interface/Console/Scroll/Stack"]
+[node name="Objective" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
+visible = false
+theme_type_variation = &"InstrumentLabel"
+autowrap_mode = 3
+
+[node name="Menu" type="BoxContainer" parent="Interface/Console/Column/Scroll/Stack"]
+unique_name_in_owner = true
+vertical = true
 theme_override_constants/separation = 7
 
-[node name="Note" type="Label" parent="Interface/Console/Scroll/Stack"]
+[node name="Note" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
 theme_type_variation = &"SecondaryText"
 autowrap_mode = 3

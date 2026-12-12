@@ -195,7 +195,12 @@ func _check_studio_retry() -> void:
 	studio.title_path = broken
 	root.add_child(studio)
 	var failed := await _until(func() -> bool: return studio.load_error)
-	var offered: bool = failed and studio.get_node("Stage/Status").text == "Load failed. Press to retry."
+	root.size = Vector2i(320, 180)
+	await _frames(3)
+	var status: Label = studio.get_node("Stage/Status")
+	var offered := failed and status.text == "Load failed. Tap or press any button to retry."
+	var visible := root.get_visible_rect().grow(1).encloses(status.get_global_rect())
+	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
 	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -203,7 +208,7 @@ func _check_studio_retry() -> void:
 	await _tap(KEY_ENTER)
 	var reloaded := await _until(func() -> bool: return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered, "A failed title load offers a retry")
+	_expect(offered and visible, "The retry prompt fits a small window after a failed title load")
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
@@ -267,27 +272,28 @@ func _check_credits(origin: StringName) -> void:
 	var accent := roll.get_theme_color("accent", "Console").to_html(false)
 	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Used in this build" % accent)
 			and not roll.text.contains("{"), "Credit headings take their amber and cyan from the Console theme")
-	# "Used in this build" may credit only what ships: every synthesized voice the opening
-	# plays, and Kenney's prompt icons only if their font returns to the build.
+	# Credit the silent draft voices separately from the audible announcement.
+	# Kenney's prototype prompt icons belong here only if their font ships again.
 	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
-	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("public address"), "Build credits name every synthesized voice")
+	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("the Director")
+			and build_credits.contains("public address") and build_credits.contains("silent track"), "Build credits distinguish the draft voices from the public address")
 	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var playback: Button = shell.get_node("%CreditsBar/Playback")
+	var playback: Button = shell.get_node("%Toolbar/Playback")
 	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
 	if not shell.preferences.reduced_motion:
 		await _frames(210)
 		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
 	# A press is handled the moment it is sent, before the roll's next update, so each step lands
-	# exactly CREDITS_STEP from where the roll stood, whether it was rolling or stopped.
+	# exactly READ_STEP from where the roll stood, whether it was rolling or stopped.
 	var before := scroll.scroll_vertical
 	await _tap(KEY_DOWN)
-	_expect(scroll.scroll_vertical == before + shell.CREDITS_STEP, "Down arrow scrolls the credits one step")
+	_expect(scroll.scroll_vertical == before + shell.READ_STEP, "Down arrow scrolls the credits one step")
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
 	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
 	await _push_stick(1.0)
-	_expect(scroll.scroll_vertical == stopped + shell.CREDITS_STEP, "One stick push scrolls the credits one step")
+	_expect(scroll.scroll_vertical == stopped + shell.READ_STEP, "One stick push scrolls the credits one step")
 	stopped = scroll.scroll_vertical
 	await _tap(KEY_ENTER)
 	for _frame in RESUME_FRAMES:
@@ -299,11 +305,11 @@ func _check_credits(origin: StringName) -> void:
 			"Enter resumes the credits from the same position")
 	before = scroll.scroll_vertical
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.CREDITS_STEP, "D-pad down stops the roll and scrolls one step")
+	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.READ_STEP, "D-pad down stops the roll and scrolls one step")
 	await _tap_button(JOY_BUTTON_DPAD_UP)
 	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
 	await _tap(KEY_UP)
-	_expect(scroll.scroll_vertical == before - shell.CREDITS_STEP, "Up arrow scrolls the credits back one step")
+	_expect(scroll.scroll_vertical == before - shell.READ_STEP, "Up arrow scrolls the credits back one step")
 	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
@@ -375,7 +381,7 @@ func _check_layout() -> void:
 		var area := root.get_visible_rect().grow(1)
 		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
 		if shell.screen == &"settings":
-			heading_path = "%SettingsTitle"
+			heading_path = "%ToolbarTitle"
 		for path in [heading_path, "%Scroll", "%Menu"]:
 			var control: Control = shell.get_node(path)
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
@@ -420,6 +426,14 @@ func _check_settings() -> void:
 	if not await _open_settings():
 		return
 	await _check_layout()
+	var console: Control = shell.get_node("%Console")
+	var initial_size := root.size
+	root.size = Vector2i(1024, 768)
+	await _frames(3)
+	_expect(console.workbench_wolf_rect.has_area() and console.workbench_wolf_rect.end.x < console._instrument.position.x,
+			"Tablet Settings keeps the resting wolf clear of the controls")
+	root.size = initial_size
+	await _frames(3)
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
 		return
@@ -450,6 +464,7 @@ func _check_settings() -> void:
 		var live := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(bus)))
 		_expect(is_equal_approx(live, levels[bus] / 100.0), "%s keeps its own live mixer level" % bus)
 	_expect(shell.get_node("MenuMusic").bus == &"Music", "The title score plays through the Music channel")
+	await _check_voice_preview(panel)
 	_button("Display").grab_focus()
 	await _tap_button(JOY_BUTTON_A)
 	var frame_limit: Button = panel.get_node("%FrameLimit")
@@ -464,6 +479,7 @@ func _check_settings() -> void:
 	var low_power: Button = panel.get_node("%LowPower")
 	low_power.grab_focus()
 	await _tap(KEY_ENTER)
+	_expect(panel.get_node("%Reflections").disabled and not panel.get_node("%Reflections").button_pressed, "Low power shows reflections off")
 	_expect(low_power.button_pressed and frame_limit.disabled and Engine.max_fps == 30,
 			"Low power overrides the 120 FPS cap without changing the player's choice")
 	var power_saved := Preferences.new()
@@ -471,6 +487,7 @@ func _check_settings() -> void:
 	_expect(power_saved.low_power and power_saved.frame_limit == 120 and power_saved.floor_reflections,
 			"Low power and the underlying display choices survive reload")
 	await _tap(KEY_ENTER)
+	_expect(not panel.get_node("%Reflections").disabled and panel.get_node("%Reflections").button_pressed, "Leaving Low power restores reflections")
 	_expect(not low_power.button_pressed and not frame_limit.disabled and Engine.max_fps == 120,
 			"Turning Low power off restores the previous cap")
 	var fps_toggle: Button = panel.get_node("%ShowFps")
@@ -518,12 +535,125 @@ func _check_settings() -> void:
 	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
 			"The controls reference names the agreed bindings")
 	await _check_label_points(panel.get_node("%Controller/Device"))
-	await _tap(KEY_ESCAPE)
+	await _check_reference_navigation(panel)
+	await _check_voice_preview_exit(panel)
 	_expect(shell.screen == &"title", "Back from settings returns to the title")
 	shell.free()
 	await _launch(true)
 	var mix_restored := levels.keys().all(func(bus: StringName) -> bool: return is_equal_approx(shell.preferences.levels[bus], levels[bus]))
 	_expect(shell.preferences.large_captions and shell.preferences.reduced_motion and mix_restored, "Relaunch restores all four mixer channels, caption size and reduced motion")
+
+
+## Check the actual sliders without sending text to the OS speech engine.
+## On the headless host, exercise Audio against an empty-then-ready voice list.
+func _check_voice_preview(panel: Node) -> void:
+	var voices: OptionButton = panel.get_node("%Voice")
+	var play: Button = panel.get_node("%Speak")
+	if voices.item_count == 0:
+		_expect(not play.visible and panel.get_node("%VoiceNote").text.contains("No English voice"), "No device voice leaves a readable explanation")
+		var queries := [0]
+		panel._voice_query = func() -> Array[Dictionary]:
+			queries[0] += 1
+			if queries[0] == 1:
+				return []
+			return [
+				{"language": "en_US", "name": "Test voice", "id": "first"},
+				{"language": "en_GB", "name": "Alternate voice", "id": "second"},
+				{"language": "fr_FR", "name": "Other language", "id": "other"}
+			]
+		var audio := _button("Audio")
+		audio.grab_focus()
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 1 and not play.visible and panel.get_node("%VoiceNote").text.contains("Select Audio again"),
+				"An empty supported speech engine offers a retry on Audio")
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 2 and play.visible and voices.item_count == 2, "Selecting Audio again finds the available English voices")
+		if voices.item_count > 1:
+			voices.select(1)
+		await _tap(KEY_ENTER)
+		_expect(queries[0] == 2 and voices.item_count == 2 and voices.get_selected_metadata() == "second",
+				"Selecting Audio with voices available keeps the current choice and avoids duplicates")
+	var master: HSlider = panel.get_node("%Master").slider
+	var dialogue: HSlider = panel.get_node("%Dialogue").slider
+	var previous := Vector2(master.value, dialogue.value)
+	master.value = 0
+	_expect(play.disabled and play.text.contains("Master"), "The disabled sample names the muted Master level")
+	dialogue.value = 0
+	_expect(play.disabled and play.text.contains("Dialogue") and play.text.contains("Master"), "Both muted channels are named on the disabled sample")
+	master.value = master.step
+	_expect(play.disabled and play.text.contains("Dialogue") and not play.text.contains("Master"), "The sample identifies the remaining muted level")
+	dialogue.value = dialogue.step
+	_expect(not play.disabled and play.text == "Play voice sample" and panel._sample_gain() == 1,
+			"The lowest positive levels restore the sample without rounding to silence")
+	master.value = previous.x
+	dialogue.value = previous.y
+
+
+## Back removes the visible voice preview with the whole panel. Verify cancellation at tree
+## exit with a fake stop command, without talking to the host speech engine.
+func _check_voice_preview_exit(panel: Node) -> void:
+	_button("Audio").grab_focus()
+	await _tap(KEY_ENTER)
+	var sample: Control = panel.get_node("%VoiceSample")
+	_expect(sample.is_visible_in_tree(), "The voice preview is visible while Audio is selected")
+	var events: Array[String] = []
+	sample.visibility_changed.connect(func() -> void: events.append("visibility changed"))
+	panel.tree_exited.connect(func() -> void:
+		events.append("preview still active" if panel._sample_started else "preview inactive"))
+	panel._cancel_voice_sample = func() -> void: events.append("preview cancelled")
+	panel._sample_started = true
+	await _tap(KEY_ESCAPE)
+	_expect(events == ["preview cancelled", "preview inactive"], "Back cancels an active preview as the panel exits without a hide signal")
+
+
+## Simulate losing only the pending file in the isolated test profile.
+func _fail_publish(from: String, _to: String) -> Error:
+	DirAccess.remove_absolute(from)
+	return ERR_FILE_CANT_WRITE
+
+
+## Read a long controls reference with a D-pad in a shallow window, then change
+## section without scrolling back. Restore the viewport for the following route.
+func _check_reference_navigation(panel: Node) -> void:
+	root.size = Vector2i(568, 320)
+	await _frames(5)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var last: Label = panel.get_node("%Controller/Bindings")
+	var tab := _button("Controls")
+	tab.grab_focus()
+	for step in 8:
+		await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(scroll.get_global_rect().end.y + 1.0 >= last.get_global_rect().end.y,
+			"The D-pad can reveal the final binding on the Controls page")
+	_expect(root.get_visible_rect().encloses(tab.get_global_rect()) and tab.get_global_rect().end.y <= scroll.get_global_rect().position.y + 1.0,
+			"Settings tabs stay above scrolled content")
+	await _tap(KEY_LEFT)
+	await _tap(KEY_ENTER)
+	await _frames(4)
+	_expect(panel.get_node("%Display").visible and scroll.scroll_vertical == 0,
+			"Switching away from a scrolled reference starts Display at the top")
+	var feedback: Label = shell.get_node("%Feedback")
+	var limit: Button = panel.get_node("%FrameLimit")
+	limit.grab_focus()
+	JsonFile.rename_override = _fail_publish
+	await _tap(KEY_ENTER)
+	JsonFile.rename_override = Callable()
+	await _frames(4)
+	_expect(feedback.visible and feedback.text.contains("settings") and scroll.get_global_rect().grow(1).encloses(limit.get_global_rect()),
+			"A failed settings write keeps the warning and active control together")
+	root.size = Vector2i(320, 180)
+	await _frames(5)
+	var fullscreen: Button = panel.get_node("%Fullscreen")
+	fullscreen.grab_focus()
+	await _frames(4)
+	_expect(root.get_visible_rect().grow(1).encloses(scroll.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(fullscreen.get_global_rect()),
+			"The last setting fits below a storage warning in a small window")
+	limit.grab_focus()
+	for step in Preferences.FRAME_LIMITS.size() - 1:
+		await _tap(KEY_ENTER)
+	_expect(not feedback.visible, "The warning clears when settings can be saved again")
+	root.size = Vector2i(960, 540)
+	await _frames(3)
 
 
 ## Android's Back button and edge swipe reach the game as a window go-back request, not as
@@ -543,8 +673,8 @@ func _check_bay() -> bool:
 	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
 		return false
 	for slot in range(1, 4):
-		_expect(_button("Slot %d · Empty" % slot) != null, "Fresh slot %d is empty" % slot)
-	await _press_menu("Slot 1 · Empty")
+		_expect(_button("Slot %d · Start new game" % slot) != null, "Fresh slot %d is empty" % slot)
+	await _press_menu("Slot 1 · Start new game")
 	if not _expect(_room_is("charging_bay") and Saves.read_slot(1).get("checkpoint") == Saves.BAY,
 			"Starting slot 1 saves the charging bay"):
 		return false
@@ -560,6 +690,7 @@ func _check_bay() -> bool:
 	_expect(await _until(func() -> bool: return door.openness == 0.0), "Engineer clears the bay before the passage shuts")
 	_expect(bay.elapsed >= bay.CLEAR_BAY and bay.beat == bay.Beat.DOCKED, "WOLF is alone before the order")
 	var field_case: Node2D = bay.get_node("FieldKit")
+	_expect(bay.get_node("Footfalls").last_contact == 6, "The bay exit covers six boot contacts")
 	_expect(not field_case.visible and field_case.get_node("ClosedCase").visible, "Engineer leaves with the latched case")
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
@@ -569,6 +700,7 @@ func _check_bay() -> bool:
 	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
+	_expect(shell.get_node("%Objective").is_visible_in_tree() and not shell.get_node("%Objective").text.is_empty(), "Pause names the objective")
 	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
 	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
 	await _check_credits(&"pause")
@@ -675,21 +807,65 @@ func _check_bay_title(bay: Node) -> void:
 	bay.set_reduced_motion(shell.preferences.reduced_motion)
 	await _until(func() -> bool: return not mark.visible)
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
-	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.1) and bay.wolf_feet().x < bay.PAD_X,
+	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.6) and bay.wolf_feet().x < bay.PAD_X,
 			"WOLF pulls back while the engineer waits")
+	await _check_bay_wait_framing(bay)
 	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.6)
 	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
+	_expect(bay.get_node("Order").visible and bay.get_node("Order").get_global_transform().x.x > 0.0,
+			"The order opens upright in the reflected bay")
+	root.size = Vector2i(390, 844)
+	await _frames(4)
+	var detail: Label = bay.get_node("Order/Details")
+	var reader_scale := detail.get_global_transform_with_canvas().y.length() * root.size.x / root.get_visible_rect().size.x
+	_expect(detail.get_theme_font_size("font_size") * reader_scale >= 13.0,
+			"The order remains readable in a portrait window")
+	root.size = Vector2i(960, 540)
+	await _frames(4)
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
-	_expect(file.is_visible_in_tree() and is_equal_approx(file.modulate.a, 1.0), "The engineer raises a lit digital file")
+	_expect(bay._reader_in_hand() and not file.is_visible_in_tree(), "The reader leaves the case when held in both hands")
 	_expect(is_equal_approx(bay.scale.x, wide_scale), "Reduced motion keeps the wide frame during the file reveal")
+	var resting_reflection: float = bay._pane_reflection_x
+	var dock: TextureRect = bay.get_node("PaintedDock")
+	var dock_rect := dock.get_rect()
 	bay.set_reduced_motion(false)
 	_expect(bay.scale.x > wide_scale, "The file has a closer shot once the engineer opens it")
-	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	_expect(not is_equal_approx(bay._pane_reflection_x, resting_reflection) and dock.get_rect() == dock_rect,
+			"The close shot moves the near-glass reflection while the painted dock stays registered")
+	var low_power := Preferences.new()
+	low_power.low_power = true
+	bay.apply_preferences(low_power)
+	_expect(bay.scale.x > wide_scale and is_equal_approx(bay._pane_reflection_x, resting_reflection),
+			"Low power keeps the authored shot and holds the glass reflection still")
+	bay.apply_preferences(shell.preferences)
 	var display: Sprite2D = bay.get_node("DirectorFeed")
-	var feed_rect := Rect2(display.position - display.texture.get_size() * display.scale * 0.5, display.texture.get_size() * display.scale)
+	var feed_rect := display.transform * display.get_rect()
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_speaking), "The Director visibly speaks on the repair call")
+	_expect(not bay.get_node("Order").visible and is_equal_approx(display.scale.x, display.scale.y),
+			"The first reply clears the enlarged reader and preserves the portrait's proportions")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_idle), "His mouth closes between spoken sounds")
+
+
+## Keep the resting muzzle and the case inside the repair insert on a 667×375 landscape screen.
+func _check_bay_wait_framing(bay: Node) -> void:
+	var original_size := root.size
+	root.size = Vector2i(667, 375)
+	await _frames(2)
+	bay.set_reduced_motion(false)
+	var stage_to_canvas: Transform2D = bay.get_global_transform_with_canvas()
+	var muzzle_to_feet: float = (1.0 - bay.WOLF_ORIGIN.x) * bay.WOLF_WIDTH
+	_expect(is_equal_approx(bay.wolf_leading_x() - bay.wolf_feet().x, muzzle_to_feet),
+			"The bay uses the workshop body length before WOLF approaches the door")
+	var front_of_wolf: Vector2 = bay.wolf_feet() - Vector2(muzzle_to_feet, 0.0)
+	var field_case: Sprite2D = bay.get_node("FieldKit/CaseAndLatches")
+	var case_bounds := field_case.get_global_transform_with_canvas() * field_case.get_rect()
+	# Leave a small margin so the painted edge is clear of the phone's viewport edge.
+	var padded_frame := root.get_visible_rect().grow(-8.0)
+	_expect(padded_frame.has_point(stage_to_canvas * front_of_wolf) and padded_frame.encloses(case_bounds),
+			"The phone repair shot frames WOLF's muzzle and the kit with room at the edges")
+	bay.set_reduced_motion(shell.preferences.reduced_motion)
+	root.size = original_size
 
 
 ## Check the doorway pause, WOLF settling, movement after the cinematic, and that the engineer
@@ -741,6 +917,7 @@ func _check_workshop() -> void:
 		gap.call()
 		return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
 	Input.action_release(&"move_right")
+	_expect(is_zero_approx(sin(workshop._paw_phase())), "WOLF stops at neutral stride before settling")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
 	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
 	_expect(backed[0] and not backed[1], "Held toward WOLF, the engineer keeps facing him while his approach backs them away")
@@ -758,7 +935,77 @@ func _check_workshop() -> void:
 	_hold_key(KEY_LEFT, false)
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
+	var room_scale: Vector2 = workshop.scale
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	_expect(workshop._show_first_radio_marker(), "The available first call marks the receiver")
+	await _tap(KEY_ENTER)
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
+			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "Enter walks the engineer to the radio before calling")
+	var previous_motion: bool = shell.preferences.reduced_motion
+	shell.preferences.reduced_motion = false
+	workshop.apply_preferences(shell.preferences)
+	_expect(workshop.scale.x > room_scale.x and workshop.engineer_cel(workshop.stride, workshop.radio_seconds > 0.0) == workshop.SPECIAL_CEL, "The radio has a close shot and a handset")
+	shell.preferences.reduced_motion = true
+	workshop.apply_preferences(shell.preferences)
+	_expect(workshop.scale.is_equal_approx(room_scale), "Reduced motion keeps the radio shot wide")
+	shell.preferences.reduced_motion = previous_motion
+	workshop.apply_preferences(shell.preferences)
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
+	_expect(workshop.scale.is_equal_approx(room_scale), "The walking view returns after the call")
+	await _frames(2)
+	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+			"Completing the first call clears the marker and offers a keyboard replay")
+	_hold_key(KEY_LEFT, true)
+	await _frames(40)
+	_hold_key(KEY_LEFT, false)
+	_expect(workshop.engineer_x < workshop.MIC_X, "The engineer can walk away from the radio after listening")
+	await _tap_button(JOY_BUTTON_START)
+	_expect(shell.screen == &"pause", "Start/Menu pauses the workshop after the call")
+	await _tap_button(JOY_BUTTON_A)
+	_expect(_room_is("workshop") and is_zero_approx(workshop.radio_seconds) and not workshop.approaching_radio,
+			"A resumes from Pause without also starting the radio")
+	await _frames(2)
+	_expect(prompt.accessibility_name.ends_with("Press A to call again."), "The replay hint follows the controller")
+	await _tap_button(JOY_BUTTON_A)
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
+			and is_equal_approx(workshop.engineer_x, workshop.MIC_X),
+			"A walks the engineer back to the radio and calls again after resuming")
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0),
+			"The replayed call releases movement")
 
+
+
+## A failed autosave should explain the consequence even when focus moves down.
+## Return to the saved mark before restoring the normal viewport and input route.
+func _check_pause_warning(saved: Dictionary) -> void:
+	JsonFile.rename_override = _fail_publish
+	shell.room.place_engineer(saved.engineer_x - 12.0, saved.facing)
+	await _tap(KEY_ESCAPE)
+	await _frames(4)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var feedback: Label = shell.get_node("%Feedback")
+	var resume := _button("Resume")
+	_expect(feedback.visible and root.gui_get_focus_owner() == resume and scroll.get_global_rect().grow(1).encloses(resume.get_global_rect()),
+			"A failed checkpoint keeps Resume visible below the warning")
+	await _press_menu("Return to title")
+	await _frames(5)
+	var warning: Label = shell.get_node("%Objective")
+	var leave := _button("Return to title")
+	_expect(root.gui_get_focus_owner() == _button("Keep playing") and warning.text.begins_with("Save failed"),
+			"A failed save defaults to keeping the game open")
+	await _tap(KEY_DOWN)
+	await _frames(3)
+	_expect(root.gui_get_focus_owner() == leave and scroll.get_global_rect().grow(1).encloses(leave.get_global_rect())
+			and scroll.scroll_vertical == 0 and scroll.get_global_rect().grow(1).encloses(warning.get_global_rect()),
+			"The heading and risk stay visible when selecting Return to title")
+	JsonFile.rename_override = Callable()
+	await _tap(KEY_ESCAPE)
+	_expect(not feedback.visible and Saves.read_slot(1).engineer_x == shell.room.engineer_x, "Back retries the write and clears the warning on success")
+	await _tap(KEY_ESCAPE)
+	shell.room.place_engineer(saved.engineer_x, saved.facing)
+	shell.preferences.show_fps = false
+	root.size = Vector2i(960, 540)
+	await _frames(4)
 
 
 ## Resume on a fresh launch with the same foot mark, closed shutter and settled companion.
@@ -770,16 +1017,30 @@ func _check_saved_run() -> void:
 	var saved := Saves.read_slot(1)
 	if not _expect(saved.get("checkpoint") == Saves.CONTROL and is_equal_approx(saved.get("engineer_x", -1.0), x), "Stopped engineer movement is saved"):
 		return
+	_expect(saved.get("radio_call_completed", false), "The manual call completion is saved")
 	shell.free()
 	await _launch(true)
-	await _press_menu("Play")
-	await _press_menu("Slot 1 · Workshop · 100%")
-	await _press_menu("Continue")
+	var resume := _button("Continue · Slot 1 · Workshop")
+	_expect(resume != null and resume.icon != null and root.gui_get_focus_owner() == resume,
+			"Title focuses the readable save with a workshop thumbnail")
+	# Carry a scrolled title through play so Pause has to reset the shared scroll area.
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(5)
+	await _press_menu("Credits")
+	await _tap(KEY_ESCAPE)
+	await _frames(6)
+	await _press_menu("Continue · Slot 1 · Workshop")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
+	await _frames(2)
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
+	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+			"Continue after relaunch offers a replay for the completed call")
+	await _check_pause_warning(saved)
 	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
 	_hold_key(KEY_A, true)
 	await _frames(10)
@@ -794,12 +1055,15 @@ func _check_saved_run() -> void:
 	_expect(shell.screen == &"pause" and root.gui_get_focus_owner() == _button("Return to title"), "Cancelling Return to title refocuses its Pause row")
 	await _press_menu("Return to title")
 	await _press_menu("Return to title")
-	await _press_menu("Play")
-	await _press_menu("Slot 3 · Empty")
+	await _press_menu("Save slots")
+	await _press_menu("Slot 3 · Start new game")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
 	await _return_to_title()
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop · 100%")
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(4)
 	await _press_menu("Delete save")
 	_expect(shell.get_node("%Heading").text == "Delete slot 1?" and root.gui_get_focus_owner() == _button("Keep save"),
 			"Delete names the slot and defaults to keeping it")
@@ -807,6 +1071,14 @@ func _check_saved_run() -> void:
 	_expect(shell.screen == &"slot" and Saves.read_slot(1) == saved, "Back cancels deletion")
 	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Cancelling deletion refocuses Delete save")
 	await _press_menu("Delete save")
+	await _tap(KEY_DOWN)
+	await _frames(4)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	_expect(scroll.scroll_vertical == 0 and scroll.get_global_rect().grow(1).encloses(_button("Delete save").get_global_rect()),
+			"Selecting Delete save keeps the slot number and warning visible")
+	root.size = Vector2i(960, 540)
+	shell.preferences.show_fps = false
+	await _frames(4)
 	await _press_menu("Delete save")
 	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Confirmed deletion clears exactly the selected slot")
@@ -819,15 +1091,18 @@ func _check_saved_run() -> void:
 ## then resume each from its row: the bay from the dock, and the doorway with the saved engineer.
 func _check_earlier_checkpoints() -> void:
 	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
-	await _press_menu("Play")
-	_expect(_button("Slot 1 · Workshop doorway · 50%") != null and _button("Slot 3 · Charging bay · 0%") != null,
+	await _press_menu("Save slots")
+	var doorway := _button("Slot 1 · Workshop doorway · 50%")
+	_expect(doorway != null and doorway.get_node("SaveSummary/Action").text == "Slot 1" and doorway.get_node("SaveSummary/Checkpoint").text == "Workshop doorway · 50%",
+			"Save slots separate the slot number from its visible checkpoint and progress")
+	_expect(doorway != null and _button("Slot 3 · Charging bay · 0%") != null,
 			"Slot rows show 50% at the workshop doorway and 0% in the charging bay")
 	await _press_menu("Slot 3 · Charging bay · 0%")
 	await _press_menu("Continue")
 	_expect(_room_is("charging_bay") and shell.room.beat == shell.room.Beat.DOCKED and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
 			"Continue on a charging-bay slot reopens the bay with WOLF docked")
 	await _return_to_title()
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop doorway · 50%")
 	await _press_menu("Continue")
 	if not _expect(_room_is("workshop"), "Continue on a doorway slot reopens the workshop"):
@@ -846,17 +1121,39 @@ func _check_earlier_checkpoints() -> void:
 	# A save from an older build, whose lane ran to x 870, can stand where WOLF lies or beyond him;
 	# it resumes beside him at the usual gap, placed there before the first tick, so the lane end
 	# does not back them out of him.
-	for older_x: float in [Workshop.STOP_X, 860.0]:
+	for older_x: float in [Workshop.MIC_X, Workshop.STOP_X, 860.0]:
 		_expect(Saves.write_slot(1, {"checkpoint": Saves.CONTROL, "engineer_x": older_x, "facing": 1.0}) == OK,
-				"A checkpoint at x %d, inside or past WOLF's resting place, can be written to slot 1" % older_x)
-		await _press_menu("Play")
+				"An older checkpoint at x %d can be written to slot 1" % older_x)
+		await _press_menu("Save slots")
 		await _press_menu("Slot 1 · Workshop · 100%")
 		await _press_menu("Continue")
 		if not _expect(_room_is("workshop"), "Continue on an older workshop slot reopens the workshop"):
 			return
-		_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
-				"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
+		_expect(shell.room._show_first_radio_marker(), "An older workshop save still marks the first call")
+		if older_x == Workshop.MIC_X:
+			await _check_radio_autosave_at_mic()
+		else:
+			_expect(is_equal_approx(_actor_gap(shell.room), shell.room.PERSONAL_SPACE) and shell.room.facing == 1.0,
+					"A save at x %d, inside or past WOLF, resumes the engineer beside him, facing as saved" % older_x)
 		await _return_to_title()
+
+
+## Starting at the receiver means the call never emits walk_stopped. Pausing mid-call still
+## saves the current position and facing, but only finishing the listening phase saves completion.
+func _check_radio_autosave_at_mic() -> void:
+	var shop: Node = shell.room
+	_expect(shop.engineer_x == Workshop.MIC_X, "The old checkpoint keeps the engineer at the receiver")
+	await _tap(KEY_ENTER)
+	_expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "Enter starts the first call at the receiver")
+	await _tap(KEY_ESCAPE)
+	var partial := Saves.read_slot(1)
+	_expect(shell.screen == &"pause" and shop.radio_seconds > 0.0 and not partial.has("radio_call_completed"),
+			"Pausing during a call does not save it as completed")
+	await _tap(KEY_ESCAPE)
+	_expect(await _until(func() -> bool: return shop.radio_seconds <= 0.0), "Resuming lets the first call finish listening")
+	var completed := Saves.read_slot(1)
+	_expect(completed.get("radio_call_completed", false) and completed.engineer_x == partial.engineer_x
+			and completed.facing == partial.facing, "Finishing the call saves completion without moving or pausing again")
 
 
 ## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the
@@ -882,7 +1179,7 @@ func _check_damaged_slots() -> void:
 	# The menus treat every unreadable file alike; drive them with the most likely one, a cut-off write.
 	var cut_off: String = damaged["a write cut off part way"]
 	_write_text(Saves._path(1), cut_off)
-	await _press_menu("Play")
+	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Unreadable save")
 	_expect(shell.screen == &"slot" and root.gui_get_focus_owner() == _button("Back"), "An unreadable slot cannot be silently overwritten")
 	await _press_menu("Delete save")
@@ -891,7 +1188,7 @@ func _check_damaged_slots() -> void:
 	_expect(root.gui_get_focus_owner() == _button("Delete save"), "Keep save returns focus to Delete save")
 	await _press_menu("Delete save")
 	await _press_menu("Delete save")
-	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Empty") != null, "A confirmed deletion can reclaim the unreadable slot")
+	_expect(Saves.read_slot(1).is_empty() and _button("Slot 1 · Start new game") != null, "A confirmed deletion can reclaim the unreadable slot")
 	await _tap(KEY_ESCAPE)
 
 
@@ -948,6 +1245,8 @@ func _check_touch_route() -> void:
 	await _touch_menu("Back")
 	await _touch_menu("Credits")
 	_expect(shell.screen == &"credits", "A touch opens credits")
+	var title: Label = shell.get_node("%ToolbarTitle")
+	_expect(title.is_visible_in_tree() and title.text == "Credits", "Credits uses the same pinned heading as Settings")
 	var opened: Array[String] = []
 	shell.open_credit_url = func(url: String) -> Error:
 		opened.append(url)
@@ -958,12 +1257,19 @@ func _check_touch_route() -> void:
 		await _frames(2)
 		await _touch_tap(privacy.get_global_rect().get_center())
 	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/docs/privacy/"], "A touch on a credit link requests the matching browser URL once")
-	var toolbar_back: Button = shell.get_node("%CreditsBar/Back")
+	await _check_credit_feedback(privacy)
+	var toolbar_back: Button = shell.get_node("%Toolbar/Back")
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
 	await _touch_tap(toolbar_back.get_global_rect().get_center())
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
-	await _touch_menu("Play")
-	await _touch_menu("Slot 2 · Empty")
+	root.size = Vector2i(740, 360)
+	await _frames(4)
+	_expect(not shell.get_node("%Menu").vertical, "Wide phones put title actions in one row")
+	await _check_phone_menu()
+	await _touch_menu("Save slots")
+	root.size = Vector2i(1024, 1366)
+	await _frames(4)
+	await _touch_menu("Slot 2 · Start new game")
 	if not _expect(await _wait_room("charging_bay"), "A touch on an empty slot enters the charging bay"):
 		return
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
@@ -974,7 +1280,12 @@ func _check_touch_route() -> void:
 	if not _expect(await _until(func() -> bool: return bay.beat == bay.Beat.ORDER), "The touch player can listen to the order"):
 		return
 	await _frames(2)
-	_expect(prompt.visible, "The Director has subtitles on touch")
+	_expect(prompt.visible and prompt.accessibility_name.begins_with("DIRECTOR"), "The touch caption names the Director")
+	shell.preferences.show_fps = true
+	await _frames(2)
+	_expect(shell.get_node("%FpsCounter").get_global_rect().end.x <= deck.pause_button.position.x - deck.side * 0.5,
+			"The frame counter clears the pause target")
+	shell.preferences.show_fps = false
 	if not await _until(func() -> bool: return _room_is("workshop")):
 		_expect(false, "The cutscene crosses rooms automatically")
 		return
@@ -1010,11 +1321,18 @@ func _check_touch_route() -> void:
 	var refits: Array[int] = [0]
 	var count_refit := func() -> void: refits[0] += 1
 	root.size_changed.connect(count_refit)
-	var turned := DisplayServer.get_display_safe_area().grow_individual(-40, 0, 0, 0)
-	shell.display_safe_area = func() -> Rect2i: return turned
+	var original_area := OpeningTouchControls.display_safe_area
+	var glass := root.get_screen_transform() * root.get_visible_rect()
+	var turned := Rect2i(glass.grow_individual(-144, 0, -144, -63))
+	OpeningTouchControls.display_safe_area = func() -> Rect2i: return turned
 	await _frames(20)
 	root.size_changed.disconnect(count_refit)
 	_expect(refits[0] == 1, "A safe area that moves without a resize refits the touch layouts once")
+	var safe := OpeningTouchControls.safe_rect(root)
+	_expect(safe.position.x > 0 and safe.encloses(Rect2(deck.left.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)),
+			"The physical cutout and home indicator inset the actual thumb target")
+	OpeningTouchControls.display_safe_area = original_area
+	await _frames(20)
 	_touch_finger(deck.right.position, true, 0)
 	await _frames(35)
 	_touch_finger(deck.right.position, false, 0)
@@ -1024,6 +1342,158 @@ func _check_touch_route() -> void:
 	_touch_finger(deck.left.position, false, 0)
 	_expect(shop.engineer_x < approached_x, "Touch lets the engineer approach and step back")
 	_expect(await _until(func() -> bool: return shop.rest_pose >= 1.0), "WOLF chooses to stay on the touch route")
+	root.size = Vector2i(390, 844)
+	await _frames(4)
+	var wide: Vector2 = shop.scale
+	var radio: Rect2 = shop.get_global_transform_with_canvas() * shop.RADIO_HIT
+	var target := root.get_final_transform() * radio
+	_expect(minf(target.size.x, target.size.y) >= 44.0, "The radio accepts a thumb-sized tap in portrait")
+	_expect(prompt.visible and prompt.get_global_rect().end.y <= shop.position.y and prompt.position.y > deck.pause_button.position.y + deck.side,
+			"The radio prompt sits between Pause and the workshop in portrait")
+	shell.preferences.reduced_motion = false
+	shop.apply_preferences(shell.preferences)
+	await _touch_tap(radio.get_center())
+	if not _expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "Tapping the bench calls the radio"):
+		return
+	_expect(shop.scale.x > wide.x and not deck.left.visible and deck.pause_button.is_visible_in_tree(),
+			"The portrait call frames the handset and leaves only Pause")
+	await _touch_tap(deck.pause_button.position)
+	await _touch_menu("Resume")
+	_expect(shell.screen == &"play" and shop.radio_seconds > 0.0 and not deck.right.visible, "Resume respects the radio movement lock")
+	await _check_touch_caption_sizes(prompt, deck)
+	_expect(await _until(func() -> bool: return deck.left.is_visible_in_tree() and shop.radio_seconds <= 0.0),
+			"Walking returns as soon as the call ends")
+	await _frames(2)
+	_expect(prompt.accessibility_name.ends_with("Tap the radio to call again.") and not shop._show_first_radio_marker(),
+			"The touch replay hint replaces the first-call marker")
+	root.size = Vector2i(320, 180)
+	shell.preferences.show_fps = true
+	await _frames(4)
+	_check_compact_touch_prompt(prompt, deck)
+	_check_compact_fps(prompt, deck)
+	shell.preferences.show_fps = false
+	root.size = Vector2i(390, 844)
+	await _frames(4)
+	await _touch_tap((shop.get_global_transform_with_canvas() * shop.RADIO_HIT).get_center())
+	_expect(await _until(func() -> bool: return shop.radio_seconds > 0.0), "A tap replays the call after the marker clears")
+	_expect(await _until(func() -> bool: return shop.radio_seconds <= 0.0), "Walking returns after replaying by touch")
+
+
+## Change only the sampled text while the compact replay is visible. The whole FPS backing
+## must stay in the touch-safe canvas area, clear of the objective and touch buttons.
+func _check_compact_fps(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var counter: Label = shell.get_node("%FpsCounter")
+	_expect(counter.visible, "The FPS reading can be enabled during compact touch play")
+	var pause_bottom := deck.pause_button.position.y + deck.side * 0.5
+	var arrow_top := deck.left.position.y - deck.side * 0.5
+	var safe := OpeningTouchControls.safe_rect(root)
+	var small := Rect2()
+	for sample: String in ["60 FPS", "999 FPS"]:
+		counter.text = sample
+		shell._fit_fps_counter(counter)
+		var bounds := counter.get_global_rect()
+		_expect(safe.encloses(bounds) and bounds.position.y > pause_bottom and bounds.end.y < arrow_top
+				and not bounds.intersects(prompt.get_global_rect()),
+				"%s clears the compact replay prompt and stays between the touch buttons" % sample)
+		if small.has_area():
+			_expect(bounds.is_equal_approx(small), "The compact FPS plate stays still when the digit count changes")
+		small = bounds
+
+
+## Compare the live call's font scale in rendered px and preserve the portrait route.
+func _check_touch_caption_sizes(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var original_size := root.size
+	for pixels: Vector2i in [Vector2i(932, 430), Vector2i(2796, 1290), original_size]:
+		root.size = pixels
+		await _frames(4)
+		var rendered_scale := (root.get_final_transform() * prompt.get_global_transform()).get_scale().y
+		# Each tested phone is taller or wider than 1.85:1, including portrait.
+		var expected_scale := minf(pixels.x, pixels.y) / 440.0
+		# The expanded viewport rounds its canvas to whole pixels before the final transform.
+		_expect(absf(rendered_scale - expected_scale) < 0.01,
+				"Caption scale stays proportional at %s (got %.4f, expected %.4f)" % [pixels, rendered_scale, expected_scale])
+	root.size = Vector2i(320, 180)
+	await _frames(4)
+	var saved_size: int = shell.room.caption_size
+	for caption_size: int in [RoomPrompt.CAPTION_NORMAL, RoomPrompt.CAPTION_LARGE]:
+		shell.room.caption_size = caption_size
+		await _frames(2)
+		_check_compact_touch_prompt(prompt, deck)
+	shell.room.caption_size = saved_size
+	root.size = original_size
+	await _frames(4)
+
+
+## The 320x180 caption should fit its speaker and clear every visible touch target in canvas units.
+func _check_compact_touch_prompt(prompt: RoomPrompt, deck: OpeningTouchControls) -> void:
+	var bounds := prompt.get_global_rect()
+	var rendered_scale := (root.get_final_transform() * prompt.get_global_transform()).get_scale().y
+	var body_px := rendered_scale * prompt._body_size
+	var expected_body := Vector2(15.0, 16.0) if prompt._caption_size == RoomPrompt.CAPTION_LARGE else Vector2(12.0, 13.0)
+	_expect(body_px >= expected_body.x and body_px <= expected_body.y, "The compact caption keeps a readable body size")
+	var speaker_width := prompt.get_theme_default_font().get_string_size(
+			prompt._speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, RoomPrompt.SPEAKER_SIZE).x
+	_expect(prompt.visible and is_equal_approx(rendered_scale * RoomPrompt.SPEAKER_SIZE, 11.0)
+			and prompt.size.x >= speaker_width + 28.0 and root.get_visible_rect().encloses(bounds),
+			"The compact caption has a readable speaker label and fits on screen")
+	for button: TouchScreenButton in [deck.left, deck.right, deck.pause_button]:
+		var target := Rect2(button.position - Vector2.ONE * deck.side * 0.5, Vector2.ONE * deck.side)
+		_expect(not button.is_visible_in_tree() or not bounds.intersects(target), "The compact caption clears %s" % button.name)
+
+
+## A side cutout and home indicator leave all actions on the glass, including
+## the resume details. The no-cutout case exercises the compact 16:9 fallback.
+func _check_phone_menu() -> void:
+	var original_area := OpeningTouchControls.display_safe_area
+	var column: Control = shell.get_node("%Column")
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var counter: Label = shell.get_node("%FpsCounter")
+	shell.preferences.show_fps = true
+	for pixels: Vector2i in [Vector2i(568, 320), Vector2i(667, 375), Vector2i(2796, 1290)]:
+		root.size = pixels
+		var glass := root.get_screen_transform() * root.get_visible_rect()
+		var safe := Rect2i(glass.grow_individual(-156, 0, -156, -63)) if pixels.x == 2796 else Rect2i(glass)
+		OpeningTouchControls.display_safe_area = func() -> Rect2i: return safe
+		await _frames(20)
+		var usable := OpeningTouchControls.safe_rect(root).grow(1.0)
+		var summary: Label = shell.get_node("%Menu/Continue/SaveSummary/Checkpoint")
+		_expect(usable.encloses(column.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(_button("Credits").get_global_rect()),
+				"All title actions fit the safe area at %s" % pixels)
+		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
+				"Continue keeps its checkpoint on one line at %s" % pixels)
+		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CoverWordmark").get_global_rect()),
+				"The FPS counter stays clear of the wordmark at %s" % pixels)
+	OpeningTouchControls.display_safe_area = original_area
+	shell.preferences.show_fps = false
+	root.size = Vector2i(740, 360)
+	await _frames(20)
+
+
+## A failed browser handoff keeps the link in reach and explains how to retry.
+## No real browser or external URL is opened by this test.
+func _check_credit_feedback(link: Button) -> void:
+	root.size = Vector2i(568, 320)
+	await _frames(5)
+	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var longest := _button("Research and design references")
+	_expect(longest.get_global_rect().end.x <= minf(root.get_visible_rect().end.x, scroll.get_global_rect().end.x) + 1.0,
+			"Long credit links wrap inside the shortest phone layout")
+	var original: Callable = shell.open_credit_url
+	shell.open_credit_url = func(_url: String) -> Error: return ERR_UNAVAILABLE
+	link.grab_focus()
+	await _tap(KEY_ENTER)
+	await _frames(4)
+	var notice: Label = shell.get_node("%Feedback")
+	_expect(notice.is_visible_in_tree() and notice.text.contains("browser") and
+			notice.get_global_rect().end.y <= scroll.get_global_rect().position.y + 1.0,
+			"Failed links show a recovery message above the scrolling credits")
+	_expect(root.gui_get_focus_owner() == link and scroll.get_global_rect().grow(1).encloses(link.get_global_rect()),
+			"The failed link stays visible and focused for retry")
+	shell.open_credit_url = original
+	await _tap(KEY_ENTER)
+	_expect(not notice.visible, "A successful retry clears the link error")
+	root.size = Vector2i(1024, 1366)
+	await _frames(4)
 
 
 ## Use screen-space positions and real Input dispatch so Godot performs the usual GUI mouse emulation.
@@ -1070,8 +1540,29 @@ func _check_captions(floor_y: float) -> void:
 
 ## Check the bay's layering and the facts its timeline and lighting take from other files.
 func _check_bay_staging(bay: Node) -> void:
+	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay.engineer_reach(),
+			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")
+	_expect(is_equal_approx(bay._piece_size(bay.wolf_standing).y, bay.ENGINEER_HEIGHT * 0.5),
+			"WOLF stands at half the engineer's height")
 	var inspector: Node2D = bay.get_node("Inspector")
+	var grip_floor: float = bay.SERVICE_TAB.y + (bay.PRESS.size.y - bay.FINGER.y) * bay.POSE_SCALE
+	_expect(is_equal_approx(grip_floor, kit.position.y), "The reaching pose and tool kit share the same floor")
+	_expect(bay.carry_sheet.get_size() == bay.engineer_paint.get_size(), "Both walk sheets share the same grid")
+	_expect(bay.step_sheet.get_size() == bay.engineer_paint.get_size(), "Step UVs share the same sheet dimensions")
+	for carrying in [false, true]:
+		var seen := {}
+		for step in range(1, 9):
+			var phase: float = bay.boot_phase(step * bay.STEP_LENGTH / 4.0)
+			var cel: int = bay.engineer_cel(phase, false, carrying)
+			seen[cel] = true
+			_expect(cel > 0 and cel != bay.SPECIAL_CEL and cel < bay._cel_uv.size(), "Each step selects a walking pose")
+			if step % 2 == 1:
+				_expect((cel >= 10) == carrying, "Intermediate steps keep the case in the correct hand")
+		_expect(seen.size() == 8, "A complete stride uses eight distinct poses")
+	for i in 5:
+		_expect(bay.engineer_cel(i * PI * 0.5, false) == i, "Idle, heel strikes and passing poses follow the gait")
+	_expect(bay.engineer_cel(-PI * 0.5, false) == 3, "Backing away reverses the stride")
 	_expect(not kit.show_behind_parent and inspector.get_index() > kit.get_index(),
 			"The field kit draws over the cage, and the kneeling engineer over the kit")
 	var voice: AudioStream = bay.get_node("EngineerVoice").stream
@@ -1118,11 +1609,11 @@ func _press_menu(caption: String) -> void:
 		await _tap(KEY_ENTER)
 
 
-## Look up the active menu's button by the text a player sees.
+## Find a command by its caption or the accessible name joining a save’s two lines.
 func _button(caption: String) -> Button:
 	for candidate in shell.find_children("*", "Button", true, false):
 		var button := candidate as Button
-		if button.is_visible_in_tree() and button.text == caption:
+		if button.is_visible_in_tree() and (button.text == caption or button.accessibility_name == caption):
 			return button
 	_expect(false, "Visible button exists: " + caption)
 	return null

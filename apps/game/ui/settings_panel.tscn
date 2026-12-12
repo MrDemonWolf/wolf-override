@@ -4,43 +4,9 @@
 [ext_resource type="PackedScene" path="res://ui/mixer_fader.tscn" id="fader"]
 [ext_resource type="Script" path="res://ui/panel_switch.gd" id="switch"]
 
-[sub_resource type="ButtonGroup" id="Sections"]
-
 [node name="SettingsPanel" type="VBoxContainer"]
 theme_override_constants/separation = 10
 script = ExtResource("settings")
-
-[node name="Tabs" type="HBoxContainer" parent="."]
-unique_name_in_owner = true
-theme_override_constants/separation = 3
-
-[node name="AudioTab" type="Button" parent="Tabs"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"SettingsTab"
-size_flags_horizontal = 3
-button_group = SubResource("Sections")
-toggle_mode = true
-text = "Audio"
-button_pressed = true
-
-[node name="DisplayTab" type="Button" parent="Tabs"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"SettingsTab"
-size_flags_horizontal = 3
-button_group = SubResource("Sections")
-toggle_mode = true
-text = "Display"
-
-[node name="ControlsTab" type="Button" parent="Tabs"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"SettingsTab"
-size_flags_horizontal = 3
-button_group = SubResource("Sections")
-toggle_mode = true
-text = "Controls"
 
 [node name="Audio" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -62,6 +28,42 @@ bus = &"Music"
 unique_name_in_owner = true
 bus = &"Effects"
 
+[node name="VoiceSample" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="VoiceTitle" type="Label" parent="VoiceSample"]
+theme_type_variation = &"InstrumentLabel"
+text = "VOICE PREVIEW"
+
+[node name="VoiceNote" type="Label" parent="VoiceSample"]
+unique_name_in_owner = true
+theme_type_variation = &"SecondaryText"
+autowrap_mode = 3
+text = "No English voice is available on this device."
+
+[node name="Voice" type="OptionButton" parent="VoiceSample"]
+unique_name_in_owner = true
+fit_to_longest_item = false
+clip_text = true
+mouse_filter = 1
+text_overrun_behavior = 3
+accessibility_name = "Sample voice"
+
+[node name="Speed" type="Button" parent="VoiceSample"]
+unique_name_in_owner = true
+toggle_mode = true
+theme_type_variation = &"PanelSwitch"
+alignment = 0
+mouse_filter = 1
+text = "Slower speech"
+script = ExtResource("switch")
+
+[node name="Speak" type="Button" parent="VoiceSample"]
+unique_name_in_owner = true
+mouse_filter = 1
+text = "Play voice sample"
+
 [node name="Display" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
@@ -79,8 +81,14 @@ mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
 toggle_mode = true
 alignment = 0
-text = "Low power · 30 FPS, reflections off"
+text = "Low power"
 script = ExtResource("switch")
+
+[node name="PowerNote" type="Label" parent="Display"]
+unique_name_in_owner = true
+theme_type_variation = &"SecondaryText"
+autowrap_mode = 3
+text = "Limits the game to 30 FPS and turns off floor reflections."
 
 [node name="ShowFps" type="Button" parent="Display"]
 unique_name_in_owner = true
@@ -168,7 +176,7 @@ text = "KEYBOARD"
 [node name="Bindings" type="Label" parent="Controls/Keyboard"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Left and Right arrows or A and D walk. Arrow keys move through menus. Enter or Space selects. Esc pauses and goes back."
+text = "Walk with A and D or the left and right arrows.\nUse arrow keys in menus.\nEnter or Space selects or calls by radio.\nEsc pauses and goes back."
 
 [node name="Controller" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
@@ -181,7 +189,7 @@ text = "CONTROLLER"
 [node name="Bindings" type="Label" parent="Controls/Controller"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Left stick or D-pad walks and moves through menus, one step per push. A (bottom button) selects. B (right button) goes back. Start or Menu pauses."
+text = "Use the left stick or D-pad to walk and navigate.\nA (bottom button) selects or calls by radio.\nB (right button) goes back.\nStart or Menu pauses."
 
 [node name="Touch" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
@@ -194,14 +202,7 @@ text = "TOUCH"
 [node name="Bindings" type="Label" parent="Controls/Touch"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Hold an arrow to walk. Tap a menu option to select it. Tap the pause symbol to open the menu."
-
-[node name="StorageError" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
-theme_type_variation = &"SecondaryText"
-autowrap_mode = 3
-text = "Settings apply for this session. The file could not be saved."
+text = "Hold an arrow to walk.\nTap the workshop radio to make a call.\nTap Pause to open the menu."
 
 [node name="Monitor" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

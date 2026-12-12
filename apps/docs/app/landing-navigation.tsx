@@ -1,103 +1,79 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { navLink } from './landing-classes';
-import { mainNavLinks, withBase } from './site-links';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { chipLink, navLink } from './landing-classes';
+import { discordUrl, isLandingFragment, mainNavLinks, withBase } from './site-links';
 
-// Hamburger bars; with the menu open the outer two turn into a cross and the middle one fades out.
-const bar =
-  'block h-0.5 rounded-[2px] bg-current transition-[translate,rotate,opacity] duration-180 ease-[ease] motion-reduce:transition-none';
-
-/**
- * The phone menu (980px and below): a Menu button that opens the header's links in a panel.
- * `linkBase` is prefixed to landing-section anchors: "" on the landing page, "/" on other pages,
- * where they become ordinary page links.
- */
+/** One set of links for wide and compact navigation. Escape restores focus to the menu button. */
 export default function LandingNavigation({ linkBase = '' }: { linkBase?: string }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const region = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    const closeOnOutsidePress = (event: PointerEvent) => {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
-        setIsOpen(false);
-      }
+    if (!open) return;
+    const dismiss = () => setOpen(false);
+    const outside = (event: PointerEvent) => {
+      if (event.target instanceof Node && !region.current?.contains(event.target)) dismiss();
     };
-
-    const closeOnEscape = (event: KeyboardEvent) => {
+    // Use the rendered button rather than duplicating the CSS breakpoint in JavaScript.
+    const resize = () => { if (!trigger.current?.getClientRects().length) dismiss(); };
+    const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      setIsOpen(false);
-      triggerRef.current?.focus({ preventScroll: true });
+      dismiss();
+      trigger.current?.focus({ preventScroll: true });
     };
-
-    document.addEventListener('pointerdown', closeOnOutsidePress);
-    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    window.addEventListener('resize', resize);
     return () => {
-      document.removeEventListener('pointerdown', closeOnOutsidePress);
-      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+      window.removeEventListener('resize', resize);
     };
-  }, [isOpen]);
+  }, [open]);
 
-  const handleNavigation = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    const href = event.currentTarget.getAttribute('href') ?? '';
-    setIsOpen(false);
-    if (href.startsWith('#')) {
-      // Move focus to the destination heading so keyboard and screen-reader users land in the section.
-      const heading = document.getElementById(href.slice(1))?.querySelector<HTMLElement>('h2');
-      requestAnimationFrame(() => (heading ?? triggerRef.current)?.focus({ preventScroll: true }));
-    }
+  /** Close the sheet on same-tab navigation. The browser handles fragment focus. */
+  const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    setOpen(false);
   };
 
   return (
     <div
-      ref={containerRef}
-      // Shown at 980px and below in place of the desktop navigation. Static there, so the menu panel
-      // below is positioned against the header and spans its width.
-      className="group relative ml-auto hidden flex-none font-heading menu:static menu:block"
-      data-open={isOpen}
+      ref={region}
+      className="ml-auto min-w-0 shrink-0 font-heading"
       onBlurCapture={(event) => {
-        const nextTarget = event.relatedTarget;
-        if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
-          setIsOpen(false);
-        }
+        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <button
-        ref={triggerRef}
-        className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-control border border-line-strong bg-accent/6 px-3 py-2 font-bold text-text hover-always:bg-accent/12 phone-xs:w-11 phone-xs:justify-center phone-xs:px-0"
-        type="button"
-        aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
-        aria-expanded={isOpen}
-        aria-controls="landing-mobile-menu"
-        onClick={() => setIsOpen((open) => !open)}
+        ref={trigger} type="button" aria-expanded={open} aria-controls="site-menu"
+        aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
+        className="hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold nav-menu:inline-flex"
+        onClick={() => setOpen((value) => !value)}
       >
-        <span className="grid w-4 gap-1" aria-hidden="true">
-          <span className={`${bar} group-data-[open=true]:translate-y-1.5 group-data-[open=true]:rotate-45`} />
-          <span className={`${bar} group-data-[open=true]:opacity-0`} />
-          <span className={`${bar} group-data-[open=true]:-translate-y-1.5 group-data-[open=true]:-rotate-45`} />
-        </span>
-        <span className="phone-xs:hidden">{isOpen ? 'Close' : 'Menu'}</span>
+        <span className="phone-xs:sr-only @max-[20rem]/bar:sr-only">{open ? 'Close' : 'Menu'}</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d={open ? 'M5 5L19 19M19 5L5 19' : 'M2 5H22M2 12H22M2 19H22'} />
+        </svg>
       </button>
-      {/* A dropdown under the trigger; a four-column bar across the header on tablets; one column across it on phones. */}
-      <nav
-        id="landing-mobile-menu"
-        aria-label="Main navigation"
-        hidden={!isOpen}
-        className="absolute top-[calc(100%+.5rem)] right-0 z-40 grid min-w-52 gap-1 rounded-control border border-line-strong bg-panel/99 p-2 shadow-[0_14px_32px_rgba(0,5,18,.3)] phone:left-2 phone:right-2 phone:min-w-0 phone:grid-cols-[1fr] tablet:left-4 tablet:right-4 tablet:min-w-0 tablet:grid-cols-4"
-      >
+      <nav id="site-menu" aria-label="Main navigation" data-open={open}
+        className="flex items-center gap-2 nav-menu:absolute nav-menu:inset-x-0 nav-menu:top-full nav-menu:max-h-[calc(100dvh-100%)] nav-menu:flex-col nav-menu:items-stretch nav-menu:gap-0 nav-menu:overflow-y-auto nav-menu:overscroll-contain nav-menu:border-y nav-menu:border-line nav-menu:bg-ink nav-menu:px-5 nav-menu:py-3 nav-menu:pb-[max(1.25rem,env(safe-area-inset-bottom))] nav-menu:shadow-panel nav-menu:data-[open=false]:hidden">
         {mainNavLinks.map(([anchor, label]) => {
-          const className = `${navLink} justify-start tablet:justify-center`;
           const href = withBase(anchor, linkBase);
-          return href.startsWith('#') ? (
-            <a key={href} href={href} className={className} onClick={handleNavigation}>{label}</a>
+          const current = linkBase && href === '/design-system/';
+          const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
+          return isLandingFragment(anchor) ? (
+            <a key={href} href={href} className={style} onClick={navigate}>{label}</a>
           ) : (
-            <Link key={href} href={href} className={className} onClick={handleNavigation}>{label}</Link>
+            <Link key={href} href={href} className={style} aria-current={current ? 'page' : undefined} onClick={navigate}>{label}</Link>
           );
         })}
+        <a href={discordUrl} className={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`} onClick={navigate}>
+          Join Discord <span aria-hidden="true">↗</span>
+        </a>
       </nav>
     </div>
   );

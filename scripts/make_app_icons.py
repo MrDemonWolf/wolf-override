@@ -1,33 +1,22 @@
 #!/usr/bin/env python3
-"""Rebuild the raster app icons the export presets use, from the approved for-dark-bg wolf mark.
+"""Export app and site icons from the mechanical wolf in the Apple Icon Composer package.
 
 Usage: python3 scripts/make_app_icons.py
-Needs rsvg-convert (librsvg 2.58 or later, for --page-width) and ImageMagick 7 (magick) on PATH.
-No environment variables. The source, apps/docs/public/wolf-override-mark.svg (asset register entry
-wolf-override-logo-mark), is only rendered, never redrawn. Writes into apps/game/assets/brand/,
-replacing earlier copies; rebuilding with the same tools gives byte-identical files:
-
-  mobile-icon.png              1024 px opaque square: the whole 512-unit mark canvas on navy
-                               (iOS fallback icon and the Android icon before Android 8.0)
-  android-icon-foreground.png  432 px transparent adaptive-icon foreground, the mark inside the 66 dp safe zone
-  android-icon-background.png  432 px navy adaptive-icon background (Godot also shows it behind the Android 12+ splash)
-  wolf-override.ico            Windows icon with the six sizes Godot 4.7.2 embeds: 16, 32, 48, 64, 128 and 256 px
-
-The Apple icons come from the Icon Composer package instead: see apps/game/apple-icons/README.md.
+Needs rsvg-convert (librsvg) and ImageMagick 7 (magick) on PATH. No environment variables.
+Run scripts/make_brand.py to rebuild these icons and the press kit artwork together.
 """
 
 import shutil
 import struct
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-MARK = ROOT / "apps" / "docs" / "public" / "wolf-override-mark.svg"
-OUT = ROOT / "apps" / "game" / "assets" / "brand"
-
-# The mark's own silhouette navy (#091533 in the SVG): the dark ground its for-dark-bg colours are made for.
+PUBLIC = ROOT / "apps/docs/public"
+OUT = ROOT / "apps/game/assets/brand"
+MASCOT = ROOT / "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg"
 NAVY = "#091533"
 
 # Adaptive icon geometry, from developer.android.com/develop/ui/views/launch/icon_design_adaptive:
@@ -36,14 +25,14 @@ NAVY = "#091533"
 # 66 dp circle, whose radius is 33 dp = 132 px.
 LAYER_PX = 432
 SAFE_RADIUS_PX = 132
-# The mark's smallest enclosing circle, measured from a 2048 px render of the SVG: centre (256, 248.6),
-# radius 224.3 in its 512-unit viewBox. Drawing the 512 units at 292 px makes that radius 128 px, leaving
-# 4 px (1 dp) of anti-aliasing margin inside the safe zone. The offsets move the circle's centre to the
-# layer centre (216, 216): 216 - 256 * 292 / 512 = 70 and 216 - 248.6 * 292 / 512 = 74.
-MARK_PX, MARK_LEFT_PX, MARK_TOP_PX = 292, 70, 74
+# The 1024 px master has a silhouette centered at (517, 497), with all pixels within 296 px.
+# 0.43 × 296 = 127.28 px. This leaves over 4 px inside the safe zone for edge smoothing.
+ADAPTIVE_SCALE = 0.43
 
 # Godot 4.7.2 copies exactly these square sizes from an .ico into the .exe (TemplateModifier, icon_size[]).
 WINDOWS_SIZES = (16, 32, 48, 64, 128, 256)
+# Cover browser tabs, Orca's 64 px website lookup and the site's standalone 96 px PNG.
+FAVICON_SIZES = (16, 32, 48, 64, 96)
 
 
 def fail(message: str) -> None:
@@ -52,9 +41,44 @@ def fail(message: str) -> None:
     sys.exit(1)
 
 
-def render(destination: Path, *options: str) -> None:
-    """Rasterize the mark with rsvg-convert, which writes PNGs without timestamps."""
-    subprocess.run(["rsvg-convert", *options, str(MARK), "-o", str(destination)], check=True)
+def svg(width: int, height: int, contents: str, label: str) -> str:
+    """Wrap trusted artwork in its own SVG with intrinsic pixel dimensions and an accessible name."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{width}" height="{height}" viewBox="0 0 {width} {height}">\n'
+            f'<title>WOLF//OVERRIDE {label}</title>\n{contents}\n</svg>\n')
+
+
+def render(art: str, *options: str) -> bytes:
+    """Rasterize a self-contained SVG via stdin, returning a PNG without timestamps."""
+    return subprocess.run(["rsvg-convert", *options], check=True, input=art.encode(), stdout=subprocess.PIPE).stdout
+
+
+def mascot(x: float, y: float, scale: float, ink: str = "", accent: str = "#3ce4ee") -> str:
+    """Place the exact Icon Composer paths at visual centre (x,y) in px. Ink selects a one-colour cutout."""
+    source = ElementTree.parse(MASCOT).getroot()
+    groups = source.findall("{*}g")
+    colours = [group.attrib["fill"] for group in groups]
+    # The one-colour version punches the light plates, eye and neck stripe out of the silhouette.
+    # Reject a re-layered source so a new paint layer cannot silently become a hole.
+    if colours != ["#0c1526", "#dbe1ec", "#8792a7", "#3ce4ee", "#324153"]:
+        fail("check the mascot layers in Wolf-mascot.svg before exporting new icons")
+    layers = [" ".join(p.attrib["d"] for p in group.findall("{*}path")) for group in groups]
+    if ink:
+        paths = f'<path fill="{ink}" fill-rule="evenodd" d="{" ".join(layers[:4])}"/>'
+    else:
+        colours[3] = accent
+        paths = "\n".join(f'<path fill="{colour}" d="{d}"/>' for colour, d in zip(colours, layers))
+    return (f'<g id="mascot" transform="translate({x} {y}) scale({scale}) translate(-517 -497) '
+            f'{groups[0].attrib["transform"]}">\n{paths}\n</g>')
+
+
+def tile(size: int) -> str:
+    """Draw an opaque square, with the navy field extending through the platform's corner mask."""
+    field = ('<linearGradient id="field" x2="0" y2="1"><stop stop-color="#15365b"/>'
+             f'<stop offset="1" stop-color="{NAVY}"/></linearGradient>'
+             '<rect width="100%" height="100%" fill="url(#field)"/>')
+    # The 556 px high silhouette occupies 74% of the square, clear of round launcher masks.
+    return svg(size, size, field + mascot(size / 2, size / 2, size * 0.74 / 556), "icon")
 
 
 def check_safe_zone(foreground: Path) -> None:
@@ -67,17 +91,15 @@ def check_safe_zone(foreground: Path) -> None:
          "-compose", "multiply", "-composite", "-format", "%[fx:maxima]", "info:"],
         check=True, capture_output=True, text=True).stdout.strip()
     if outside != "0":
-        fail("the Android foreground reaches outside the 66 dp safe zone; check MARK_PX and the offsets")
+        fail("the Android foreground reaches outside the 66 dp safe zone; check ADAPTIVE_SCALE and the master bounds")
 
 
-def write_ico(destination: Path, pngs: list[Path]) -> None:
-    """Write a Windows .ico whose entries are PNG images (supported since Windows Vista).
+def write_ico(destination: Path, blobs: list[bytes]) -> None:
+    """Pack square PNG bytes in order into a browser or Windows ICO file.
 
-    ImageMagick stores every size as an uncompressed bitmap (about 370 KB for these six); PNG entries keep
-    the file near 31 KB, the same encoding Godot uses when it builds the .exe icon from a PNG itself.
+    PNG entries keep the small browser frames compact and use the same encoding as Godot's .exe icons.
     Each ICONDIRENTRY stores 0 for a 256 px width or height, as the format requires.
     """
-    blobs = [png.read_bytes() for png in pngs]
     offset = 6 + 16 * len(blobs)
     entries = b""
     for blob in blobs:
@@ -88,32 +110,30 @@ def write_ico(destination: Path, pngs: list[Path]) -> None:
 
 
 def main() -> None:
-    """Check rsvg-convert and magick, then write the four icon files, checking that the Android
-    foreground stays inside its safe zone."""
+    """Export the launchers and favicons and verify both Android foreground layers."""
     for tool in ("rsvg-convert", "magick"):
         if shutil.which(tool) is None:
             fail(f"install {tool} (librsvg and ImageMagick 7) to rebuild the app icons")
 
-    # Full-bleed square: iOS rounds the corners itself, and Android before 8.0 shows the file as it is.
-    render(OUT / "mobile-icon.png", "-w", "1024", "-h", "1024", "-b", NAVY)
+    (OUT / "mobile-icon.png").write_bytes(render(tile(1024)))
+    (PUBLIC / "apple-touch-icon.png").write_bytes(render(tile(180)))
+    # Render shared sizes once so the browser and launcher use identical pixels.
+    frames = {size: render(tile(size)) for size in sorted(set(WINDOWS_SIZES) | set(FAVICON_SIZES))}
+    (PUBLIC / "wolf-override-mark-96.png").write_bytes(frames[96])
+    write_ico(PUBLIC / "favicon.ico", [frames[size] for size in FAVICON_SIZES])
+    write_ico(OUT / "wolf-override.ico", [frames[size] for size in WINDOWS_SIZES])
 
-    foreground = OUT / "android-icon-foreground.png"
-    render(foreground, "--page-width", str(LAYER_PX), "--page-height", str(LAYER_PX),
-           "--left", str(MARK_LEFT_PX), "--top", str(MARK_TOP_PX), "-w", str(MARK_PX), "-h", str(MARK_PX))
-    check_safe_zone(foreground)
-    # PNG24 keeps the background opaque RGB; leaving out ImageMagick's date chunks keeps rebuilds identical.
-    subprocess.run(["magick", "-size", f"{LAYER_PX}x{LAYER_PX}", f"xc:{NAVY}", "-define",
-                    "png:exclude-chunks=date,time", f"PNG24:{OUT / 'android-icon-background.png'}"], check=True)
+    centre = LAYER_PX // 2
+    for layer, ink in (("foreground", ""), ("monochrome", "#ffffff")):
+        foreground = OUT / f"android-icon-{layer}.png"
+        art = mascot(centre, centre, ADAPTIVE_SCALE, ink)
+        foreground.write_bytes(render(svg(LAYER_PX, LAYER_PX, art, layer)))
+        check_safe_zone(foreground)
+    # Android 12 also uses this flat navy ground for the startup splash.
+    field = f'<rect width="100%" height="100%" fill="{NAVY}"/>'
+    (OUT / "android-icon-background.png").write_bytes(render(svg(LAYER_PX, LAYER_PX, field, "background")))
 
-    # Render each Windows size from the vector rather than shrinking one bitmap, so small sizes stay sharp.
-    with tempfile.TemporaryDirectory() as scratch:
-        pngs = []
-        for size in WINDOWS_SIZES:
-            png = Path(scratch) / f"{size}.png"
-            render(png, "-w", str(size), "-h", str(size), "-b", NAVY)
-            pngs.append(png)
-        write_ico(OUT / "wolf-override.ico", pngs)
-    print(f"Rebuilt the mobile, Android adaptive and Windows icons in {OUT.relative_to(ROOT)}")
+    print("Rebuilt the mobile, Android adaptive and themed, Windows and site icons.")
 
 
 if __name__ == "__main__":

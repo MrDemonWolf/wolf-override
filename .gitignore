@@ -1,4 +1,6 @@
 .godot/
+# Local release candidates include signed bundles and private export logs.
+/.work/store/
 # The Apple silicon macOS export template scripts/export-game.sh builds from the official one.
 /apps/game/.export-templates/
 /node_modules/

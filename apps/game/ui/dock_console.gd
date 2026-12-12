@@ -3,6 +3,7 @@ extends Control
 ## use the dark right wall in landscape and the lower edge of the cover in portrait.
 
 @export var key_art: Texture2D
+@export var bay_art: Texture2D
 @export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
@@ -11,10 +12,14 @@ const RoomArt := preload("res://scenes/greybox_room.gd")
 @export var resting_wolf_art: Texture2D
 var _page: StringName
 var _portrait := false
+var _touch := false
 var _compact := false
 var _art_rect := Rect2()
 var _source := Rect2()
 var _instrument := Rect2()
+## Console-local bounds of the settings illustration. Empty when the characters are hidden.
+var workbench_wolf_rect := Rect2()
+var _workbench_engineer_rect := Rect2()
 
 
 ## Rebuild both the artwork crop and the control layout on a display mode or window resize.
@@ -23,8 +28,14 @@ func _ready() -> void:
 	_layout()
 
 
+## Room thumbnails reuse the paintings already resident for the opening.
+func checkpoint_art(bay: bool) -> Texture2D:
+	return bay_art if bay else workbench_art
+
+
 ## Give the title its cover composition. Other pages reserve room for immediate interaction.
-func present_page(page: StringName) -> void:
+func present_page(page: StringName, touch: bool) -> void:
+	_touch = touch
 	_page = page
 	_layout()
 
@@ -41,86 +52,129 @@ func _layout() -> void:
 	scale = Vector2.ONE * density
 	size = view / density
 	var pad := clampf(size.x * 0.045, 16.0, 54.0)
-	var scroll: ScrollContainer = %Scroll
-	var stack := scroll.get_child(0) as VBoxContainer
-	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if _page in [&"settings", &"credits"] else BoxContainer.ALIGNMENT_CENTER
+	var column: VBoxContainer = %Column
+	var stack := %Scroll.get_child(0) as VBoxContainer
+	var workbench := _page in [&"settings", &"credits"]
+	var slots := _page in [&"slots", &"slot"]
+	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
-	%CreditsBar.visible = _page in [&"credits", &"settings"]
-	%CreditsBar.get_node("Playback").visible = _page == &"credits"
-	%SettingsTitle.visible = _page == &"settings"
+	%Toolbar.visible = workbench or slots
+	%Toolbar.get_node("Playback").visible = _page == &"credits"
+	%Tabs.visible = _page == &"settings"
+
 	var cover_title := _page == &"title"
+	var tight_title := cover_title and not _touch and size.y < 500.0
 	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.y < 390.0
 	%CoverSpace.visible = poster
-	heading.visible = not cover_title and _page not in [&"credits", &"settings"]
+	heading.visible = not cover_title and not %Toolbar.visible
 	var wordmark: TextureRect = %CoverWordmark
 	wordmark.visible = cover_title
 	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
-	wordmark.custom_minimum_size.y = 110.0
-	heading.add_theme_font_size_override("font_size", 29 if _compact else 37)
-	if _page in [&"settings", &"credits"]:
-		_layout_workbench(scroll)
-		_keep_menu_reachable(scroll)
-		var bar: HBoxContainer = %CreditsBar
-		bar.size = Vector2(scroll.size.x, bar.get_combined_minimum_size().y)
-		bar.position = scroll.position
-		var inset := bar.size.y + 6.0
-		scroll.position.y += inset
-		scroll.size.y = maxf(1.0, scroll.size.y - inset)
+	# A single thumb row leaves the cover clear on wide landscape phones.
+	# A 700-unit minimum keeps all four touch actions in reach down to 568 × 320.
+	var bottom := cover_title and _touch and view.aspect() >= 1.7 and size.x >= 700.0
+	%Menu.vertical = not bottom
+	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if bottom else HORIZONTAL_ALIGNMENT_LEFT
+	wordmark.custom_minimum_size = Vector2(minf(396.0, size.x * 0.43), 98) if bottom else Vector2(0, 68 if tight_title else 110)
+	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_END if bottom else Control.SIZE_FILL
+	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
+	if bottom:
+		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# At 320×180, leave room for the heading, consequence and both choices
+	# without scrolling the slot number out of view on a destructive action.
+	var gap := 9 if bottom or tight_title else 18
+	stack.add_theme_constant_override("separation", 6 if _compact else gap)
+	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
+	workbench_wolf_rect = Rect2()
+	_workbench_engineer_rect = Rect2()
+	if workbench:
+		_layout_workbench(column)
+		_keep_menu_reachable(column)
 		queue_redraw()
 		return
 	var art_size := key_art.get_size()
 	if _compact and size.x < 750.0:
 		_art_rect = Rect2(Vector2.ZERO, size)
-		scroll.position = Vector2(pad, 12.0)
-		scroll.size = size - 2.0 * scroll.position
+		# The counter needs its own line when the menu spans the window.
+		var top := 40.0 if %FpsCounter.visible else 12.0
+		column.position = Vector2(pad, top)
+		column.size = Vector2(size.x - 2.0 * pad, size.y - top - 12.0)
 	elif _portrait:
 		# Keep the full cover composition above the controls. Other menus get
 		# a shorter crop of the same painting so their fields stay within reach.
 		var art_height := minf(size.y * 0.80, size.x * 1.5) if poster else minf(size.y * 0.48, size.x * 1.14)
 		_art_rect = Rect2(0.0, 0.0, size.x, art_height)
 		var top := pad if poster else art_height * 0.86
-		scroll.position = Vector2(pad, top)
-		scroll.size = Vector2(size.x - 2.0 * pad, size.y - top - pad)
+		column.position = Vector2(pad, top)
+		column.size = Vector2(size.x - 2.0 * pad, size.y - top - pad)
 	else:
 		# Limit ultrawide cropping to keep the engineer's head and WOLF's feet together.
 		_art_rect = Rect2(0.0, 0.0, minf(size.x, size.y * 2.35), size.y)
 		var right_column := minf(450.0, size.x * 0.44)
-		scroll.position = Vector2(size.x - right_column - pad, 18.0)
-		scroll.size = Vector2(right_column, size.y - 36.0)
-	_keep_menu_reachable(scroll)
+		# Pause leaves WOLF visible on the right side of the frozen workshop.
+		var left := pad if _page in [&"pause", &"confirm"] else size.x - right_column - pad
+		# Leave room for Back, the three checkpoint rows and a storage notice.
+		var top := clampf(size.y * 0.19, 18.0, maxf(18.0, size.y - 350.0)) if slots else 18.0
+		column.position = Vector2(left, top)
+		column.size = Vector2(right_column, size.y - top - 18.0)
+		if bottom:
+			column.position.x = pad
+			column.size.x = size.x - pad * 2.0
+	_keep_menu_reachable(column)
+	if poster:
+		# Move the painting with the title so the safe-area inset never puts
+		# the lettering across the engineer's face.
+		if %FpsCounter.visible:
+			column.position.y += 32.0
+			column.size.y -= 32.0
+		_art_rect.position.y = column.position.y - pad
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
 	# already reserves its right half for typography, so trim its left edge sparingly.
-	var crop_x := COVER_CROP.get_center().x - crop_size.x * 0.5 if _portrait else (art_size.x - crop_size.x) * 0.09
+	# Reserve a gap between WOLF's ears and the controls on 4:3 tablets.
+	var crop_x := COVER_CROP.get_center().x - crop_size.x * 0.5 if _portrait else (art_size.x - crop_size.x) * 0.21
 	_source = Rect2(Vector2(clampf(crop_x, 0, art_size.x - crop_size.x), (art_size.y - crop_size.y) * 0.50), crop_size)
 	queue_redraw()
 
 
-## The painting reaches the glass edges, but scrollable controls stop inside mobile cutouts.
-func _keep_menu_reachable(scroll: ScrollContainer) -> void:
-	if OS.has_feature("mobile"):
+## The painting reaches the glass edges. The toolbar and scroll area share the safe width.
+func _keep_menu_reachable(column: VBoxContainer) -> void:
+	if _touch:
 		var safe := get_global_transform().affine_inverse() * OpeningTouchControls.safe_rect(get_viewport())
-		var inside := Rect2(scroll.position, scroll.size).intersection(safe)
+		var inside := Rect2(column.position, column.size).intersection(safe)
 		if inside.has_area():
-			scroll.position = inside.position
-			scroll.size = inside.size
+			column.position = inside.position
+			column.size = inside.size
+	if %Toolbar.visible:
+		var height := OpeningTouchControls.MENU_ROW_HEIGHT if _touch else 40.0
+		for button: Button in [%Toolbar.get_node("Back"), %Toolbar.get_node("Playback")]:
+			button.custom_minimum_size.y = height
+		var title: Label = %ToolbarTitle
+		title.text = %Heading.text
+		title.visible = true
+		# Keep playback reachable on narrow screens. The plate can carry the title.
+		if _page == &"credits" and %Toolbar.get_combined_minimum_size().x > column.size.x:
+			title.hide()
 
 
 ## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.
 ## At phone widths the bench sits above the instrument. Very short windows scroll the form.
-func _layout_workbench(scroll: ScrollContainer) -> void:
+func _layout_workbench(column: VBoxContainer) -> void:
 	var edge := clampf(size.x * 0.018, 10.0, 24.0)
-	var width := size.x - 2.0 * edge if _portrait else minf(520.0, size.x * 0.49)
+	# Keep about 340 units inside the bezel for the three tabs, switch labels
+	# and their state. The painting yields space first in a small window.
+	var usable := size.x - 2.0 * edge
+	var width := usable if _portrait else minf(usable, clampf(size.x * 0.49, 376.0, 520.0))
 	var wanted := clampf(size.y * 0.59, 460.0, 610.0) if _portrait else 560.0
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
-	var inset := 12.0 if _compact else 16.0
+	var inset := 8.0 if _compact else 16.0
 	var top := 23.0 if _compact else 32.0
-	scroll.position = _instrument.position + Vector2(inset, top)
-	scroll.size = _instrument.size - Vector2(inset * 2.0, top + inset)
+	column.position = _instrument.position + Vector2(inset, top)
+	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
 	_art_rect = Rect2(Vector2.ZERO, size)
 	if _portrait:
 		_art_rect.size.y = minf(size.y, _instrument.position.y + 65.0)
@@ -134,6 +188,8 @@ func _layout_workbench(scroll: ScrollContainer) -> void:
 	if not _portrait:
 		crop_left += 95.0 * (1.0 - smoothstep(1.15, 1.55, ratio))
 	_source = Rect2(crop_left, clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
+	if _page == &"settings" and not _portrait and _instrument.position.x >= size.x * 0.42:
+		_layout_workbench_characters()
 
 
 ## Recess the setup controls behind a chamfered steel rim, cut from the same blue steel
@@ -163,7 +219,7 @@ func _draw_instrument() -> void:
 	# The nameplate matches the section labels (InstrumentLabel); short desktop windows use the
 	# 18-unit compact header band, which fits 11 px.
 	var plate_px := 11 if _compact else get_theme_font_size("font_size", "InstrumentLabel")
-	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "CREDITS" if _page == &"credits" else "WOLF//OVERRIDE", HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
+	draw_string(get_theme_font("font", "InstrumentLabel"), p + Vector2(37, 13 if _compact else 19), "WOLF//OVERRIDE" if %ToolbarTitle.visible else %ToolbarTitle.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, plate_px, get_theme_color("secondary", "Console"))
 	for x: float in [p.x + 8.0, q.x - 8.0]:
 		for y: float in [p.y + 8.0, q.y - 8.0]:
 			draw_circle(Vector2(x, y), 2.1, rim, true, -1, true)
@@ -174,12 +230,16 @@ func _draw_instrument() -> void:
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
 	var ink := get_theme_color("ink", "Console")
+	if _page in [&"pause", &"confirm"]:
+		_shade(Rect2(Vector2.ZERO, size), Color(ink, 0.94), Color(ink, 0.48), not _portrait)
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), ink)
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(ink, 0.10))
-		if _page == &"settings" and not _portrait:
-			_draw_workbench_characters()
+		if workbench_wolf_rect.has_area():
+			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
+			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
 		_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
@@ -188,28 +248,38 @@ func _draw() -> void:
 		draw_rect(_art_rect, Color(ink, 0.85))
 	elif _portrait:
 		if %CoverSpace.visible:
-			_shade(Rect2(0, 0, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
+			_shade(Rect2(0, _art_rect.position.y, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
 		var fade := _art_rect.size.y * 0.30
 		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
 	else:
-		_shade(Rect2(size.x * 0.42, 0.0, size.x * 0.58, size.y), clear, Color(ink, 0.94), true)
+		if not %Menu.vertical:
+			_shade(Rect2(0, size.y - 165, size.x, 165), clear, ink)
+		# Keep the wet floor highlights out of the credit line beneath the buttons.
+		var fade_end := size.x * 0.60
+		_shade(Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
+		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
 
 
 ## Place both characters on the painted workshop floor. Dimensions are console units.
-func _draw_workbench_characters() -> void:
+func _layout_workbench_characters() -> void:
 	var width := _instrument.position.x
 	var floor_y := size.y * lerpf(0.85, 0.90, smoothstep(1.15, 1.55, size.aspect()))
 	# The bench lip is at y=505 in the workshop painting. The seated sprite's
 	# wrists sit 55% of its height above the chair feet.
 	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
-	var engineer_height := (floor_y - worktop_y) / 0.55
+	# Reserve 8% on each side of WOLF. Scale both subjects together and keep
+	# the wrists on the bench when a narrow column brings the chair forward.
+	var seated_height := RoomArt.ENGINEER_HEIGHT * 0.76
+	var max_height := width * 0.84 * seated_height / RoomArt.WOLF_WIDTH
+	var engineer_height := minf((floor_y - worktop_y) / 0.55, max_height)
+	floor_y = worktop_y + engineer_height * 0.55
 	var engineer_size := Vector2(engineer_height * engineer_art.get_size().aspect(), engineer_height)
 	# The seated cutout including its chair is about three quarters of standing height.
-	var actor_scale := engineer_height / (RoomArt.ENGINEER_HEIGHT * 0.76)
+	var actor_scale := engineer_height / seated_height
 	var wolf_width := RoomArt.WOLF_WIDTH * actor_scale
 	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
-	draw_texture_rect(engineer_art, Rect2(Vector2(width * 0.83, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size), false)
-	draw_texture_rect(resting_wolf_art, Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size), false)
+	_workbench_engineer_rect = Rect2(Vector2(width * 0.87, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size)
+	workbench_wolf_rect = Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size)
 
 
 ## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.

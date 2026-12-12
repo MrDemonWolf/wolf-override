@@ -25,6 +25,13 @@ config/custom_user_dir_name.web="godot/app_userdata/WOLF--OVERRIDE"
 config/quit_on_go_back=false
 config/auto_accept_quit=false
 
+[audio]
+
+general/text_to_speech.macos=true
+general/text_to_speech.windows=true
+general/text_to_speech.ios=true
+general/text_to_speech.android=true
+
 [display]
 
 window/handheld/orientation=4

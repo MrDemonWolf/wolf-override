@@ -1,13 +1,15 @@
-# WOLF//OVERRIDE - A Game Coming Soon from MrDemonWolf, Inc.
+# WOLF//OVERRIDE
 
-![WOLF//OVERRIDE cover showing WOLF and the engineer at a steel door](art/press/wolf-override-cover.jpg)
+![WOLF//OVERRIDE cover showing the engineer and WOLF looking at each other in a blue-lit corridor](art/press/wolf-override-cover.jpg)
 
-WOLF//OVERRIDE is a side-view game by Nathanial Henniges, in
-development at MrDemonWolf, Inc. You play the engineer, and WOLF is a
-mechanical wolf companion. This repository holds the Godot project,
-with a short playable opening, and the game's website and press kit.
+WOLF//OVERRIDE is a side-view science fiction adventure by Nathanial
+Henniges, in development at MrDemonWolf, Inc. You play the engineer
+who helped build WOLF, a rescue robot with a mind of his own.
 
-Coming soon. Follow along while it is built.
+[Play the opening](https://wolfoverride.mrdemonwolf.dev/docs/get-game/)
+in the current test build. The full game will be free.
+
+This repository contains the Godot project, website and press kit.
 
 ## Features
 
@@ -24,12 +26,11 @@ Coming soon. Follow along while it is built.
 - **Test builds:** Mac (Apple silicon), Windows x64 and ARM64, and
   Android, plus an iPhone and iPad build through Xcode.
 - **Creator friendly:** written permission to stream and monetize your
-  gameplay, and a press kit with logos and a creator thumbnail.
+  gameplay, and a press kit with logos, cover art and a creator thumbnail.
 
 ## Getting Started
 
-The full player guide is
-[Play the opening](https://wolfoverride.mrdemonwolf.dev/docs/get-game/).
+To try the current test build, follow these steps.
 
 1. Open the
    [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml)
@@ -151,8 +152,8 @@ and its guides stay in the repository's history.
 - **Code and docs:** Copyright 2026 MrDemonWolf, Inc., under
   [GPL-3.0-or-later](LICENSE).
 - **Cover art:** the cover above (`art/press/wolf-override-cover.jpg`)
-  is provisional promotional art: a painting made with OpenAI image
-  generation, with the approved logo set over it. It belongs to
+  uses the current AI-assisted title painting and the two-line game
+  logo. It belongs to
   MrDemonWolf, Inc., all rights reserved, and is not covered by the GPL.
   Its final rights review is open.
 - **Game art:** the opening's paintings and props, the provisional logo

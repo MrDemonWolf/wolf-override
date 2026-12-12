@@ -9,9 +9,9 @@ Nathanial Henniges created the story, characters and game design. MrDemonWolf, I
 
 The source build has a short playable opening. [Art in the playable opening](#art-in-the-playable-opening) says how each of its pictures was made, including every AI-made one.
 
-The opening uses original synthesized room tones, footsteps, machinery and a studio signature. The voices of the Director, the engineer and the public address were made with eSpeak NG, and the Director's and the engineer's lines were then processed with FFmpeg. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how each sound was made.
+The opening uses original synthesized room tones, footsteps, machinery and a studio signature. The public address uses eSpeak NG. The engineer’s and Director’s draft lines use eSpeak NG and FFmpeg. In this playtest the bay conversation is captioned. A silent track times the Director’s expressions. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how each sound was made.
 
-The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-website) down keep the records of the earlier prototype and the website. Where they describe game content, they mean that prototype.
+The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-website) down keep the records of the earlier prototype and the website. The research table also identifies references used for the current opening.
 
 - [Production tools](#tools-used-in-the-earlier-prototype-and-website) lists what helped build the game and site.
 - [Sound recordings](#sound-recordings) identifies the original recordings and how they were used.
@@ -36,16 +36,16 @@ The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-we
 
 | Art | How it was made |
 | --- | --- |
-| Title background (the corridor key art) | Reused from the earlier prototype: Codex image tool, October 2026 ([details](#provisional-art)) |
-| WOLF standing, charging and getting up; the engineer standing and kneeling | Reused from the earlier prototype: whole pieces painted by the Codex image tool, October 16, 2026 |
+| Title painting and engineer poses for walking, repair, Settings and the radio | OpenAI image generation using project references, then prepared with ImageMagick |
+| WOLF standing, charging and getting up | Earlier prototype paintings made with the Codex image tool in October 2026 |
 | The charging bay, the cage and its rolling grille, its charger and the intercom switch | Reused prototype paintings, cut and reassembled into new layers by project scripts; Godot rolls the grille up |
 | The workshop background and its sliding steel door | OpenAI image generation, November 29, 2026 |
-| The Director's wall portrait | OpenAI image generation, December 1, 2026; Godot moves his jaw with the recorded dialogue |
+| The Director’s wall portraits | OpenAI image generation and ImageMagick. Godot switches between listening, idle and speaking poses |
 | The engineer's toolbox: its lid, tool tray, case and the portrait on the digital record | OpenAI image generation, December 1, 2026, cut into separate pieces by project scripts |
-| The seated engineer beside Settings | OpenAI image generation, December 1, 2026, from the standing engineer painting |
 | The reader's housing and the record screen | Drawn by the project as SVG |
 | The cage's glass panels, the lights and all character movement | Drawn and animated by Godot |
-| Portrait cover (README and game listings) | OpenAI image generation, November 30, 2026, using the corridor key art as a reference; on December 2, 2026 the approved logo replaced the title the model had painted |
+| Portrait cover, creator thumbnail and sharing images | The current AI-assisted corridor painting and the vector game title, placed by [the artwork export script](https://github.com/MrDemonWolf/wolf-override/blob/main/scripts/make_brand.py) |
+| WOLF//OVERRIDE title and icons | Mechanical wolf traced into vector layers from the project’s AI-assisted mascot study. Letter outlines follow the two-line game title. |
 
 ## Studio logo
 
@@ -152,8 +152,8 @@ Each file's source, licence and processing are recorded in the [asset register](
 | Art | How it was made |
 | --- | --- |
 | First WOLF, engineer and Director sprites, first title image | ChatGPT Create |
-| WOLF//OVERRIDE logo | Redrawn as SVG from a generated concept |
-| WOLF//OVERRIDE name logo (website header and link previews) | Made by code from the wolf mark and Montserrat letter outlines; approved by Nathanial Henniges October 19, 2026 |
+| Earlier WOLF//OVERRIDE logo | Redrawn as SVG from a generated concept |
+| Earlier website header and link previews | Made by code from the wolf mark and Montserrat letter outlines; approved by Nathanial Henniges October 19, 2026 |
 | Title image | Codex image tool, October 2026 (details below) |
 | Earlier press kit cover (retired; no longer on the site) | A crop of the title image with the name set in Montserrat by a script; approved by Nathanial Henniges October 16, 2026, lettering updated to the no-slash name October 17. The current portrait cover is listed under [Art in the playable opening](#art-in-the-playable-opening) |
 | The coolant relay and the safe point | Codex image tool, from the earlier ChatGPT Create machine sheets |
@@ -221,7 +221,10 @@ These are craft references, not project contributors, sources of copied artwork 
 | [Fumito Ueda's interview about *The Last Guardian*](https://blog.playstation.com/2016/06/21/the-last-guardian-5-storytelling-secrets/) | Companion cooperation, quiet moments, and showing a relationship through play |
 | [NIST's AI Risk Management Framework Core](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/) | Research on human oversight and accountability |
 | [The National Archives' electronic records requirements](https://www.archives.gov/records-mgmt/policy/universalermrequirements) | Research on records, metadata, and preservation |
-| [Naughty Dog's *The Last of Us Part II* accessibility overview](https://www.naughtydog.com/blog/the_last_of_us_part_ii_accessibility_features_detailed) | Reviewed for control remapping, separate audio volumes, speaker labels, and readable dialogue backgrounds. The game has remapping, audio bus controls, speaker labels and **TEXT SIZE** (100% to 200%, since October 15, 2026); dialogue background options remain a proposed improvement |
+| [Naughty Dog's *The Last of Us Part II* accessibility overview](https://www.naughtydog.com/blog/the_last_of_us_part_ii_accessibility_features_detailed) | Reviewed for remapping, audio levels and captions. The current opening has separate levels, speaker labels and **Large captions** |
+| Microsoft’s Xbox Accessibility Guidelines on [navigation](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112) and [focus](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/113) | Keeping the selected setting, confirmation choices and keyboard or controller focus in view |
+| Nielsen Norman Group’s [error messages](https://www.nngroup.com/articles/error-message-guidelines/) | Short recovery steps beside a failed save or link |
+| W3C’s [focus not obscured](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) | Reviewing whether fixed navigation hides a focused control |
 | [Game Accessibility Guidelines: separate volume controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) | Independent speech, music and effects levels in Settings |
 | [Game Accessibility Guidelines: player-paced text](https://gameaccessibilityguidelines.com/allow-players-to-progress-through-text-prompts-at-their-own-pace/) | Dialogue, tutorial, and cinematic pacing: player-controlled advancement, or pause/replay when timed presentation is necessary |
 | [Game Accessibility Guidelines: recognizable interactions](https://gameaccessibilityguidelines.com/give-a-clear-indication-that-interactive-elements-are-interactive/) | Consistent station prompts, contrast, and state feedback; labels and shapes support color cues so the next action stays clear |
@@ -237,7 +240,7 @@ These are craft references, not project contributors, sources of copied artwork 
 | [Stray / Annapurna Interactive](https://annapurnainteractive.com/games/stray) | Website only: a concise player-facing premise and clear platform destinations |
 | [Planet of Lana / Wishfully](https://www.planetoflana.com/) | Website only: companion-focused imagery |
 | [REPLACED / Thunderful](https://thunderfulgames.com/games/replaced/) | Website only: game media and availability structure |
-| [Nielsen Norman Group: usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | Website: clear release status and a plain list of planned platforms. An earlier browser-based platform suggestion and picker were removed on October 8, 2026 because no platform has a package to pick |
+| [Nielsen Norman Group: usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | Visible progress in the save menu, consistent navigation and clear release status on the website. An earlier browser-based platform suggestion and picker were removed on October 8, 2026 because no platform has a package to pick |
 | [Nielsen Norman Group: how users read on the web](https://www.nngroup.com/articles/how-users-read-on-the-web/) | The guide's short start page, task-focused navigation, and separation of optional puzzle help from setup and controls |
 | [W3C: content on hover or focus](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html) | Download availability stated in plain text ("no release date" beside each planned platform), with no hover-only hints or tooltips. This review is not a complete accessibility certification |
 | "How it should play" research pass, October 2026 ([full source list](https://github.com/MrDemonWolf/wolf-override/blob/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10/how-it-should-play/SOURCES.md); summary below) | Pacing, controls, teaching, puzzles, believable spaces, the companion, failure and retry, story told through play, playtesting, phones, sound and readable images |

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check a Godot debug export and package it as one test-build zip with its licence notices.
+"""Check Godot exports and package debug builds as test-build zips with licence notices.
 
 Usage:
     python3 scripts/package_test_build.py macos   EXPORT.zip OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py windows|windows-arm64 EXPORT.exe OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py android EXPORT.apk OUTPUT.zip NOTICES_DIR COMMIT
     python3 scripts/package_test_build.py macos-template STOCK.zip ARM64.zip
-    python3 scripts/package_test_build.py verify-ios APP | verify-android APK
+    python3 scripts/package_test_build.py verify-ios APP | verify-android APK_OR_AAB
 
 Checks the packaged project, developer-file exclusions, macOS signature and
 executable mode, CPU architecture, and the embedded Windows pack and console launcher.
@@ -43,6 +43,8 @@ REQUIRED_IN_PACK = [
     "assets/brand/title-corridor.webp.import", "assets/brand/game-wordmark.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
     "default_bus_layout.tres.remap", "ui/mixer_fader.tscn.remap",
+    "ui/dock_console.tres.remap", "ui/save_summary.tscn.remap", "ui/settings_panel.tscn.remap",
+    "ui/cover_wordmark.tscn.remap", "ui/room_prompt.gdc", "ui/touch_controls.gdc",
     "storage/opening_saves.gdc", "ui/opening_settings.gdc", "ui/mixer_fader.gdc", "scenes/greybox_room.gdc",
     "scenes/workshop_passage.tscn.remap", "assets/doors/workshop-slide.png.import",
 ]
@@ -171,18 +173,22 @@ def check_project_paths(paths: list[str], label: str) -> int:
     return len(paths)
 
 
-def verify_android(apk: Path) -> None:
-    """Require one unambiguous APK payload with the ARM64 engine and complete game assets."""
-    with zipfile.ZipFile(apk) as archive:
+def verify_android(artifact: Path) -> None:
+    """Require the ARM64 engine and the game assets installed with an APK or Godot Play bundle."""
+    bundle = artifact.suffix == ".aab"
+    # Godot's Gradle template keeps the engine in base and ships the pack at install time.
+    lib_root = "base/lib/" if bundle else "lib/"
+    asset_root = "assetPackInstallTime/assets/" if bundle else "assets/"
+    with zipfile.ZipFile(artifact) as archive:
         entries = archive.namelist()
         if len(entries) != len(set(entries)):
-            fail("the Android APK contains duplicate ZIP paths")
-        libraries = [path for path in entries if path.startswith("lib/") and path.endswith(".so")]
-        if {path.split("/")[1] for path in libraries} != {"arm64-v8a"}:
-            fail("expected only ARM64 native libraries in the Android APK")
-        if "lib/arm64-v8a/libgodot_android.so" not in libraries:
-            fail("the APK is missing the ARM64 Godot engine")
-        paths = [path.removeprefix("assets/") for path in entries if path.startswith("assets/")]
+            fail("the Android export contains duplicate ZIP paths")
+        libraries = [path.removeprefix(lib_root) for path in entries if path.startswith(lib_root) and path.endswith(".so")]
+        if {path.split("/")[0] for path in libraries} != {"arm64-v8a"}:
+            fail("expected only ARM64 native libraries in the Android export")
+        if "arm64-v8a/libgodot_android.so" not in libraries:
+            fail("the Android export is missing the ARM64 Godot engine")
+        paths = [path.removeprefix(asset_root) for path in entries if path.startswith(asset_root)]
         files = check_project_paths(paths, "Android")
     print(f"Android ARM64: verified {files} game asset entries")
 

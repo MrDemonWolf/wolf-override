@@ -12,6 +12,11 @@ const MENU_ROW_HEIGHT := 56.0
 ## These drawn Node2D targets use the same theme resource as the menu controls.
 @export var console_theme: Theme
 
+## One physical display feeds the shell, overlays and studio card. The test route
+## can model a cutout without a mobile display server. Desktop uses the viewport.
+static var display_safe_area: Callable = func() -> Rect2i:
+	return DisplayServer.get_display_safe_area() if OS.has_feature("mobile") else Rect2i()
+
 var side := 0.0
 @onready var left: TouchScreenButton = $Left
 @onready var right: TouchScreenButton = $Right
@@ -39,8 +44,8 @@ func present(walking: bool) -> void:
 ## DisplayServer supplies physical screen pixels; bring them back into viewport canvas units.
 static func safe_rect(viewport: Viewport) -> Rect2:
 	var visible_area := viewport.get_visible_rect()
-	if OS.has_feature("mobile"):
-		var screen_safe := Rect2(DisplayServer.get_display_safe_area())
+	var screen_safe: Rect2 = Rect2(display_safe_area.call())
+	if screen_safe.has_area():
 		var safe := visible_area.intersection(viewport.get_screen_transform().affine_inverse() * screen_safe)
 		if safe.has_area():
 			return safe
@@ -57,8 +62,7 @@ static func fit_target(button: TouchScreenButton, center: Vector2, extent: Vecto
 
 ## Hold the same relative thumb size at logical and native Retina resolutions.
 ## A 430-point phone screen gives a roughly 54-point target before safe-area insets.
-static func target_side(viewport: Viewport) -> float:
-	var safe := safe_rect(viewport)
+static func target_side(viewport: Viewport, safe: Rect2) -> float:
 	var units := viewport.get_visible_rect().size.x / maxi(1, viewport.get_window().size.x)
 	return maxf(46.0 * units, minf(safe.size.x, safe.size.y) * 0.125)
 
@@ -66,7 +70,7 @@ static func target_side(viewport: Viewport) -> float:
 ## Place the thumb pair at lower left and Pause away from the moving characters.
 func _fit() -> void:
 	var safe := safe_rect(get_viewport())
-	side = target_side(get_viewport())
+	side = target_side(get_viewport(), safe)
 	var inset := side * 0.72
 	var left_center := Vector2(safe.position.x + inset, safe.end.y - inset)
 	fit_target(left, left_center, Vector2.ONE * side)

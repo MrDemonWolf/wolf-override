@@ -8,14 +8,10 @@ const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Fumadocs renders the mobile sidebar as a plain aside toggled by an "Open Sidebar" button, with no
- * dialog role, no focus management and no Escape handling. Re-checked on 2026-11-16 against
- * fumadocs-ui 16.17.9 (dist/components/sidebar/base.js): the trigger now sets aria-expanded and
- * aria-controls itself, the rest is still missing, so the shim stays. It renders nothing and patches the DOM:
- * it mirrors the drawer state onto the triggers, labels the drawer, moves focus into it when it opens,
- * keeps Tab and Shift+Tab inside it while it is open (so the aria-modal claim holds for keyboard users),
- * returns focus to the trigger when it closes, and closes it on Escape. Every step is a no-op when the
- * expected elements are absent, so a Fumadocs upgrade that fixes this cannot break the page.
+ * Keep keyboard and assistive technology users in the guide drawer until they close it.
+ * Fumadocs mounts an aside for the drawer. HTML does not allow role="dialog" there, so
+ * use its native landmark, name it, and make background controls inert while it is open.
+ * Fumadocs still owns the drawer state and its backdrop, including the exit animation.
  */
 export default function SidebarDrawerShim() {
   useEffect(() => {
@@ -25,6 +21,14 @@ export default function SidebarDrawerShim() {
     const triggers = () => Array.from(document.querySelectorAll<HTMLButtonElement>(TRIGGER_SELECTOR));
     const drawer = () => document.getElementById(DRAWER_ID);
     const headerTrigger = (panel: HTMLElement | null) => triggers().find((trigger) => !panel?.contains(trigger)) ?? null;
+
+    const suspended = new Set<HTMLElement>();
+
+    /** Restore exactly the controls this drawer suspended, including when leaving the guide. */
+    const restoreBackground = () => {
+      for (const node of suspended) node.inert = false;
+      suspended.clear();
+    };
 
     const sync = () => {
       const panel = drawer();
@@ -36,15 +40,20 @@ export default function SidebarDrawerShim() {
         trigger.setAttribute('aria-label', inDrawer && open ? 'Close Sidebar' : 'Open Sidebar');
       }
       if (panel) {
-        panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-modal', 'true');
+        panel.inert = !open;
         panel.setAttribute('aria-label', 'Guide navigation');
       }
       if (open && !wasOpen) {
+        for (const node of document.querySelectorAll<HTMLElement>('.skip-link, #nd-subnav, #nd-docs-layout > nav, main')) {
+          if (node.inert || node.contains(panel)) continue;
+          suspended.add(node);
+          node.inert = true;
+        }
         const closeButton = panel?.querySelector<HTMLElement>(TRIGGER_SELECTOR);
         const firstControl = panel?.querySelector<HTMLElement>('a[href], button:not([disabled])');
         (closeButton ?? firstControl)?.focus({ preventScroll: true });
       } else if (!open && wasOpen) {
+        restoreBackground();
         (lastTrigger ?? headerTrigger(panel))?.focus({ preventScroll: true });
       }
       wasOpen = open;
@@ -61,11 +70,11 @@ export default function SidebarDrawerShim() {
       if (panel?.dataset.state !== 'open') return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        (lastTrigger ?? headerTrigger(panel))?.click();
+        panel.querySelector<HTMLElement>(TRIGGER_SELECTOR)?.click();
         return;
       }
       if (event.key !== 'Tab') return;
-      // Wrap Tab inside the open drawer: nothing behind the overlay is reachable while it claims aria-modal.
+      // Wrap Tab without moving focus into the browser toolbar.
       const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
         (element) => element.getClientRects().length > 0,
       );
@@ -88,6 +97,7 @@ export default function SidebarDrawerShim() {
 
     return () => {
       observer.disconnect();
+      restoreBackground();
       document.removeEventListener('click', rememberTrigger, true);
       document.removeEventListener('keydown', onKeyDown);
     };
