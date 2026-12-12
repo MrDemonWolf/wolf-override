@@ -117,8 +117,9 @@ export_template_manifest() {
 SUMS
       ;;
     android) echo '59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d  android_debug.apk' ;;
+    play) echo 'a15416b528efb0a19a7d187e4d9f4e5336d0689144b111329fb4bd12c4447ad3  android_source.zip' ;;
     ios) echo 'fd3280d10dc75356dded006f6f8813f40a5aebd32d128592b781256d8ffbdff4  ios.zip' ;;
-    *) echo "Unknown export template group '$1'; use desktop, android or ios." >&2; return 1 ;;
+    *) echo "Unknown export template group '$1'; use desktop, android, play or ios." >&2; return 1 ;;
   esac
   cat <<'SUMS'
 38885c88f75abbc797a1db7559719800279a00cfb9fa8b2e2868a7f6f84bad2e  version.txt
@@ -147,12 +148,12 @@ SUMS
   )
 }
 
-# export_preset GODOT TIMEOUT PRESET TARGET LOG: export from the repository root.
+# export_preset GODOT TIMEOUT PRESET TARGET LOG [debug|release]: export from a root with apps/game.
 # Godot can return zero after a signing warning or an ICU fallback, so inspect its log too.
 export_preset() {
   local godot="$1" limit="$2" preset="$3" target="$4" log="$5" rc=0
   local errors="$godot_error_lines|completed with warnings|^WARNING:|Using editor embedded text server data"
-  bounded "$limit" "$godot" --headless --path apps/game --export-debug "$preset" "$target" > "$log" 2>&1 || rc=$?
+  bounded "$limit" "$godot" --headless --path apps/game "--export-${6:-debug}" "$preset" "$target" > "$log" 2>&1 || rc=$?
   if [ "$rc" -ne 0 ] || grep -qE "$errors" "$log"; then
     echo "Export failed for $preset (status $rc, see $log)." >&2
     grep -E "$errors" "$log" >&2 || true

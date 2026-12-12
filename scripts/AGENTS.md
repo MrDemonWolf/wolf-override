@@ -12,6 +12,7 @@
 | `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt`; fails when a Next version line does not say how it was checked |
 | `make_app_icons.py` | Renders the mobile, Android adaptive and Windows app icons from the wolf mark |
 | `export-game.sh`, `export-mobile.sh`, `get-godot.sh`, `get-export-templates.sh`, `package_test_build.py` | Builds and test packages |
+| `store_build.py`, `store-version.json` | Shared store version and build number. Run `bun run ship:prep` once per new candidate, then `bun run ship:android` and `bun run ship:ios` for the same revision. |
 | `add_ios_icon.py` | Puts the shared Icon Composer icon into the Xcode project; `export-mobile.sh ios` runs it |
 | `export_prop_art.py` | Exports the layered prop paintings in `art/props` to the game's PNGs and the field kit's atlas regions |
 | `generate_opening_audio.py` | Synthesizes the opening's original sound effects, room beds and studio ident |
@@ -24,4 +25,6 @@
 - Nothing here may open a window. Use `godot --headless`, or `tools/render/render.sh` when pixels are needed.
 - A script that CI runs must fail loudly: `set -euo pipefail`, a non-zero exit and a message that says what to do next.
 - Keep scratch output in the git-ignored `.work/` folder and delete it when the job ends.
+- Store builds use the same number across Play and TestFlight. Compare both stores first. If either is ahead, use `bun run ship:prep --after N` with the highest number. Commit the new counter before packaging. Change the public version deliberately. The Godot development milestone stays separate.
+- Run `bun run ship:check PATH` to compare a compiled AAB or device app with the counter. Android signs locally with the WOLF upload key unless `STORE_UNSIGNED=1`. The iOS output is unsigned. No command uploads or distributes a build.
 - `export-game.sh` also builds the Apple silicon template the macOS preset reads. An editor export needs it first; see [the Apple icon README](../apps/game/apple-icons/README.md).

@@ -13,6 +13,10 @@
     "docs:build": "bun run --filter docs build && scripts/check-docs-export.sh",
     "docs:test": "bun run --filter docs test",
     "docs:check-export": "scripts/check-docs-export.sh",
-    "game:check": "scripts/check-game.sh"
+    "game:check": "scripts/check-game.sh",
+    "ship:prep": "python3 -I scripts/store_build.py bump",
+    "ship:android": "scripts/export-mobile.sh android-store .work/store",
+    "ship:ios": "scripts/export-mobile.sh ios-store .work/store",
+    "ship:check": "python3 -I scripts/store_build.py check"
   }
 }
