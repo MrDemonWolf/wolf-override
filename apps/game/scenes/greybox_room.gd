@@ -124,19 +124,36 @@ var _cel_points: Array[PackedVector2Array] = []
 ## small foreshortening when a painted three-quarter turn becomes available.
 const MIN_TURN_WIDTH := 0.82
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
+## The standing painting has transparent channels between the tail and four legs.
+## Split there so a swinging paw can pass a planted one without pulling its toes.
+const SEAMS := [5, 10, 16, 21]
+const LEG_EDGES := [0.0, 0.17, 0.345, 0.56, 0.755, 1.0]
+const ROOT_EDGES := [0.0, 0.27, 0.43, 0.56, 0.69, 1.0]
+var _walk_uv := PackedVector2Array()
+var _leg_index := PackedInt32Array()
 var paint_uv := PackedVector2Array()
 var paint_indices := PackedInt32Array()
 
 ## A shared UV mesh lets boots, paws and ears move without cutting up the original paintings.
 ## Both rooms keep their triangles and UVs throughout the scene; only positions change.
 func _prepare_paint() -> void:
+	var columns := PAINT_GRID.x + 1 + SEAMS.size()
 	for row in range(PAINT_GRID.y + 1):
-		for col in range(PAINT_GRID.x + 1):
-			paint_uv.append(Vector2(col, row) / Vector2(PAINT_GRID))
-			if row < PAINT_GRID.y and col < PAINT_GRID.x:
-				var top := row * (PAINT_GRID.x + 1) + col
-				var bottom := top + PAINT_GRID.x + 1
-				paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
+		for strip in range(LEG_EDGES.size() - 1):
+			var first: int = 0 if strip == 0 else SEAMS[strip - 1]
+			var last: int = PAINT_GRID.x if strip == SEAMS.size() else SEAMS[strip]
+			for col in range(first, last + 1):
+				var uv := Vector2(col, row) / Vector2(PAINT_GRID)
+				var fraction := float(col - first) / (last - first)
+				var root_x := lerpf(ROOT_EDGES[strip], ROOT_EDGES[strip + 1], fraction)
+				var toe_x := lerpf(LEG_EDGES[strip], LEG_EDGES[strip + 1], fraction)
+				_walk_uv.append(Vector2(lerpf(root_x, toe_x, smoothstep(0.6, 0.8, uv.y)), uv.y))
+				_leg_index.append(strip - 1)
+				var top := paint_uv.size()
+				paint_uv.append(uv)
+				if row < PAINT_GRID.y and col < last:
+					var bottom := top + columns
+					paint_indices.append_array(PackedInt32Array([top, bottom, top + 1, top + 1, bottom, bottom + 1]))
 
 	# Both sets of sheets use the same canvas size and boot line in world space.
 	for cel in HIP_X.size():
@@ -231,23 +248,57 @@ func _piece_size(piece: Texture2D) -> Vector2:
 	var width := WOLF_WIDTH * (0.94 if piece == wolf_rising else 1.0)
 	return piece.get_size() * (width / piece.get_width())
 
-## Draw the painted wolf over the feet origin. `body_scale` is signed: a negative x faces him
-## right. Stride is a signed step in local pixels. Other pose inputs are normalized action weights;
-## a glance of 1 turns him to look behind him. Gait phase is the footfall clock in radians.
+## Paw order in the standing painting from tail to nose. The walk lands hind,
+## same-side fore, opposite hind, opposite fore. Trotting pairs the diagonals.
+const WALK_TIMES := [0.0, 0.5, 0.75, 0.25]
+const TROT_TIMES := [0.0, 0.5, 0.0, 0.5]
+## Bring the spread idle paws under the hips and shoulders during travel (local px).
+const PAW_CENTRES := [-10.0, 10.0, -10.0, 10.0]
+
+
+## Return one paw's offset in local px at a cycle fraction. The planted part
+## cancels floor travel exactly. Swing clears the deck with zero lift velocity
+## at both ends. Negative direction lets WOLF back out without sliding.
+static func paw_offset(cycle: float, leg: int, length: float, direction: float, trot: bool) -> Vector2:
+	var timing: float = TROT_TIMES[leg] if trot else WALK_TIMES[leg]
+	var t := fposmod(cycle - timing, 1.0)
+	var stance := 0.5 if trot else 0.62
+	var swing := clampf((t - stance) / (1.0 - stance), 0.0, 1.0)
+	var travel := length * (t - stance * 0.5 - smoothstep(0.0, 1.0, swing))
+	var lift := sin(PI * swing)
+	return Vector2(PAW_CENTRES[leg] + direction * travel, -lift * lift * (6.0 if trot else 4.0))
+
+
+## Convert the same cycle fraction to travel.gd's contact clock. The quarter
+## cycle shift places the first click on touchdown rather than mid-stance.
+static func contact_phase(cycle: float, trot: bool) -> float:
+	return PI * (cycle * (2.0 if trot else 4.0) + 0.5)
+
+
+## Draw the painted wolf at the planted floor mark. Cycle is measured in full
+## strides. Signed length opposes floor travel in world px. Gait eases from 0 to 1.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
-		stride: float, reach: float = 0.0, awake: float = 1.0, guarded: float = 0.0,
-		paddle_travel: float = 0.0, gait_phase: float = 0.0) -> void:
+		cycle: float, length: float, gait: float, trot: bool, reach: float = 0.0,
+		awake: float = 1.0, guarded: float = 0.0, paddle_travel: float = 0.0) -> void:
 	var piece := _wolf_piece(rest)
 	var size_px := _piece_size(piece)
 	# WOLF pivots to check the open doorway, then turns back before folding his hind legs.
 	var actor_scale := body_scale * Vector2(turn_scale(glance), 1)
 	draw_set_transform(feet, 0, actor_scale)
-	# A mirrored stride exchanges the advancing and planted diagonals.
-	var swing := cos(gait_phase) * signf(actor_scale.x) if gait_phase != 0.0 else 0.0
+	var moving := piece == wolf_standing and gait > 0.0
+	var uvs := _walk_uv if moving else paint_uv
+	var paws := PackedVector2Array()
+	var bob := 0.0
+	var sway := 0.0
+	if moving:
+		for leg in 4:
+			paws.append(paw_offset(cycle, leg, absf(length), signf(length * actor_scale.x), trot) * gait)
+		bob = cos(cycle * TAU * 2.0) * gait * (1.35 if trot else 0.8)
+		sway = sin(cycle * TAU - 0.65) * gait * 3.0
 	var points := PackedVector2Array()
-	points.resize(paint_uv.size())
-	for idx in paint_uv.size():
-		var uv := paint_uv[idx]
+	points.resize(uvs.size())
+	for idx in uvs.size():
+		var uv := uvs[idx]
 		var point := _wolf_point(uv, size_px, guarded)
 		if piece == wolf_standing:
 			# The long plated tail drops and curls in while he hesitates under the jamb.
@@ -255,24 +306,27 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 			point += Vector2(-30, 14) * tail * guarded
 			var ear := smoothstep(0.77, 0.81, uv.x) * (1.0 - smoothstep(0.03, 0.17, uv.y))
 			point += Vector2(8, 5) * ear * guarded
-			var leg := smoothstep(0.56, 0.97, uv.y)
-			# Keep toes together around the painted paw centres at 26%, 46%, 66% and 86%.
-			var support := clampf(cos((uv.x - 0.26) * PI * 5.0) * 1.3, -1.0, 1.0)
-			point.x += stride * leg * support
-			point.y -= maxf(0.0, swing * support) * leg * 4.0
-			point.y += absf(stride) * (1.0 - leg) * 0.16
+			if moving:
+				# Keep the skull steady as the back loads and the tail follows.
+				point.y += bob * (1.0 - smoothstep(0.72, 0.9, uv.x)) * (1.0 - smoothstep(0.55, 0.88, uv.y))
+				point.y += tail * sway
+				var limb := _leg_index[idx]
+				if limb >= 0:
+					var offset := paws[limb]
+					var joint := smoothstep(0.53, 0.9, uv.y)
+					# Flex the hock back and the carpus forward during recovery.
+					point += offset * joint
+					point.x += offset.y * (1.0 if limb >= 2 else -1.0) * 3.0 * joint * (1.0 - joint)
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
-	_paint(piece, points, feet, paint_uv)
+	_paint(piece, points, feet, uvs)
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
 	if piece == wolf_resting:
 		eye_uv = Vector2(0.903, 0.418)
 	var eye := _wolf_point(eye_uv, size_px, guarded)
-	if piece == wolf_standing:
-		eye.y += absf(stride) * 0.16
 	if awake > 0.0:
 		draw_circle(eye, 1.2, Color(0.45, 0.98, 1.0, awake))
 	draw_set_transform(Vector2.ZERO)

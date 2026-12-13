@@ -917,7 +917,7 @@ func _check_workshop() -> void:
 		gap.call()
 		return workshop.rest_pose >= 1.0), "WOLF chooses to stay without an interaction")
 	Input.action_release(&"move_right")
-	_expect(is_zero_approx(sin(workshop._paw_phase())), "WOLF stops at neutral stride before settling")
+	_expect(is_equal_approx(workshop._paw_cycle(), 5.0), "WOLF stops at neutral stride before settling")
 	_expect(is_zero_approx(door.openness), "Lockdown seals the passage as WOLF settles")
 	_expect(closest[0] >= workshop.PERSONAL_SPACE - 0.001, "The engineer never walks into WOLF")
 	_expect(backed[0] and not backed[1], "Held toward WOLF, the engineer keeps facing him while his approach backs them away")
@@ -1538,8 +1538,30 @@ func _check_captions(floor_y: float) -> void:
 			_expect(bounds.position.y >= floor_pos.y, "The caption clears the actors at %s" % pixels)
 
 
+## Sample both directions across a complete stride. A supporting toe stays at
+## one world coordinate while the shoulder passes over it.
+func _check_paw_contacts(bay: Node) -> void:
+	for trot in [false, true]:
+		var length_px: float = bay.TROT_LENGTH if trot else Workshop.WALK_LENGTH
+		var contacts := 2 if trot else 4
+		for beat in contacts:
+			var cycle := float(beat) / contacts
+			var clock: float = bay.contact_phase(cycle, trot)
+			_expect(is_equal_approx(clock, PI * (beat + 0.5)), "The paw sound coincides with a landing")
+			for leg in 4:
+				var landing: bool = (leg == beat or leg == 2 + beat) if trot else ([0, 3, 1, 2][beat] == leg)
+				if not landing:
+					continue
+				for direction in [-1.0, 1.0]:
+					var start: Vector2 = bay.paw_offset(cycle, leg, length_px, direction, trot)
+					var planted: Vector2 = bay.paw_offset(cycle + 0.25, leg, length_px, direction, trot)
+					_expect(is_zero_approx(start.y) and is_zero_approx(planted.y) and is_equal_approx(planted.x - start.x, direction * length_px * 0.25), "The toe cancels travel during support")
+					_expect(bay.paw_offset(cycle + 0.8, leg, length_px, direction, trot).y < -2.0, "The returning paw clears the deck")
+
+
 ## Check the bay's layering and the facts its timeline and lighting take from other files.
 func _check_bay_staging(bay: Node) -> void:
+	_check_paw_contacts(bay)
 	_expect(bay.stall.LATCH_Y + 10.0 < bay.FLOOR - bay.KNEEL_HEIGHT and bay.STAND_X - bay.stall.FAR_X >= bay.engineer_reach(),
 			"The latch clears the kneeling engineer and the standing pose clears the grille")
 	var kit: Node2D = bay.get_node("FieldKit")

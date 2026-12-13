@@ -58,12 +58,15 @@ const LEAVE_DOCK := PAW_DOWN + 0.35
 ## His eased walk from the pad until his body clears the far jamb, about 625 px.
 const REACH_EXIT := LEAVE_DOCK + 3.55
 ## A diagonal paw pair swaps support every 36 world pixels crossed in the bay.
-const GAIT_RADIANS_PER_PIXEL := PI / 36.0
+const TROT_LENGTH := 72.0
 ## Feet positions in the bay's 960x540 framing. The close shot makes the cutoff legible.
 const FLOOR := 375.0
 ## Align the planted stance to the grip on the cabinet extension.
 const GRIP_X := 264.0
 const PAD_X := GRIP_X - PAW_TARGET.x
+## Four full strides put the tail clear of the gate before he pivots.
+const PIVOT_X := PAD_X + TROT_LENGTH * 4.0
+const PIVOT_AT := LEAVE_DOCK + 1.7
 ## Where the engineer kneels at the open case, in front of the cage's right end, in bay pixels.
 const KNEEL_X := 487.0
 ## The upright kneeling pose reaches 60% of standing height.
@@ -194,7 +197,7 @@ func _physics_process(delta: float) -> void:
 		finished.emit()
 		return
 	var feet := wolf_feet()
-	$TravelAudio.track(_paw_phase(feet.x))
+	$TravelAudio.track(contact_phase(_paw_cycle(feet.x), true))
 	$Footfalls.track(boot_phase(_engineer_exit_x() - STAND_X))
 	redraw_if_changed([elapsed])
 
@@ -558,8 +561,10 @@ func _far_jamb_x() -> float:
 ## Return WOLF's planted feet in stage pixels. His approach bends into the opening, continues
 ## behind the near steel jamb, and ends once his body clears the opening.
 func wolf_feet() -> Vector2:
-	var travel := smoothstep(LEAVE_DOCK, REACH_EXIT, elapsed)
-	var x := lerpf(PAD_X, _far_jamb_x() + WOLF_WIDTH * 0.78, travel) - 14.0 * _repair_wait()
+	# Brake at the fourth stride. Change direction over planted paws before pushing off.
+	var x := lerpf(PAD_X, PIVOT_X, smoothstep(LEAVE_DOCK, PIVOT_AT, elapsed))
+	x += (_far_jamb_x() + WOLF_WIDTH * 0.78 - PIVOT_X) * smoothstep(PIVOT_AT, REACH_EXIT, elapsed)
+	x -= 14.0 * _repair_wait()
 	return Vector2(x, FLOOR - 30.0 * _passage_depth(x))
 
 
@@ -588,12 +593,12 @@ func wolf_cleared_exit() -> bool:
 
 ## WOLF backs out before pivoting in the clear aisle. Positions are local bay pixels.
 func facing_scale() -> float:
-	return turn_scale(smoothstep(494.0 + WOLF_ORIGIN.x * WOLF_WIDTH, 683.0, wolf_feet().x))
+	return turn_scale(smoothstep(PIVOT_AT - 0.2, PIVOT_AT + 0.2, elapsed))
 
 
-## Signed gait radians from the charging pad, shared by paw contacts and movement.
-func _paw_phase(x: float) -> float:
-	return (x - PAD_X) * GAIT_RADIANS_PER_PIXEL
+## Strides since leaving the pad. Shifting while lying down makes no footfall.
+func _paw_cycle(x: float) -> float:
+	return maxf(0.0, x - PAD_X) / TROT_LENGTH
 
 
 ## Ground WOLF at the paws, show his attention during repair, then play the cutoff and exit.
@@ -601,10 +606,9 @@ func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
 	var feet := wolf_feet()
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, PAW_DOWN, elapsed))
-	var phase := _paw_phase(feet.x)
-	var stride := sin(phase) * 5.0
+	var gait := smoothstep(0.0, TROT_LENGTH * 0.3, minf(feet.x - PAD_X, absf(feet.x - PIVOT_X)))
 	_draw_light(feet, Vector2(95, 13), Color(0.02, 0.03, 0.05, 0.76))
 	var attention := smoothstep(REASSURE - 0.15, REASSURE + 0.3, elapsed) * (1.0 - smoothstep(REASSURE + 3.6, REASSURE + 4.8, elapsed))
 	var awake := maxf(attention * 0.82, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
 	draw_wolf(feet, Vector2(facing_scale(), 1), 1.0 - rise,
-			0.0, stride, paw, awake, _repair_wait() * 0.36, paddle_down(), phase)
+			0.0, _paw_cycle(feet.x), -TROT_LENGTH, gait, true, paw, awake, _repair_wait() * 0.36, paddle_down())

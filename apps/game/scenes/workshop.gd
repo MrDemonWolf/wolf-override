@@ -26,8 +26,8 @@ const PERSONAL_SPACE := 8.0
 const WOLF_SPEED := 105.0
 ## The initial hold frames WOLF under the door light before he crosses into the room.
 const DOOR_X := 836.0
-## Twelve 24 px paw contacts across the 286 px lane keep both stops at neutral stride.
-const GAIT_RADIANS_PER_PIXEL := 12.0 * PI / (DOOR_X - STOP_X)
+## Five four-beat walking cycles between the threshold and the rest mark.
+const WALK_LENGTH := (DOOR_X - STOP_X) / 5.0
 ## Reuse the bay's soft falloff to ground boots, paws and the radio's indicator light.
 const FALLOFF := preload("res://assets/lighting/lamp_pool.tres")
 const DOOR_HOLD := 1.4
@@ -149,13 +149,13 @@ func _physics_process(delta: float) -> void:
 		if sending and radio_seconds <= LISTEN_SECONDS:
 			$RadioClick.play()
 	_walk_engineer(delta, direction)
-	$TravelAudio.track(_paw_phase())
+	$TravelAudio.track(contact_phase(_paw_cycle(), false))
 	redraw_if_changed([engineer_x, facing, stride, wolf_x, door_wait, stay_age, approaching_radio, radio_seconds])
 
 
-## Signed radians from the doorway for both the painted gait and the paw sounds.
-func _paw_phase() -> float:
-	return (wolf_x - DOOR_X) * GAIT_RADIANS_PER_PIXEL
+## Strides since the threshold, negative during the entrance.
+func _paw_cycle() -> float:
+	return (DOOR_X - wolf_x) / WALK_LENGTH
 
 
 ## Walking is available from the doorway pause, except while using the handset.
@@ -302,9 +302,8 @@ func _draw_radio() -> void:
 func _draw() -> void:
 	_draw_radio()
 	var feet := Vector2(wolf_x, FLOOR_Y)
-	var walking := wolf_x != STOP_X and (wolf_x != DOOR_X or door_wait >= DOOR_HOLD)
-	var phase := _paw_phase() if walking else 0.0
-	var step := sin(phase) * 4.0
+	# Ease the last half step into the two planted pauses.
+	var gait := smoothstep(0.0, WALK_LENGTH * 0.3, minf(absf(wolf_x - DOOR_X), wolf_x - STOP_X))
 	# Contact remains visible on the bright threshold even when reflections are off.
 	var shadow := Color(0.02, 0.03, 0.05, 0.84)
 	draw_texture_rect(FALLOFF, Rect2(engineer_x - 34, FLOOR_Y - 6, 68, 12), false, shadow)
@@ -318,7 +317,7 @@ func _draw() -> void:
 		draw_rect(Rect2(clip - Vector2(4, 6), Vector2(8, 12)), Color("101c27"))
 		draw_circle(clip, 2.0, Color("ffae40"))
 	guarded = maxf(guarded, smoothstep(0.05, 0.22, stay_age) * (1.0 - smoothstep(0.5, 1.2, stay_age)))
-	draw_wolf(feet, Vector2.ONE, rest_pose, glance, step, 0.0, 1.0, guarded, 0.0, phase)
+	draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait, false, 0.0, 1.0, guarded)
 
 
 ## Let dialogue finish before directing the player to the bench. The confirm action

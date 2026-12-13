@@ -29,6 +29,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- WOLF walks on four separate beats in the workshop and trots in diagonal pairs in the charging bay. His footsteps follow his paws. Checked with rendered sequences and headless tests.
 - The engineer now takes eight poses per stride with and without the case. Checked with headless cycle tests and rendered sequences.
 - The engineer walks with alternating steps, lifts the case from one knee and holds the radio to speak. Checked with rendered poses and headless gait tests.
 - The engineer rests, presses the panel, picks up the reader and holds it with both hands in four new poses. WOLF’s ear tips reach waist height when standing. Checked with rendered poses and an automated height check.
