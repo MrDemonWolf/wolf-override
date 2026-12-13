@@ -2,6 +2,7 @@
 Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The prototype changelog records the retired prototype's work after 0.15.0.
 
 -- Gameplay --
+- Keep the room at its last valid scale if the viewport briefly reports zero size. Checked with headless game tests.
 - Continue remembers a finished workshop radio call. Older saves still show the marker for the first call. Checked with headless saves and restarts.
 - After the first radio call, the marker clears and the prompt shows how to call again. Checked with headless keyboard, controller and touch tests.
 - An amber marker points to the workshop radio. Walking arrows hide during a call. Tall windows give the repair and call more space. Checked with headless tests and rendered stills.
@@ -29,6 +30,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- Archived the charging-bay WOLF study with its prompt and standing reference. Checked against the asset register.
 - WOLF walks on four separate beats in the workshop and trots in diagonal pairs in the charging bay. His footsteps follow his paws. Checked with rendered sequences and headless tests.
 - The engineer now takes eight poses per stride with and without the case. Checked with headless cycle tests and rendered sequences.
 - The engineer walks with alternating steps, lifts the case from one knee and holds the radio to speak. Checked with rendered poses and headless gait tests.
@@ -106,6 +108,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- The compact navigation uses an icon with an accessible name. Checked in the static site build.
 - The site now includes a wolf icon for apps that look up the website by name. Checked all five sizes in the static export.
 - Links to screenshots focus the gallery, and the sticky menu hides text scrolling behind it. Checked the menu, homepage and footer in Chrome, Firefox and WebKit.
 - The homepage loads smaller previews and opens the original screenshot on demand. Checked all 13 previews against their sources and tested downloads in Chrome, Firefox and WebKit.

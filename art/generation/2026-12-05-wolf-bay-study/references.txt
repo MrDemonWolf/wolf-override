@@ -1,0 +1,15 @@
+Created with Grok.
+
+Tool: Grok Build GenerateImage
+Date: 2026-12-05
+Aspect: 16:9
+Output: art/generation/2026-12-05-wolf-bay-study/wolf-bay-study.jpg
+Output SHA-256: 0a96e2249da85e462e48cb4113606732375d195538e7e5798b8381c949ee31f6
+Prompt: prompt.txt in this folder
+
+Reference image passed to the generator:
+apps/game/assets/characters/wolf-stand.png
+Asset register id: wolf-stand
+SHA-256: 61d50bb6b40c4aa12611cfe86b42d52aa907a592099e75bda78d5497549db845
+
+This study is not a gameplay sprite. The opening still draws wolf-stand.png, wolf-lie-pad.png, and wolf-rise.png.

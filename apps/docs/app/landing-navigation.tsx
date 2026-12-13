@@ -54,7 +54,6 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
         className="hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold nav-menu:inline-flex"
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="phone-xs:sr-only @max-[20rem]/bar:sr-only">{open ? 'Close' : 'Menu'}</span>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d={open ? 'M5 5L19 19M19 5L5 19' : 'M2 5H22M2 12H22M2 19H22'} />
         </svg>

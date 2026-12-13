@@ -20,6 +20,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 ### Gameplay
 
+- Keep the room at its last valid scale if the viewport briefly reports zero size. Checked with headless game tests.
+
 - Continue remembers a finished workshop radio call. Older saves still show the marker for the first call. Checked with headless saves and restarts.
 
 - After the first radio call, the marker clears and the prompt shows how to call again. Checked with headless keyboard, controller and touch tests.
@@ -71,6 +73,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 ### Art
+
+- Archived the charging-bay WOLF study with its prompt and standing reference. Checked against the asset register.
 
 - WOLF walks on four separate beats in the workshop and trots in diagonal pairs in the charging bay. His footsteps follow his paws. Checked with rendered sequences and headless tests.
 
@@ -215,6 +219,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - **Controls** names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 ### Website
+
+- The compact navigation uses an icon with an accessible name. Checked in the static site build.
 
 - The site now includes a wolf icon for apps that look up the website by name. Checked all five sizes in the static export.
 

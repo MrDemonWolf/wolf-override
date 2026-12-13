@@ -3,6 +3,16 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "wolf-bay-study-2026-12-05",
+      "path": "art/generation/2026-12-05-wolf-bay-study/wolf-bay-study.jpg",
+      "source_or_tool": "Grok Build GenerateImage, 2026-12-05. Created with Grok. One reference image, no second generation.",
+      "source_reference": "apps/game/assets/characters/wolf-stand.png, asset id wolf-stand, SHA-256 61d50bb6b40c4aa12611cfe86b42d52aa907a592099e75bda78d5497549db845. The exact prompt and that reference are recorded in art/generation/2026-12-05-wolf-bay-study/.",
+      "terms_reference": "https://x.ai/legal/faq and https://x.ai/legal/brand-guidelines",
+      "rights_review_status": "Provisional Grok study. Nathanial owns the output under the xAI consumer terms and asked for the reference to be kept. Final commercial review remains open. Not covered by the code and docs licence.",
+      "modifications": "Unedited 16:9 JPEG, SHA-256 0a96e2249da85e462e48cb4113606732375d195538e7e5798b8381c949ee31f6. Not cut out, not imported by Godot, and not substituted for wolf-stand.png.",
+      "implementation_status": "Reference study for later key art. The gameplay wolf remains the registered standing, lying, and rising cutouts."
+    },
+    {
       "asset_id": "engineer-steps-sheet",
       "path": "apps/game/assets/characters/engineer-steps.png",
       "source_or_tool": "OpenAI ImageGen",
