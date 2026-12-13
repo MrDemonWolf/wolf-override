@@ -2,6 +2,8 @@ shader_type canvas_item;
 
 // The room plate contains the metal grain and wet floor but its two practicals are unlit.
 // Stage positions are 960x540 design pixels; resizing the game preserves these light marks.
+// lamps_x holds the two practicals' x, set by charging_bay.gd from its LAMP_X constant.
+uniform vec2 lamps_x;
 varying vec2 stage_px;
 void vertex() {
 	stage_px = VERTEX;
@@ -20,6 +22,6 @@ float fixture(vec2 point, float lamp_x) {
 
 void fragment() {
 	vec3 steel = COLOR.rgb;
-	float wash = fixture(stage_px, 126.0) + fixture(stage_px, 578.0);
+	float wash = fixture(stage_px, lamps_x.x) + fixture(stage_px, lamps_x.y);
 	COLOR.rgb = steel * (vec3(0.82, 0.93, 1.05) + wash * vec3(0.04, 0.62, 1.15));
 }

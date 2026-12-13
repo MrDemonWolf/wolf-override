@@ -20,7 +20,7 @@ spacing_top = -2
 spacing_bottom = 0
 
 [sub_resource type="StyleBoxFlat" id="Normal"]
-bg_color = Color(0.052, 0.092, 0.122, 0.96)
+bg_color = Color(0.063, 0.137, 0.204, 0.96)
 border_width_left = 3
 border_width_top = 1
 corner_radius_top_right = 5
@@ -33,7 +33,9 @@ content_margin_top = 7.0
 content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Hover"]
-bg_color = Color(0.10, 0.22, 0.28, 1)
+bg_color = Color(0.098, 0.227, 0.314, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
 border_width_left = 3
 border_width_bottom = 1
 border_color = Color(0.45, 0.67, 0.73, 1)
@@ -43,12 +45,14 @@ content_margin_top = 7.0
 content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Focus"]
-draw_center = false
-border_width_left = 4
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+bg_color = Color(0.45, 0.86, 1, 0.10)
+border_width_left = 6
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.45, 0.86, 1, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="Track"]
 bg_color = Color(0.09, 0.15, 0.21, 1)
@@ -78,13 +82,13 @@ content_margin_top = 4.0
 content_margin_bottom = 3.0
 
 [sub_resource type="StyleBoxFlat" id="Primary"]
-bg_color = Color(0.082, 0.18, 0.218, 1)
+bg_color = Color(0.0863, 0.2824, 0.3882, 1)
 border_width_top = 1
 corner_radius_top_right = 5
 corner_radius_bottom_left = 5
 border_width_left = 3
 border_width_bottom = 1
-border_color = Color(0.5961, 0.8588, 0.9333, 1)
+border_color = Color(0.36, 0.48, 0.57, 0.80)
 content_margin_left = 16.0
 content_margin_right = 16.0
 content_margin_top = 7.0
@@ -92,6 +96,8 @@ content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Pressed"]
 bg_color = Color(0.1451, 0.2706, 0.3176, 1)
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
 border_width_bottom = 2
 border_color = Color(0.7098, 0.8902, 0.9373, 1)
 content_margin_left = 16.0
@@ -144,6 +150,13 @@ content_margin_right = 92.0
 content_margin_top = 7.0
 content_margin_bottom = 7.0
 
+[sub_resource type="StyleBoxFlat" id="Readout"]
+bg_color = Color(0.0353, 0.0824, 0.1294, 0.93)
+content_margin_left = 6.0
+content_margin_right = 6.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxFlat" id="CaptionPlate"]
 bg_color = Color(0.0471, 0.0902, 0.1255, 1)
 border_width_left = 3
@@ -190,6 +203,8 @@ CoverWordmark/constants/paragraph_separation = 4
 HSlider/styles/slider = SubResource("FaderSlot")
 HSlider/styles/grabber_area = SubResource("FaderLevel")
 HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
+SaveAction/base_type = &"Label"
+SaveAction/fonts/font = SubResource("Command")
 MenuHeading/base_type = &"Label"
 MenuHeading/fonts/font = ExtResource("heading")
 RichTextLabel/fonts/bold_font = ExtResource("heading")
@@ -211,6 +226,10 @@ PrimaryAction/base_type = &"Button"
 PrimaryAction/styles/normal = SubResource("Primary")
 PrimaryAction/styles/hover = SubResource("Hover")
 PrimaryAction/styles/pressed = SubResource("Pressed")
+DeleteAction/base_type = &"Button"
+DeleteAction/colors/font_color = Color(1, 0.74, 0.61, 1)
+DeleteAction/colors/font_hover_color = Color(1, 0.83, 0.73, 1)
+DeleteAction/colors/font_focus_color = Color(1, 0.83, 0.73, 1)
 PrimaryAction/fonts/font = SubResource("Command")
 SettingsTab/base_type = &"Button"
 SettingsTab/font_sizes/font_size = 17
@@ -234,7 +253,9 @@ ControlReference/base_type = &"Label"
 ControlReference/font_sizes/font_size = 17
 InstrumentLabel/base_type = &"Label"
 InstrumentLabel/fonts/font = ExtResource("heading")
-InstrumentLabel/font_sizes/font_size = 13
+InstrumentLabel/font_sizes/font_size = 16
+FrameCounter/base_type = &"MeterValue"
+FrameCounter/styles/normal = SubResource("Readout")
 MeterValue/base_type = &"Label"
 MeterValue/fonts/font = ExtResource("heading")
 MeterValue/font_sizes/font_size = 17
@@ -245,6 +266,11 @@ Console/colors/amber = Color(0.9294, 0.7412, 0.5373, 1)
 Console/colors/recess = Color(0.0353, 0.0824, 0.1294, 1)
 Console/colors/rim = Color(0.3451, 0.4471, 0.502, 1)
 Console/colors/grip_off = Color(0.5176, 0.6039, 0.651, 1)
+Console/colors/ink = Color(0.0314, 0.0588, 0.1059, 1)
+Console/colors/face = Color(0.0627, 0.1176, 0.1608, 0.9765)
+Console/colors/groove = Color(0.1922, 0.2863, 0.3412, 1)
+Console/colors/active = Color(0.0863, 0.2824, 0.3882, 0.9373)
+Console/colors/accent = Color(0.5451, 0.8902, 1, 1)
 SecondaryText/colors/font_color = Color(0.702, 0.7725, 0.8039, 1)
 InstrumentLabel/colors/font_color = Color(0.9294, 0.7412, 0.5373, 1)
 MeterValue/colors/font_color = Color(0.5725, 0.8588, 0.9294, 1)

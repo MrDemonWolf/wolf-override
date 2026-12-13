@@ -1,7 +1,7 @@
 class_name OpeningTouchControls
 extends Node2D
 ## Native multi-touch targets for the gameplay overlay. A finger owns a movement button
-## independently of a second finger on Pause or the room's contextual action.
+## independently of a second finger on Pause.
 
 signal direction_changed(value: float)
 signal pause_requested
@@ -11,6 +11,11 @@ const MENU_ROW_HEIGHT := 56.0
 
 ## These drawn Node2D targets use the same theme resource as the menu controls.
 @export var console_theme: Theme
+
+## One physical display feeds the shell, overlays and studio card. The test route
+## can model a cutout without a mobile display server. Desktop uses the viewport.
+static var display_safe_area: Callable = func() -> Rect2i:
+	return DisplayServer.get_display_safe_area() if OS.has_feature("mobile") else Rect2i()
 
 var side := 0.0
 @onready var left: TouchScreenButton = $Left
@@ -39,8 +44,8 @@ func present(walking: bool) -> void:
 ## DisplayServer supplies physical screen pixels; bring them back into viewport canvas units.
 static func safe_rect(viewport: Viewport) -> Rect2:
 	var visible_area := viewport.get_visible_rect()
-	if OS.has_feature("mobile"):
-		var screen_safe := Rect2(DisplayServer.get_display_safe_area())
+	var screen_safe: Rect2 = Rect2(display_safe_area.call())
+	if screen_safe.has_area():
 		var safe := visible_area.intersection(viewport.get_screen_transform().affine_inverse() * screen_safe)
 		if safe.has_area():
 			return safe
@@ -57,8 +62,7 @@ static func fit_target(button: TouchScreenButton, center: Vector2, extent: Vecto
 
 ## Hold the same relative thumb size at logical and native Retina resolutions.
 ## A 430-point phone screen gives a roughly 54-point target before safe-area insets.
-static func target_side(viewport: Viewport) -> float:
-	var safe := safe_rect(viewport)
+static func target_side(viewport: Viewport, safe: Rect2) -> float:
 	var units := viewport.get_visible_rect().size.x / maxi(1, viewport.get_window().size.x)
 	return maxf(46.0 * units, minf(safe.size.x, safe.size.y) * 0.125)
 
@@ -66,7 +70,7 @@ static func target_side(viewport: Viewport) -> float:
 ## Place the thumb pair at lower left and Pause away from the moving characters.
 func _fit() -> void:
 	var safe := safe_rect(get_viewport())
-	side = target_side(get_viewport())
+	side = target_side(get_viewport(), safe)
 	var inset := side * 0.72
 	var left_center := Vector2(safe.position.x + inset, safe.end.y - inset)
 	fit_target(left, left_center, Vector2.ONE * side)
@@ -81,15 +85,20 @@ func _move() -> void:
 	queue_redraw()
 
 
+## Draw each visible target as a translucent console disc with its symbol. Colours come from
+## the Console palette; the alphas let the room show through a resting control.
 func _draw() -> void:
 	var paper := console_theme.get_color("paper", "Console")
 	var signal_color := console_theme.get_color("signal", "Console")
+	var resting_fill := Color(console_theme.get_color("recess", "Console"), 0.79)
+	var resting_rim := Color(console_theme.get_color("grip_off", "Console"), 0.81)
+	var pressed_fill := console_theme.get_color("active", "Console")
 	for button: TouchScreenButton in [left, right, pause_button]:
 		if not button.visible:
 			continue
 		var active := button.is_pressed()
-		draw_circle(button.position, side * 0.46, Color("#164863ef") if active else Color("#091520c9"), true, -1.0, true)
-		draw_circle(button.position, side * 0.46, signal_color if active else Color("#77919ecf"), false, side * 0.022, true)
+		draw_circle(button.position, side * 0.46, pressed_fill if active else resting_fill, true, -1.0, true)
+		draw_circle(button.position, side * 0.46, signal_color if active else resting_rim, false, side * 0.022, true)
 		var center := button.position
 		if button == pause_button:
 			for dx: float in [-0.12, 0.04]:

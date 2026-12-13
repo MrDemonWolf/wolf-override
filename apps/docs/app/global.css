@@ -28,6 +28,9 @@
   --color-line: #385363;
   --color-line-strong: #5a7896;
   --color-accent: #8be3ff;
+  /* The cyan eye and double slash in the game’s title art. */
+  --color-signal: #3ce4ee;
+  --color-corridor: #031328;
   --color-panel: #091533;
 
   --text-label: .875rem;
@@ -51,8 +54,8 @@
   --text-section--letter-spacing: -.045em;
   --text-section--font-weight: 700;
 
-  --radius-control: .75rem;
-  --radius-card: 1rem;
+  --radius-control: .45rem;
+  --radius-card: .625rem;
 
   --shadow-panel: 0 12px 32px rgba(0, 5, 18, .24);
   --shadow-scene: 0 28px 80px rgba(0, 0, 0, .47);
@@ -71,8 +74,8 @@
  * Landing breakpoints. They are custom variants rather than --breakpoint-*
  * tokens, which would also add steps to the .container utility. Declared
  * from widest to narrowest so the narrower variant wins where two apply.
- *   menu      980px and below: the phone menu replaces the desktop navigation
- *   tablet    701px to 980px: the menu spans the header in four columns
+ *   menu      980px and below: reduce the gutters for compact windows
+ *   tablet    701px to 980px: compact layouts behind the menu button
  *   compact   701px to 1000px, or portrait and wider than a phone (13-inch
  *             iPads in portrait are 1024px wide): hero and two-column
  *             sections tighten
@@ -81,6 +84,13 @@
  * The guide has one of its own:
  *   guide-phone  680px and below: the guide's link cards stack in one column
  */
+/* The available room in the header follows the reader's text size, even on a wide screen. */
+@custom-variant nav-menu {
+  @container bar (width < 55rem) { @slot; }
+}
+@custom-variant landscape-phone {
+  @media (min-width: 48rem) and (max-height: 31rem) { @slot; }
+}
 @custom-variant menu {
   @media (max-width: 980px) { @slot; }
 }
@@ -115,7 +125,10 @@
  * theme toggles) without a per-component rule for each of them.
  */
 @layer base {
-  :is(a, button, select, summary, [tabindex]):focus-visible {
+  /* The gallery fragment spans more than a phone screen. Highlight its accessible
+   * heading so the focus indicator stays in view and clear of the thumbnails. */
+  :is(a, button, select, summary, [tabindex]:not(:where(#screenshots))):focus-visible,
+  #screenshots:focus-visible #screens-title {
     outline: 3px solid var(--color-fd-ring) !important;
     outline-offset: 2px !important;
   }

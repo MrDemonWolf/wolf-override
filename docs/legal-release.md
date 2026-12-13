@@ -45,8 +45,8 @@ The tentative Mac App Store price is **US $4.99** and Windows is intended to be 
 
 | Check | Current status | Required before release |
 | --- | --- | --- |
-| Data inventory and privacy policy | Draft based on M0 source | Inspect final binary/dependencies/site output; confirm support contact, hosting, SDKs, retention, deletion and target regions. |
-| Local save removal | Missing in-game delete control | Provide truthful per-platform deletion steps or a control; verify `New Game` semantics. |
+| Data inventory and privacy policy | Published at `/docs/privacy/` (December 2, 2026) for the opening's source build: local files and folders per platform, and GDPR Art. 13 details for studio correspondence. Not yet reviewed by qualified counsel; the legal basis and retention wording need that review. | Qualified legal review; inspect final binary/dependencies/site output; confirm SDKs, a retention period and target regions. |
+| Local save removal | In-game **Delete save** with confirmation for each of the three slots; per-platform folder steps for preferences and logs on the privacy page | Verify the steps on each exported platform and device. |
 | Apple privacy | Not configured | Publish accessible policy URL in metadata and in app; complete accurate app privacy responses, including partner SDKs. |
 | Google Play privacy | Not configured | Publish policy URL in listing and app; complete Data safety form even if no data collected. Account-deletion rules apply if accounts are later added. |
 | GPL distribution | Source-only prototype | Include GPL notice/text and exact-version corresponding source with every binary; preserve GPL rights in any terms/EULA. |

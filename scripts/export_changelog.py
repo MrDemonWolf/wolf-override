@@ -7,6 +7,7 @@ Target: apps/game/assets/changelog.txt (committed; scripts/check-game.sh fails w
 Usage:
     python3 scripts/export_changelog.py            # rewrite the committed file
     python3 scripts/export_changelog.py --output P # write the export to P instead
+No environment variables.
 
 Rules (deterministic, standard library only):
 - The MDX front matter and everything before the first "## " heading are dropped, so the
@@ -18,6 +19,11 @@ Rules (deterministic, standard library only):
 - MDX import lines and JSX tags are not prose and are skipped.
 - Everything inside a <Details> (or HTML <details>) block is skipped: the website keeps the long
   notes there and the plain-text copy includes the short lines above them.
+
+Honesty guard (fails the export the same way): every bullet under "Next version" must end with
+how it was checked, as AGENT.md asks, so its last sentence names a check, a test or a hands-on
+session ("Headless tests only; not played by hand."). Cut versions are left alone: they do not
+change after they are cut.
 
 Version guard (fails the export, and so scripts/check-game.sh, with exit code 1):
 - Cut versions are headings "## 0.N.0 - Month D, YYYY", newest first, each lower than the one
@@ -42,6 +48,10 @@ BOLD = re.compile(r"\*\*(.+?)\*\*")
 CODE = re.compile(r"`([^`]*)`")
 # A cut version heading as the exporter writes it: "== 0.15.0 - October 16, 2026 ==".
 VERSION_HEADING = re.compile(r"^(\d+)\.(\d+)\.(\d+) - [A-Z][a-z]+ \d{1,2}, \d{4}$")
+# Words that make a sentence an honesty note: how a line was checked, or which check it still lacks.
+HONESTY_NOTE = re.compile(r"\b(checked|checks|tests?|played|tried|measured|heard)\b", re.IGNORECASE)
+# A sentence ends at ".", "!" or "?" followed by a space; abbreviations such as "Inc." are rare here.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # project.godot's [application] key; Godot writes it as config/version="0.15.0".
 PROJECT_VERSION = re.compile(r'^config/version="([^"]*)"$')
 
@@ -138,10 +148,6 @@ def render(items: list[tuple[str, str]]) -> str:
     return "\n".join(out).rstrip("\n") + "\n"
 
 
-def convert(source_text: str) -> str:
-    return render(blocks(strip_front_matter(source_text.splitlines())))
-
-
 def project_version(project: Path) -> str:
     """Return application/config/version from a project.godot file ("" when it is not set)."""
     section = ""
@@ -181,17 +187,37 @@ def version_errors(text: str, version: str) -> list[str]:
     return errors
 
 
+def honesty_errors(items: list[tuple[str, str]]) -> list[str]:
+    """List the Next version bullets whose last sentence does not say how the change was checked.
+
+    Input: the (kind, text) blocks from blocks(). Output: one problem per offending bullet, quoting
+    its start; empty when every bullet under the "Next version" heading ends with an honesty note.
+    """
+    errors: list[str] = []
+    in_next = False
+    for kind, text in items:
+        if kind == "heading":
+            in_next = text.startswith("Next version")
+        elif kind == "bullet" and in_next:
+            last = SENTENCE_END.split(text.strip())[-1]
+            if not HONESTY_NOTE.search(last):
+                errors.append("Next version line needs a closing note on how it was checked: %r" % text[:70])
+    return errors
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", type=Path, default=SOURCE, help="changelog.mdx to read (default: the public docs changelog)")
     parser.add_argument("--output", type=Path, default=TARGET, help="plain-text file to write (default: apps/game/assets/changelog.txt)")
     parser.add_argument("--project", type=Path, default=PROJECT, help="project.godot holding the game's version (default: apps/game/project.godot)")
     args = parser.parse_args(argv)
-    text = convert(args.source.read_text(encoding="utf-8"))
+    items = blocks(strip_front_matter(args.source.read_text(encoding="utf-8").splitlines()))
+    text = render(items)
     if not text.startswith("== "):
         print("export_changelog: no '## ' heading found in %s" % args.source, file=sys.stderr)
         return 1
     errors = version_errors(text, project_version(args.project))
+    errors += honesty_errors(items)
     if errors:
         for error in errors:
             print("export_changelog: %s" % error, file=sys.stderr)

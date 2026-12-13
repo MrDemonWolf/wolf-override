@@ -1,11 +1,17 @@
+#!/usr/bin/env python3
 """Attach the shared Icon Composer package to a freshly exported Godot Xcode project.
 
-Usage: python3 scripts/add_ios_icon.py PATH.xcodeproj
+Usage: python3 -I scripts/add_ios_icon.py PATH.xcodeproj
+scripts/export-mobile.sh ios runs it after the Xcode export. No environment variables;
+Python 3 standard library only. Edits PATH.xcodeproj/project.pbxproj in place and copies
+apps/game/apple-icons/WolfIcon.icon beside it.
 """
 import shutil
 import sys
 from pathlib import Path
 
+if len(sys.argv) != 2 or not sys.argv[1].endswith(".xcodeproj"):
+    sys.exit("Usage: python3 -I scripts/add_ios_icon.py PATH.xcodeproj (the project Godot's iOS export wrote)")
 project = Path(sys.argv[1])
 pbx = project / "project.pbxproj"
 source = Path(__file__).resolve().parents[1] / "apps/game/apple-icons/WolfIcon.icon"

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1624" height="532" viewBox="0 0 1624 532">
+<title>WOLF//OVERRIDE wordmark</title>
+<g id="title" fill-rule="evenodd" transform="translate(0 0) scale(2.0)">
+<g xmlns="http://www.w3.org/2000/svg" id="wolf" fill="#091533" transform="translate(68 7) scale(1.07)">
+    <path d="M0 0H36L58 56L80 0H110L131 56L154 0H190L147 108H111L94 63L75 108H42Z" />
+    <path transform="translate(188)" d="M22 0H96L116 22V86L95 108H22L0 86V23ZM34 32V75H81V32Z" />
+    <path transform="translate(310)" d="M0 0H36V75H93L79 108H0Z" />
+    <path transform="translate(406)" d="M14 0H111L97 31H35V43H93L80 74H35V108H0V18Z" />
+    <path id="slashes" fill="#00aced" d="M546 -4H580L526 112H492ZM598 -4H632L578 112H544Z" />
+  </g>
+<g xmlns="http://www.w3.org/2000/svg" id="override" fill="#091533" transform="translate(4 154)">
+    <path d="M22 0H89L110 21V87L89 108H22L0 87V21ZM32 30V78H77V30Z" />
+    <path transform="translate(110)" d="M0 0H36L62 67L89 0H125L80 108H44Z" />
+    <path transform="translate(234)" d="M13 0H96V29H35V41H92L82 67H35V79H96V108H0V25Z" />
+    <path transform="translate(340)" d="M0 0H80L99 19V54L81 72H72L102 108H61L32 74V108H0ZM32 27V46H66V27Z" />
+    <path transform="translate(448)" d="M0 0H80L99 19V54L81 72H72L102 108H61L32 74V108H0ZM32 27V46H66V27Z" />
+    <path transform="translate(558)" d="M0 0H34V108H0Z" />
+    <path transform="translate(602)" d="M0 0H78L101 23V85L78 108H0ZM31 30V78H62L68 72V36L62 30Z" />
+    <path transform="translate(712)" d="M0 0H92V29H33V41H87L77 67H33V79H91V108H0Z" />
+  </g>
+</g>
+</svg>
