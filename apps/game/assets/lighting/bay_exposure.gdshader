@@ -7,7 +7,10 @@ uniform float work_light : hint_range(0.0, 1.0) = 0.0;
 uniform float charger : hint_range(0.0, 1.0) = 1.0;
 uniform float speaker : hint_range(0.0, 1.0) = 0.0;
 uniform float passage : hint_range(0.0, 1.0) = 0.0;
+// Room positions of the stall's roof lamp and of the pad pilot's floor reflection, set by
+// charging_bay.gd from STALL_LAMP and PILOT_REFLECTION.
 uniform vec2 lamp_px;
+uniform vec2 pilot_px;
 varying vec2 room_px;
 
 void vertex() {
@@ -28,7 +31,7 @@ void fragment() {
 
 	// The induction pad lights the underside of his armour and reflects along the wet deck.
 	float charge = spill(vec2(405.0, 349.0), vec2(145.0, 48.0));
-	charge += 0.55 * spill(vec2(465.0, 383.0), vec2(41.0, 18.0));
+	charge += 0.55 * spill(pilot_px, vec2(41.0, 18.0));
 	exposure += charger * charge * vec3(0.20, 0.41, 0.45);
 	exposure += speaker * spill(vec2(184.0, 301.0), vec2(91.0, 69.0)) * vec3(0.31, 0.15, 0.04);
 	float corridor = spill(vec2(800.0, 330.0), vec2(99.0, 102.0));

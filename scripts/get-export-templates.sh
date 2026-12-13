@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Install the official Godot 4.7.2 files used by one platform group into an isolated data home.
-# Usage: scripts/get-export-templates.sh GODOT_HOME [desktop|android|ios]
+# Usage: scripts/get-export-templates.sh GODOT_HOME [desktop|android|play|ios]
 # GODOT_TEMPLATE_ARCHIVE optionally supplies a local copy of the pinned upstream .tpz.
 # The archive and every extracted file must pass checksum verification before installation.
 set -euo pipefail
 
-data_home="${1:?usage: scripts/get-export-templates.sh GODOT_HOME [desktop|android|ios]}"
+data_home="${1:?usage: scripts/get-export-templates.sh GODOT_HOME [desktop|android|play|ios]}"
 group="${2:-desktop}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=scripts/godot-helpers.sh

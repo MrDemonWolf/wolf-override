@@ -14,6 +14,19 @@ For each bounded gameplay change, identify the player's immediate goal, the acti
 - Give a chapter beat a beginning, escalation and short aftermath. Preserve quiet moments that let the engineer and WOLF feel present together. Do not add a new system merely to dress up one scene.
 - Use the existing Godot 4.7 project, typed GDScript, built-in nodes and InputMap. Add audio or art only with source and rights status in `apps/game/assets/manifest.json`; do not invent credits for people, music or tools that were not involved.
 
+## Review the whole action before handing over a build
+
+For changes to art, animation or framing, capture the same moments before and after with [the off-screen renderer](tools/render/README.md). Inspect the images at play size. Include the approach, contact, release and recovery, plus the frames on either side of a pose change or camera cut.
+
+- **Scale and depth.** Keep the engineer, WOLF and equipment at a consistent scale across rooms. Use the camera for close-ups. In illustrated 2D scenes, keep moving reflections and background layers separate from the surfaces actors touch.
+- **Physical contact.** Trace the head, hands, boots, paws and carried objects through the action. Check both sides of a doorway. Leave clearance around hardware and make sure a hand or paw reaches the control before it moves.
+- **Visual focus.** Check that the player can see who is speaking, what changed and where to look next. Fit portraits inside their displays without stretching them. Clear obsolete overlays before the next shot.
+- **Small screens.** Compare desktop, 667×375 and wide landscape phone views. Show the real HUD and a long caption at both text sizes. Check that reduced motion and low power still communicate the action.
+
+Fix visible problems and render the affected moments again. Add a regression check for measurable faults such as clearance or clipping. Include matched views in the handoff and flag any movement that still needs hands-on review.
+
+When a second reviewer would help, give them the rendered sequence and ask where the action becomes unclear. Assign one editor per file and check the combined result before reporting it.
+
 ## Prove what the player experiences
 
 Run the relevant headless checks after code changes. For a claim about movement, pacing, readability, controls or WOLF's behavior, the affected route must also be played by hand with a separate test save. Nathanial does that play; coding agents never open a Godot or game window on his Mac and use `godot --headless` and `tools/render/render.sh` instead. Record what was observed and which paths remain unplayed. A still render or headless test does not prove game feel. Exports and devices need their own checks.

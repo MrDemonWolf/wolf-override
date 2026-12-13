@@ -1,3 +1,4 @@
+import { gameName, studioName } from '@/lib/brand';
 import { publisherUrl, repoUrl } from '@/lib/seo';
 
 /**
@@ -23,9 +24,9 @@ export default function SiteCopyright({ className }: { className?: string }) {
   const currentYear = new Date().getFullYear();
   return (
     <p className={className}>
-      © {currentYear} WOLF//OVERRIDE by{' '}
+      © {currentYear} {gameName.name} by{' '}
       <a href={publisherUrl} target="_blank" rel="noopener noreferrer" className={footerLink}>
-        MrDemonWolf, Inc.
+        {studioName}
       </a>
       {commitSha ? (
         <>

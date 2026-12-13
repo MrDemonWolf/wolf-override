@@ -1,6 +1,7 @@
 import type { BreadcrumbItem } from 'fumadocs-core/breadcrumb';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
-import { creatorThumbnail, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
+import { gameName, studioName } from '@/lib/brand';
+import { socialCover, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 /*
@@ -32,10 +33,9 @@ export function homeStructuredData(): JsonLdObject {
       {
         '@type': 'WebSite',
         '@id': ids.website,
-        name: 'WOLF//OVERRIDE',
-        // The two-word name used before November 29, 2026, kept so older links and listings
-        // match, and the title-case spelling people type into search.
-        alternateName: ['WOLF OVERRIDE', 'Wolf Override'],
+        name: gameName.name,
+        // The former spelling and the two words people type into search (lib/brand.ts).
+        alternateName: gameName.alternateNames,
         url: `${siteUrl}/`,
         inLanguage: 'en',
         publisher: { '@id': ids.organization },
@@ -43,7 +43,7 @@ export function homeStructuredData(): JsonLdObject {
       {
         '@type': 'Organization',
         '@id': ids.organization,
-        name: 'MrDemonWolf, Inc.',
+        name: studioName,
         url: publisherUrl,
         sameAs: publisherProfiles,
       },
@@ -56,12 +56,11 @@ export function homeStructuredData(): JsonLdObject {
       {
         '@type': 'VideoGame',
         '@id': ids.game,
-        name: 'WOLF//OVERRIDE',
-        // The same alternate names as the WebSite entry above.
-        alternateName: ['WOLF OVERRIDE', 'Wolf Override'],
+        name: gameName.name,
+        alternateName: gameName.alternateNames,
         description: siteDescription,
         url: `${siteUrl}/`,
-        image: `${siteUrl}${creatorThumbnail}`,
+        image: `${siteUrl}${socialCover}`,
         inLanguage: 'en',
         author: { '@id': ids.author },
         creator: { '@id': ids.author },
