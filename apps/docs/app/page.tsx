@@ -1,82 +1,97 @@
 import Link from 'next/link';
 import SiteHeader from './site-header';
 import SiteFooter from './site-footer';
-import { card, chipLink, inlineLink, landingRoot, landingWidth, sectionCopy } from './landing-classes';
-import { categoryCover, pageMetadata, siteDescription } from '@/lib/seo';
+import GameGallery from './game-gallery';
+import FollowLinks from './follow-links';
+import { chipLink, inlineLink, landingRoot, landingWidth, primaryButton } from './landing-classes';
+import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
+import { categoryCoverPreview, designSystemPath, gameName, logoPath, releaseStatus } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
-const homeTitle = 'WOLF//OVERRIDE | Cinematic sci-fi game coming soon';
+const homeTitle = `${gameName.name} · A sci-fi adventure`;
 
 export const metadata = {
   ...pageMetadata(homeTitle, siteDescription, '/'),
   title: { absolute: homeTitle },
 };
 
-/** Introduce the game, show the playable opening, and route developers to the public guide. */
+/** Share the original game painting with the title scene. Live text and actions reflow below the cast on phones. */
+function Hero() {
+  return (
+    <section aria-labelledby="game-title" className="relative isolate overflow-hidden bg-corridor">
+      <div className="absolute inset-0 -z-10 mx-auto max-w-[2000px] max-md:relative max-md:aspect-[1.1] max-md:max-h-[32rem]">
+        <img src={gameArtwork} width={1672} height={941} alt={artworkAlt} fetchPriority="high"
+          className="h-full w-full object-cover object-[12%_center] max-md:object-[1%_center] md:max-lg:object-[25%_center] landscape-phone:object-left" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-l from-ink/75 via-ink/10 via-50% to-transparent to-60% max-md:bg-none" />
+        <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-ink to-transparent to-14% max-md:from-corridor max-md:to-30%" />
+      </div>
+      <div className={`${landingWidth} grid items-center md:min-h-[clamp(29rem,49vw,54rem)] md:grid-cols-2 landscape-phone:min-h-[calc(100svh-3.5rem)]`}>
+        <div className="relative mx-auto flex w-full max-w-lg flex-col items-center pb-14 text-center md:col-start-2 md:py-9 lg:py-16 landscape-phone:py-4 max-md:-mt-6 max-md:max-w-[27rem]">
+          <p className="mb-5 flex max-w-full items-center gap-3 font-heading text-xs font-bold tracking-[.15em] text-signal uppercase landscape-phone:mb-2">
+            <span aria-hidden="true" className="h-px w-8 bg-signal/60 phone-xs:hidden" />In development<span aria-hidden="true" className="h-px w-8 bg-signal/60 phone-xs:hidden" />
+          </p>
+          <h1 id="game-title" className="w-full max-md:w-[90%] landscape-phone:max-w-[min(60dvh,22rem)]">
+            <img src={logoPath('wordmark', 'for-dark-bg')} alt={gameName.name} width={1624} height={532} className="h-auto w-full" />
+          </h1>
+          <p className="mt-6 max-w-[36ch] text-xl leading-relaxed text-balance text-text lg:text-2xl phone:mt-4 phone:text-lg landscape-phone:mt-3 landscape-phone:text-base landscape-phone:leading-snug">{gameHook}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 max-sm:mt-6 max-sm:w-full max-sm:max-w-xs max-sm:flex-col landscape-phone:mt-4 landscape-phone:gap-2">
+            <Link href="/docs/get-game/" className={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.9" fill="none" strokeLinejoin="round" strokeLinecap="round">
+                <path d="M8 5h8c3 0 4 2 5 7l1 5c.3 2-2 3.5-3.5 2L15 15H9l-3.5 4C4 20.5 1.7 19 2 17l1-5c1-5 2-7 5-7Z" />
+                <path d="M6 10.5h4M8 8.5v4m7-1h.1m2-2h.1" />
+              </svg>
+              Get a test build
+            </Link>
+            <a href="#screenshots" className={`${chipLink} min-h-12 bg-ink/35 landscape-phone:px-3`}>View screenshots <span aria-hidden="true">↓</span></a>
+          </div>
+          <p className="mt-4 text-sm text-muted landscape-phone:mt-2">Free to play · {releaseStatus}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Keep the paths for players, people following development and creators distinct. */
 export default function Home() {
   return (
-    <div className={landingRoot}>
+    <div data-landing="" className={landingRoot}>
       <JsonLd data={homeStructuredData()} />
-      <SiteHeader linkBase="/" />
-      <main id="main-content">
-        <section aria-labelledby="game-title" className="relative isolate bg-[#06090f]">
-          <picture className="absolute inset-0 -z-20 block max-md:top-20">
-            <source media="(max-width: 767px)" srcSet="/art/corridor-hero-mobile.webp" width="760" height="603" />
-            <img src="/art/corridor-hero.webp" width="1672" height="941" fetchPriority="high"
-              className="h-full w-full object-cover object-[24%_center] max-md:h-auto max-md:object-top"
-              alt="The engineer and WOLF stand close together and look at each other in the blue-lit corridor." />
-          </picture>
-          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-[#06090f] via-[#06090f]/52 to-transparent max-md:bg-gradient-to-t max-md:via-[#06090f] max-md:to-transparent" />
-          <div className={`${landingWidth} grid min-h-[min(780px,94svh)] items-center pt-32 pb-12 md:grid-cols-2 max-md:pt-[min(79vw,26rem)]`}>
-            <div className="md:col-start-2 md:pl-8">
-              <p className="mb-4 text-sm font-semibold tracking-[.16em] text-accent uppercase">Coming soon</p>
-              <h1 id="game-title">
-                <span className="sr-only">WOLF//OVERRIDE</span>
-                <img src="/art/wolf-override-wordmark.webp" width="830" height="274" alt=""
-                  className="h-auto w-[min(100%,31rem)] max-md:w-[min(100%,22rem)]" />
-              </h1>
-              <p className="mt-6 max-w-[44ch] text-lg leading-relaxed text-muted">You helped build WOLF for rescue. When a repair uncovers an order he was never meant to follow, he comes looking for you.</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a href="#playtest" className="inline-flex min-h-11 items-center rounded-control bg-accent px-5 py-3 font-bold text-[#071625] hover:bg-white">See the playable opening</a>
-                <Link href="/docs/changelog/" className={chipLink}>Follow development</Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="playtest" aria-labelledby="playtest-title" className={`${landingWidth} grid items-center gap-9 py-16 lg:grid-cols-[.8fr_1.2fr] lg:py-24`}>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}>
+        <Hero />
+        <section id="screenshots" tabIndex={-1} aria-labelledby="screens-title"
+          className={`${landingWidth} grid items-center gap-10 py-16 focus-visible:outline-none lg:grid-cols-[.75fr_1.4fr] lg:gap-16 lg:py-24 phone:gap-6 phone:py-10`}>
           <div>
-            <h2 id="playtest-title" className="mb-5 font-heading text-3xl font-bold md:text-4xl">Inside the facility</h2>
-            <p className={sectionCopy}>Play the engineer in a cinematic sci-fi game set inside an industrial research facility. WOLF is an independent companion who decides when to approach and when to keep his distance.</p>
-            <p className={sectionCopy}>The development build lets you play the opening in the charging bay and workshop.</p>
-            <Link href="/docs/get-game/" className={inlineLink}>Find a test build</Link>
+            <p className="hud-label mb-3">In-game screenshots</p>
+            <h2 id="screens-title" className="w-fit rounded-sm font-heading text-headline font-bold tracking-tight text-balance">The opening</h2>
+            <p className="mt-5 max-w-[51ch] text-lead text-muted">
+              The repair starts in the charging bay. Once you’re in the workshop, walk the engineer to the radio and listen for a reply. What WOLF does next is up to him.
+            </p>
+            <Link href="/docs/get-game/#controls" className={`${inlineLink} mt-3`}>See the controls <span aria-hidden="true">→</span></Link>
           </div>
-          <figure className={`${card} overflow-hidden`}>
-            <img src="/press/workshop-opening.webp" alt="Gameplay preview of the engineer and WOLF in the workshop." width="932" height="430" loading="lazy" className="h-auto w-full" />
-            <figcaption className="px-4 py-3 text-sm text-muted">Workshop · Development build</figcaption>
-          </figure>
+          <GameGallery />
         </section>
-
-        <section aria-labelledby="project-title" className="border-y border-line bg-surface/40">
-          <div className={`${landingWidth} grid gap-8 py-12 md:grid-cols-2`}>
+        <section aria-label="Community and creator resources" className="border-t border-line/70 bg-surface/40">
+          <div className={`${landingWidth} grid gap-12 py-16 md:grid-cols-2 md:gap-16 phone:gap-9 phone:py-10`}>
             <div>
-              <h2 id="project-title" className="mb-3 font-heading text-2xl font-bold">Open-source project</h2>
-              <p className="text-muted">Read the documentation, explore the Godot source, or follow the changelog.</p>
-              <Link href="/docs/" className={inlineLink}>Browse the documentation</Link>
+              <h2 className="font-heading text-title font-bold">Follow development</h2>
+              <p className="mt-4 max-w-[44ch] leading-relaxed text-muted">See what changed in the latest test build or follow the studio on your favourite channel.</p>
+              <Link href="/docs/changelog/" className={`${inlineLink} mt-2`}>Read the changelog <span aria-hidden="true">→</span></Link>
+              <FollowLinks className="mt-4" />
             </div>
-            <div className="flex items-start gap-5">
-              <img src={categoryCover} alt="WOLF//OVERRIDE category cover" width="1086" height="1448"
-                loading="lazy" className="h-auto w-24 rounded-control border border-line sm:w-32" />
-              <div>
-                <h2 className="mb-3 font-heading text-2xl font-bold">Press and creators</h2>
-                <p className="text-muted">Download the category cover, logo, mascot, and screenshots.</p>
-                <Link href="/design-system/#category-cover" className={inlineLink}>Open the press kit</Link>
+            <div className="flex flex-wrap items-start gap-6 phone:gap-4">
+              <img {...categoryCoverPreview} alt="" loading="lazy" decoding="async" className="h-auto w-[30%] max-w-40 flex-none rounded-control ring-1 ring-white/15" />
+              <div className="min-w-0 flex-[1_1_11rem]">
+                <h2 className="font-heading text-title font-bold">Press &amp; creators</h2>
+                <p className="mt-4 leading-relaxed text-muted">Download the cover, logos, gameplay screenshots and a thumbnail for your video.</p>
+                <Link href={designSystemPath} className={`${inlineLink} mt-2`}>Open the press kit <span aria-hidden="true">→</span></Link>
+                <div><Link href="/docs/creators/" className={inlineLink}>Streaming permissions</Link></div>
               </div>
             </div>
           </div>
         </section>
       </main>
-      <SiteFooter linkBase="/" />
+      <SiteFooter />
     </div>
   );
 }

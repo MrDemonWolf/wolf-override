@@ -1,20 +1,24 @@
 extends Node2D
-## A field reader docks inside the lid of the illustrated service case. The bay owns the pose
+## The reader lies at the near corner of the service case within reach of the glove. The bay owns the pose
 ## clock so skipping to a checkpoint or pausing preserves the position of every part.
 
-## Offsets from the centre of the case footprint, in bay pixels. In the raised pose the left
-## corner passes behind the engineer's near glove while their other hand steadies the edge.
-const CRADLE := Vector2(0, -34)
-const IN_HAND := Vector2(-17, -33)
+## Scale from the half-size kit atlas to kit pixels. Each 297.5 px cel spans 54 local px, or 45 bay px
+## beside the kneeling engineer. The cels' atlas regions come from scripts/export_prop_art.py.
+const CASE_SCALE := 0.182
 
-## Lift and opening are normalized distances. The screen powers down before the lid closes.
-func pose(lift: float, screen_power: float, opening: float) -> void:
-	$Slate.position = CRADLE.lerp(IN_HAND, lift) + Vector2(0, -3.4 * sin(lift * PI))
-	$Slate.rotation = lerpf(0.0, -0.18, lift)
-	$Slate.scale = Vector2.ONE * lerpf(0.088, 0.13, lift)
+
+## Size the case parts. The lid scales about its hinge, the bottom edge of its cel.
+func _ready() -> void:
+	for part: Sprite2D in [$RaisedLid, $TrayAndTools, $CaseAndLatches, $ClosedCase]:
+		part.scale = Vector2.ONE * CASE_SCALE
+	$RaisedLid.offset.y = -$RaisedLid.texture.get_height() * 0.5
+
+
+## Hide the docked copy during the two-handed pose. The screen powers down before the lid closes.
+func pose(in_hand: bool, screen_power: float, opening: float) -> void:
 	$Slate/File.modulate.a = screen_power
-	$Slate.visible = opening > 0.55
-	$RaisedLid.scale.y = 0.182 * maxf(0.01, opening)
+	$Slate.visible = not in_hand and opening > 0.55
+	$RaisedLid.scale.y = CASE_SCALE * maxf(0.01, opening)
 	$ClosedCase.visible = opening < 0.45
 	$ClosedCase.modulate.a = 1.0 - smoothstep(0.0, 0.45, opening)
 	$RaisedLid.visible = opening > 0.0

@@ -1,24 +1,19 @@
-import { categoryCover, creatorThumbnail, publisherProfileLinks, publisherUrl, siteUrl } from '@/lib/seo';
+import { gameName, studioName } from '@/lib/brand';
+import { categoryCover, creatorThumbnail, gameArtwork, gameHook, publisherProfileLinks, publisherUrl, siteUrl, socialCover } from '@/lib/seo';
 
 /** Shared public brand facts and press-kit licensing, used by the page and its ZIP. */
 
-/** The game's name, and the rules for writing it (Nathanial's decision, November 29, 2026). */
-export const gameName = {
-  /** The name everywhere: two forward slashes and no spaces, all capitals. */
-  name: 'WOLF//OVERRIDE',
-  /** Acceptable in running text where all capitals are not allowed (a headline style guide, a store field). */
-  titleCase: 'Wolf//Override',
-  /** The spelling used from October 17 until November 29, 2026; only for listings' alternative names and quotes of history. */
-  former: 'WOLF OVERRIDE',
-};
-
-/** The studio, as it is credited everywhere. */
-export const studioName = 'MrDemonWolf, Inc.';
+/** The names live in lib/brand.ts (see there for why); the press page and its zip read them from here. */
+export { gameName, studioName };
 
 /** The one-line credit to put under the logo or at the end of an article. */
 export const creditLine = `${gameName.name} by ${studioName}`;
 
-/** The creator credit the site's footer and the game's credits carry. */
+/**
+ * The creator credit: the site footer, the creators page (`<CreditLine />`), the design-system page
+ * and the press kit's text files read it from here. The game's title screen and credits still word it
+ * their own way; matching them is a change to the game's text, not to this line.
+ */
 export const creatorCredit = 'Original concept, core story and creative vision: Nathanial Henniges.';
 
 /** Approved studio description (the IGDB company entry, October 17, 2026; game name updated November 29). */
@@ -26,10 +21,13 @@ export const studioDescription =
   'MrDemonWolf, Inc. is the one-person studio of Nathanial Henniges, a software developer since 2012 based in Beloit, Wisconsin. He builds web apps, macOS apps, WordPress sites and open-source tools like FluffBoost, WolfWave and ConPaws, streams live coding on Twitch, makes videos on YouTube, and is now building his next game, WOLF//OVERRIDE.';
 
 /**
- * The AI disclosure, word for word as Nathanial Henniges approved it on 2026-10-19 (docs/decisions.md,
- * AI-01). The one home of the text on the site: the Credits page (app/docs/ai-disclosure.tsx), the
- * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, and store pages
- * should paste it as it is. Changes require a new approval.
+ * The AI disclosure as Nathanial Henniges approved it on 2026-10-19 (AI-01, now in
+ * docs/archive/prototype-decisions.md), with one change: the game's name follows his November 29,
+ * 2026 decision to write it WOLF//OVERRIDE (docs/decisions.md). Every other word is as approved.
+ * The one home of the text on the site: the Credits page (app/docs/approved-copy.tsx), the
+ * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, the game's
+ * credits carry it word for word (lib/press-kit.test.ts checks), and store pages should paste it as
+ * it is. Any other change requires a new approval.
  */
 export const aiDisclosure =
   'WOLF//OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.';
@@ -53,18 +51,41 @@ export const pressContact = [
   { label: 'mrdemonwolf.com', url: publisherUrl, note: 'The studio site, with its own contact options.' },
 ];
 
-/** Spoiler-free description and approved screenshot shared by the website and press download. */
-export const openingDescription = 'A charging-bay repair brings an engineer and a mechanical wolf together. Play as the engineer when WOLF reaches the workshop doorway.';
-export const openingStill = '/press/workshop-opening.webp';
+/** Release status shared by the home page and FACTS.txt. */
+export const releaseStatus = 'No release date announced.';
+/** What the current development build contains (see the Play the opening guide page). */
+export const buildStatus = 'The development build includes a playable opening in the charging bay and workshop.';
+/** Use the same development status on the site and offline without promising a launch window. */
+export const developmentStatus = `In development. ${releaseStatus} ${buildStatus}`;
 
-/** Current project facts for the press kit and FACTS.txt. */
+/** Actual 16:9 desktop gameplay, in gallery order. The same files ship in the press kit. */
+export const gameplay = [
+  { file: 'workshop-opening', title: 'The workshop', alt: 'An amber marker points to the radio. WOLF rests beside the engineer on the workshop floor.' },
+  { file: 'charging-bay', title: 'The repair', alt: 'The engineer kneels by WOLF in the charging bay and says, “Okay. I’ll wait.”' },
+  { file: 'bay-door', title: 'The charging bay', alt: 'WOLF steps out of the charging bay towards an open blue-lit doorway.' },
+  { file: 'workshop-radio', title: 'The emergency radio', alt: 'The engineer listens at the workbench. The radio clicks under an amber lamp.' },
+] as const;
+
+/** Full-resolution gameplay original for the enlarged view and press downloads. */
+export const stillPath = (file: string) => `/press/${file}.jpg`;
+
+/** Gallery thumbnail and display widths in pixels, matching scripts/make_brand.py. */
+export const stillThumbWidth = 320;
+export const stillDisplayWidths = [768, 1536] as const;
+export const stillPreviewPath = (file: string, width: number) => `/press/${file}-${width}.webp`;
+
+/** Small portrait for the landing press card. The press kit links to the full cover. */
+export const categoryCoverPreview = { src: '/press/wolf-override-category-cover-480.webp', width: 480, height: 640 };
+
+/** Current facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
   ['Developer and publisher', studioName],
   ['Created by', 'Nathanial Henniges'],
-  ['About the game', openingDescription],
   ['Creator permission', `${siteUrl}/docs/creators/`],
-  ['Status', 'Coming soon. No release date announced. The development build includes the charging bay and workshop.'],
+  ['Status', developmentStatus],
+  ['Price', 'Free'],
+  ['Game', gameHook],
   ['Engine', 'Godot'],
   ['Website', `${siteUrl}/`],
   ['Press kit and brand guide', `${siteUrl}${designSystemPath}`],
@@ -88,59 +109,69 @@ export const assetTerms = [
 export type PressFile = {
   /** Path inside the zip. */
   zipPath: string;
-  /** Where the file lives, relative to the docs app folder (apps/docs), which the build and scripts run in. */
+  /** Relative to apps/docs, including when the original is shared with the game or README. */
   source: string;
+  /** Name to copy into public/ at build time for masters that live elsewhere in the repository. */
+  publishAs?: string;
   /** What it is, for the page's file list. */
   title: string;
 };
 
-/**
- * The cyan of the rule and the ring in the logo files made for light backgrounds (the *-for-light-bg
- * SVGs in public/brand/ draw with it). It is not a site token: it lives only in those files, and it is
- * too faint on white for text, so the page shows it beside the palette as a logo-only colour.
- */
+/** Use the light version's deeper cyan only in the artwork, never for text on white. */
 export const logoLightCyan = '#00aced';
 
-/**
- * The colourways every logo layout comes in, with the short note the page shows for each. `note`
- * describes the stacked and horizontal logos (which have lettering); `markNote`, where given,
- * describes the wolf mark alone, which has none. The hex codes are the ones the SVG files draw with.
- */
 export const logoColourways = [
-  { id: 'for-dark-bg', title: 'For dark backgrounds', note: 'White lettering, light cyan #8BE3FF rule', markNote: 'Light cyan #8BE3FF ring' },
-  { id: 'for-light-bg', title: 'For light backgrounds', note: `Navy lettering, cyan ${logoLightCyan.toUpperCase()} rule`, markNote: `Cyan ${logoLightCyan.toUpperCase()} ring` },
-  { id: 'mono-white', title: 'One colour, white', note: 'Stamps, merch and busy photos' },
-  { id: 'mono-navy', title: 'One colour, navy', note: 'Stamps, print and light photos' },
-] as const satisfies readonly { id: string; title: string; note: string; markNote?: string }[];
+  { id: 'for-dark-bg', title: 'Dark backgrounds', note: 'White type, cyan slashes', markNote: 'Silver plates, cyan eye' },
+  { id: 'for-light-bg', title: 'Light backgrounds', note: 'Navy type, blue slashes', markNote: 'Silver plates, blue eye' },
+  { id: 'mono-white', title: 'Solid white', note: 'One ink on dark surfaces' },
+  { id: 'mono-navy', title: 'Solid navy', note: 'One ink on light surfaces' },
+] as const;
 
-// The logo files: an SVG of every layout and colourway, plus PNG exports at fixed sizes. The dark
-// mark SVG is the site's own favicon mark (public/wolf-override-mark.svg), not a second copy.
-const logoFiles: PressFile[] = logoColourways.flatMap(({ id, title }) => [
-  { zipPath: `logo/svg/wolf-override-stacked-${id}.svg`, source: `public/brand/wolf-override-stacked-${id}.svg`, title: `Stacked logo, ${title.toLowerCase()} (SVG)` },
-  { zipPath: `logo/svg/wolf-override-horizontal-${id}.svg`, source: `public/brand/wolf-override-horizontal-${id}.svg`, title: `Horizontal logo, ${title.toLowerCase()} (SVG)` },
-  {
-    zipPath: `logo/svg/wolf-override-mark-${id}.svg`,
-    source: id === 'for-dark-bg' ? 'public/wolf-override-mark.svg' : `public/brand/wolf-override-mark-${id}.svg`,
-    title: `Wolf mark, ${title.toLowerCase()} (SVG)`,
-  },
-  { zipPath: `logo/png/wolf-override-stacked-1500x1000-${id}.png`, source: `public/brand/wolf-override-stacked-1500x1000-${id}.png`, title: `Stacked logo, ${title.toLowerCase()} (PNG, 1500x1000)` },
-  { zipPath: `logo/png/wolf-override-horizontal-1200x400-${id}.png`, source: `public/brand/wolf-override-horizontal-1200x400-${id}.png`, title: `Horizontal logo, ${title.toLowerCase()} (PNG, 1200x400)` },
-  { zipPath: `logo/png/wolf-override-mark-512-${id}.png`, source: `public/brand/wolf-override-mark-512-${id}.png`, title: `Wolf mark, ${title.toLowerCase()} (PNG, 512x512)` },
-]);
+/** PNG sizes follow scripts/make_brand.py. The SVGs can scale independently. */
+export const logoLayouts = [
+  { id: 'wordmark', title: 'Title', pixels: '1624x532', use: 'Use over a clear area of a picture. Keep both lines together.' },
+  { id: 'horizontal', title: 'Horizontal logo', pixels: '1200x400', use: 'Use for site headers and wide banners at least 160 px across.' },
+  { id: 'stacked', title: 'Stacked logo', pixels: '1500x1000', use: 'Use for posters and tiles at least 150 px across.' },
+  { id: 'mark', title: 'Wolf mark', pixels: '512', use: 'Use for avatars and square spaces. Leave the ears and muzzle in view.' },
+] as const;
 
-/** Every file in the press kit except the three generated text files, in zip order. */
+/** One home for the favicon exception, thumbnail previews, header and file list. */
+export function logoPath(layout: typeof logoLayouts[number]['id'], colour: typeof logoColourways[number]['id'], format: 'svg' | 'png' = 'svg') {
+  if (layout === 'mark' && colour === 'for-dark-bg' && format === 'svg') return '/wolf-override-mark.svg';
+  const size = format === 'png' ? `-${logoLayouts.find((item) => item.id === layout)!.pixels}` : '';
+  return `/brand/wolf-override-${layout}${size}-${colour}.${format}`;
+}
+
+const logoFiles = (['svg', 'png'] as const).flatMap((format) =>
+  logoLayouts.flatMap((layout) => logoColourways.map((colour) => {
+    const url = logoPath(layout.id, colour.id, format);
+    const filename = url.endsWith('/wolf-override-mark.svg') ? 'wolf-override-mark-for-dark-bg.svg' : url.split('/').pop();
+    const size = layout.pixels === '512' ? '512×512' : layout.pixels.replace('x', '×');
+    return {
+      zipPath: `logo/${format}/${filename}`,
+      source: `public${url}`,
+      title: `${layout.title}, ${colour.title.toLowerCase()} (${format === 'svg' ? 'SVG' : `PNG, ${size}`})`,
+    };
+  })),
+);
+
+/** Public address whether the original is already in public/ or copied during the static build. */
+export const downloadUrl = (file: PressFile) => file.publishAs ?? file.source.slice('public'.length);
+
+/** Files packed by build-press-kit.ts, including masters shared with Godot and the README. */
 export const pressFiles: PressFile[] = [
   ...logoFiles,
-  { zipPath: 'logo/png/wolf-override-wordmark.png', source: 'public/press/wolf-override-wordmark.png', title: 'Website wordmark (transparent PNG)' },
-  { zipPath: 'logo/png/wolf-override-mascot.png', source: 'public/press/wolf-override-mascot.png', title: 'Mechanical wolf mascot (transparent PNG)' },
-  { zipPath: 'cover/wolf-override-category-cover.jpg', source: `public${categoryCover}`, title: 'Game category cover (JPEG, 1086×1448)' },
-  { zipPath: 'screenshots/workshop-opening.webp', source: `public${openingStill}`, title: 'Workshop gameplay (WebP, 932×430)' },
+  { zipPath: 'art/wolf-override-category-cover.jpg', source: '../../art/press/wolf-override-cover.jpg', publishAs: categoryCover, title: 'Portrait cover (JPEG, 1200×1600)' },
+  { zipPath: 'art/corridor-hero.webp', source: '../game/assets/brand/title-corridor.webp', publishAs: gameArtwork, title: 'Artwork without type (WebP, 1672×941)' },
+  { zipPath: 'art/wolf-override-social-cover.jpg', source: `public${socialCover}`, title: 'Link preview (JPEG, 1200×630)' },
+  ...gameplay.map(({ file, title }) => ({ zipPath: `screenshots/${file}.jpg`, source: `public${stillPath(file)}`, title: `${title} (JPEG, 1920×1080)` })),
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },
   { zipPath: 'creator/rescue-crew-thumbnail.svg', source: 'public/press/rescue-crew-thumbnail.svg', title: 'Editable creator thumbnail (SVG)' },
 ];
 
 /** The zip's text files, in zip order: what each is called and what it holds. */
 export const pressTextFiles = [
+  { zipPath: 'START-HERE.txt', title: 'Choose the artwork for each use' },
   { zipPath: 'FACTS.txt', title: 'Facts and links' },
   { zipPath: 'COPY.txt', title: 'Name, studio description, credits and AI disclosure' },
   { zipPath: 'LICENSE-ASSETS.txt', title: 'How you may use these files' },
