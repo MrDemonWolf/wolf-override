@@ -14,9 +14,9 @@ export const getStaticPaths = (() => versions.map(({ version }, index) => ({
 const { current, newer, older } = Astro.props;
 ---
 
-<Reference title="Changelog" seoTitle={`Changelog ${current.version}`}
+<Reference title={`Changelog · ${current.version}`} seoTitle={`Changelog ${current.version}`}
   description={`Development notes for WOLF//OVERRIDE ${current.version}, recorded on ${current.date}.`}
-  url={current.href}>
+  url={current.href} breadcrumbParent={{ title: 'Changelog', path: '/changelog/' }}>
   <nav slot="navigation" aria-label="Changelog archive" class="mt-5">
     <a href="/changelog/#version-history" class={jumpLink}>Version history</a>
   </nav>

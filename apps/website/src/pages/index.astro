@@ -8,7 +8,7 @@ import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from
 import { categoryCoverPreview, designSystemPath, gameName, logoPath } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
-const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDescription, '/');
+const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, siteDescription, '/');
 ---
 
 <Site {...metadata}>
@@ -40,9 +40,9 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
       </div>
     </section>
     <section id="screenshots" tabindex={-1} aria-labelledby="screens-title"
-      class={`${landingWidth} grid items-center gap-8 border-t border-line/70 py-12 focus-visible:outline-none lg:grid-cols-[.72fr_1.65fr] lg:gap-14 lg:py-16 phone:gap-5 phone:py-8`}>
+      class={`${landingWidth} grid items-center gap-8 border-t border-line/70 py-14 focus-visible:outline-none lg:grid-cols-[.72fr_1.65fr] lg:gap-12 lg:py-[4.375rem] phone:gap-6 phone:py-10`}>
       <div>
-        <h2 id="screens-title" class="w-fit rounded-sm border-t-2 border-brand-blue pt-4 font-heading text-headline font-semibold tracking-tight text-balance">The opening</h2>
+        <h2 id="screens-title" class="w-fit rounded-sm border-t-2 border-signal pt-4 font-heading text-headline font-semibold tracking-tight text-balance">The opening</h2>
         <p class="mt-5 max-w-[51ch] text-lead text-muted">
           The repair starts in the charging bay. Once you’re in the workshop, walk the engineer to the radio and listen for a reply. What WOLF does next is up to him.
         </p>
@@ -50,8 +50,8 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
       </div>
       <GameGallery client:load />
     </section>
-    <section aria-label="Community and creator resources" class="border-y border-line/70 bg-[linear-gradient(120deg,var(--color-smoke),var(--color-panel)_50%,var(--color-ink)_85%)]">
-      <div class={`${landingWidth} grid gap-10 py-16 md:grid-cols-2 md:gap-14 phone:gap-9 phone:py-10`}>
+    <section aria-label="Community and creator resources" class="border-y border-line/70 bg-[linear-gradient(120deg,var(--color-panel),var(--color-ink)_80%)]">
+      <div class={`${landingWidth} grid gap-10 py-14 md:grid-cols-2 md:gap-12 lg:py-[4.375rem] phone:gap-8 phone:py-10`}>
         <section id="follow" tabindex={-1} aria-labelledby="follow-title">
           <h2 id="follow-title" class="font-heading text-title font-bold">Follow development</h2>
           <p class="mt-4 max-w-[44ch] leading-relaxed text-muted">Follow MrDemonWolf for development updates, or read what’s changed in the latest source build.</p>

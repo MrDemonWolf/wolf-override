@@ -6,8 +6,8 @@
 /** Sticky landing navigation, including the safe-area inset, stays clear of focused anchor targets. */
 export const landingRoot = 'flow-root bg-ink [overflow-wrap:anywhere] text-text scheme-dark [html:has(&)]:scroll-pt-[calc(5.5rem+env(safe-area-inset-top))]';
 
-/** Content column of the landing sections and footer: up to 1240px. Cap the gutters to keep room for zoomed text. */
-export const landingWidth = 'mx-auto w-[min(100%-96px,1240px)] menu:w-[calc(100%-64px)] phone:w-[calc(100%-40px)]';
+/** Content column of the landing sections and footer: 1152 px with responsive edge gutters. */
+export const landingWidth = 'mx-auto w-[min(calc(100%-3.75rem),72rem)] phone:w-[calc(100%-2.5rem)]';
 
 /** Body copy under a section heading. */
 export const sectionCopy = 'mb-5 max-w-[58ch] leading-[1.8] text-muted';
@@ -26,11 +26,11 @@ export const textLink = 'text-accent underline underline-offset-4';
 
 /** Shared 48 px primary action for players and press. Buttons wrap safely at larger text sizes. */
 export const primaryButton =
-  'inline-flex max-w-full min-h-12 items-center justify-center gap-3 rounded-full bg-brand-blue px-6 py-3 text-center font-semibold text-panel transition-colors hover-always:bg-brand-hover motion-reduce:transition-none';
+  'inline-flex max-w-full min-h-12 items-center justify-center gap-3 rounded-control bg-signal px-6 py-3 text-center font-semibold text-ink transition-colors hover-always:bg-accent motion-reduce:transition-none';
 
 /** Secondary action, with a 44 px touch target. */
 export const chipLink =
-  'inline-flex max-w-full min-h-11 items-center justify-center gap-2 rounded-full border border-line-strong px-4 py-2 text-center text-sm font-semibold text-text transition-colors hover-always:border-accent hover-always:text-accent motion-reduce:transition-none';
+  'inline-flex max-w-full min-h-11 items-center justify-center gap-2 rounded-control border border-line-strong px-4 py-2 text-center text-sm font-semibold text-text transition-colors hover-always:border-accent hover-always:text-accent motion-reduce:transition-none';
 
 /** Underlined accent link that closes a section. */
 export const inlineLink =
@@ -41,7 +41,7 @@ export const navLink =
   'inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-semibold text-text transition-colors hover-always:text-accent aria-[current=page]:text-accent motion-reduce:transition-none';
 
 /** Shared page heading band for guides and press resources. */
-export const pageMasthead = 'border-b border-line bg-[radial-gradient(ellipse_at_top_left,var(--color-smoke),var(--color-panel)_54%,var(--color-ink)_88%)]';
+export const pageMasthead = 'border-b border-line bg-[radial-gradient(ellipse_at_top_left,var(--color-panel),var(--color-ink)_80%)]';
 
 /** Compact in-page navigation with a full-size keyboard and touch target. */
-export const jumpLink = 'inline-flex min-h-11 items-center rounded-full border border-line-strong bg-panel/60 px-3 py-2 text-sm font-semibold text-text hover-always:border-accent hover-always:text-accent';
+export const jumpLink = 'inline-flex min-h-11 items-center rounded-control border border-line-strong bg-panel/60 px-3 py-2 text-sm font-semibold text-text hover-always:border-accent hover-always:text-accent';

@@ -4,25 +4,31 @@ import { landingWidth, pageMasthead } from '@/components/landing-classes';
 import { pageMetadata } from '@/lib/seo';
 import { breadcrumbStructuredData, JsonLd } from '@/lib/structured-data';
 
-interface Props { title: string; seoTitle?: string; description: string; url: string }
-const { title, seoTitle, description, url } = Astro.props;
+interface Props {
+  title: string;
+  seoTitle?: string;
+  description: string;
+  url: string;
+  breadcrumbParent?: { title: string; path: string };
+}
+const { title, seoTitle, description, url, breadcrumbParent } = Astro.props;
 ---
 
 <Site {...pageMetadata(seoTitle ?? title, description, url, true)}>
   <main class="min-h-[55vh]">
-    <JsonLd data={breadcrumbStructuredData(title, url.replace(/\/$/, ''))} />
+    <JsonLd data={breadcrumbStructuredData(seoTitle && breadcrumbParent ? seoTitle : title, url, breadcrumbParent)} />
     <header class={pageMasthead}>
-      <div class={`${landingWidth} py-10 phone:py-7`}>
-        <div class="mx-auto max-w-[56rem]">
+      <div class={`${landingWidth} py-11 lg:py-14 phone:py-8`}>
+        <div class="mx-auto max-w-4xl">
           <h1 id="main-content" tabindex="-1" class="font-heading text-headline font-medium tracking-tight text-balance">{title}</h1>
           <slot name="navigation" />
         </div>
       </div>
     </header>
-    <div class={`${landingWidth} py-8 phone:py-5`}>
-      <article class="mx-auto max-w-[56rem]">
+    <div class={`${landingWidth} py-10 phone:py-6`}>
+      <article class="mx-auto max-w-4xl">
         <slot name="before-content" />
-        <div class="space-y-4 leading-relaxed text-muted [&_:is(h2,h3,h4)]:mt-9 [&_:is(h2,h3,h4)]:font-heading [&_:is(h2,h3,h4)]:font-semibold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
+        <div class="space-y-5 leading-[1.65] text-muted [&_:is(h2,h3,h4)]:mt-10 [&_:is(h2,h3,h4)]:font-heading [&_:is(h2,h3,h4)]:font-semibold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
           <slot />
         </div>
         <slot name="after-content" />

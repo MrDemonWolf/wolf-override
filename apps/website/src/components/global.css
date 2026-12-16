@@ -1,25 +1,22 @@
 @import "tailwindcss";
 
 /*
- * Website palette adapted from MrDemonWolf/website Brand Blues v6.
- * Static tokens also feed the press kit. The game's original signal cyan
- * stays available for art accents and the logo keeps its supplied colours.
+ * The WOLF//OVERRIDE palette also feeds the press kit. Typography, row width,
+ * and soft corners follow the MrDemonWolf website's layout conventions.
  */
 @theme static {
-  --color-ink: #0c1220;
-  --color-surface: #16294a;
-  --color-text: #eff7ff;
-  --color-muted: #c9cdd2;
-  --color-line: #45597a;
-  --color-line-strong: #7388a6;
-  --color-accent: #90ddfc;
-  --color-brand-blue: #3aaee3;
-  --color-brand-hover: #6bc8f6;
-  --color-deep-cyan: #0d4d8c;
+  --color-ink: #080f1b;
+  --color-surface: #101e2c;
+  --color-text: #edf5f7;
+  --color-muted: #b2c5cd;
+  --color-line: #385363;
+  --color-line-strong: #5a7896;
+  --color-accent: #8be3ff;
+  --color-deep-cyan: #006a95;
+  /* The cyan eye and double slash in the game’s title art. */
   --color-signal: #3ce4ee;
   --color-corridor: #031328;
-  --color-panel: #0a1633;
-  --color-smoke: #0d2a56;
+  --color-panel: #091533;
 
   --text-label: .875rem;
   --text-label--line-height: 1.4;
@@ -33,7 +30,8 @@
   --text-title: clamp(1.6rem, 2.6vw, 2.2rem);
   --text-title--line-height: 1.15;
   --text-headline: clamp(2.1rem, 4vw, 3.6rem);
-  --text-headline--line-height: 1.08;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -.03em;
   --text-display: clamp(3.2rem, 6vw, 6rem);
   --text-display--line-height: 1.02;
   /* Landing section headings (h2). */
@@ -47,7 +45,7 @@
 
   --shadow-panel: 0 12px 32px rgba(0, 5, 18, .24);
   --shadow-scene: 0 28px 80px rgba(0, 0, 0, .47);
-  --shadow-glow: 0 0 16px #90ddfc;
+  --shadow-glow: 0 0 16px #8be3ff;
 }
 
 /*

@@ -1,8 +1,11 @@
 ---
 import Site from '@/layouts/site.astro';
 import PressKit, { metadata } from '@/components/press-kit-page';
+import { designSystemPath } from '@/lib/press-kit';
+import { breadcrumbStructuredData, JsonLd } from '@/lib/structured-data';
 ---
 
 <Site {...metadata}>
+  <JsonLd data={breadcrumbStructuredData("Press kit and brand guide", designSystemPath)} />
   <PressKit />
 </Site>

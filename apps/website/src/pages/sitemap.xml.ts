@@ -19,8 +19,8 @@ export const GET: APIRoute = () => {
   const urls: { pathname: string; date?: string }[] = [
     { pathname: '/' },
     { pathname: designSystemPath },
-    ...versions.map(({ href }) => ({ pathname: href })),
     ...referenceSlugs.map((slug) => ({ pathname: `/${slug}/`, date: modifiedDate(slug) })),
+    ...versions.map(({ href }) => ({ pathname: href })),
   ];
   const entries = urls.map(({ pathname, date }) =>
     `<url><loc>${siteUrl}${pathname}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`);

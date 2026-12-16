@@ -33,13 +33,13 @@ export type BrandColor = {
  */
 const brandColors: BrandColor[] = [
   { name: 'Ink', token: 'color-ink', use: 'Page background', against: 'color-text' },
-  { name: 'Brand Navy', token: 'color-panel', use: 'Header and footer', against: 'color-text' },
+  { name: 'Panel navy', token: 'color-panel', use: 'Header and footer', against: 'color-text' },
   { name: 'Surface', token: 'color-surface', use: 'Cards and raised panels', against: 'color-text' },
-  { name: 'Frost', token: 'color-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
-  { name: 'Sky Blue', token: 'color-brand-blue', use: 'Primary buttons with Brand Navy text', against: 'color-panel' },
+  { name: 'Cyan', token: 'color-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
+  { name: 'Signal cyan', token: 'color-signal', use: 'Primary buttons with Ink text', against: 'color-ink' },
   { name: 'Text', token: 'color-text', use: 'Headings and body text on dark', against: 'color-ink' },
   { name: 'Muted', token: 'color-muted', use: 'Secondary text on dark', against: 'color-ink' },
-  { name: 'Deep Blue', token: 'color-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },
+  { name: 'Deep cyan', token: 'color-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },
 ];
 
 /**
