@@ -52,15 +52,23 @@ route with a separate test save.
 Don't copy code. When two places need the same logic, move it into one
 shared file that both use and delete the copy. Run `bun run check:copies` to catch new duplicated code.
 
-The [testing guide](docs/testing.md) documents verification. Follow the [website instructions](apps/website/AGENTS.md)
-when editing a public page.
+Follow the [website instructions](apps/website/AGENTS.md) when editing a public
+page. Run `bun run website:check`, `bun run website:test` and `bun run website:build`.
+
+### Build a test package
+
+Run these from the repository root:
+
+1. `scripts/export-game.sh .work/desktop` builds for Apple silicon Mac and Windows x64 and ARM64.
+2. `scripts/export-mobile.sh android .work/android` builds the ARM64 APK with a configured Android SDK and JDK 17.
+3. `scripts/export-mobile.sh ios .work/ios` prepares the Xcode project on a Mac with Xcode. Physical-device testing requires Apple development signing.
 
 ## Branches and pull requests
 
 - Branch from `main` and open a pull request against it. `main` is
   protected by a repository ruleset: it cannot be deleted or force-pushed,
   and the `godot` check (Game checks workflow) and the `build` check
-  (Deploy Docs workflow) must pass before a change lands.
+  (Deploy Website workflow) must pass before a change lands.
 - Keep the Godot pin, the existing asset records and the engineer-only viewpoint intact.
 - When a change touches the game, the site or the tools, add one-line
   bullets to `apps/website/src/content/changelog.mdx` under
@@ -107,11 +115,9 @@ invent credits for people, music or tools that were not involved.
 ## Private story material
 
 Detailed story drafts, future plot decisions and planning notes live in
-`PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md`, the records under `docs/` and
-the project's private Notion notes (indexed in `docs/NOTES.md`). The
-repository files are public and contain spoilers. Keep that material
-out of the website, in-game text and build output; public copy describes
-what is playable today.
+the [WOLF//OVERRIDE project hub](https://app.notion.com/p/3e6d61481c7b818b9a39d4641d781bdb). Keep spoilers out of the website,
+unrelated player-facing text and build output. Public copy describes what is
+playable today.
 
 ## Credit
 

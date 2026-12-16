@@ -116,10 +116,10 @@ To run the source instead, open `apps/game/project.godot` in Godot
 - **Rules:** [AGENTS.md](AGENTS.md), [AGENT.md](AGENT.md) and
   [CONTRIBUTING.md](CONTRIBUTING.md) cover code, docs, credits and
   testing claims.
-- **Records:** the [current handoff](docs/next-session.md), the
-  [decision log](docs/decisions.md), the
-  [game interface guide](apps/game/ui/README.md) and the
-  [asset register](apps/game/assets/manifest.json).
+- **Project hub:** the [WOLF//OVERRIDE project hub](https://app.notion.com/p/3e6d61481c7b818b9a39d4641d781bdb) holds the
+  current handoff, decisions and research.
+- **Repository references:** the [game interface guide](apps/game/ui/README.md)
+  and the [asset register](apps/game/assets/manifest.json).
 
 ## Project Structure
 
@@ -129,7 +129,6 @@ wolf-override/
 │   ├── game/          # Godot 4.7.2 project: scenes, UI, saves, tests, assets
 │   └── website/       # Marketing website, playtest info and press kit (Astro, MDX)
 ├── art/               # Editable prop art and the portrait cover
-├── docs/              # Decisions, handoff and project records
 ├── scripts/           # Check, export and changelog scripts
 ├── tools/render/      # Container renderer for captures without a window
 ├── AGENT.md           # Shared quality guide for people and agents
@@ -157,9 +156,8 @@ and its guides stay in the repository's history.
   station props are AI-assisted. Each file's source is in
   [the asset register](apps/game/assets/manifest.json). They are not
   covered by the GPL, and their final rights review is open.
-- **Design-note images:** the concept art, mock-ups and game captures in
-  the design notes (now in git history; see `docs/NOTES.md`) have the
-  same status.
+- **Design-note images:** the archived concept art, mock-ups and game
+  captures have the same status.
 - **Fonts:** Montserrat (game and site) and Roboto (site) use the SIL
   Open Font License 1.1, with the license text beside each copy; game
   builds carry Montserrat's. The Roboto and Noto Sans CJK license texts

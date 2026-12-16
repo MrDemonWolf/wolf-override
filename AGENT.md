@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE game quality guide
 
-This is the public, spoiler-safe guide for people and coding agents working on the game. `PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md` and the records under `docs/` hold provisional story and design decisions (design notes and research live in Notion, indexed in `docs/NOTES.md`); they are tracked here. Later approved discoveries may appear in their authored gameplay scenes, but keep them out of the opening, marketing and player copy and unrelated build output.
+This is the public, spoiler-safe guide for people and coding agents working on the game. The [WOLF//OVERRIDE project hub](https://app.notion.com/p/3e6d61481c7b818b9a39d4641d781bdb) holds story decisions, design notes and research. Put approved story discoveries in their authored gameplay scenes, and keep spoilers out of marketing, unrelated player copy and build output.
 
 ## Build a playable scene, not a longer status message
 
@@ -31,7 +31,7 @@ When a second reviewer would help, give them the rendered sequence and ask where
 
 Run the relevant headless checks after code changes. For a claim about movement, pacing, readability, controls or WOLF's behavior, the affected route must also be played by hand with a separate test save. Nathanial does that play; coding agents never open a Godot or game window on his Mac and use `godot --headless` and `tools/render/render.sh` instead. Record what was observed and which paths remain unplayed. A still render or headless test does not prove game feel. Exports and devices need their own checks.
 
-Keep public copy accurate about what is playable today. Nathanial Henniges originated the game and core story; research informs craft and does not replace that credit. Detailed story drafts stay in Notion and the tracked agent files.
+Keep public copy accurate about what is playable today. Nathanial Henniges originated the game and core story; research informs craft and does not replace that credit. Detailed story drafts stay in Notion.
 
 Credit Nathanial's original concept, core story and creative vision explicitly. Add outside research to both in-game credits and the public source list only after consulting it; say what it informed. Keep reviewed suggestions distinct from implemented features. Referenced developers are research sources, not project contributors or endorsers.
 

@@ -158,6 +158,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Settings changed from Pause reach the paused room through the same call a room makes as it starts, so a new preference cannot work at the start of a room but not from Pause. The paused room redraws only when reflections actually change, not on every volume step. Checked by the headless test that switches reflections and caption size from Pause.
 - Test builds pack only the licence text of the one font they ship, Montserrat, beside the changelog; the Roboto, Noto Sans CJK and controller prompt notices from the earlier prototype stay in the repository. Checked with a headless Windows pack export.
 - The opening test checks that Android Back saves a run walked since the last save, that the engineer can pass WOLF's resting mark while he waits in the doorway and keeps facing him while being backed away, that an older save inside or past WOLF resumes beside him, and that a paused room redraws when reflections change and not for other settings. Checked headlessly; each new check failed against a deliberately broken copy.
+- Make Notion the project hub and retire the old repository docs. Checked by reviewing repository links and building the website.
 
 == 0.15.0 - October 16, 2026 ==
 Summary: real doors in Records Access and the Service Junction, a copied-code check, notes moved to Notion and groundwork for more languages.
