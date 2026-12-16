@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://ui/save_summary.tscn" id="summary"]
-[ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
+[ext_resource type="PackedScene" path="res://ui/corridor_cover.tscn" id="corridor"]
 [ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
 [ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="bay_art"]
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
@@ -73,6 +73,9 @@ visible = false
 mouse_filter = 2
 theme = ExtResource("3")
 script = ExtResource("prompt")
+
+[node name="CorridorCover" parent="Interface" instance=ExtResource("corridor")]
+unique_name_in_owner = true
 
 [node name="Console" type="Control" parent="Interface"]
 unique_name_in_owner = true
@@ -174,16 +177,6 @@ theme_override_constants/separation = 18
 unique_name_in_owner = true
 theme_type_variation = &"MenuHeading"
 autowrap_mode = 3
-
-[node name="CoverWordmark" parent="Interface/Console/Column/Scroll/Stack" instance=ExtResource("wordmark")]
-unique_name_in_owner = true
-visible = false
-
-[node name="CoverSpace" type="Control" parent="Interface/Console/Column/Scroll/Stack"]
-unique_name_in_owner = true
-visible = false
-mouse_filter = 2
-size_flags_vertical = 3
 
 [node name="Objective" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true

@@ -42,7 +42,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.
 - State should survive the loss of color. The switch moves and displays On or Off. A fader shows its percentage. A disabled action remains labelled.
-- Use the shared [cover wordmark](cover_wordmark.tscn) for the title. Keep essential text in Godot controls so it can scale independently of the painting.
+- Use the shared [corridor cover](corridor_cover.tscn) for loading and the title so the crop and wordmark stay in place at the handoff. Keep essential text in Godot controls so it can scale independently of the painting.
 
 ## Add a sound
 

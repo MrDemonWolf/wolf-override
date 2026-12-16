@@ -45,7 +45,7 @@ def wordmark(style: str, x: float, y: float, width: float, horizontal: bool = Fa
 
 
 def logos() -> None:
-    """Keep the established SVG addresses, PNG canvas sizes and title-menu aspect ratio."""
+    """Keep the established SVG addresses, PNG canvas sizes and the shared wordmark artwork."""
     for style, (_, accent, ink) in COLOURS.items():
         layouts = {
             "mark": (512, 512, mascot(256, 256, 0.81, ink, accent)),
@@ -69,9 +69,10 @@ def logos() -> None:
                 vector = svg(1200, 400, f'<g transform="translate(0 81.4815) scale(0.74074074)">{layers}</g>', name)
             Path(f"{prefix}-{size}-{style}.png").write_bytes(render(vector))
 
-    # Preserve the in-game label's reserved area but render at 2x for high-density displays.
-    title = mascot(112, 134, 0.404) + wordmark("for-dark-bg", 282, 3, 820)
-    (OUT / "game-wordmark.png").write_bytes(render(svg(1107, 274, title, "title"), "-z", "2"))
+    # Startup and title share the mascot-free dark-background wordmark with the press kit.
+    (OUT / "game-wordmark.png").write_bytes(
+        (PUBLIC / "brand" / "wolf-override-wordmark-1624x532-for-dark-bg.png").read_bytes()
+    )
 
 
 def encode(data: bytes, fmt: str) -> bytes:

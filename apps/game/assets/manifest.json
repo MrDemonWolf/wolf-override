@@ -1703,7 +1703,7 @@
       "source_reference": "Two-line WOLF//OVERRIDE artwork from apps/game/assets/brand/game-wordmark.png at df3cdfa2.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Rebuilt clean outlines for both rows of the original title. Scaled for presentation on the website and at twice the menu texture resolution in Godot. 1,510 B, SHA-256 813141e31fa8c8a31a98b3450ed2f554116242c0ed52a8c24dd0214802aaf8ab. Earlier revision and provenance retained at df3cdfa2.",
+      "modifications": "Rebuilt clean outlines for both rows of the original title. The game and dark-background website export share the same 1624 × 532 PNG without a second wolf mark. 1,510 B, SHA-256 813141e31fa8c8a31a98b3450ed2f554116242c0ed52a8c24dd0214802aaf8ab. Earlier revision and provenance retained at df3cdfa2.",
       "implementation_status": "Game title and transparent wordmark family for the landing page and press kit."
     },
     {

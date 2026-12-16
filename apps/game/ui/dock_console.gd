@@ -1,12 +1,13 @@
 extends Control
-## Frame the archived corridor painting around its subjects; the scrollable controls
-## use the dark right wall in landscape and the lower edge of the cover in portrait.
+## Lay out the scrollable game menus around their artwork and safe controls.
+## The loading and title scenes share the corridor cover composition.
 
 @export var key_art: Texture2D
 @export var bay_art: Texture2D
 @export var workbench_art: Texture2D
 ## The IGDB cover uses the 705 × 940 px area starting at x=118 in the 1672 px painting.
 const COVER_CROP := Rect2(118, 0, 705, 940)
+const CorridorCover := preload("res://ui/corridor_cover.gd")
 const RoomArt := preload("res://scenes/greybox_room.gd")
 @export var engineer_art: Texture2D
 @export var resting_wolf_art: Texture2D
@@ -62,30 +63,26 @@ func _layout() -> void:
 	%Toolbar.get_node("Playback").visible = _page == &"credits"
 	%Tabs.visible = _page == &"settings"
 
-	var cover_title := _page == &"title"
-	var tight_title := cover_title and not _touch and size.y < 500.0
-	var poster := _portrait and cover_title and size.y >= 580.0
 	_compact = size.y < 390.0
-	%CoverSpace.visible = poster
-	heading.visible = not cover_title and not %Toolbar.visible
-	var wordmark: TextureRect = %CoverWordmark
-	wordmark.visible = cover_title
-	wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if poster else TextureRect.STRETCH_KEEP_ASPECT
-	# A single thumb row leaves the cover clear on wide landscape phones.
-	# A 700-unit minimum keeps all four touch actions in reach down to 568 × 320.
-	var bottom := cover_title and _touch and view.aspect() >= 1.7 and size.x >= 700.0
-	%Menu.vertical = not bottom
-	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if bottom else HORIZONTAL_ALIGNMENT_LEFT
-	wordmark.custom_minimum_size = Vector2(minf(396.0, size.x * 0.43), 98) if bottom else Vector2(0, 68 if tight_title else 110)
-	wordmark.size_flags_horizontal = Control.SIZE_SHRINK_END if bottom else Control.SIZE_FILL
-	wordmark.size_flags_vertical = Control.SIZE_EXPAND_FILL if bottom else Control.SIZE_FILL
-	if bottom:
-		wordmark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	# At 320×180, leave room for the heading, consequence and both choices
-	# without scrolling the slot number out of view on a destructive action.
-	var gap := 9 if bottom or tight_title else 18
-	stack.add_theme_constant_override("separation", 6 if _compact else gap)
+	heading.visible = _page != &"title" and not %Toolbar.visible
+	%Menu.vertical = true
+	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	stack.add_theme_constant_override("separation", 6 if _compact else 18)
 	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
+	var cover := %CorridorCover as CorridorCover
+	cover.visible = _page == &"title"
+	if cover.visible:
+		cover.fit(_touch)
+		%Menu.vertical = not cover.horizontal_actions
+		%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cover.horizontal_actions else HORIZONTAL_ALIGNMENT_LEFT
+		stack.alignment = BoxContainer.ALIGNMENT_BEGIN
+		stack.add_theme_constant_override("separation", 8)
+		var bounds := get_global_transform().affine_inverse() * cover.actions
+		column.position = bounds.position
+		column.size = bounds.size
+		queue_redraw()
+		return
+
 	workbench_wolf_rect = Rect2()
 	_workbench_engineer_rect = Rect2()
 	if workbench:
@@ -103,9 +100,9 @@ func _layout() -> void:
 	elif _portrait:
 		# Keep the full cover composition above the controls. Other menus get
 		# a shorter crop of the same painting so their fields stay within reach.
-		var art_height := minf(size.y * 0.80, size.x * 1.5) if poster else minf(size.y * 0.48, size.x * 1.14)
+		var art_height := minf(size.y * 0.48, size.x * 1.14)
 		_art_rect = Rect2(0.0, 0.0, size.x, art_height)
-		var top := pad if poster else art_height * 0.86
+		var top := art_height * 0.86
 		column.position = Vector2(pad, top)
 		column.size = Vector2(size.x - 2.0 * pad, size.y - top - pad)
 	else:
@@ -118,17 +115,7 @@ func _layout() -> void:
 		var top := clampf(size.y * 0.19, 18.0, maxf(18.0, size.y - 350.0)) if slots else 18.0
 		column.position = Vector2(left, top)
 		column.size = Vector2(right_column, size.y - top - 18.0)
-		if bottom:
-			column.position.x = pad
-			column.size.x = size.x - pad * 2.0
 	_keep_menu_reachable(column)
-	if poster:
-		# Move the painting with the title so the safe-area inset never puts
-		# the lettering across the engineer's face.
-		if %FpsCounter.visible:
-			column.position.y += 32.0
-			column.size.y -= 32.0
-		_art_rect.position.y = column.position.y - pad
 	var ratio := _art_rect.size.aspect()
 	var crop_size := Vector2(minf(art_size.x, art_size.y * ratio), minf(art_size.y, art_size.x / ratio))
 	# The portrait cover's centre keeps both characters in view. The wide master
@@ -229,9 +216,11 @@ func _draw_instrument() -> void:
 ## Paint the original pixels, then tint just the text zones. A single source image
 ## keeps filtering, credits and character proportions consistent across all four screens.
 func _draw() -> void:
+	if _page == &"title":
+		return
 	var ink := get_theme_color("ink", "Console")
 	if _page in [&"pause", &"confirm"]:
-		_shade(Rect2(Vector2.ZERO, size), Color(ink, 0.94), Color(ink, 0.48), not _portrait)
+		CorridorCover.shade(self, Rect2(Vector2.ZERO, size), Color(ink, 0.94), Color(ink, 0.48), not _portrait)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), ink)
 	if _page in [&"settings", &"credits"]:
@@ -247,16 +236,12 @@ func _draw() -> void:
 	if _compact and size.x < 750.0:
 		draw_rect(_art_rect, Color(ink, 0.85))
 	elif _portrait:
-		if %CoverSpace.visible:
-			_shade(Rect2(0, _art_rect.position.y, size.x, _art_rect.size.y * 0.42), Color(ink, 0.96), clear)
 		var fade := _art_rect.size.y * 0.30
-		_shade(Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
+		CorridorCover.shade(self, Rect2(0, _art_rect.end.y - fade, size.x, fade), clear, ink)
 	else:
-		if not %Menu.vertical:
-			_shade(Rect2(0, size.y - 165, size.x, 165), clear, ink)
 		# Keep the wet floor highlights out of the credit line beneath the buttons.
 		var fade_end := size.x * 0.60
-		_shade(Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
+		CorridorCover.shade(self, Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
 		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
 
 
@@ -280,10 +265,3 @@ func _layout_workbench_characters() -> void:
 	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
 	_workbench_engineer_rect = Rect2(Vector2(width * 0.87, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size)
 	workbench_wolf_rect = Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size)
-
-
-## Draw a single linear scrim in UI pixels with vertex colours, without a second art texture.
-func _shade(area: Rect2, start: Color, end: Color, horizontal: bool = false) -> void:
-	var corners := PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)])
-	var colors := PackedColorArray([start, end if horizontal else start, end, start if horizontal else end])
-	draw_polygon(corners, colors)

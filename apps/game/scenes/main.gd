@@ -311,7 +311,7 @@ func go_back() -> void:
 	match screen:
 		&"slots":
 			_show_title()
-			_refocus("Save slots")
+			_refocus("Save slots" if _menu.has_node("Save slots") else "New Game")
 		&"slot":
 			_show_slots()
 		&"delete":
@@ -615,7 +615,7 @@ func _show_title() -> void:
 	if _show_continue():
 		_button("Save slots", _show_slots)
 	else:
-		_primary_button("Play", _show_slots)
+		_primary_button("New Game", _show_slots)
 	_button("Settings", show_settings)
 	_button("Credits", _show_credits)
 	if OS.has_feature("pc") and not touch_enabled:

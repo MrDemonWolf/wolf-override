@@ -1,12 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
-[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="2_mark"]
+[ext_resource type="PackedScene" path="res://ui/corridor_cover.tscn" id="cover"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="studio"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
-[ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
-[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-quarter.png" id="wolf"]
-[ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="glow"]
 
 [node name="StudioLogo" type="Control"]
 layout_mode = 3
@@ -18,53 +16,16 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("1_logo")
 
-[node name="Background" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
+[node name="CorridorCover" parent="." instance=ExtResource("cover")]
 
 [node name="Stage" type="Control" parent="."]
 mouse_filter = 2
 
-[node name="LoadPanel" type="Panel" parent="Stage"]
-mouse_filter = 2
-
-[node name="Glow" type="TextureRect" parent="Stage"]
-mouse_filter = 2
-texture = ExtResource("glow")
-expand_mode = 1
-
-[node name="Hero" type="TextureRect" parent="Stage"]
-mouse_filter = 2
-texture = ExtResource("wolf")
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Mark" type="TextureRect" parent="Stage"]
-mouse_filter = 2
-texture = ExtResource("2_mark")
-texture_filter = 4
-expand_mode = 1
-stretch_mode = 5
-
-[node name="CompanyName" type="Label" parent="Stage"]
-mouse_filter = 2
-theme_type_variation = &"SecondaryText"
-text = "MrDemonWolf, Inc."
-vertical_alignment = 1
-
-[node name="CoverWordmark" parent="Stage" instance=ExtResource("wordmark")]
-
 [node name="Status" type="Label" parent="Stage"]
 mouse_filter = 2
 vertical_alignment = 1
-theme_type_variation = &"MenuHeading"
+theme_type_variation = &"SecondaryText"
+autowrap_mode = 3
 text = "Loading assets"
 accessibility_live = 1
 
@@ -75,17 +36,27 @@ step = 0.0
 mouse_filter = 2
 accessibility_name = "Game assets loaded"
 
-[node name="Percent" type="Label" parent="Stage"]
+[node name="Credit" type="HBoxContainer" parent="Stage"]
 mouse_filter = 2
-horizontal_alignment = 2
-vertical_alignment = 1
-theme_type_variation = &"MeterValue"
-text = "0%"
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Stage/Credit"]
+custom_minimum_size = Vector2(18, 18)
+mouse_filter = 2
+texture = ExtResource("studio")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Stage/Credit"]
+mouse_filter = 2
+theme_type_variation = &"SecondaryText"
+text = "MrDemonWolf, Inc."
 
 [node name="Action" type="Button" parent="Stage"]
+visible = false
 theme_type_variation = &"UtilityAction"
 mouse_default_cursor_shape = 2
-text = "Skip intro"
+text = "Retry"
 
 [node name="Signature" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

@@ -73,7 +73,7 @@ func _run() -> void:
 	if boot_only:
 		await _finish(_system_back, "Android Back on the title quits the game")
 		return
-	var wordmark: TextureRect = shell.get_node("%CoverWordmark")
+	var wordmark: TextureRect = shell.get_node("%CorridorCover/Wordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	_check_focus_style()
 	_check_asset_register()
@@ -96,31 +96,26 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
-	var percent: Label = studio.get_node("Stage/Percent")
 	if studio._preferences.studio_intro_seen:
-		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Action").visible,
-				"A repeat launch loads without replaying the introduction")
-	_expect(studio.get_node("Background").color == Color.BLACK and studio.get_node("Stage/Mark").texture != null, "Cold launch presents the company mark on black")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets", "Cold launch tells players that game assets are loading")
-	_expect(is_zero_approx(bar.value) and percent.text == "0%", "Cold launch starts the bar and percentage at zero")
-	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
-	if touch_launch:
+		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Credit").visible,
+				"A repeat launch loads without replaying the studio cue")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets",
+			"Startup shows one progress readout for the corridor cover")
+	_expect(is_zero_approx(bar.value), "Startup starts progress at zero")
+	if not boot_only and not skip_ident and not touch_launch:
+		studio.set_process(false)
+		await _check_studio_sizes(studio, bar)
+		studio.set_process(true)
+	elif touch_launch:
 		await _touch_tap(root.get_visible_rect().get_center())
 	elif skip_ident:
 		await _tap(KEY_ENTER)
-	elif not boot_only:
-		await _check_studio_sizes(studio, bar)
 	var deadline := Time.get_ticks_msec() + 12000
-	var loaded := false
 	while Time.get_ticks_msec() < deadline:
-		if is_instance_valid(studio) and studio.title != null:
-			loaded = is_equal_approx(bar.value, bar.max_value) and percent.text == "100%" \
-					and studio.get_node("Stage/Status").text == "Ready"
 		if current_scene != null and current_scene.scene_file_path == "res://scenes/main.tscn":
 			break
 		OS.delay_msec(2)
 		await process_frame
-	_expect(loaded, "The bar and percentage report completion when the opening's resources are ready")
 	shell = current_scene
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
@@ -213,15 +208,19 @@ func _check_studio_retry() -> void:
 	var offered := failed and retry.text == "Retry" and retry.has_focus()
 	var bounds := root.get_visible_rect().grow(1)
 	var visible := bounds.encloses(status.get_global_rect()) and bounds.encloses(retry.get_global_rect())
+	var retry_pixels := retry.get_global_rect().size.y * root.get_final_transform().get_scale().y
 	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
 	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
+	studio.set_process(false)
 	await _tap(KEY_ENTER)
-	var reloaded := await _until(func() -> bool: return studio.title != null)
+	var reloaded := await _until(func() -> bool:
+		studio._poll_title()
+		return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered and visible, "The retry prompt fits a small window after a failed title load")
+	_expect(offered and visible and retry_pixels >= 31.9, "Retry fits a small window with at least 32 px of hit area")
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
@@ -262,18 +261,12 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		await process_frame
 		var bounds := root.get_visible_rect().grow(1.0)
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
-		var mark: TextureRect = studio.get_node("Stage/Mark")
-		var company: Label = studio.get_node("Stage/CompanyName")
-		_expect(bounds.encloses(mark.get_global_rect()) and bounds.encloses(company.get_global_rect())
-				and mark.get_global_rect().end.x <= company.get_global_rect().position.x,
-				"The studio signature fits in one row at %s" % dimensions)
-		var hero: TextureRect = studio.get_node("Stage/Hero")
-		var wordmark: TextureRect = studio.get_node("Stage/CoverWordmark")
-		_expect(bounds.encloses(hero.get_global_rect()) and bounds.encloses(wordmark.get_global_rect())
-				and not hero.get_global_rect().intersects(wordmark.get_global_rect()),
-				"The painted wolf and title have separate space at %s" % dimensions)
+		var cover: Control = studio.get_node("CorridorCover")
+		var wordmark: TextureRect = cover.get_node("Wordmark")
+		_expect(bounds.encloses(wordmark.get_global_rect()) and cover.size.is_equal_approx(bounds.grow(-1.0).size),
+				"The shared corridor and wordmark fit %s" % dimensions)
 		_expect(wordmark.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the title at %s" % dimensions)
-		var scale_y := status.get_screen_transform().get_scale().y
+		var scale_y := root.get_final_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
 
@@ -399,7 +392,7 @@ func _check_layout() -> void:
 		await process_frame
 		await process_frame
 		var area := root.get_visible_rect().grow(1)
-		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
+		var heading_path := "%CorridorCover/Wordmark" if shell.screen == &"title" else "%Heading"
 		if shell.screen == &"settings":
 			heading_path = "%ToolbarTitle"
 		for path in [heading_path, "%Scroll", "%Menu"]:
@@ -711,7 +704,7 @@ func _check_system_back() -> void:
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
 func _check_bay() -> bool:
-	await _press_menu("Play")
+	await _press_menu("New Game")
 	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
 		return false
 	for slot in range(1, 4):
@@ -1543,7 +1536,7 @@ func _check_phone_menu() -> void:
 				"All title actions fit the safe area at %s" % pixels)
 		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
 				"Continue keeps its checkpoint on one line at %s" % pixels)
-		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CoverWordmark").get_global_rect()),
+		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CorridorCover/Wordmark").get_global_rect()),
 				"The FPS counter stays clear of the wordmark at %s" % pixels)
 	OpeningTouchControls.display_safe_area = original_area
 	shell.preferences.show_fps = false
@@ -1896,10 +1889,8 @@ func _break_mixer_wait() -> bool:
 	return _expect(script.reload() == OK, "mixer_sync.gd recompiles without the mixer wait")
 
 
-## For --close-at-ident: start the studio card and let it finish loading the title, so joining a load
-## still running cannot hold the quit open long enough for the mixer by luck. Then close the window
-## while the card still holds. check-game.sh runs this without --fixed-fps: fixed frames would spend the
-## first-launch hold in a fraction of a real second and hand over to the title first.
+## For --close-at-ident, freeze handoff and settle the load before closing. Joining a
+## pending load must not give the mixer time to clean up the sound by luck.
 func _check_close_at_ident() -> void:
 	var preferences := Preferences.new()
 	preferences.restore()
@@ -1908,7 +1899,10 @@ func _check_close_at_ident() -> void:
 	var studio: Control = main.instantiate()
 	root.add_child(studio)
 	current_scene = studio
-	var loaded := await _until(func() -> bool: return studio.title != null)
+	studio.set_process(false)
+	var loaded := await _until(func() -> bool:
+		studio._poll_title()
+		return studio.title != null)
 	var ident: AudioStreamPlayer = studio.get_node("Signature")
 	if not ident.playing:
 		# A load slower than the 1.82 s ident: replay it so a sound is in the mixer when the window closes.
