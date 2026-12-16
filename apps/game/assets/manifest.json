@@ -74,29 +74,29 @@
     },
     {
       "asset_id": "press-workshop-opening",
-      "path": "apps/docs/public/press/workshop-opening.jpg",
+      "path": "apps/website/public/press/workshop-opening.jpg",
       "source_or_tool": "Godot 4.7.2 rendered with tools/render/render.sh off-screen. Keyboard layout at 1920×1080.",
       "source_reference": "Opening scenes at ab1dac6a. Actual game viewport: workshop radio marker, charging-bay repair, WOLF turning after backing through the charging grille, and the radio listening beat.",
-      "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
+      "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/press/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
       "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe. scripts/make_brand.py produces 320, 768 and 1536 px WebP previews at quality 82.",
       "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
       "published_copy": [
-        "apps/docs/public/press/charging-bay.jpg",
-        "apps/docs/public/press/bay-door.jpg",
-        "apps/docs/public/press/workshop-radio.jpg",
-        "apps/docs/public/press/workshop-opening-320.webp",
-        "apps/docs/public/press/workshop-opening-768.webp",
-        "apps/docs/public/press/workshop-opening-1536.webp",
-        "apps/docs/public/press/charging-bay-320.webp",
-        "apps/docs/public/press/charging-bay-768.webp",
-        "apps/docs/public/press/charging-bay-1536.webp",
-        "apps/docs/public/press/bay-door-320.webp",
-        "apps/docs/public/press/bay-door-768.webp",
-        "apps/docs/public/press/bay-door-1536.webp",
-        "apps/docs/public/press/workshop-radio-320.webp",
-        "apps/docs/public/press/workshop-radio-768.webp",
-        "apps/docs/public/press/workshop-radio-1536.webp"
+        "apps/website/public/press/charging-bay.jpg",
+        "apps/website/public/press/bay-door.jpg",
+        "apps/website/public/press/workshop-radio.jpg",
+        "apps/website/public/press/workshop-opening-320.webp",
+        "apps/website/public/press/workshop-opening-768.webp",
+        "apps/website/public/press/workshop-opening-1536.webp",
+        "apps/website/public/press/charging-bay-320.webp",
+        "apps/website/public/press/charging-bay-768.webp",
+        "apps/website/public/press/charging-bay-1536.webp",
+        "apps/website/public/press/bay-door-320.webp",
+        "apps/website/public/press/bay-door-768.webp",
+        "apps/website/public/press/bay-door-1536.webp",
+        "apps/website/public/press/workshop-radio-320.webp",
+        "apps/website/public/press/workshop-radio-768.webp",
+        "apps/website/public/press/workshop-radio-1536.webp"
       ]
     },
     {
@@ -156,7 +156,7 @@
       "path": "apps/game/assets/props/service-slate.svg",
       "source_or_tool": "Project-authored SVG for the rubber housing, glass and bezel of the field reader.",
       "source_reference": "apps/game/scenes/field_kit.tscn",
-      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/docs/content/docs/legal.mdx, Artwork and other assets).",
+      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/website/src/content/legal.mdx, Artwork and other assets).",
       "rights_review_status": "Original project graphic for the opening playtest.",
       "modifications": "Original file written as SVG markup in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e (commit c64bebe4, 2026-12-01), AI-assisted like the game code; no image generation and no third-party content. 280×216 px over a 140×108 viewBox with named groups for each editable part; 1,328 B, SHA-256 00cdef7c43db26165c1cad837942dbac3021ff93f9f573f26392adcfe8aa37cf.",
       "implementation_status": "The removable reader sits inside the lid of the engineer’s toolbox."
@@ -166,14 +166,14 @@
       "path": "apps/game/assets/props/target-file.svg",
       "source_or_tool": "Project-authored SVG for the file tab, display fields and backlight. The Godot scene places the painted portrait over this screen.",
       "source_reference": "apps/game/scenes/field_kit.tscn and the opening-field-kit portrait.",
-      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/docs/content/docs/legal.mdx, Artwork and other assets).",
+      "terms_reference": "Project-authored artwork by MrDemonWolf, Inc. with no public licence yet. Artwork is not covered by the code/docs GPL (apps/website/src/content/legal.mdx, Artwork and other assets).",
       "rights_review_status": "Original project graphic for the opening playtest.",
       "modifications": "Original file written as SVG markup in Codex session 01a225b8-642c-7b03-857d-76b5f38d412e (commit c64bebe4, 2026-12-01), AI-assisted like the game code; no image generation and no third-party content. 198×132 px over a 99×66 viewBox with named groups for each editable part; 636 B, SHA-256 92cd1d29fb180a1a813335cf1ff784a2e850514c19a247c0d3adf3e2b00a59a4.",
       "implementation_status": "Digital identity record on the service reader."
     },
     {
       "asset_id": "workshop-settings-guide",
-      "path": "apps/docs/public/press/workshop-settings.webp",
+      "path": "apps/website/public/press/workshop-settings.webp",
       "source_or_tool": "Godot 4.7.2 container renderer and ImageMagick.",
       "source_reference": "Display tab in the game shell at ab1dac6a.",
       "terms_reference": "GPL-3.0-or-later for the project code and UI shown (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1",
@@ -183,13 +183,13 @@
     },
     {
       "asset_id": "rescue-crew-creator-thumbnail",
-      "path": "apps/docs/public/press/rescue-crew-thumbnail.svg",
+      "path": "apps/website/public/press/rescue-crew-thumbnail.svg",
       "published_copy": [
-        "apps/docs/public/press/rescue-crew-thumbnail.jpg"
+        "apps/website/public/press/rescue-crew-thumbnail.jpg"
       ],
       "source_or_tool": "scripts/make_brand.py, librsvg and ImageMagick.",
       "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
-      "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
+      "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/press/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
       "rights_review_status": "Creator use under the press-kit asset terms. The source art retains its provisional status.",
       "modifications": "The 1280×720 editable SVG embeds the current corridor artwork and keeps the title in its own vector group. Exported a JPEG for creators. 601,948 B, SHA-256 53f2649c6a85a5f151e60c952a435922fed3d5cd0815dfdcef509cd93aa72f9c. Earlier revision and provenance retained at df3cdfa2.",
       "implementation_status": "Press kit and creator downloads."
@@ -204,7 +204,7 @@
       "modifications": "A 1200×1600 portrait layout frames the two characters below the two-line vector title. 674,992 B, SHA-256 cf084d32234190142ad02daa3ccdd800a47b4eac7953b3b09374f8f411d03d7e. Earlier revision and provenance retained at df3cdfa2. The homepage press card uses a 480×640 WebP made from this JPEG by scripts/make_brand.py at quality 82.",
       "implementation_status": "README, press kit and intended directory cover for IGDB and Twitch. The earlier paintings and approvals apply to those versions only.",
       "published_copy": [
-        "apps/docs/public/press/wolf-override-category-cover-480.webp"
+        "apps/website/public/press/wolf-override-category-cover-480.webp"
       ]
     },
     {
@@ -326,7 +326,7 @@
       "asset_id": "wolf-override-logo-mark",
       "path": "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg",
       "published_copy": [
-        "apps/docs/public/wolf-override-mark.svg",
+        "apps/website/public/wolf-override-mark.svg",
         "apps/game/assets/brand/mobile-icon.png",
         "apps/game/assets/brand/android-icon-foreground.png",
         "apps/game/assets/brand/android-icon-background.png",
@@ -342,10 +342,10 @@
     },
     {
       "asset_id": "website-wolf-favicon",
-      "path": "apps/docs/public/favicon.ico",
+      "path": "apps/website/public/favicon.ico",
       "published_copy": [
-        "apps/docs/public/wolf-override-mark-96.png",
-        "apps/docs/public/apple-touch-icon.png"
+        "apps/website/public/wolf-override-mark-96.png",
+        "apps/website/public/apple-touch-icon.png"
       ],
       "source_or_tool": "scripts/make_app_icons.py and scripts/make_brand.py with librsvg and ImageMagick.",
       "source_reference": "Mechanical wolf drawn from the five layers of the AI-assisted Icon Composer study. Master SVG and exporter at 945a627ea49c978d5549c3d7cf0c596377d36a71.",
@@ -356,40 +356,40 @@
     },
     {
       "asset_id": "wolf-override-logo",
-      "path": "apps/docs/public/brand/wolf-override-horizontal-for-dark-bg.svg",
+      "path": "apps/website/public/brand/wolf-override-horizontal-for-dark-bg.svg",
       "published_copy": [
-        "apps/docs/public/brand/wolf-override-horizontal-1200x400-for-dark-bg.png",
-        "apps/docs/public/brand/wolf-override-horizontal-1200x400-for-light-bg.png",
-        "apps/docs/public/brand/wolf-override-horizontal-1200x400-mono-navy.png",
-        "apps/docs/public/brand/wolf-override-horizontal-1200x400-mono-white.png",
-        "apps/docs/public/brand/wolf-override-horizontal-for-light-bg.svg",
-        "apps/docs/public/brand/wolf-override-horizontal-mono-navy.svg",
-        "apps/docs/public/brand/wolf-override-horizontal-mono-white.svg",
-        "apps/docs/public/brand/wolf-override-mark-512-for-light-bg.png",
-        "apps/docs/public/brand/wolf-override-mark-512-mono-navy.png",
-        "apps/docs/public/brand/wolf-override-mark-512-mono-white.png",
-        "apps/docs/public/brand/wolf-override-mark-for-light-bg.svg",
-        "apps/docs/public/brand/wolf-override-mark-mono-navy.svg",
-        "apps/docs/public/brand/wolf-override-mark-mono-white.svg",
-        "apps/docs/public/brand/wolf-override-stacked-1500x1000-for-dark-bg.png",
-        "apps/docs/public/brand/wolf-override-stacked-1500x1000-for-light-bg.png",
-        "apps/docs/public/brand/wolf-override-stacked-1500x1000-mono-navy.png",
-        "apps/docs/public/brand/wolf-override-stacked-1500x1000-mono-white.png",
-        "apps/docs/public/brand/wolf-override-stacked-for-dark-bg.svg",
-        "apps/docs/public/brand/wolf-override-stacked-for-light-bg.svg",
-        "apps/docs/public/brand/wolf-override-stacked-mono-navy.svg",
-        "apps/docs/public/brand/wolf-override-stacked-mono-white.svg"
+        "apps/website/public/brand/wolf-override-horizontal-1200x400-for-dark-bg.png",
+        "apps/website/public/brand/wolf-override-horizontal-1200x400-for-light-bg.png",
+        "apps/website/public/brand/wolf-override-horizontal-1200x400-mono-navy.png",
+        "apps/website/public/brand/wolf-override-horizontal-1200x400-mono-white.png",
+        "apps/website/public/brand/wolf-override-horizontal-for-light-bg.svg",
+        "apps/website/public/brand/wolf-override-horizontal-mono-navy.svg",
+        "apps/website/public/brand/wolf-override-horizontal-mono-white.svg",
+        "apps/website/public/brand/wolf-override-mark-512-for-light-bg.png",
+        "apps/website/public/brand/wolf-override-mark-512-mono-navy.png",
+        "apps/website/public/brand/wolf-override-mark-512-mono-white.png",
+        "apps/website/public/brand/wolf-override-mark-for-light-bg.svg",
+        "apps/website/public/brand/wolf-override-mark-mono-navy.svg",
+        "apps/website/public/brand/wolf-override-mark-mono-white.svg",
+        "apps/website/public/brand/wolf-override-stacked-1500x1000-for-dark-bg.png",
+        "apps/website/public/brand/wolf-override-stacked-1500x1000-for-light-bg.png",
+        "apps/website/public/brand/wolf-override-stacked-1500x1000-mono-navy.png",
+        "apps/website/public/brand/wolf-override-stacked-1500x1000-mono-white.png",
+        "apps/website/public/brand/wolf-override-stacked-for-dark-bg.svg",
+        "apps/website/public/brand/wolf-override-stacked-for-light-bg.svg",
+        "apps/website/public/brand/wolf-override-stacked-mono-navy.svg",
+        "apps/website/public/brand/wolf-override-stacked-mono-white.svg"
       ],
       "source_or_tool": "scripts/make_brand.py from the mechanical wolf and title SVGs.",
       "source_reference": "wolf-override-logo-mark and website-game-wordmark. The previous Montserrat logo set remains in history at df3cdfa2.",
-      "terms_reference": "Studio press kit terms at https://wolfoverride.mrdemonwolf.dev/design-system/#terms. See wolf-override-logo-mark and website-game-wordmark.",
+      "terms_reference": "Studio press kit terms at https://wolfoverride.mrdemonwolf.dev/press/#terms. See wolf-override-logo-mark and website-game-wordmark.",
       "rights_review_status": "Provisional game identity. Trademark and final rights review remain open. The 2026-10-19 approval applied to the earlier logo.",
       "modifications": "Horizontal, stacked, standalone wolf and title-only layouts each have two colour and two single-ink treatments. SVG and PNG exports. 5,893 B, SHA-256 16d18034454e9d3acb08d104f700810f6447e0702d2ccb4f119fec6dce7f1ca3. Earlier revision and provenance retained at df3cdfa2.",
       "implementation_status": "Site headers, footer, brand guide and press kit."
     },
     {
       "asset_id": "wolf-override-cover-provisional",
-      "path": "apps/docs/public/press/wolf-override-cover-1200x1600.png",
+      "path": "apps/website/public/press/wolf-override-cover-1200x1600.png",
       "source_or_tool": "Built on 2026-10-17 for the IGDB and Twitch listing by a scratch script (ImageMagick crop and Lanczos resize, then headless Chrome rendering an HTML page; no window): the provisional key art (entry title-corridor-key-art-provisional) cropped 705x940 at x 118, y 0 and scaled to 1200x1600, a dark top scrim, and the words WOLF OVERRIDE set live in the game's Montserrat Variable at weight 700 with the site hero's styling (tracking -0.055em, #edf5f7 on #080f1b).",
       "source_reference": "IGDB listing kit in scratch (.work/igdb-kit, tools/build.sh and tools/cover.html), approved by Nathanial Henniges on 2026-10-16 and rebuilt with the no-slash name on 2026-10-17; not kept in the repository.",
       "terms_reference": "The key art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/); Montserrat under the SIL Open Font License 1.1.",
@@ -521,10 +521,10 @@
       "asset_id": "title-corridor-key-art-provisional",
       "path": "apps/game/assets/title-corridor-key-art-provisional.png",
       "published_copy": [
-        "apps/docs/public/title-corridor-key-art-provisional-640.webp",
-        "apps/docs/public/title-corridor-key-art-provisional-1024.webp",
-        "apps/docs/public/title-corridor-key-art-provisional-1672.webp",
-        "apps/docs/public/share-card.jpg"
+        "apps/website/public/title-corridor-key-art-provisional-640.webp",
+        "apps/website/public/title-corridor-key-art-provisional-1024.webp",
+        "apps/website/public/title-corridor-key-art-provisional-1672.webp",
+        "apps/website/public/share-card.jpg"
       ],
       "source_or_tool": "Codex built-in image_gen tool (edit mode), 2026-10-09: variant B of a new title painting, made in two edit passes (a full repaint, then an anatomy and framing correction) from the previous title image in this entry; that earlier image was made with ChatGPT Create via Chrome in the MDW WOLF//OVERRIDE [Game] project and edited with the same Codex tool on 2026-10-07",
       "source_reference": "References for the 2026-10-09 repaint, five per call: the previous title-corridor-key-art-provisional.png (edit target and composition), the approved rowan-side-right-provisional.png and wolf-side-right-provisional.png sprites (character designs) and the approved corridor-far.png and corridor-near.png plates (environment style; corridor-mid.png described in the prompt). Generation and correction prompts retained in ignored art notes. No metadata was removed: the PNG keeps the tool's C2PA content-credentials chunk (caBX, 21,881 B). The first title image came from the Create wolf concept sheet chat in the private game project, September 28, 2026; its prompt and conversation URL are retained in ignored art notes.",
@@ -1056,23 +1056,23 @@
     {
       "asset_id": "roboto-variable-font",
       "path": "apps/game/assets/fonts/Roboto-Variable.ttf",
-      "published_copy": "apps/docs/app/fonts/roboto-latin-wght400-700.woff2",
+      "published_copy": "apps/website/src/components/fonts/roboto-latin-wght400-700.woff2",
       "source_or_tool": "Game: locally installed Google Fonts variable font, copied byte-for-byte from the developer's font library. Website: Latin-subset WOFF2 build of the same family, fetched 2026-10-08 through the Google Fonts CSS API (Roboto wght 400..700).",
       "source_reference": "https://fonts.google.com/specimen/Roboto; website WOFF2 from https://fonts.gstatic.com/s/roboto/v51/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBHMdazQ.woff2",
-      "terms_reference": "SIL Open Font License 1.1; bundled license text is in apps/game/assets/fonts/Roboto-OFL.txt and apps/docs/app/fonts/Roboto-OFL.txt",
+      "terms_reference": "SIL Open Font License 1.1; bundled license text is in apps/game/assets/fonts/Roboto-OFL.txt and apps/website/src/components/fonts/Roboto-OFL.txt",
       "rights_review_status": "Redistributed under SIL Open Font License 1.1; license text included beside both bundled copies. The website copy is Google's Latin subset of the same OFL family, not a locally modified font.",
-      "modifications": "No font outlines changed. The game keeps the full variable TTF (488,584 B) and selects the regular weight through FontVariation. The website ships the Latin-subset WOFF2 (37,520 B, weights 400..700) through next/font/local; the previous full TTF copy in apps/docs/public/fonts was removed on 2026-10-08 (both site fonts together: 1,233,520 B of TTF to 73,028 B of WOFF2).",
+      "modifications": "No font outlines changed. The game keeps the full variable TTF (488,584 B) and selects the regular weight through FontVariation. The website ships the Latin-subset WOFF2 (37,520 B, weights 400..700) through next/font/local; the previous full TTF copy in apps/website/public/fonts was removed on 2026-10-08 (both site fonts together: 1,233,520 B of TTF to 73,028 B of WOFF2).",
       "implementation_status": "Bundled locally for the game (TTF) and Docs website (WOFF2). Since localization PR L4 (2026-10-16) its Godot import has allow_system_fallback off and chains montserrat-symbols-subset-font for the four characters it lacks."
     },
     {
       "asset_id": "montserrat-variable-font",
       "path": "apps/game/assets/fonts/Montserrat-Variable.ttf",
-      "published_copy": "apps/docs/app/fonts/montserrat-latin-wght500-800.woff2",
+      "published_copy": "apps/website/src/components/fonts/montserrat-latin-wght500-800.woff2",
       "source_or_tool": "Game: locally installed Google Fonts variable font, copied byte-for-byte from the developer's font library. Website: Latin-subset WOFF2 build of the same family, fetched 2026-10-08 through the Google Fonts CSS API (Montserrat wght 500..800).",
       "source_reference": "https://fonts.google.com/specimen/Montserrat; website WOFF2 from https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2",
-      "terms_reference": "SIL Open Font License 1.1; bundled license text is in apps/game/assets/fonts/Montserrat-OFL.txt and apps/docs/app/fonts/Montserrat-OFL.txt",
+      "terms_reference": "SIL Open Font License 1.1; bundled license text is in apps/game/assets/fonts/Montserrat-OFL.txt and apps/website/src/components/fonts/Montserrat-OFL.txt",
       "rights_review_status": "Redistributed under SIL Open Font License 1.1; license text included beside both bundled copies. The website copy is Google's Latin subset of the same OFL family, not a locally modified font.",
-      "modifications": "No font outlines changed. The game keeps the full variable TTF (744,936 B) and selects semibold and bold weights through FontVariation. The website ships the Latin-subset WOFF2 (35,508 B, weights 500..800) through next/font/local for headings and controls; the previous full TTF copy in apps/docs/public/fonts was removed on 2026-10-08 (both site fonts together: 1,233,520 B of TTF to 73,028 B of WOFF2).",
+      "modifications": "No font outlines changed. The game keeps the full variable TTF (744,936 B) and selects semibold and bold weights through FontVariation. The website ships the Latin-subset WOFF2 (35,508 B, weights 500..800) through next/font/local for headings and controls; the previous full TTF copy in apps/website/public/fonts was removed on 2026-10-08 (both site fonts together: 1,233,520 B of TTF to 73,028 B of WOFF2).",
       "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: Bundled locally for the game (TTF) and Docs website (WOFF2). Since localization PR L4 (2026-10-16) its Godot import has allow_system_fallback off, and montserrat-symbols-subset-font is cut from it."
     },
     {
@@ -1167,11 +1167,11 @@
     },
     {
       "asset_id": "corridor-start-capture-2026-10-08",
-      "path": "apps/docs/app/images/corridor-start-capture.png",
+      "path": "apps/website/src/components/images/corridor-start-capture.png",
       "published_copy": [
-        "apps/docs/app/images/corridor-start-capture-480.webp",
-        "apps/docs/app/images/corridor-start-capture-960.webp",
-        "apps/docs/app/images/corridor-start-capture-1600.webp"
+        "apps/website/src/components/images/corridor-start-capture-480.webp",
+        "apps/website/src/components/images/corridor-start-capture-960.webp",
+        "apps/website/src/components/images/corridor-start-capture-1600.webp"
       ],
       "source_or_tool": "Godot 4.7.2 capture of the repository source game on October 12, 2026 at 1600x900, made with tools/render/render.sh (Godot's Linux build in a container with a virtual screen and software OpenGL; scripted capture driver, isolated user data, the codex/corridor-door-end branch with the rebuilt corridor door end); WebP derivatives encoded with cwebp 1.6.0 (libwebp, quality 86; the 960 and 480 px copies resized by cwebp)",
       "rights_review_status": "Derivative screenshot using the registered provisional game art and the bundled OFL fonts. Underlying commercial asset-rights review remains open; no new third-party artwork acquired.",
@@ -1182,10 +1182,10 @@
     },
     {
       "asset_id": "title-screen-capture-2026-10-08",
-      "path": "apps/docs/app/images/title-screen-capture.png",
+      "path": "apps/website/src/components/images/title-screen-capture.png",
       "published_copy": [
-        "apps/docs/app/images/title-screen-capture-480.webp",
-        "apps/docs/app/images/title-screen-capture-960.webp"
+        "apps/website/src/components/images/title-screen-capture-480.webp",
+        "apps/website/src/components/images/title-screen-capture-960.webp"
       ],
       "source_or_tool": "Godot 4.7.2 capture of the repository source game on October 17, 2026, rendered off-screen by tools/render/render.sh (a container with a virtual screen and Mesa software OpenGL) with its smoke capture driver (tools/render/smoke_capture.gd, the main scene after 150 frames), throwaway user data, in a 1280x720 window, downscaled to 960x540 with ImageMagick 7.1.2 (Lanczos filter); WebP derivatives encoded with cwebp 1.6.0 (libwebp, quality 86; the 480 px copy resized by cwebp). The October 10 capture it replaced used a normal-renderer window.",
       "rights_review_status": "Derivative screenshot using the registered provisional game art and the bundled OFL fonts. Underlying commercial asset-rights review remains open; no new third-party artwork acquired.",
@@ -1196,10 +1196,10 @@
     },
     {
       "asset_id": "service-junction-entry-capture-2026-10-09",
-      "path": "apps/docs/app/images/service-junction-entry-capture.png",
+      "path": "apps/website/src/components/images/service-junction-entry-capture.png",
       "published_copy": [
-        "apps/docs/app/images/service-junction-entry-capture-480.webp",
-        "apps/docs/app/images/service-junction-entry-capture-960.webp"
+        "apps/website/src/components/images/service-junction-entry-capture-480.webp",
+        "apps/website/src/components/images/service-junction-entry-capture-960.webp"
       ],
       "source_or_tool": "Godot 4.7.2 capture of the repository source game on October 14, 2026, rendered off-screen by tools/render/render.sh (a container with a virtual screen and Mesa software OpenGL), from the doors landing's scripted capture driver with isolated user data, in a 1280x720 window, downscaled to 960x540 with Pillow's Lanczos filter; WebP derivatives encoded with cwebp 1.6.0 (libwebp, quality 86; the 480 px copy resized by cwebp). Earlier captures (October 10-11) used a normal-renderer window.",
       "rights_review_status": "Derivative screenshot using the registered provisional game art and the bundled OFL fonts. Underlying commercial asset-rights review remains open; no new third-party artwork acquired.",
@@ -1210,11 +1210,11 @@
     },
     {
       "asset_id": "records-access-doors-capture-2026-10-16",
-      "path": "apps/docs/app/images/records-access-doors-capture.png",
+      "path": "apps/website/src/components/images/records-access-doors-capture.png",
       "published_copy": [
-        "apps/docs/app/images/records-access-doors-capture-480.webp",
-        "apps/docs/app/images/records-access-doors-capture-960.webp",
-        "apps/docs/app/images/records-access-doors-capture-1600.webp"
+        "apps/website/src/components/images/records-access-doors-capture-480.webp",
+        "apps/website/src/components/images/records-access-doors-capture-960.webp",
+        "apps/website/src/components/images/records-access-doors-capture-1600.webp"
       ],
       "source_or_tool": "Godot 4.7.2 capture of the repository source game on October 16, 2026 at 1600x900, rendered off-screen by tools/render/render.sh (Godot's Linux build in a container with a virtual screen and Mesa software OpenGL) from the parity capture driver scripts/parity/capture.gd (route R3, still 003-at-purge-queue, keyboard with effects on, isolated user data) on main at a5b7771; WebP derivatives encoded with cwebp 1.6.0 (libwebp, quality 86; the 960 and 480 px copies resized by cwebp)",
       "rights_review_status": "Derivative screenshot using the registered provisional game art and the bundled OFL fonts. Underlying commercial asset-rights review remains open; no new third-party artwork acquired.",
@@ -1225,11 +1225,11 @@
     },
     {
       "asset_id": "service-junction-doors-capture-2026-10-16",
-      "path": "apps/docs/app/images/service-junction-doors-capture.png",
+      "path": "apps/website/src/components/images/service-junction-doors-capture.png",
       "published_copy": [
-        "apps/docs/app/images/service-junction-doors-capture-480.webp",
-        "apps/docs/app/images/service-junction-doors-capture-960.webp",
-        "apps/docs/app/images/service-junction-doors-capture-1600.webp"
+        "apps/website/src/components/images/service-junction-doors-capture-480.webp",
+        "apps/website/src/components/images/service-junction-doors-capture-960.webp",
+        "apps/website/src/components/images/service-junction-doors-capture-1600.webp"
       ],
       "source_or_tool": "Godot 4.7.2 capture of the repository source game on October 16, 2026 at 1600x900, rendered off-screen by tools/render/render.sh (Godot's Linux build in a container with a virtual screen and Mesa software OpenGL) from the parity capture driver scripts/parity/capture.gd (route R4, still 014-at-valve, keyboard with effects on, isolated user data) on main at a5b7771; WebP derivatives encoded with cwebp 1.6.0 (libwebp, quality 86; the 960 and 480 px copies resized by cwebp)",
       "rights_review_status": "Derivative screenshot using the registered provisional game art and the bundled OFL fonts. Underlying commercial asset-rights review remains open; no new third-party artwork acquired.",
@@ -1241,8 +1241,8 @@
     {
       "asset_id": "changelog-text-export",
       "path": "apps/game/assets/changelog.txt",
-      "source_or_tool": "Generated by scripts/export_changelog.py (Python 3 standard library) from apps/docs/content/docs/changelog.mdx",
-      "source_reference": "apps/docs/content/docs/changelog.mdx in this repository (the public website changelog)",
+      "source_or_tool": "Generated by scripts/export_changelog.py (Python 3 standard library) from apps/website/src/content/changelog.mdx",
+      "source_reference": "apps/website/src/content/changelog.mdx in this repository (the public website changelog)",
       "terms_reference": "GPL-3.0-or-later, the repository code and docs licence (see LICENSE)",
       "rights_review_status": "Derivative of the project's own public changelog text; covered by the repository GPL licence. No third-party content.",
       "modifications": "Front matter and the page intro are dropped; '## ' headings become '== Heading ==', '### ' headings '-- Heading --'; bullets keep '- '; links, bold and code markers are stripped. Regenerate with python3 scripts/export_changelog.py after editing the changelog.",
@@ -1630,7 +1630,7 @@
     },
     {
       "asset_id": "website-game-key-art",
-      "path": "apps/docs/public/press/wolf-override-social-cover.jpg",
+      "path": "apps/website/public/press/wolf-override-social-cover.jpg",
       "published_copy": [],
       "source_or_tool": "scripts/make_brand.py from existing AI-assisted game artwork.",
       "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
@@ -1641,7 +1641,7 @@
     },
     {
       "asset_id": "website-game-mascot",
-      "path": "apps/docs/public/brand/wolf-override-mark-512-for-dark-bg.png",
+      "path": "apps/website/public/brand/wolf-override-mark-512-for-dark-bg.png",
       "published_copy": [],
       "source_or_tool": "scripts/make_brand.py from the Icon Composer vector.",
       "source_reference": "Five Potrace layers from the AI-assisted mechanical WOLF study in the Apple Icon Composer project. The earlier front-facing logo is preserved in the history at df3cdfa2.",
@@ -1655,14 +1655,14 @@
       "path": "art/press/wordmark.svg",
       "published_copy": [
         "apps/game/assets/brand/game-wordmark.png",
-        "apps/docs/public/brand/wolf-override-wordmark-1624x532-for-dark-bg.png",
-        "apps/docs/public/brand/wolf-override-wordmark-1624x532-for-light-bg.png",
-        "apps/docs/public/brand/wolf-override-wordmark-1624x532-mono-navy.png",
-        "apps/docs/public/brand/wolf-override-wordmark-1624x532-mono-white.png",
-        "apps/docs/public/brand/wolf-override-wordmark-for-dark-bg.svg",
-        "apps/docs/public/brand/wolf-override-wordmark-for-light-bg.svg",
-        "apps/docs/public/brand/wolf-override-wordmark-mono-navy.svg",
-        "apps/docs/public/brand/wolf-override-wordmark-mono-white.svg"
+        "apps/website/public/brand/wolf-override-wordmark-1624x532-for-dark-bg.png",
+        "apps/website/public/brand/wolf-override-wordmark-1624x532-for-light-bg.png",
+        "apps/website/public/brand/wolf-override-wordmark-1624x532-mono-navy.png",
+        "apps/website/public/brand/wolf-override-wordmark-1624x532-mono-white.png",
+        "apps/website/public/brand/wolf-override-wordmark-for-dark-bg.svg",
+        "apps/website/public/brand/wolf-override-wordmark-for-light-bg.svg",
+        "apps/website/public/brand/wolf-override-wordmark-mono-navy.svg",
+        "apps/website/public/brand/wolf-override-wordmark-mono-white.svg"
       ],
       "source_or_tool": "SVG path construction based on the AI-assisted title study. Generated exports use scripts/make_brand.py.",
       "source_reference": "Two-line WOLF//OVERRIDE artwork from apps/game/assets/brand/game-wordmark.png at df3cdfa2.",
@@ -1730,7 +1730,7 @@
       "implementation_status": "Archived prior radio pose."
     }
   ],
-  "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/docs/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
+  "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/website/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/website/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
   "merge_warning": "Preserve this populated provenance register when merging future handoffs.",
   "future_entry_fields": [
     "asset_id",

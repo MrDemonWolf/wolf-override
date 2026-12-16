@@ -33,14 +33,14 @@ var _save_error := ""
 var _quitting := false
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
-	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/docs/creators/",
-	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/docs/terms/",
-	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/docs/privacy/",
-	"Tools used in production": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#tools-used-in-the-earlier-prototype-and-website",
-	"Research and design references": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#research-references",
+	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/creators/",
+	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/terms/",
+	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
+	"Tools used in production": "https://wolfoverride.mrdemonwolf.dev/credits/#tools-used-in-the-earlier-prototype-and-website",
+	"Research and design references": "https://wolfoverride.mrdemonwolf.dev/credits/#research-references",
 	"Godot engine license": "https://godotengine.org/license/",
 	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
-	"Sound recording credits": "https://wolfoverride.mrdemonwolf.dev/docs/credits/#sound-recordings"
+	"Sound recording credits": "https://wolfoverride.mrdemonwolf.dev/credits/#sound-recordings"
 }
 ## Takes a URL and returns OK once the system accepted it. The headless route swaps in a
 ## recorder so a check never opens a browser.

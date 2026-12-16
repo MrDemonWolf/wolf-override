@@ -1,0 +1,75 @@
+---
+import BrandLockup from '@/components/brand-lockup';
+import LandingNavigation from '@/components/landing-navigation.astro';
+import SiteFooter from '@/components/site-footer';
+import { landingRoot, landingWidth } from '@/components/landing-classes';
+import { gameName, studioName } from '@/lib/brand';
+import { creatorThumbnailAlt, siteDescription, siteUrl, socialCover } from '@/lib/seo';
+import { contentSecurityPolicy } from '@/lib/csp';
+import '@/components/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  article?: boolean;
+  notFound?: boolean;
+}
+
+const { title, description = siteDescription, canonical, article = false, notFound = false } = Astro.props;
+const path = Astro.url.pathname;
+const linkBase = path === '/' ? '' : '/';
+const image = `${siteUrl}${socialCover}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy(import.meta.env.DEV)} />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#080f1b" />
+    <meta name="application-name" content={gameName.name} />
+    <meta name="author" content="Nathanial Henniges" />
+    <meta name="publisher" content={studioName} />
+    <meta name="robots" content={notFound ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <>
+      <link rel="canonical" href={canonical} />
+      <meta property="og:type" content={article ? 'article' : 'website'} />
+      <meta property="og:site_name" content={gameName.name} />
+      <meta property="og:title" content={title} />
+      <meta property="og:description" content={description} />
+      <meta property="og:url" content={canonical} />
+      <meta property="og:locale" content="en_US" />
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={creatorThumbnailAlt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content={creatorThumbnailAlt} />
+    </>}
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64 96x96" />
+    <link rel="icon" href="/wolf-override-mark-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/wolf-override-mark.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class={landingRoot}>
+      <header class="@container/bar sticky top-0 z-30 border-b border-white/10 bg-ink pt-[env(safe-area-inset-top)]">
+        <div class={`${landingWidth} flex min-h-19 items-center justify-between gap-5 py-3 phone:min-h-16 phone:py-2 landscape-phone:min-h-14 landscape-phone:py-1`}>
+          <BrandLockup />
+          <LandingNavigation linkBase={linkBase} pathname={path} />
+        </div>
+      </header>
+      <slot />
+      <SiteFooter linkBase={linkBase} />
+    </div>
+  </body>
+</html>

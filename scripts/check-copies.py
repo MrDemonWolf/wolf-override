@@ -410,7 +410,7 @@ def touched_old_copies(repo, merge_base, changes, norm, groups, k, rules):
 
 def area(path):
     for prefix, name in (('apps/game/scripts/', 'game scripts'), ('apps/game/tests/', 'game tests'),
-                         ('apps/game/', 'game other'), ('apps/docs/', 'site'),
+                         ('apps/game/', 'game other'), ('apps/website/', 'site'),
                          ('docs/', 'docs research tools')):
         if path.startswith(prefix):
             return name

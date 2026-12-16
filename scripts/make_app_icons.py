@@ -14,7 +14,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ROOT / "apps/docs/public"
+PUBLIC = ROOT / "apps/website/public"
 OUT = ROOT / "apps/game/assets/brand"
 MASCOT = ROOT / "apps/game/apple-icons/WolfIcon.icon/Assets/Wolf-mascot.svg"
 NAVY = "#091533"

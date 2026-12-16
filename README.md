@@ -6,7 +6,7 @@ WOLF//OVERRIDE is a side-view science fiction adventure by Nathanial
 Henniges, in development at MrDemonWolf, Inc. You play the engineer
 who helped build WOLF, a rescue robot with a mind of his own.
 
-[Play the opening](https://wolfoverride.mrdemonwolf.dev/docs/get-game/)
+[Play the opening](https://wolfoverride.mrdemonwolf.dev/play/)
 in the current test build. The full game will be free.
 
 This repository contains the Godot project, website and press kit.
@@ -47,14 +47,14 @@ To run the source instead, open `apps/game/project.godot` in Godot
 ## Usage
 
 - **Controls:** keyboard, controller and touch inputs are in the
-  [controls table](https://wolfoverride.mrdemonwolf.dev/docs/get-game/#controls)
+  [controls table](https://wolfoverride.mrdemonwolf.dev/play/#controls)
   and in the game under **Settings**, **Controls**.
 - **Saves and settings:** where the game keeps its files, and how to
   remove them, is on the
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/).
+  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/).
 - **Streaming and videos:** see the
-  [creator permission](https://wolfoverride.mrdemonwolf.dev/docs/creators/)
-  and the [press kit](https://wolfoverride.mrdemonwolf.dev/design-system/).
+  [creator permission](https://wolfoverride.mrdemonwolf.dev/creators/)
+  and the [press kit](https://wolfoverride.mrdemonwolf.dev/press/).
 
 ## Tech Stack
 
@@ -62,7 +62,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 | --------------- | ----------------------------------------------------------- |
 | Game engine     | Godot 4.7.2, typed GDScript, GL Compatibility renderer      |
 | Sound and voice | Synthesized by project scripts; eSpeak NG voice with FFmpeg |
-| Website         | Next.js 16, Fumadocs, MDX, Tailwind CSS 4, TypeScript       |
+| Website         | Astro, MDX, Tailwind CSS 4, TypeScript       |
 | Package manager | Bun 1.4.2                                                   |
 | Checks and CI   | GitHub Actions, headless Godot, Python 3 scripts            |
 | Hosting         | GitHub Pages                                                |
@@ -103,10 +103,10 @@ To run the source instead, open `apps/game/project.godot` in Godot
 - `bun run game:check` - changelog export check, Godot import and the
   headless opening route, with isolated user data
 - `bun run check:copies` - fails on code copied since `origin/main`
-- `bun run docs:dev` - the website on a local development server
-- `bun run docs:check` - MDX and Next types, then TypeScript
-- `bun run docs:test` - the website's unit tests
-- `bun run docs:build` - static export of the website, then its export
+- `bun run website:dev` - the website on a local development server
+- `bun run website:check` - MDX and Next types, then TypeScript
+- `bun run website:test` - the website's unit tests
+- `bun run website:build` - static export of the website, then its export
   and link checks
 - `python3 scripts/export_changelog.py` - copies the website changelog
   into the game
@@ -131,7 +131,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 wolf-override/
 ├── apps/
 │   ├── game/          # Godot 4.7.2 project: scenes, UI, saves, tests, assets
-│   └── docs/          # Marketing website, playtest info and press kit (Next.js, MDX)
+│   └── website/          # Marketing website, playtest info and press kit (Astro, MDX)
 ├── art/               # Editable prop art and the portrait cover
 ├── docs/              # Decisions, handoff and project records
 ├── scripts/           # Check, export and changelog scripts
@@ -169,19 +169,19 @@ and its guides stay in the repository's history.
   builds carry Montserrat's. The Roboto and Noto Sans CJK license texts
   and the controller prompt icons' CC0 and MIT notices in the game
   folder belong to assets the earlier prototype shipped (see
-  [Fonts in use](https://wolfoverride.mrdemonwolf.dev/docs/credits/#fonts-in-use)).
+  [Fonts in use](https://wolfoverride.mrdemonwolf.dev/credits/#fonts-in-use)).
 - **Sound recordings:** the processed recordings from the earlier
   prototype are CC0, credited on the credits page.
 - **Branding:** the MrDemonWolf, Inc. logo and mascot are the
   company's branding, all rights reserved, and are not covered by the
   GPL.
 - **Privacy:** the game sends nothing over the network. The
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/)
+  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/)
   lists what the game and site store and how to remove it.
 
-[Legal and licensing](https://wolfoverride.mrdemonwolf.dev/docs/legal/)
+[Legal and licensing](https://wolfoverride.mrdemonwolf.dev/legal/)
 has the full details, and
-[Credits](https://wolfoverride.mrdemonwolf.dev/docs/credits/#art-in-the-playable-opening)
+[Credits](https://wolfoverride.mrdemonwolf.dev/credits/#art-in-the-playable-opening)
 lists how each piece of the opening's art was made.
 
 ## Contact

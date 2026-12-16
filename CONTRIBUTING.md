@@ -39,9 +39,9 @@ opening a pull request:
 ```bash
 bun run game:check   # changelog export check, Godot import and headless startup
 bun run check:copies # no new copied code since origin/main
-bun run docs:check   # MDX and Next types, then TypeScript
-bun run docs:test    # docs unit tests
-bun run docs:build   # static export plus the export checks
+bun run website:check   # MDX and Next types, then TypeScript
+bun run website:test    # docs unit tests
+bun run website:build   # static export plus the export checks
 ```
 
 `bun run game:check` starts Godot headlessly with isolated user data.
@@ -52,7 +52,7 @@ route with a separate test save.
 Don't copy code. When two places need the same logic, move it into one
 shared file that both use and delete the copy. Run `bun run check:copies` to catch new duplicated code.
 
-The [testing guide](docs/testing.md) documents verification. Follow the [website instructions](apps/docs/AGENTS.md)
+The [testing guide](docs/testing.md) documents verification. Follow the [website instructions](apps/website/AGENTS.md)
 when editing a public page.
 
 ## Branches and pull requests
@@ -63,7 +63,7 @@ when editing a public page.
   (Deploy Docs workflow) must pass before a change lands.
 - Keep the Godot pin, the existing asset records and the engineer-only viewpoint intact.
 - When a change touches the game, the site or the tools, add one-line
-  bullets to `apps/docs/content/docs/changelog.mdx` under
+  bullets to `apps/website/src/content/changelog.mdx` under
   **Next version (in development)**, in the right group (Gameplay, Art,
   Audio, Accessibility, Settings, Website, Development), run
   `python3 scripts/export_changelog.py` and commit the regenerated
@@ -120,7 +120,7 @@ Nathanial Henniges; keep that credit unchanged in the game, the site and
 the README. Research references are craft sources, not contributors.
 Contributors are listed in the Git history and, for sustained or notable
 work, on the
-[credits page](https://wolfoverride.mrdemonwolf.dev/docs/credits/).
+[credits page](https://wolfoverride.mrdemonwolf.dev/credits/).
 
 Security problems go through [SECURITY.md](SECURITY.md), not public
 issues.

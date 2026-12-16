@@ -54,12 +54,12 @@ tools/render/render.sh --name bare-smoke --driver .work/smoke-driver apps/game .
 ## Refresh the website gallery
 
 1. After reviewing a replacement 1920×1080 capture, save its JPEG under the existing name in
-   `apps/docs/public/press/`. The enlarged gallery and press kit use this full-size file.
+   `apps/website/public/press/`. The enlarged gallery and press kit use this full-size file.
 2. From the repository root, run the preview export with Python 3.10 or later and ImageMagick 7.
 
    ```sh
    python3 scripts/make_brand.py --web-previews-only
-   bun run docs:test
+   bun run website:test
    ```
 
 3. Include the updated JPEG and its 320, 768 and 1536 px WebPs in the same change. Check the

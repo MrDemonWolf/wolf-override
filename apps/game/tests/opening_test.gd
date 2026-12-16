@@ -1264,7 +1264,7 @@ func _check_touch_route() -> void:
 		shell.get_node("%Scroll").ensure_control_visible(privacy)
 		await _frames(2)
 		await _touch_tap(privacy.get_global_rect().get_center())
-	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/docs/privacy/"], "A touch on a credit link requests the matching browser URL once")
+	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/privacy/"], "A touch on a credit link requests the matching browser URL once")
 	await _check_credit_feedback(privacy)
 	var toolbar_back: Button = shell.get_node("%Toolbar/Back")
 	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")

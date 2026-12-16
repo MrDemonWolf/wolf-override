@@ -1,0 +1,68 @@
+---
+import { chipLink, navLink } from './landing-classes';
+import { isLandingFragment, mainNavLinks, withBase } from './site-links';
+
+interface Props { linkBase: string; pathname: string }
+const { linkBase, pathname } = Astro.props;
+const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
+---
+
+<div data-site-navigation class="ml-auto min-w-0 shrink-0 font-heading">
+  <button
+    type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open navigation menu"
+    class="hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold nav-menu:inline-flex"
+  >
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path data-open-icon d="M2 5H22M2 12H22M2 19H22" />
+      <path data-close-icon d="M5 5L19 19M19 5L5 19" class="hidden" />
+    </svg>
+  </button>
+  <nav id="site-menu" aria-label="Main navigation" data-open="false"
+    class="flex items-center gap-2 nav-menu:absolute nav-menu:inset-x-0 nav-menu:top-full nav-menu:max-h-[calc(100dvh-100%)] nav-menu:flex-col nav-menu:items-stretch nav-menu:gap-0 nav-menu:overflow-y-auto nav-menu:overscroll-contain nav-menu:border-y nav-menu:border-line nav-menu:bg-ink nav-menu:px-5 nav-menu:py-3 nav-menu:pb-[max(1.25rem,env(safe-area-inset-bottom))] nav-menu:shadow-panel nav-menu:data-[open=false]:hidden">
+    {mainNavLinks.map(([anchor, label]) => {
+      const href = withBase(anchor, linkBase);
+      const current = !isLandingFragment(anchor) && pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
+      return <a href={href} class={style} aria-current={current ? 'page' : undefined}>{label}</a>;
+    })}
+    <a href={withBase('#follow', linkBase)} class={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`}>Follow development</a>
+  </nav>
+</div>
+
+<script>
+  const region = document.querySelector<HTMLElement>('[data-site-navigation]');
+  const button = region?.querySelector<HTMLButtonElement>('button');
+  const menu = region?.querySelector<HTMLElement>('nav');
+  const openIcon = button?.querySelector('[data-open-icon]');
+  const closeIcon = button?.querySelector('[data-close-icon]');
+
+  if (region && button && menu && openIcon && closeIcon) {
+    /** Keep the expanded state, accessible name and icon synchronized with the compact menu. */
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+      menu.dataset.open = String(open);
+      openIcon.classList.toggle('hidden', open);
+      closeIcon.classList.toggle('hidden', !open);
+    };
+
+    button.addEventListener('click', () => setOpen(menu.dataset.open !== 'true'));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || menu.dataset.open !== 'true') return;
+      setOpen(false);
+      button.focus({ preventScroll: true });
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof Node && !region.contains(event.target)) setOpen(false);
+    });
+    region.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !region.contains(event.relatedTarget)) setOpen(false);
+    });
+    menu.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a') &&
+          !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) setOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (!button.getClientRects().length) setOpen(false);
+    });
+  }
+</script>
