@@ -293,20 +293,19 @@ func _check_credits(origin: StringName) -> void:
 	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
 	var amber := roll.get_theme_color("amber", "Console").to_html(false)
 	var accent := roll.get_theme_color("accent", "Console").to_html(false)
-	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Used in this build" % accent)
+	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Game and audio" % accent)
 			and not roll.text.contains("{"), "Credit headings take their amber and cyan from the Console theme")
 	# Credit the silent draft voices separately from the audible announcement.
 	# Kenney's prototype prompt icons belong here only if their font ships again.
-	var build_credits := words.get_slice("Used in this build", 1).get_slice("AI-assisted production", 0)
+	var build_credits := words.get_slice("Game and audio", 1).get_slice("Production tools", 0)
 	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("the Director")
 			and build_credits.contains("public address") and build_credits.contains("silent track"), "Build credits distinguish the draft voices from the public address")
 	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
 	var playback: Button = shell.get_node("%Toolbar/Playback")
-	_expect((playback.text == "Play scroll") == shell.preferences.reduced_motion, "Credits respect reduced motion on entry")
-	if not shell.preferences.reduced_motion:
-		await _frames(210)
-		_expect(scroll.scroll_vertical > 0, "Credits roll after the opening hold")
+	await _frames(210)
+	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == 0,
+			"Credits stay at the top until the player starts auto-scroll")
 	# A press is handled the moment it is sent, before the roll's next update, so each step lands
 	# exactly READ_STEP from where the roll stood, whether it was rolling or stopped.
 	var before := scroll.scroll_vertical
@@ -314,7 +313,7 @@ func _check_credits(origin: StringName) -> void:
 	_expect(scroll.scroll_vertical == before + shell.READ_STEP, "Down arrow scrolls the credits one step")
 	var stopped := scroll.scroll_vertical
 	await _frames(12)
-	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
+	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
 	await _push_stick(1.0)
 	_expect(scroll.scroll_vertical == stopped + shell.READ_STEP, "One stick push scrolls the credits one step")
 	stopped = scroll.scroll_vertical
@@ -328,7 +327,7 @@ func _check_credits(origin: StringName) -> void:
 			"Enter resumes the credits from the same position")
 	before = scroll.scroll_vertical
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(playback.text == "Play scroll" and scroll.scroll_vertical == before + shell.READ_STEP, "D-pad down stops the roll and scrolls one step")
+	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == before + shell.READ_STEP, "D-pad down stops the roll and scrolls one step")
 	await _tap_button(JOY_BUTTON_DPAD_UP)
 	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
 	await _tap(KEY_UP)
@@ -1573,7 +1572,7 @@ func _check_credit_feedback(link: Button) -> void:
 			notice.get_global_rect().end.y <= scroll.get_global_rect().position.y + 1.0,
 			"Failed links show a recovery message above the scrolling credits")
 	_expect(root.gui_get_focus_owner() == link and scroll.get_global_rect().grow(1).encloses(link.get_global_rect()),
-			"The failed link stays visible and focused for retry")
+			"The failed link stays visible and focused for retry (focus %s, link %s, scroll %s)" % [root.gui_get_focus_owner(), link.get_global_rect(), scroll.get_global_rect()])
 	shell.open_credit_url = original
 	await _tap(KEY_ENTER)
 	_expect(not notice.visible, "A successful retry clears the link error")

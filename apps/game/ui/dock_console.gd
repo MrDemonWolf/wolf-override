@@ -153,8 +153,14 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	# Keep about 340 units inside the bezel for the three tabs, switch labels
 	# and their state. The painting yields space first in a small window.
 	var usable := size.x - 2.0 * edge
-	var width := usable if _portrait else minf(usable, clampf(size.x * 0.49, 376.0, 520.0))
-	var wanted := clampf(size.y * 0.59, 460.0, 610.0) if _portrait else 560.0
+	var reading := _page == &"credits"
+	# Credits need enough width for a reading column and fewer wraps on short phones.
+	var column_fraction := 0.58 if reading else 0.49
+	var column_limit := 650.0 if reading else 520.0
+	var width := usable if _portrait else minf(usable, clampf(size.x * column_fraction, 376.0, column_limit))
+	var wanted := 560.0
+	if _portrait:
+		wanted = clampf(size.y * 0.76, 460.0, 900.0) if reading else clampf(size.y * 0.59, 460.0, 610.0)
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)

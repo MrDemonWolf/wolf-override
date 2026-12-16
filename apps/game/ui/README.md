@@ -37,7 +37,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 ## Layout and input
 
 - Let [dock_console.gd](dock_console.gd) position the scroll area and crop the art. Keep controls inside the display safe area and allow vertical scrolling when rows exceed the available height.
-- Place Back outside the scroll area on long screens. Credit links use full-width action rows and pause the roll when opened.
+- Place Back outside the scroll area on long screens. Credits open at rest with optional auto-scroll. Credit links use full-width action rows and pause the roll when opened.
 - Make focus the strongest state on screen: the theme's `focus` style adds a tinted fill, a 2 px cyan ring and a 6 px left bar. Keep cyan edges off resting controls so only the focused row has one.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.

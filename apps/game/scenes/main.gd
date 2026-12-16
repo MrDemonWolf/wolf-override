@@ -46,15 +46,12 @@ const CREDIT_LINKS := {
 ## recorder so a check never opens a browser.
 var open_credit_url: Callable = OS.shell_open
 
-## Seconds to read the creator billing before the roll moves, then its speed in UI pixels
-## per second: about one 21 px body line with its 4 px gap each second.
-const CREDITS_HOLD := 3.0
+## Optional scroll speed in UI pixels per second, about one body line each second.
 const CREDITS_SPEED := 22.0
 ## UI pixels one Up or Down press or one stick push scrolls the credits or controls:
 ## about two 21 px body lines with their 4 px gaps.
 const READ_STEP := 52
 var _credits_playing := false
-var _credits_delay := 0.0
 var _credits_position := 0.0
 var _credits_parent: StringName
 var _settings_parent: StringName
@@ -428,9 +425,6 @@ func _process(delta: float) -> void:
 	if screen == &"play":
 		room.update_prompt(_prompt)
 	elif screen == &"credits" and _credits_playing:
-		if _credits_delay > 0.0:
-			_credits_delay -= delta
-			return
 		var bar: VScrollBar = %Scroll.get_v_scroll_bar()
 		_credits_position = minf(_credits_position + CREDITS_SPEED * delta, bar.max_value - bar.page)
 		%Scroll.scroll_vertical = roundi(_credits_position)
@@ -673,7 +667,7 @@ func _track_device(event: InputEvent) -> void:
 		_set_note(_pause_note())
 
 
-## The original roll remains available from either menu. Back returns to the same place.
+## Open readable credits from either menu. Start at rest and let the player opt in to scrolling.
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
@@ -686,8 +680,7 @@ func _show_credits() -> void:
 		# A playing roll resets the scroll every frame, which would carry the focused row
 		# back out of view. Focus from Tab, a pointer or the D-pad stops it first.
 		link.focus_entered.connect(_set_credits_playing.bind(false))
-	_credits_delay = CREDITS_HOLD
-	_set_credits_playing(not preferences.reduced_motion)
+	_set_credits_playing(false)
 	%Toolbar.get_node("Playback").grab_focus()
 
 
@@ -703,7 +696,6 @@ func _open_credit_link(url: String) -> void:
 func _toggle_credits() -> void:
 	if not _credits_playing and _credits_at_end():
 		%Scroll.scroll_vertical = 0
-	_credits_delay = 0.0
 	_set_credits_playing(not _credits_playing)
 
 
@@ -736,7 +728,7 @@ func _step_credit_focus(down: bool) -> bool:
 func _set_credits_playing(playing: bool) -> void:
 	_credits_playing = playing
 	_credits_position = %Scroll.scroll_vertical
-	%Toolbar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
+	%Toolbar.get_node("Playback").text = "Pause scroll" if playing else "Auto-scroll"
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.
