@@ -97,6 +97,17 @@ func _fit_room() -> void:
 @export var wolf_standing: Texture2D
 @export var wolf_rising: Texture2D
 @export var wolf_resting: Texture2D
+## Front and three-quarter cels use the same visible standing height and sole line.
+@export var wolf_turn_front: Texture2D
+@export var wolf_turn_quarter: Texture2D
+## Painted support point and visible height in source px. The front cel has faint
+## fringe below the solid forepaw, so using the full height would float it over the floor.
+const TURN_FRONT_REGISTRATION := Vector3(144, 411, 366)
+const TURN_QUARTER_REGISTRATION := Vector3(363, 470, 466)
+## Dark lens centers in the same source pixels, where WOLF's cyan eye light belongs.
+const TURN_FRONT_EYES := [Vector2(148, 121), Vector2(179, 121)]
+const TURN_QUARTER_EYE := Vector2(594, 106)
+const EYE_LIGHT := Color(0.45, 0.98, 1.0)
 const ENGINEER_HEIGHT := 135.0
 ## Ear tips reach the standing engineer's waist. Preserve the 1028×549 painted aspect.
 const WOLF_WIDTH := ENGINEER_HEIGHT * 0.5 * 1028.0 / 549.0
@@ -123,9 +134,7 @@ const WALK_CYCLE := [4, 9, 1, 6, 2, 7, 3, 8]
 const STEP_LENGTH := 216.0 * CEL_SCALE
 var _cel_uv: Array[PackedVector2Array] = []
 var _cel_points: Array[PackedVector2Array] = []
-## Narrowest width, as a fraction of his side profile, that WOLF shows while he turns around.
-## Preserve the chest and skull silhouettes during the profile flip. Replace this
-## small foreshortening when a painted three-quarter turn becomes available.
+## Narrowest profile width before a painted turn cel takes over, as a fraction of WOLF's side profile.
 const MIN_TURN_WIDTH := 0.82
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
 ## The standing painting has transparent channels between the tail and four legs.
@@ -279,6 +288,28 @@ static func contact_phase(cycle: float, trot: bool) -> float:
 	return PI * (cycle * (2.0 if trot else 4.0) + 0.5)
 
 
+## Draw one painted turn angle at the planted floor point, using world pixels for feet and
+## height. Direction is +1 or -1. The shared mesh also draws its reflection when enabled.
+func draw_wolf_turn_cel(feet: Vector2, height: float, direction: float, is_front: bool) -> void:
+	var cel := wolf_turn_front if is_front else wolf_turn_quarter
+	var registration := TURN_FRONT_REGISTRATION if is_front else TURN_QUARTER_REGISTRATION
+	var anchor := Vector2(registration.x, registration.y)
+	var scale_to_world := height / registration.z
+	var size_px := cel.get_size()
+	var points := PackedVector2Array()
+	points.resize(paint_uv.size())
+	for idx in paint_uv.size():
+		points[idx] = (paint_uv[idx] * size_px - anchor) * scale_to_world
+	draw_set_transform(feet, 0, Vector2(direction, 1))
+	_paint(cel, points, feet, paint_uv)
+	if is_front:
+		for eye: Vector2 in TURN_FRONT_EYES:
+			draw_circle((eye - anchor) * scale_to_world, 0.9, EYE_LIGHT)
+	else:
+		draw_circle((TURN_QUARTER_EYE - anchor) * scale_to_world, 1.2, EYE_LIGHT)
+	draw_set_transform(Vector2.ZERO)
+
+
 ## Draw the painted wolf at the planted floor mark. Cycle is measured in full
 ## strides. Signed length opposes floor travel in world px. Gait eases from 0 to 1.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
@@ -332,7 +363,7 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 		eye_uv = Vector2(0.903, 0.418)
 	var eye := _wolf_point(eye_uv, size_px, guarded)
 	if awake > 0.0:
-		draw_circle(eye, 1.2, Color(0.45, 0.98, 1.0, awake))
+		draw_circle(eye, 1.2, Color(EYE_LIGHT, awake))
 	draw_set_transform(Vector2.ZERO)
 
 ## Rotate the visible painted foreleg about its elbow. Its toe meets the switch at the
