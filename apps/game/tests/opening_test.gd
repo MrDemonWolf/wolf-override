@@ -96,8 +96,10 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
+	var percent: Label = studio.get_node("Stage/Percent")
 	_expect(studio.get_node("Background").color == Color.BLACK and studio.get_node("Stage/Mark").texture != null, "Cold launch presents the company mark on black")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading", "Cold launch shows the studio's loading bar")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading game assets", "Cold launch tells players that game assets are loading")
+	_expect(is_zero_approx(bar.value) and percent.text == "0%", "Cold launch starts the bar and percentage at zero")
 	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
 	if touch_launch:
 		await _touch_tap(root.get_visible_rect().get_center())
@@ -109,12 +111,13 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	var loaded := false
 	while Time.get_ticks_msec() < deadline:
 		if is_instance_valid(studio) and studio.title != null:
-			loaded = is_equal_approx(bar.value, bar.max_value) and studio.get_node("Stage/Status").text == "Ready"
+			loaded = is_equal_approx(bar.value, bar.max_value) and percent.text == "100%" \
+					and studio.get_node("Stage/Status").text == "Ready"
 		if current_scene != null and current_scene.scene_file_path == "res://scenes/main.tscn":
 			break
 		OS.delay_msec(2)
 		await process_frame
-	_expect(loaded, "The bar fills when the opening's resources are ready")
+	_expect(loaded, "The bar and percentage report completion when the opening's resources are ready")
 	shell = current_scene
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
