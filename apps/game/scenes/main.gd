@@ -660,10 +660,8 @@ func _show_credits() -> void:
 	var labels := CREDIT_LINKS.keys()
 	for label: String in labels:
 		var open_link := _open_credit_link.bind(CREDIT_LINKS[label])
-		if label == labels[0]:
-			_button(label, open_link).theme_type_variation = &"PrimaryAction"
-		else:
-			_button(label, open_link)
+		var link := _button(label, open_link)
+		link.theme_type_variation = &"PrimaryAction" if label == labels[0] else &"CreditResource"
 	%Toolbar/Back.grab_focus()
 	%Scroll.set_deferred("scroll_vertical", 0)
 

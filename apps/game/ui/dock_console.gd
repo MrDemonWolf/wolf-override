@@ -231,9 +231,7 @@ func _draw() -> void:
 			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
 			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
 		if _page == &"credits":
-			# A plain surface keeps the creator and website action ahead of the decoration.
-			draw_rect(_instrument, ink)
-			draw_rect(_instrument, get_theme_color("rim", "Console"), false, 1.0)
+			_draw_credits_scrim(ink)
 		else:
 			_draw_instrument()
 		return
@@ -249,6 +247,22 @@ func _draw() -> void:
 		var fade_end := size.x * 0.60
 		CorridorCover.shade(self, Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
 		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
+
+
+## Blend the workbench illustration to solid ink before it reaches the reading column.
+## Rectangles use canvas-local UI pixels and follow the safe-area-aware credits layout.
+func _draw_credits_scrim(ink: Color) -> void:
+	var clear := Color(ink, 0.0)
+	if _portrait:
+		var end := _instrument.position.y + 12.0
+		var start := maxf(0.0, end - 100.0)
+		CorridorCover.shade(self, Rect2(0, start, size.x, end - start), clear, ink)
+		draw_rect(Rect2(0, end, size.x, size.y - end), ink)
+	else:
+		var end := _instrument.position.x + 12.0
+		var start := maxf(0.0, end - _instrument.size.x * 0.36)
+		CorridorCover.shade(self, Rect2(start, 0, end - start, size.y), clear, ink, true)
+		draw_rect(Rect2(end, 0, size.x - end, size.y), ink)
 
 
 ## Place both characters on the painted workshop floor. Dimensions are console units.
