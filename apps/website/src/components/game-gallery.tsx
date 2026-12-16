@@ -27,11 +27,11 @@ export default function GameGallery() {
     }
   };
 
-  const control = 'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-line-strong text-text hover-always:border-signal hover-always:text-signal';
+  const control = 'inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-control border border-line-strong text-text hover-always:border-accent hover-always:text-accent';
   const controls = (
     <div className="flex flex-wrap items-center gap-2">
       <p aria-live="polite" aria-atomic="true" className="mr-auto flex flex-[1_1_8rem] flex-wrap items-baseline gap-x-3 text-sm">
-        <span className="font-mono text-signal">{index + 1} / {count}</span>
+        <span className="font-mono text-accent">{index + 1} / {count}</span>
         <span className="font-heading font-semibold">{item.title}</span>
       </p>
       {([-1, 1] as const).map((offset) => (
@@ -51,7 +51,7 @@ export default function GameGallery() {
         aria-label={`Enlarge screenshot, ${item.title}`} aria-haspopup="dialog" onClick={enlarge}>
         <img sizes="auto, (max-width: 700px) calc(100vw - 40px), (max-width: 980px) calc(100vw - 64px), (max-width: 1023px) calc(100vw - 96px), min(768px, 65vw - 104px)"
           srcSet={previews} src={preview} alt={item.alt} width={768} height={432} className="h-auto w-full" loading="lazy" decoding="async" />
-        <span className="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-control border border-white/30 bg-ink/80 group-hover:text-signal">
+        <span className="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-control border border-white/30 bg-ink/80 group-hover:text-accent">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none">
             <path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" />
           </svg>

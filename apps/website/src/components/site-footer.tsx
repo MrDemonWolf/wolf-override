@@ -4,7 +4,7 @@ import SiteCopyright from './site-copyright';
 import { footerGroups, withBase } from './site-links';
 import { creatorCredit, studioName } from '@/lib/press-kit';
 
-const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-signal';
+const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-accent';
 
 /**
  * The shared site footer: the logo and credit, three link groups
@@ -13,7 +13,7 @@ const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hove
  */
 export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
   return (
-    <footer className="border-t border-line bg-corridor">
+    <footer className="border-t border-line bg-panel">
       <div className={`${landingWidth} grid grid-cols-[1.7fr_repeat(3,minmax(0,1fr))] gap-x-8 gap-y-10 pt-12 pb-6 phone:grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] phone:gap-x-5 phone:gap-y-6 tablet:grid-cols-3 tablet:gap-x-6 tablet:gap-y-8`}>
         <div className="min-w-0 menu:col-span-full">
           <BrandLockup />

@@ -146,7 +146,7 @@ export default function DesignSystemPage() {
   const colours = resolveBrandColors();
   // The bright cyan's contrast on white, for the note on why light grounds use the deep cyan, and the
   // logo-only cyan's, for the note on why it is never used for text.
-  const cyanOnWhite = contrastRatio(colours.find((colour) => colour.token === 'color-accent')!.hex, '#ffffff').toFixed(1);
+  const frostOnWhite = contrastRatio(colours.find((colour) => colour.token === 'color-accent')!.hex, '#ffffff').toFixed(1);
   const logoCyanOnWhite = contrastRatio(logoLightCyan, '#ffffff').toFixed(1);
   return (
     <main>
@@ -155,7 +155,7 @@ export default function DesignSystemPage() {
             <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
               <div>
                 <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
-                <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-bold tracking-tight">
+                <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-medium tracking-tight text-balance">
                   Press kit &amp; brand guide
                 </h1>
                 <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
@@ -295,20 +295,20 @@ export default function DesignSystemPage() {
           </ul>
           <ul className={`${bulletList} mt-6 max-w-[62ch]`}>
             <li><strong className="text-text">Contrast</strong> is the WCAG ratio, worked out from the site&apos;s own colours when this page is built. AA needs 4.5:1 for body text; AAA needs 7:1.</li>
-            <li><strong className="text-text">Cyan is an accent,</strong> not a background for long text.</li>
-            <li><strong className="text-text">On white,</strong> the bright cyan is too faint ({cyanOnWhite}:1). Use the deep cyan, or the logo made for light backgrounds.</li>
+            <li><strong className="text-text">Sky Blue</strong> fills primary buttons. Brand Navy gives their labels contrast.</li>
+            <li><strong className="text-text">On white,</strong> Frost is too faint ({frostOnWhite}:1). Use Deep Blue for links and the light-background logo for artwork.</li>
             <li>
               <strong className="text-text">Logo cyan <code className="font-mono text-accent">{logoLightCyan.toUpperCase()}</code></strong> colours the slashes and the wolf’s eye on light backgrounds. Keep it out of body text ({logoCyanOnWhite}:1 on white).
             </li>
           </ul>
         </Section>
 
-        <Section id="type" title="Type" intro="Montserrat for headings, Roboto for text. Both are free under the SIL Open Font License.">
+        <Section id="type" title="Type" intro="The website uses Montserrat for headings, Roboto for body copy and JetBrains Mono for technical details.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-6`}>
-              <p className="hud-label mb-3 text-muted">Headings · Montserrat Bold</p>
-              <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-bold tracking-[-.03em]">{gameName.name}</p>
-              <p className="leading-[1.6] text-muted">Bold (700) for headings, Semibold (600) for small labels in capitals. The logo uses its own outlines; don&apos;t retype it.</p>
+              <p className="hud-label mb-3 text-muted">Headings · Montserrat Medium</p>
+              <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-medium tracking-[-.03em]">{gameName.name}</p>
+              <p className="leading-[1.6] text-muted">Medium (500) for page titles and Semibold (600) for smaller section headings. Use the supplied artwork for the wordmark.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Montserrat">Get Montserrat <span aria-hidden="true">↗</span></a>
             </div>
             <div className={`${card} p-6`}>
@@ -317,6 +317,12 @@ export default function DesignSystemPage() {
               <p className="leading-[1.6] text-muted">Regular (400) for body text, Bold (700) for emphasis. Line height about 1.6 to 1.8.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Roboto">Get Roboto <span aria-hidden="true">↗</span></a>
             </div>
+          </div>
+          <div className={`${card} mt-6 p-6`}>
+            <p className="hud-label mb-3 text-muted">Details · JetBrains Mono</p>
+            <p className="font-mono text-text">1920 × 1080 · PNG</p>
+            <p className="mt-2 text-muted">Use it for file details, version numbers and short technical labels.</p>
+            <a className={inlineLink} href="https://fonts.google.com/specimen/JetBrains+Mono">Get JetBrains Mono <span aria-hidden="true">↗</span></a>
           </div>
           <p className={`${sectionCopy} mt-6`}>
             Licence: <a className={textLink} href="https://openfontlicense.org/">SIL Open Font License 1.1</a>. The licence texts ship beside the fonts in the{' '}

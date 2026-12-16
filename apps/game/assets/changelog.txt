@@ -109,6 +109,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Use the MrDemonWolf Brand Blues palette, pill buttons, and local JetBrains Mono on the game website. Link to gameplay beside the playtest action. Checked with contrast calculations, the static export, and desktop and phone browser tests.
 - Add App Store and Google Play coming-soon entries, give older changelog milestones their own pages, and refine the site layout. Checked in the static export and in desktop and phone browser tests.
 - Find current Mac, Windows, and Android test builds by platform on the Play page. Jump directly to change categories from the changelog. Checked with the static export and desktop and phone browser tests.
 - The marketing site now builds with Astro. Play, Press, Credits and legal pages use shorter URLs, and developer guides live in the repository. Checked with the static export, browser navigation and link checks.

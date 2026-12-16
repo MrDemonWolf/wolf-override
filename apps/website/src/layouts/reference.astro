@@ -14,7 +14,7 @@ const { title, seoTitle, description, url } = Astro.props;
     <header class={pageMasthead}>
       <div class={`${landingWidth} py-10 phone:py-7`}>
         <div class="mx-auto max-w-[56rem]">
-          <h1 id="main-content" tabindex="-1" class="font-heading text-headline font-bold tracking-tight">{title}</h1>
+          <h1 id="main-content" tabindex="-1" class="font-heading text-headline font-medium tracking-tight text-balance">{title}</h1>
           <slot name="navigation" />
         </div>
       </div>
@@ -22,7 +22,7 @@ const { title, seoTitle, description, url } = Astro.props;
     <div class={`${landingWidth} py-8 phone:py-5`}>
       <article class="mx-auto max-w-[56rem]">
         <slot name="before-content" />
-        <div class="space-y-4 leading-relaxed text-muted [&_:is(h2,h3,h4)]:mt-9 [&_:is(h2,h3,h4)]:font-heading [&_:is(h2,h3,h4)]:font-bold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
+        <div class="space-y-4 leading-relaxed text-muted [&_:is(h2,h3,h4)]:mt-9 [&_:is(h2,h3,h4)]:font-heading [&_:is(h2,h3,h4)]:font-semibold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
           <slot />
         </div>
         <slot name="after-content" />

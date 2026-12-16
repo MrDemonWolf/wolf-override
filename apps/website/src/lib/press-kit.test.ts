@@ -25,7 +25,7 @@ assert.throws(() => readToken('--color-ink: var(--x);', 'color-ink'), /color-ink
 // Every swatch resolves from the real stylesheet, and the text and accent colours the page
 // recommends for body copy on the dark ground reach WCAG AA (4.5:1).
 const colours = resolveBrandColors();
-for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-accent', 'color-deep-cyan'].includes(c.token))) {
+for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-accent', 'color-brand-blue', 'color-deep-cyan'].includes(c.token))) {
   assert.ok(colour.contrast >= 4.5, `${colour.name} is ${colour.contrast}:1 against ${colour.againstName}, below AA`);
 }
 

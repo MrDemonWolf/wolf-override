@@ -1,27 +1,25 @@
 @import "tailwindcss";
 
 /*
- * Site design tokens. `static` keeps every variable in the output even when
- * only plain CSS (such as .hud-label below) or an arbitrary value reads it
- * through var().
- * Colours are the dark landing palette: ink is the page background,
- * surface the raised panel colour, panel the landing's header bar and phone
- * menu (used with an opacity modifier), text and muted the two copy colours,
- * line the resting border and line-strong the border for controls.
+ * Website palette adapted from MrDemonWolf/website Brand Blues v6.
+ * Static tokens also feed the press kit. The game's original signal cyan
+ * stays available for art accents and the logo keeps its supplied colours.
  */
 @theme static {
-  --color-ink: #080f1b;
-  --color-surface: #101e2c;
-  --color-text: #edf5f7;
-  --color-muted: #b2c5cd;
-  --color-line: #385363;
-  --color-line-strong: #5a7896;
-  --color-accent: #8be3ff;
-  --color-deep-cyan: #006a95;
-  /* The cyan eye and double slash in the game’s title art. */
+  --color-ink: #0c1220;
+  --color-surface: #16294a;
+  --color-text: #eff7ff;
+  --color-muted: #c9cdd2;
+  --color-line: #45597a;
+  --color-line-strong: #7388a6;
+  --color-accent: #90ddfc;
+  --color-brand-blue: #3aaee3;
+  --color-brand-hover: #6bc8f6;
+  --color-deep-cyan: #0d4d8c;
   --color-signal: #3ce4ee;
   --color-corridor: #031328;
-  --color-panel: #091533;
+  --color-panel: #0a1633;
+  --color-smoke: #0d2a56;
 
   --text-label: .875rem;
   --text-label--line-height: 1.4;
@@ -44,12 +42,12 @@
   --text-section--letter-spacing: -.045em;
   --text-section--font-weight: 700;
 
-  --radius-control: .45rem;
-  --radius-card: .625rem;
+  --radius-control: .75rem;
+  --radius-card: .75rem;
 
   --shadow-panel: 0 12px 32px rgba(0, 5, 18, .24);
   --shadow-scene: 0 28px 80px rgba(0, 0, 0, .47);
-  --shadow-glow: 0 0 16px #8be3ff;
+  --shadow-glow: 0 0 16px #90ddfc;
 }
 
 /*
@@ -111,9 +109,18 @@
   font-weight: 500 800;
   font-display: swap;
 }
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-latin-wght400-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 @theme inline static {
   --font-sans: "Roboto", Helvetica, Arial, Lucida, sans-serif;
-  --font-heading: "Montserrat", Helvetica, Arial, Lucida, sans-serif;
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* Keyboard focus stays visible on the dark palette. */

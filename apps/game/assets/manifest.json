@@ -1076,6 +1076,16 @@
       "implementation_status": "Restored for the November 29 playable opening. Earlier prototype use: Bundled locally for the game (TTF) and Docs website (WOFF2). Since localization PR L4 (2026-10-16) its Godot import has allow_system_fallback off, and montserrat-symbols-subset-font is cut from it."
     },
     {
+      "asset_id": "website-jetbrains-mono",
+      "path": "apps/website/src/components/fonts/jetbrains-mono-latin-wght400-600.woff2",
+      "source_or_tool": "Google Fonts CSS API, JetBrains Mono v24 Latin subset, variable weights 400 through 600.",
+      "source_reference": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbv2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKwBNntkaToggR7BYRbKPxDcwgknk-4.woff2",
+      "terms_reference": "SIL Open Font License 1.1, included beside the font in JetBrains-Mono-OFL.txt.",
+      "rights_review_status": "Unmodified redistribution of the official Google Fonts web asset under the OFL.",
+      "modifications": "None. Local copy, 31,340 B.",
+      "implementation_status": "Website only. Used for technical labels, code and version numbers."
+    },
+    {
       "asset_id": "noto-sans-jp-subset-font",
       "path": "apps/game/assets/fonts/NotoSansJP-Subset.otf",
       "source_or_tool": "Noto Sans CJK JP 2.004 (Adobe and Google), the release's region-specific subset OTF NotoSansJP-Regular.otf (4,533,028 B, SHA-256 dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073) from the notofonts/noto-cjk GitHub release Sans2.004 (2022-01-27, asset 16_NotoSansJP.zip), downloaded 2026-10-16; cut down with hb-subset (HarfBuzz 14.6.0) by `python3 -I -B scripts/i18n/i18n_tool.py fonts <cache>`, which checks that SHA-256 before cutting, and since localization PR L12 (2026-10-19) gives the cut Roboto-Variable.ttf's vertical metrics (match_vertical_metrics).",

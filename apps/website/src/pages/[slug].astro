@@ -41,7 +41,7 @@ const url = `/${slug}/`;
         {versions.map(({ version, date, href, anchor }) => (
           <li>
             <a id={anchor} href={href} class={`${card} flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 py-2 hover-always:border-accent`}>
-              <strong>{version}</strong>
+              <strong class="font-mono font-semibold">{version}</strong>
               <span class="text-sm text-muted">{date}</span>
             </a>
           </li>

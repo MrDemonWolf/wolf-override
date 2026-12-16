@@ -29,7 +29,7 @@ const image = `${siteUrl}${socialCover}`;
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy(import.meta.env.DEV, path === '/play/')} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="theme-color" content="#080f1b" />
+    <meta name="theme-color" content="#0a1633" />
     <meta name="application-name" content={gameName.name} />
     <meta name="author" content="Nathanial Henniges" />
     <meta name="publisher" content={studioName} />
@@ -62,7 +62,7 @@ const image = `${siteUrl}${socialCover}`;
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class={landingRoot}>
-      <header class="@container/bar sticky top-0 z-30 border-b border-line bg-ink pt-[env(safe-area-inset-top)]">
+      <header class="@container/bar sticky top-0 z-30 border-b border-line bg-panel pt-[env(safe-area-inset-top)]">
         <div class={`${landingWidth} flex min-h-19 items-center justify-between gap-5 py-3 phone:min-h-16 phone:py-2 landscape-phone:min-h-14 landscape-phone:py-1`}>
           <BrandLockup />
           <LandingNavigation linkBase={linkBase} pathname={path} />

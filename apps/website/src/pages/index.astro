@@ -5,7 +5,7 @@ import FollowLinks from '@/components/follow-links';
 import { mobileStores, mobileStoresPath, playDownloadPath } from '@/components/site-links';
 import { chipLink, inlineLink, landingWidth, primaryButton } from '@/components/landing-classes';
 import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
-import { categoryCoverPreview, designSystemPath, gameName, logoPath, releaseStatus } from '@/lib/press-kit';
+import { categoryCoverPreview, designSystemPath, gameName, logoPath } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDescription, '/');
@@ -27,11 +27,11 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
             <img src={logoPath('wordmark', 'for-dark-bg')} alt={gameName.name} width={1624} height={532} class="h-auto w-full" />
           </h1>
           <p class="mt-5 max-w-[36ch] text-xl leading-relaxed text-balance text-text lg:text-2xl phone:mt-4 phone:text-lg landscape-phone:mt-3 landscape-phone:text-base landscape-phone:leading-snug">{gameHook}</p>
-          <div class="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start landscape-phone:justify-center max-sm:mt-6 max-sm:w-full max-sm:max-w-xs max-sm:flex-col landscape-phone:mt-4 landscape-phone:gap-2">
-            <a href={playDownloadPath} class={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>Download the playtest</a>
-            <a href="#follow" class={`${chipLink} min-h-12 bg-ink/35 landscape-phone:px-3`}>Follow development <span aria-hidden="true">↓</span></a>
+          <p class="mt-3 text-sm text-muted landscape-phone:mt-2">Free 2D sci-fi adventure · In development</p>
+          <div class="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start landscape-phone:justify-center max-sm:w-full max-sm:max-w-xs max-sm:flex-col landscape-phone:mt-4 landscape-phone:gap-2">
+            <a href={playDownloadPath} class={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>Download the playtest <span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-panel text-accent">↓</span></a>
+            <a href="#screenshots" class={`${chipLink} min-h-12 bg-panel/70 landscape-phone:px-3`}>See gameplay <span aria-hidden="true">↓</span></a>
           </div>
-          <p class="mt-3 text-sm text-muted landscape-phone:mt-2">Free to play · In development · {releaseStatus}</p>
           <a href={mobileStoresPath} class={`${inlineLink} text-sm`}>
             {mobileStores.map(({ name }) => name).join(' & ')}{mobileStores.every(({ url }) => !url) && ' · Coming soon'}
             <span aria-hidden="true">→</span>
@@ -42,7 +42,7 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
     <section id="screenshots" tabindex={-1} aria-labelledby="screens-title"
       class={`${landingWidth} grid items-center gap-8 border-t border-line/70 py-12 focus-visible:outline-none lg:grid-cols-[.72fr_1.65fr] lg:gap-14 lg:py-16 phone:gap-5 phone:py-8`}>
       <div>
-        <h2 id="screens-title" class="w-fit rounded-sm border-t-2 border-signal pt-4 font-heading text-headline font-bold tracking-tight text-balance">The opening</h2>
+        <h2 id="screens-title" class="w-fit rounded-sm border-t-2 border-brand-blue pt-4 font-heading text-headline font-semibold tracking-tight text-balance">The opening</h2>
         <p class="mt-5 max-w-[51ch] text-lead text-muted">
           The repair starts in the charging bay. Once you’re in the workshop, walk the engineer to the radio and listen for a reply. What WOLF does next is up to him.
         </p>
@@ -50,7 +50,7 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
       </div>
       <GameGallery client:load />
     </section>
-    <section aria-label="Community and creator resources" class="border-y border-line/70 bg-[linear-gradient(120deg,var(--color-panel),var(--color-ink)_75%)]">
+    <section aria-label="Community and creator resources" class="border-y border-line/70 bg-[linear-gradient(120deg,var(--color-smoke),var(--color-panel)_50%,var(--color-ink)_85%)]">
       <div class={`${landingWidth} grid gap-10 py-16 md:grid-cols-2 md:gap-14 phone:gap-9 phone:py-10`}>
         <section id="follow" tabindex={-1} aria-labelledby="follow-title">
           <h2 id="follow-title" class="font-heading text-title font-bold">Follow development</h2>
