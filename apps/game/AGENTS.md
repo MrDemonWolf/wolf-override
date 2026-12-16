@@ -7,6 +7,7 @@ Read the [current handoff](../../docs/next-session.md) before story or gameplay 
 - Keep the [asset register](assets/manifest.json) and licence texts for the retired prototype. Historical paths resolve at commit `b4d15656`.
 - Keep the existing player save files intact. The opening uses separate files for its three versioned checkpoints and for preferences. A confirmed deletion clears only the selected opening slot.
 - Use the pinned Godot version. Run `scripts/check-game.sh` from the repository root to check startup headlessly. Nathanial handles hands-on play and device checks.
+- Start new Node scripts with the project’s **WOLF//OVERRIDE Script** template in Godot’s Create Script dialog. Replace the opening `##` comment with the script’s purpose and contract. Use the same comment when writing a script by hand.
 
 Use the [Godot interface guide](ui/README.md) for menu typography, control variants, input focus, display safe areas and audio routing.
 
