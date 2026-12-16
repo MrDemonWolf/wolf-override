@@ -255,6 +255,11 @@ func _write_text(path: String, text: String) -> void:
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
 func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 	var status: Label = studio.get_node("Stage/Status")
+	var track := bar.get_theme_stylebox(&"background") as StyleBoxFlat
+	var fill := bar.get_theme_stylebox(&"fill") as StyleBoxFlat
+	var ink := bar.get_theme_color(&"ink", &"Console")
+	_expect(_contrast(track.bg_color, ink) >= 3.0 and _contrast(fill.bg_color, track.bg_color) >= 3.0,
+			"Both the empty progress track and its filled portion stay visible")
 	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(960, 540)]:
 		studio.touch_enabled = dimensions.x in [390, 932, 2796]
 		root.size = dimensions
@@ -275,6 +280,7 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 				"Loading stays grouped below the wordmark at %s" % dimensions)
 		var scale_y := root.get_final_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
+		_expect(bar.size.y * scale_y >= 9.9, "Startup progress stays at least 10 px thick at %s" % dimensions)
 
 
 ## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,

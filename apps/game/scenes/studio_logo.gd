@@ -74,7 +74,7 @@ func _fit() -> void:
 	_status.position = Vector2(wordmark.position.x, wordmark.get_rect().end.y + gap)
 	_status.size = Vector2(text_width, font_size * 1.5)
 	_bar.position = Vector2(wordmark.position.x, _status.get_rect().end.y + 6.0)
-	_bar.size = Vector2(wordmark.size.x, maxf(4.0, 2.0 / pixel_scale))
+	_bar.size = Vector2(wordmark.size.x, maxf(14.0, 10.0 / pixel_scale))
 	var credit: HBoxContainer = $Stage/Credit
 	credit.alignment = BoxContainer.ALIGNMENT_CENTER if portrait else BoxContainer.ALIGNMENT_BEGIN
 	$Stage/Credit/Name.add_theme_font_size_override(&"font_size", maxi(15, ceili(11.0 / pixel_scale)))
