@@ -8,7 +8,15 @@ const Preferences := preload("res://ui/opening_settings.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
 ## Seconds on the studio card allow the sonic signature to resolve after a fast load.
 const HOLD_UNTIL := 2.15
+## Seconds for the studio card to yield to the title after the ident or a skip.
 const FADE_SECONDS := 0.24
+## Layout coordinates in the same design space as the title shell (960 × 540 units).
+const STAGE_CENTER := Vector2(480.0, 270.0)
+const PANEL_WIDTH := 448.0
+const TRACK_WIDTH := 352.0
+const TRACK_Y := 446.0
+## Room in physical pixels for the retry prompt at the 12 px font floor.
+const RETRY_WIDTH_PX := 310.0
 var elapsed := 0.0
 var fade_age := 0.0
 var skip_requested := false
@@ -26,7 +34,15 @@ func _ready() -> void:
 	var prefs := Preferences.new()
 	prefs.restore()
 	reduced_motion = prefs.reduced_motion
-	_fit()
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = get_theme_color(&"recess", &"Console")
+	frame.border_color = get_theme_color(&"rim", &"Console")
+	frame.border_width_left = 2
+	frame.border_width_top = 1
+	frame.border_width_right = 1
+	frame.border_width_bottom = 1
+	$Stage/LoadPanel.add_theme_stylebox_override(&"panel", frame)
+	$Stage/LoadBar.value_changed.connect(_show_percent)
 	get_viewport().size_changed.connect(_fit)
 	resized.connect(_fit)
 	$Stage/Mark.modulate.a = 1.0 if reduced_motion else 0.0
@@ -38,28 +54,64 @@ func _ready() -> void:
 func _start_load() -> void:
 	load_error = ResourceLoader.load_threaded_request(title_path, "PackedScene") != OK
 	$Stage/Status.theme_type_variation = &"SecondaryText"
-	$Stage/Status.text = "Loading"
+	$Stage/Status.text = "Loading game assets"
 	$Stage/LoadBar.value = 0.0
+	$Stage/LoadBar.show()
+	$Stage/Percent.show()
+	$Stage/CoverWordmark.show()
+	if load_error:
+		_show_load_failure()
+		return
+	_fit()
 
-## Center the mark and name as one lockup inside the display safe area. The loading
-## strip sits below it with a 12 physical pixel text floor for small desktop windows.
+## Replace the artwork and percentage with room for retry instructions when a load fails.
+func _show_load_failure() -> void:
+	$Stage/Status.theme_type_variation = &"InstrumentLabel"
+	$Stage/Status.text = "Load failed. Tap or press any button to retry."
+	$Stage/LoadBar.value = 0.0
+	$Stage/LoadBar.hide()
+	$Stage/Percent.hide()
+	$Stage/CoverWordmark.hide()
+	_fit()
+
+## Fit the studio lockup and branded loading panel in the viewport's display safe area.
+## The loading status and percentage retain a 12 physical pixel text floor.
 func _fit() -> void:
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	var fit := minf(safe.size.y / 540.0, safe.size.x / 430.0)
+	var fit := minf(safe.size.y / (STAGE_CENTER.y * 2.0), safe.size.x / (PANEL_WIDTH + 32.0))
 	if fit <= 0:
 		return
 	$Stage.scale = Vector2.ONE * fit
-	$Stage.position = safe.get_center() - Vector2(480, 270) * fit
+	$Stage.position = safe.get_center() - STAGE_CENTER * fit
 	var pixel_scale := fit * get_window().size.x / maxf(1.0, get_viewport_rect().size.x)
+	var status_size := maxi(17, ceili(12.0 / pixel_scale))
 	var name_label: Label = $Stage/CompanyName
 	name_label.add_theme_font_size_override("font_size", maxi(35, ceili(15.0 / pixel_scale)))
+	var panel: Panel = $Stage/LoadPanel
+	# Give the retry sentence most of the safe width on a small window. Its wrapping can
+	# take the wordmark's place while the failed state is visible.
+	var safe_width := safe.size.x / fit - 16.0
+	var panel_width := minf(safe_width, maxf(PANEL_WIDTH, RETRY_WIDTH_PX / pixel_scale)) if load_error else PANEL_WIDTH
+	panel.size.x = panel_width
+	panel.position.x = STAGE_CENTER.x - panel_width * 0.5
 	var status: Label = $Stage/Status
-	status.add_theme_font_size_override("font_size", maxi(17, ceili(12.0 / pixel_scale)))
+	status.add_theme_font_size_override("font_size", status_size)
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var bar: ProgressBar = $Stage/LoadBar
-	bar.size = Vector2(maxf(148.0, 82.0 / pixel_scale), maxf(3.0, 2.0 / pixel_scale))
-	bar.position = Vector2(480.0 - bar.size.x * 0.5, 499.0)
-	status.size = Vector2(safe.size.x / fit - 16.0, status.get_minimum_size().y)
-	status.position = Vector2(480.0 - status.size.x * 0.5, bar.position.y - status.size.y - 8.0)
+	bar.size = Vector2(TRACK_WIDTH, maxf(5.0, 2.0 / pixel_scale))
+	bar.position = Vector2(STAGE_CENTER.x - bar.size.x * 0.5, TRACK_Y)
+	var status_top := panel.position.y + 12.0 if load_error else 392.0
+	var status_bottom := panel.position.y + panel.size.y - 12.0 if load_error else TRACK_Y - 8.0
+	status.size = Vector2(panel_width - 16.0, status_bottom - status_top)
+	status.position = Vector2(STAGE_CENTER.x - status.size.x * 0.5, status_top)
+	var percent: Label = $Stage/Percent
+	percent.add_theme_font_size_override("font_size", status_size)
+	percent.size = Vector2(TRACK_WIDTH, 0.0)
+	percent.position = Vector2(bar.position.x, bar.position.y + bar.size.y + 5.0)
+
+## Display the same 0–1 fraction as the bar, rounded down until the loader reaches 1.
+func _show_percent(fraction: float) -> void:
+	$Stage/Percent.text = "%d%%" % floori(fraction * 100.0)
 
 ## Skipping shortens only the performance. The title receives fresh, released input.
 func _input(event: InputEvent) -> void:
@@ -88,20 +140,20 @@ func _process(delta: float) -> void:
 		if state == ResourceLoader.THREAD_LOAD_LOADED:
 			title = ResourceLoader.load_threaded_get(title_path) as PackedScene
 			load_error = title == null
-			$Stage/LoadBar.value = 1.0
-			$Stage/Status.text = "Ready"
+			if title:
+				$Stage/LoadBar.value = 1.0
+				$Stage/Status.text = "Ready"
 		elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			# Collect a failed request at once. Until load_threaded_get does, Godot answers a new
 			# request for the same path with the failed task, so a retry would never read the file again.
 			if state == ResourceLoader.THREAD_LOAD_FAILED:
 				ResourceLoader.load_threaded_get(title_path)
 			load_error = true
-	if load_error:
-		$Stage/Status.theme_type_variation = &"InstrumentLabel"
-		$Stage/Status.text = "Load failed. Tap or press any button to retry."
-	elif title and (skip_requested or elapsed >= HOLD_UNTIL):
+		if load_error:
+			_show_load_failure()
+	if title and (skip_requested or elapsed >= HOLD_UNTIL):
 		fade_age += delta
-		$Stage.modulate.a = 1.0 - smoothstep(0.0, FADE_SECONDS, fade_age)
+		$Stage.modulate.a = 1.0 if reduced_motion else 1.0 - smoothstep(0.0, FADE_SECONDS, fade_age)
 		if fade_age >= FADE_SECONDS:
 			set_process(false)
 			get_tree().change_scene_to_packed(title)

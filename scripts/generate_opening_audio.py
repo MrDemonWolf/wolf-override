@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Synthesize the opening's original Foley, room beds and studio ident as mono PCM.
+"""Synthesize the opening's original score, Foley, room beds and studio ident as mono PCM.
 Usage: python3 scripts/generate_opening_audio.py. No external packages or environment variables.
 The paired hum, short contact and low thud build on the original SfxBank at b4d15656.
 """
 
 from array import array
+from functools import partial
 from math import cos, exp, pi, sin, tau
 from pathlib import Path
 import random
@@ -77,18 +78,18 @@ def cutoff(t, n):
     return click + spring
 
 
-def door_drive(t, n):
-    """Motor picks up the weight, rail wheels traverse three seams, then a buffer catches it."""
-    travel = min(t / 0.90, 1)
+def door_drive(t, n, *, seconds=0.90, hz=112, seams=(0.22, 0.47, 0.69), seat_at=0.89):
+    """Synthesize a motor driven by elapsed seconds, passing each seam and seating at seat_at."""
+    travel = min(t / seconds, 1)
     speed = sin(pi * travel)
-    phase = tau * 112 * (t + 0.48 * (1 - cos(pi * travel)) / pi)
+    phase = tau * hz * (t + 0.48 * (1 - cos(pi * travel)) / pi)
     # Harmonics follow the same accelerating wheel. They carry its motion on small speakers.
     gears = 0.32 * sin(phase) + 0.31 * sin(3 * phase) + 0.11 * sin(6 * phase)
     wheel = speed * (gears + n * (0.56 + 0.13 * tone(19, t)))
-    seams = sum(decay(t - at, 0.002, 0.026) for at in (0.22, 0.47, 0.69))
-    rail = seams * (0.20 * tone(623, t) + 0.21 * n)
+    contact = sum(decay(t - at, 0.002, 0.026) for at in seams)
+    rail = contact * (0.20 * tone(623 * hz / 112, t) + 0.21 * n)
     pickup = decay(t, 0.002, 0.038) * (0.39 * tone(143, t) + 0.46 * tone(408, t) + n)
-    buffer = decay(t - 0.89, 0.003, 0.070) * (0.66 * tone(112, t) + 0.32 * tone(299, t) + 0.4 * n)
+    buffer = decay(t - seat_at, 0.003, 0.070) * (0.66 * tone(hz, t) + 0.32 * tone(299 * hz / 112, t) + 0.4 * n)
     return pickup + wheel + rail + buffer
 
 
@@ -106,13 +107,13 @@ def paw(t, n):
     return pad + pin
 
 
-def clasp(t, n):
-    """The stall gate's latch, kept from the retired lead clasp (hence the file name lead-clasp).
-    A dry spring lifts, the keyed collar rasps out, and the retaining finger clicks clear."""
-    spring = decay(t, 0.0008, 0.022) * (0.54 * tone(1670, t) + 0.21 * tone(2810, t) + n)
-    withdrawal = decay(t - 0.055, 0.028, 0.063) * n * (1 + 0.47 * tone(79, t))
-    clear = decay(t - 0.154, 0.001, 0.021) * (0.25 * tone(970, t) + n)
-    return spring + 0.97 * withdrawal + 0.49 * clear
+def gate_latch(t, n):
+    """A spring releases at zero and the collar clicks clear 0.75 s later, as drawn."""
+    spring = decay(t, 0.0015, 0.030) * (0.54 * tone(1550, t) + 0.18 * tone(2640, t) + n)
+    stroke = sin(pi * min(t / 0.75, 1)) ** 2
+    withdrawal = stroke * n * (0.52 + 0.27 * tone(47, t))
+    clear = decay(t - 0.75, 0.002, 0.046) * (0.34 * tone(410, t) + 0.25 * tone(970, t) + n)
+    return spring + withdrawal + 0.80 * clear
 
 
 def settle(t, n):
@@ -132,23 +133,40 @@ def ident(t, n):
 
 
 def title_theme(t, _noise):
-    """Sixteen-second D-minor synth phrase with a sequenced pulse, in seconds."""
-    bass = (73.416, 58.270, 87.307, 65.406)[int(t // 4) % 4]
-    age = t % 4
-    bed = sin(pi * age / 4) ** 2 * (tone(bass, age) + 0.42 * tone(2 * bass, age))
+    """Arrange the title motif over overlapping D-minor pads and a restrained pulse."""
+    # Four 4 s bars retain the original loop length. Pads overlap the bar lines, including the loop point.
+    chords = (
+        (73.416, 220.000, 261.626, 349.228),
+        (58.270, 174.614, 220.000, 293.665),
+        (87.307, 174.614, 261.626, 329.628),
+        (65.406, 164.814, 220.000, 293.665),
+    )
+    bed = 0.0
+    for bar, (bass, low, mid, high) in enumerate(chords):
+        age = (t - 4 * bar + 0.8) % 16
+        if age >= 5.6:
+            continue
+        shape = sin(pi * age / 5.6) ** 2
+        strings = 0.46 * tone(low, age) + 0.32 * tone(mid, age) + 0.24 * tone(high * 1.002, age)
+        bed += shape * (tone(bass, age) + 0.30 * tone(2 * bass, age) + strings)
+
     melody = 0.0
     for onset, hz in ((0.5, 293.665), (2, 349.228), (3, 329.628), (5, 220),
                       (7, 261.626), (8.5, 349.228), (10, 440), (12, 392), (14, 293.665)):
         note = (t - onset) % 16
-        melody += decay(note, 0.018, 0.82) * (tone(hz, note) + 0.24 * tone(2.002 * hz, note))
-    step = int(t / 0.25)
-    pulse_age = t % 0.25
-    ratio = (2, 3, 4, 3, 2, 4, 3, 6)[step % 8]
-    pulse_hz = bass * ratio
-    pulse = decay(pulse_age, 0.014, 0.10) * (
-        tone(pulse_hz, pulse_age) + 0.24 * tone(pulse_hz * 2, pulse_age)
-    )
-    return 0.42 * bed + 0.58 * melody + 0.32 * pulse
+        echo = (note - 0.36) % 16
+        body = decay(note, 0.026, 0.65) * tone(hz, note)
+        strike = decay(note, 0.008, 0.19) * (0.30 * tone(2.002 * hz, note) + 0.15 * tone(3.01 * hz, note))
+        melody += body + strike + 0.18 * decay(echo, 0.022, 0.57) * tone(hz, echo)
+
+    # Leave a beat of air between short pulses so the motif can lead the menu.
+    bar = int(t // 4)
+    step = int(t % 4 / 0.5)
+    pulse_age = t % 0.5
+    bass = chords[bar][0]
+    ratios = (2, 0, 3, 4, 2, 0, 3, 0)
+    pulse = decay(pulse_age, 0.014, 0.075) * tone(bass * ratios[step], pulse_age)
+    return 0.45 * bed + 0.61 * melody + 0.17 * pulse
 
 
 if __name__ == "__main__":
@@ -160,7 +178,13 @@ if __name__ == "__main__":
     write("cutoff", 0.24, -12, cutoff, (320, 5200), 5003)
     write("door-drive", 1.17, -13, door_drive, (240, 2300), 5004)
     write("engineer-boot", 0.28, -14.5, boot, (270, 2600), 5005)
-    write("lead-clasp", 0.32, -12, clasp, (820, 5600), 5006)
+    write("lead-clasp", 0.96, -14, gate_latch, (540, 4600), 5006)
+    # Match the grille's 2.75 s lift and the workshop's 1.33 s seal. The lower shutter
+    # motor stays under the PA, with audible midrange harmonics for phone speakers.
+    grille = partial(door_drive, seconds=2.75, hz=106, seams=(0.64, 1.45, 2.15), seat_at=2.75)
+    shutter = partial(door_drive, seconds=1.33, hz=82, seams=(0.34, 0.68, 1.04), seat_at=1.33)
+    write("gate-drive", 3.02, -17, grille, (210, 2360), 5013)
+    write("workshop-shutter", 1.60, -19, shutter, (150, 1850), 5014)
     write("settle", 0.51, -25, settle, (110, 830), 5008)
     write("wolf-paw", 0.22, -22, paw, (330, 1900), 5010)
     write("studio-ident", 1.82, -14, ident, (160, 1380), 5009)

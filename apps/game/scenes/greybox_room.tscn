@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-stand.png" id="wolf_standing"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-rise.png" id="wolf_rising"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="wolf_resting"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-front.png" id="wolf_turn_front"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-quarter.png" id="wolf_turn_quarter"]
 
 
 [node name="Room" type="Node2D"]
@@ -20,6 +22,8 @@ step_sheet = ExtResource("steps")
 wolf_standing = ExtResource("wolf_standing")
 wolf_rising = ExtResource("wolf_rising")
 wolf_resting = ExtResource("wolf_resting")
+wolf_turn_front = ExtResource("wolf_turn_front")
+wolf_turn_quarter = ExtResource("wolf_turn_quarter")
 
 [node name="TravelAudio" type="Node" parent="." node_paths=PackedStringArray("contact")]
 script = ExtResource("travel_audio")

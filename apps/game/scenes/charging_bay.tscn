@@ -1,8 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Texture2D" path="res://assets/characters/engineer-carry.png" id="carry"]
-[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-front.png" id="turn_front"]
-[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-quarter.png" id="turn_quarter"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://assets/props/service-slate.svg" id="reader"]
 [ext_resource type="PackedScene" path="res://scenes/field_kit.tscn" id="kit"]
@@ -12,6 +10,7 @@
 
 [ext_resource type="AudioStream" path="res://assets/audio/bay-bed.wav" id="audio_RoomTone"]
 [ext_resource type="AudioStream" path="res://assets/audio/lead-clasp.wav" id="gate_latch"]
+[ext_resource type="AudioStream" path="res://assets/audio/gate-drive.wav" id="gate_drive"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="audio_Cutoff"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="audio_DoorDrive"]
 [ext_resource type="Shader" path="res://assets/doors/passage_occlusion.gdshader" id="occlusion"]
@@ -52,8 +51,6 @@ shader = ExtResource("bay_exposure")
 material = SubResource("JambMask")
 script = ExtResource("1")
 carry_sheet = ExtResource("carry")
-wolf_turn_front = ExtResource("turn_front")
-wolf_turn_quarter = ExtResource("turn_quarter")
 service_pose = ExtResource("service")
 director_idle = ExtResource("portrait")
 director_speaking = ExtResource("talk")
@@ -105,7 +102,10 @@ stream = ExtResource("audio_Cutoff")
 [node name="GateLatch" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
 stream = ExtResource("gate_latch")
-pitch_scale = 0.8
+
+[node name="GateDrive" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("gate_drive")
 
 [node name="DoorDrive" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

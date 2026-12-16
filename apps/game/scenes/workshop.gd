@@ -35,6 +35,9 @@ const DOOR_HOLD := 1.4
 const SEND_AT := 3.3
 const RADIO_CALL_AT := 6.2
 const LOCKDOWN_AT := 9.3
+## Seconds into lockdown for the shutter's 1.33 s travel, matching the workshop shutter cue.
+const SHUTTER_START := 0.12
+const SHUTTER_SEALED := 1.45
 ## Seconds into lockdown when WOLF lies down and then settles.
 const LIE_DOWN_AT := LOCKDOWN_AT + 2.4
 const SETTLED_AT := LOCKDOWN_AT + 3.5
@@ -112,10 +115,11 @@ func _physics_process(delta: float) -> void:
 		var previous_age := stay_age
 		stay_age = minf(stay_age + delta, SETTLED_AT)
 		if previous_age < LOCKDOWN_AT and stay_age >= LOCKDOWN_AT:
-			$ShutterDrive.play()
 			$Announcement.play()
+		if previous_age < LOCKDOWN_AT + SHUTTER_START and stay_age >= LOCKDOWN_AT + SHUTTER_START:
+			$ShutterDrive.play()
 		var lockdown_age := stay_age - LOCKDOWN_AT
-		$WorkshopPassage.openness = 1.0 - smoothstep(0.12, 1.45, lockdown_age)
+		$WorkshopPassage.openness = 1.0 - smoothstep(SHUTTER_START, SHUTTER_SEALED, lockdown_age)
 		glance = smoothstep(1.08, 1.60, lockdown_age) * (1.0 - smoothstep(1.95, 2.54, lockdown_age))
 		var previous_rest := rest_pose
 		rest_pose = smoothstep(LIE_DOWN_AT, SETTLED_AT, stay_age)
@@ -307,7 +311,10 @@ func _draw() -> void:
 	# Contact remains visible on the bright threshold even when reflections are off.
 	var shadow := Color(0.02, 0.03, 0.05, 0.84)
 	draw_texture_rect(FALLOFF, Rect2(engineer_x - 34, FLOOR_Y - 6, 68, 12), false, shadow)
+	# Pull the contact shadow toward the planted paws while his body faces the camera.
+	var side := absf(cos(glance * PI))
 	var span := lerpf(WOLF_WIDTH * 0.78, WOLF_WIDTH, rest_pose)
+	span *= lerpf(0.46, 1.0, side)
 	draw_texture_rect(FALLOFF, Rect2(feet - Vector2(span * 0.5, 7), Vector2(span, 14)), false, shadow)
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
 	draw_engineer(Vector2(engineer_x, FLOOR_Y), facing, stride, radio_seconds > 0.0)
@@ -317,7 +324,17 @@ func _draw() -> void:
 		draw_rect(Rect2(clip - Vector2(4, 6), Vector2(8, 12)), Color("101c27"))
 		draw_circle(clip, 2.0, Color("ffae40"))
 	guarded = maxf(guarded, smoothstep(0.05, 0.22, stay_age) * (1.0 - smoothstep(0.5, 1.2, stay_age)))
-	draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait, false, 0.0, 1.0, guarded)
+	# Phase bands hold one painted silhouette at a time. The front band is wider
+	# than each three-quarter band because the glance passes fastest at its midpoint.
+	var from_front := absf(glance - 0.5)
+	if from_front >= 0.38:
+		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait, false, 0.0, 1.0, guarded)
+	else:
+		var height := ENGINEER_HEIGHT * 0.5 * lerpf(0.92, 1.0, smoothstep(0.0, 0.38, from_front))
+		if from_front <= 0.16:
+			draw_wolf_turn_cel(feet, height, -1.0, true)
+		else:
+			draw_wolf_turn_cel(feet, height, -1.0 if glance < 0.5 else 1.0, false)
 
 
 ## Let dialogue finish before directing the player to the bench. The confirm action

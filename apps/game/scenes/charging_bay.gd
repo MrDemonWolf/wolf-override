@@ -48,7 +48,7 @@ const RADIO_LINES := ["WOLF. Kill the engineer."]
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS
 ## The final radio cue starts the bolt stroke. The motor waits for the pin to clear.
 const RELEASE_START := LIFT_PAW - RADIO_CUE_SECONDS
-## The crossbolt's stroke out of its keeper takes 0.75 s.
+## The crossbolt's stroke out of its keeper takes 0.75 s, matching the synthesized latch cue.
 const BOLT_CLEAR := RELEASE_START + 0.75
 ## The grille motor starts 0.35 s after the pin clears, so the latch and the drive are heard apart.
 const MOTOR_START := BOLT_CLEAR + 0.35
@@ -70,13 +70,6 @@ const PIVOT_AT := LEAVE_DOCK + 1.7
 ## WOLF brakes onto his paws for 0.4 seconds in the clear aisle, then pushes off.
 const PIVOT_PLANT := PIVOT_AT - 0.22
 const PIVOT_PUSH := PIVOT_AT + 0.18
-## Both turn cels share the profile's standing height and are cropped to their sole line.
-@export var wolf_turn_front: Texture2D
-@export var wolf_turn_quarter: Texture2D
-## Horizontal registration in the cropped cels, measured from the supporting paw
-## in the front view and midway between the supporting paws in the quarter view.
-const TURN_FRONT_ANCHOR := Vector2(0.65, 1.0)
-const TURN_QUARTER_ANCHOR := Vector2(0.55, 1.0)
 ## Where the engineer kneels at the open case, in front of the cage's right end, in bay pixels.
 const KNEEL_X := 487.0
 ## The upright kneeling pose reaches 60% of standing height.
@@ -188,10 +181,10 @@ func _physics_process(delta: float) -> void:
 	$WorkshopPassage.openness = service_gap + smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
 		$DoorDrive.play()
-	if previous_time < BOLT_CLEAR and elapsed >= BOLT_CLEAR:
+	if previous_time < RELEASE_START and elapsed >= RELEASE_START:
 		$GateLatch.play()
 	if previous_time < MOTOR_START and elapsed >= MOTOR_START:
-		$DoorDrive.play()
+		$GateDrive.play()
 	if previous_cut < 0.5 and paddle_down() >= 0.5:
 		$Cutoff.play()
 	if elapsed >= REACH_EXIT:
@@ -612,20 +605,6 @@ func _paw_cycle(x: float) -> float:
 	return maxf(0.0, x - PAD_X) / TROT_LENGTH
 
 
-## Draw one turn cel at the planted floor point, with height in stage pixels and
-## direction of ±1. The shared painted mesh also keeps the wet-floor reflection.
-func _draw_turn_cel(cel: Texture2D, anchor: Vector2, feet: Vector2,
-		height: float, direction: float) -> void:
-	var size_px := cel.get_size() * (height / cel.get_height())
-	var points := PackedVector2Array()
-	points.resize(paint_uv.size())
-	for idx in paint_uv.size():
-		points[idx] = (paint_uv[idx] - anchor) * size_px
-	draw_set_transform(feet, 0, Vector2(direction, 1))
-	_paint(cel, points, feet, paint_uv)
-	draw_set_transform(Vector2.ZERO)
-
-
 ## Ground WOLF at the paws, show his attention during repair, then play the cutoff and exit.
 func _draw_docked_wolf() -> void:
 	var rise := smoothstep(RADIO_ON + 0.2, LIFT_PAW - 0.3, elapsed)
@@ -651,6 +630,6 @@ func _draw_docked_wolf() -> void:
 				0.0, _paw_cycle(feet.x), -TROT_LENGTH, gait, true, paw, awake,
 				_repair_wait() * 0.36, paddle_down())
 	elif pivot_time >= 0.075:
-		_draw_turn_cel(wolf_turn_quarter, TURN_QUARTER_ANCHOR, feet, cel_height, -signf(facing))
+		draw_wolf_turn_cel(feet, cel_height, -signf(facing), false)
 	else:
-		_draw_turn_cel(wolf_turn_front, TURN_FRONT_ANCHOR, feet, cel_height, -1.0)
+		draw_wolf_turn_cel(feet, cel_height, -1.0, true)
