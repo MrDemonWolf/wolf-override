@@ -301,9 +301,22 @@ func _check_credits(origin: StringName) -> void:
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(root.gui_get_focus_owner() == disclosure, "D-pad Down returns to the disclosure")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad Down reaches the next resource")
+	var more: Button = shell.get_node("%Menu/Show details")
+	var permissions: Button = shell.get_node("%Menu/Creator permissions")
+	_expect(root.gui_get_focus_owner() == more and not permissions.is_visible_in_tree(),
+			"Credits details start collapsed and their links stay out of navigation")
+	await _tap_button(JOY_BUTTON_A)
+	_expect(more.button_pressed and more.text == "Hide details" and permissions.is_visible_in_tree(),
+			"The controller expands credits details in place")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(root.gui_get_focus_owner() == permissions, "D-pad Down reaches the first revealed resource")
 	await _push_stick(1.0)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "One stick push moves one row")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	await _tap(KEY_ENTER)
+	_expect(root.gui_get_focus_owner() == more and more.text == "Show details" and not permissions.is_visible_in_tree(),
+			"Collapsing the details leaves focus on the toggle")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back returns to the originating menu and focus")
 
@@ -1298,6 +1311,7 @@ func _check_touch_route() -> void:
 	shell.open_credit_url = func(url: String) -> Error:
 		opened.append(url)
 		return OK
+	await _touch_menu("Show details")
 	var privacy := _button("Privacy policy")
 	if privacy:
 		shell.get_node("%Scroll").ensure_control_visible(privacy)
@@ -1526,8 +1540,18 @@ func _check_credit_feedback(link: Button) -> void:
 	shell.get_node("%Toolbar/Back").grab_focus()
 	scroll.scroll_vertical = 0
 	await _frames(3)
-	_expect(scroll.get_global_rect().grow(1).encloses(disclosure.get_global_rect()),
-			"The disclosure fits below the creator at the shortest phone layout")
+	var more: Button = shell.get_node("%Menu/Show details")
+	_expect(scroll.get_global_rect().grow(1).encloses(disclosure.get_global_rect())
+			and scroll.get_global_rect().grow(1).encloses(more.get_global_rect()),
+			"The disclosure and details controls fit below the creator at the shortest phone layout")
+	more.grab_focus()
+	if more.button_pressed:
+		await _tap(KEY_ENTER)
+	await _tap(KEY_ENTER)
+	await _frames(3)
+	var summary: Label = shell.get_node("%Menu/DetailsSummary")
+	_expect(scroll.get_global_rect().grow(1).encloses(summary.get_global_rect()),
+			"Expanding credits brings the added text into view on the shortest phone")
 	var original: Callable = shell.open_credit_url
 	shell.open_credit_url = func(_url: String) -> Error: return ERR_UNAVAILABLE
 	link.grab_focus()

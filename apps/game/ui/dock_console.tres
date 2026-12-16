@@ -287,5 +287,8 @@ UtilityAction/base_type = &"Button"
 UtilityAction/styles/normal = SubResource("Tab")
 UtilityAction/font_sizes/font_size = 16
 
+CreditWebsite/base_type = &"PrimaryAction"
+CreditWebsite/font_sizes/font_size = 17
 CreditResource/base_type = &"Button"
+CreditResource/font_sizes/font_size = 17
 CreditResource/styles/normal = SubResource("CreditResource")

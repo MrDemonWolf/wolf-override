@@ -649,27 +649,46 @@ func _track_device(event: InputEvent) -> void:
 		_set_note(_pause_note())
 
 
-## Keep the creator visible on entry. Moving down from Back reaches the full website credits.
+## Keep the creator and website action visible. Build optional credits and license rows collapsed.
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
 	var summary: RichTextLabel = credits_summary.instantiate()
 	if preferences.large_captions:
-		summary.add_theme_font_size_override("normal_font_size", 25)
+		summary.add_theme_font_size_override("normal_font_size", 22)
 	_menu.add_child(summary)
 	var labels := CREDIT_LINKS.keys()
+	var website: String = labels.pop_front()
+	_button(website, _open_credit_link.bind(CREDIT_LINKS[website])).theme_type_variation = &"CreditWebsite"
+
+	var more := _button("Show details")
+	more.theme_type_variation = &"CreditResource"
+	more.toggle_mode = true
+	var thanks := Label.new()
+	thanks.name = "DetailsSummary"
+	thanks.theme_type_variation = &"SecondaryText"
+	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	thanks.text = "Built with Godot. The opening uses Montserrat, eSpeak NG and FFmpeg. Thanks for playing."
+	_menu.add_child(thanks)
+	var details: Array[Control] = [thanks]
 	for label: String in labels:
-		var open_link := _open_credit_link.bind(CREDIT_LINKS[label])
-		var link := _button(label, open_link)
-		if label == labels[0]:
-			link.theme_type_variation = &"PrimaryAction"
-			var thanks := Label.new()
-			thanks.theme_type_variation = &"SecondaryText"
-			thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			thanks.text = "WOLF//OVERRIDE is a solo project. Thanks for playing the opening."
-			_menu.add_child(thanks)
-		else:
-			link.theme_type_variation = &"CreditResource"
+		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
+		link.theme_type_variation = &"CreditResource"
+		details.append(link)
+	for item in details:
+		item.hide()
+	more.toggled.connect(func(expanded: bool) -> void:
+		more.text = "Hide details" if expanded else "Show details"
+		for item in details:
+			item.visible = expanded
+		if not expanded:
+			more.grab_focus()
+			_schedule_focus_check()
+			return
+		# On short screens, let the new rows lay out before bringing the summary into view.
+		await get_tree().process_frame
+		if is_instance_valid(more) and more.is_visible_in_tree() and more.button_pressed:
+			%Scroll.ensure_control_visible(thanks))
 	%Toolbar/Back.grab_focus()
 	%Scroll.set_deferred("scroll_vertical", 0)
 
@@ -685,7 +704,7 @@ func _open_credit_link(url: String) -> void:
 ## Step through credits links, including Back above the scroll area, without wrapping.
 func _step_credit_focus(down: bool) -> void:
 	var rows: Array[Node] = [%Toolbar/Back]
-	rows.append_array(_menu.get_children().filter(func(child: Node) -> bool: return child is Button))
+	rows.append_array(_menu.get_children().filter(func(child: Node) -> bool: return child is Button and child.visible))
 	var current := rows.find(get_viewport().gui_get_focus_owner())
 	var next := clampi(current + (1 if down else -1), 0, rows.size() - 1)
 	(rows[next] as Button).grab_focus()

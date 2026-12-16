@@ -138,6 +138,7 @@ func _keep_menu_reachable(column: VBoxContainer) -> void:
 		%Toolbar.get_node("Back").custom_minimum_size.y = height
 		var title: Label = %ToolbarTitle
 		title.text = %Heading.text
+		title.add_theme_font_size_override("font_size", 22 if _page == &"credits" else 28)
 		title.visible = true
 
 
@@ -155,7 +156,7 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	var width := usable if _portrait else minf(usable, clampf(size.x * column_fraction, 376.0, column_limit))
 	var wanted := 560.0
 	if _portrait:
-		wanted = clampf(size.y * 0.76, 460.0, 900.0) if reading else clampf(size.y * 0.59, 460.0, 610.0)
+		wanted = clampf(size.y * 0.68, 460.0, 900.0) if reading else clampf(size.y * 0.59, 460.0, 610.0)
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)

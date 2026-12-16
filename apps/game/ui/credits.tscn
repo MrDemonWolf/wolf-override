@@ -8,10 +8,10 @@ bbcode_enabled = true
 fit_content = true
 scroll_active = false
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 21
-theme_override_constants/line_separation = 4
-text = "[color={amber}]CREATED BY[/color]
-[font_size=32][b]Nathanial Henniges[/b][/font_size]
+theme_override_font_sizes/normal_font_size = 18
+theme_override_constants/line_separation = 3
+text = "[font_size=14][color={amber}]CREATED BY[/color][/font_size]
+[font_size=25][b]Nathanial Henniges[/b][/font_size]
 Original game, story and creative direction
 MrDemonWolf, Inc."
 script = ExtResource("script")

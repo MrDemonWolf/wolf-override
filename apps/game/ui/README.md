@@ -16,7 +16,8 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `SaveAction` | First line of a [save summary](save_summary.tscn). Keep the action and checkpoint together in a single button with one accessible name. |
 | `FrameCounter` | Live FPS reading on a dark backing. Keep it clear of the title mark and the Pause button. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
-| `CreditResource` | A quiet, full-width secondary link on the Credits screen. |
+| `CreditWebsite` | The primary website link in Credits. |
+| `CreditResource` | A quiet, full-width detail row or license link in Credits. |
 | `UtilityAction` | A compact navigation command, such as Back in the fixed toolbar. |
 | `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |
 | `MenuHeading`, `SecondaryText` | Screen title and supporting information. |
@@ -38,7 +39,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 ## Layout and input
 
 - Let [dock_console.gd](dock_console.gd) position the scroll area and crop the art. Keep controls inside the display safe area and allow vertical scrolling when rows exceed the available height.
-- Place Back outside the scroll area on long screens. Credits give the creator billing up front. Use full-width action rows for the website disclosure and license links.
+- Place Back outside the scroll area on long screens. Credits show the creator and website disclosure first. A details button reveals the other attributions and license links.
 - Make focus the strongest state on screen: the theme's `focus` style adds a tinted fill, a 2 px cyan ring and a 6 px left bar. Keep cyan edges off resting controls so only the focused row has one.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.
