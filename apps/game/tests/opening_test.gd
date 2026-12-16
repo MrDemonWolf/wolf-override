@@ -883,6 +883,7 @@ func _check_bay_wait_framing(bay: Node) -> void:
 ## can walk up to WOLF but never through him. WOLF's timing does not depend on the engineer.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
 	_expect((door.transform * door.MOUTH.end).is_equal_approx(door.PAINT_MOUTH.end) and door.position.is_equal_approx(door.PAINT_MOUTH.position),
@@ -912,6 +913,10 @@ func _check_workshop() -> void:
 	var closest := [INF]
 	var backed := [false, false]
 	var last_x := [workshop.engineer_x]
+	var warning_frames := {}
+	var previous_motion: bool = shell.preferences.reduced_motion
+	shell.preferences.reduced_motion = false
+	workshop.apply_preferences(shell.preferences)
 	var gap := func() -> void:
 		closest[0] = minf(closest[0], _actor_gap(workshop))
 		backed[0] = backed[0] or workshop.engineer_x < last_x[0]
@@ -919,7 +924,17 @@ func _check_workshop() -> void:
 		last_x[0] = workshop.engineer_x
 	_expect(await _until(func() -> bool:
 		gap.call()
+		if prompt._portrait:
+			warning_frames[prompt._portrait] = prompt.get_rect()
 		return workshop.stay_age >= workshop.RADIO_CALL_AT), "WOLF warns the engineer before they try the radio")
+	_expect(warning_frames.size() == 3, "WOLF uses both speaking cels and the front portrait during his warning")
+	if not warning_frames.is_empty():
+		var portrait_bounds: Rect2 = warning_frames.values()[0]
+		_expect(warning_frames.values().all(func(bounds: Rect2) -> bool: return bounds.is_equal_approx(portrait_bounds)),
+				"Changing WOLF's portrait never shifts his caption")
+	_expect(prompt._portrait == null, "WOLF's portrait disappears before the radio dialogue")
+	shell.preferences.reduced_motion = previous_motion
+	workshop.apply_preferences(shell.preferences)
 	_expect(is_equal_approx(door.openness, 1.0), "The passage stays open through the warning and transmission")
 	_expect(await _until(func() -> bool:
 		gap.call()
@@ -947,12 +962,10 @@ func _check_workshop() -> void:
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
 	var room_scale: Vector2 = workshop.scale
-	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	_expect(workshop._show_first_radio_marker(), "The available first call marks the receiver")
 	await _tap(KEY_ENTER)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
 			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "Enter walks the engineer to the radio before calling")
-	var previous_motion: bool = shell.preferences.reduced_motion
 	shell.preferences.reduced_motion = false
 	workshop.apply_preferences(shell.preferences)
 	_expect(workshop.scale.x > room_scale.x and workshop.engineer_cel(workshop.stride, workshop.radio_seconds > 0.0) == workshop.SPECIAL_CEL, "The radio has a close shot and a handset")

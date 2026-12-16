@@ -33,6 +33,16 @@
       "implementation_status": "WOLF's turn outside the charging gate and his look back at the closing workshop shutter. Both share the same floor registration in greybox_room.gd."
     },
     {
+      "asset_id": "wolf-speech-portraits",
+      "path": "apps/game/assets/characters/wolf-speech-portraits.png",
+      "source_or_tool": "OpenAI ImageGen muzzle variant and ImageMagick crop, registration and atlas assembly.",
+      "source_reference": "wolf-turn-quarter.png and wolf-turn-front.png (asset IDs of the same names). The quarter view was the reference for the mouth-open edit. Raw ImageGen output SHA-256 60ea2e6ad3ff039e81e32cdfbb149eee08f1aecb72221a0c31edb04e95fdb9cc.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Three 190 px square cels. Cropped the existing quarter and front views. Registered and masked the new muzzle over the quarter portrait so the ears and eyes stay fixed through the speech swaps. Mirrored both quarter cels toward the engineer. Atlas SHA-256 ed471de620ae70eed52ace3739bb25fc59dbd212606e3934daf6b01fdf434a1f.",
+      "implementation_status": "Workshop warning portrait beside WOLF's caption. The in-room character and reflection still use the original standing cel."
+    },
+    {
       "asset_id": "engineer-steps-sheet",
       "path": "apps/game/assets/characters/engineer-steps.png",
       "source_or_tool": "OpenAI ImageGen",

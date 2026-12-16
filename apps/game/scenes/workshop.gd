@@ -35,6 +35,18 @@ const DOOR_HOLD := 1.4
 const SEND_AT := 3.3
 const RADIO_CALL_AT := 6.2
 const LOCKDOWN_AT := 9.3
+## Frame order in the portrait sheet. The quarter cels share the same eye and ear registration.
+enum WolfPortrait { QUARTER, SPEAKING, FRONT }
+## Three square cels separated by their source-pixel width in the portrait atlas.
+const WOLF_PORTRAIT_SIDE := 190
+@export var wolf_portrait_atlas: Texture2D
+## Open-mouth windows in seconds from WOLF reaching STOP_X. The caption-only line
+## has authored speech beats, followed by a held front view while the player reads.
+const WOLF_MOUTH_BEATS := [
+	Vector2(0.18, 0.36), Vector2(0.46, 0.67), Vector2(0.76, 0.90),
+	Vector2(1.00, 1.13), Vector2(1.28, 1.49), Vector2(1.59, 1.82),
+]
+const WOLF_FRONT_AT := 2.06
 ## Seconds into lockdown for the shutter's 1.33 s travel, matching the workshop shutter cue.
 const SHUTTER_START := 0.12
 const SHUTTER_SEALED := 1.45
@@ -64,6 +76,7 @@ var wolf_x := 874.0
 var door_wait := 0.0
 var rest_pose := 0.0
 var glance := 0.0
+var _wolf_portraits: Array[AtlasTexture] = []
 var stride := 0.0
 var facing := 1.0
 ## Seconds since WOLF reached STOP_X, held at SETTLED_AT once he has settled.
@@ -89,10 +102,16 @@ func _fit_room() -> void:
 	position.x = minf(position.x, 0.0)
 
 
-## Place the shared doorway assembly over the frame painted in the workshop plate.
+## Register the doorway with its painting and build the three caption cels once per workshop.
 func _ready() -> void:
 	super()
 	$WorkshopPassage.fit_to_painting()
+	for index in WolfPortrait.size():
+		var cel := AtlasTexture.new()
+		cel.atlas = wolf_portrait_atlas
+		cel.region = Rect2(index * WOLF_PORTRAIT_SIDE, 0, WOLF_PORTRAIT_SIDE, WOLF_PORTRAIT_SIDE)
+		cel.filter_clip = true
+		_wolf_portraits.append(cel)
 
 
 ## Step WOLF along his fixed doorway, walk-in and settle timeline, then the engineer from input,
@@ -337,6 +356,18 @@ func _draw() -> void:
 			draw_wolf_turn_cel(feet, height, -1.0 if glance < 0.5 else 1.0, false)
 
 
+## Choose a portrait cel from the caption clock in seconds. Reduced motion holds
+## the closed three-quarter view for the whole line.
+func _wolf_warning_portrait() -> Texture2D:
+	if not _reduced_motion:
+		if stay_age >= WOLF_FRONT_AT:
+			return _wolf_portraits[WolfPortrait.FRONT]
+		for beat: Vector2 in WOLF_MOUTH_BEATS:
+			if stay_age >= beat.x and stay_age < beat.y:
+				return _wolf_portraits[WolfPortrait.SPEAKING]
+	return _wolf_portraits[WolfPortrait.QUARTER]
+
+
 ## Let dialogue finish before directing the player to the bench. The confirm action
 ## works at any distance, so approaching the radio changes only the guidance.
 func update_prompt(prompt: RoomPrompt) -> void:
@@ -359,7 +390,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
-		prompt.present("He told me to kill you.", caption_size, "WOLF")
+		prompt.present("He told me to kill you.", caption_size, "WOLF", false, _wolf_warning_portrait())
 	elif stay_age < RADIO_CALL_AT:
 		prompt.present("Are you hurt?", caption_size, "ENGINEER")
 	elif stay_age < LOCKDOWN_AT:
