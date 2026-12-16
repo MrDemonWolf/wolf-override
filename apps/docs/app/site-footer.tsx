@@ -8,7 +8,7 @@ import { creatorCredit, studioName } from '@/lib/press-kit';
 const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-signal';
 
 /**
- * The footer of the landing page and the design-system page: the logo and credit, three link groups
+ * The shared site footer: the logo and credit, three link groups
  * (site-links.ts) and the copyright line. `linkBase` is prefixed to landing-section anchors:
  * "" on the landing page, "/" on other pages.
  */
@@ -20,7 +20,7 @@ export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
         <p className="mt-4 max-w-[34ch] text-[.85rem] leading-[1.75] text-muted">{creatorCredit}<br />Developed by {studioName} with AI assistance.</p>
       </div>
       {footerGroups.map((group) => (
-        <nav key={group.title} aria-label={group.label} className="flex min-w-0 flex-col items-start gap-1 phone:last-of-type:col-span-full phone:last-of-type:flex-row phone:last-of-type:flex-wrap phone:last-of-type:gap-x-5">
+        <nav key={group.title} aria-label={group.label} className="flex min-w-0 flex-col items-start gap-1 phone:last-of-type:col-span-full phone:last-of-type:grid phone:last-of-type:w-full phone:last-of-type:grid-cols-2 phone:last-of-type:gap-x-5 phone:last-of-type:[&_p]:col-span-full">
           {/* A label, not a heading: the nav's aria-label already names the group, and three H2s here
               would add empty topics to the page outline search engines and screen readers read. */}
           <p className="mt-1 mb-2 w-full font-heading text-[.76rem] leading-[1.4] font-bold tracking-[.1em] text-text uppercase">{group.title}</p>

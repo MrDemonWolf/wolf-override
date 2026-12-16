@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE game quality guide
 
-This is the public, spoiler-safe guide for people and coding agents working on the game. `PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md` and the records under `docs/` hold provisional story and design decisions (design notes and research live in Notion, indexed in `docs/NOTES.md`); they are tracked here. Later approved discoveries may appear in their authored gameplay scenes, but keep them out of the opening, marketing, public guide copy and unrelated build output.
+This is the public, spoiler-safe guide for people and coding agents working on the game. `PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md` and the records under `docs/` hold provisional story and design decisions (design notes and research live in Notion, indexed in `docs/NOTES.md`); they are tracked here. Later approved discoveries may appear in their authored gameplay scenes, but keep them out of the opening, marketing and player copy and unrelated build output.
 
 ## Build a playable scene, not a longer status message
 
@@ -37,7 +37,7 @@ Credit Nathanial's original concept, core story and creative vision explicitly. 
 
 ## Craft references
 
-Keep the public docs in `apps/docs/content/docs` in sync with the playable source build as it changes. For player-facing updates, review and update the relevant beginner tutorial, controls/settings/save guides, and chapter walkthrough. Add a spoiler-light first-play explanation when a new core mechanic needs onboarding; keep puzzle solutions clearly labeled as spoilers. Update the public website changelog for implemented changes: add one-line bullets under **Next version (in development)** in the same pull request, keep each line's honesty note (what was approved, what was not played by hand or tried on a device), and leave long detail for the version's Full notes block. Versions are development versions (`0.MINOR.0`, one per milestone, the number in `apps/game/project.godot`), not releases; distinguish source changes from downloadable releases and keep private plot drafts out. Keep credits, references, tools, asset rights, and legal pages accurate when those details change. Link new or moved guide pages from the docs index or relevant topic page so players can find them.
+Keep the marketing site focused on the game. Retain the Play page, controls, press kit, credits and legal links for existing players and creators. Keep developer instructions with the repository. Update one-line changelog entries under **Next version (in development)** in the same pull request and regenerate the in-game copy. State how each change was checked. Distinguish the version of the source project from downloadable test builds and releases. Keep story spoilers out of public marketing and keep credits and licensing accurate.
 
 Before finishing a gameplay or docs task, check that links and claims match the current source build, run the docs checks/build when docs change, and include docs/changelog updates with the implementation when player-facing behavior changed.
 

@@ -30,6 +30,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- WOLF plants his paws after backing out of the gate, then turns through new painted angles before heading for the workshop. Compared in off-screen desktop and phone captures and checked headlessly.
 - Archived the charging-bay WOLF study with its prompt and standing reference. Checked against the asset register.
 - WOLF walks on four separate beats in the workshop and trots in diagonal pairs in the charging bay. His footsteps follow his paws. Checked with rendered sequences and headless tests.
 - The engineer now takes eight poses per stride with and without the case. Checked with headless cycle tests and rendered sequences.
@@ -108,6 +109,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Refresh the game screenshots and group the footer links for players, followers and legal information. Update Privacy and Terms for the current site and playtest. Checked with off-screen game captures and the static export.
+- The game site leads with development updates and keeps playtest, press and credit links together. The public developer guide moved into the repository. Checked with the static export and link checks.
 - The compact navigation uses an icon with an accessible name. Checked in the static site build.
 - The site now includes a wolf icon for apps that look up the website by name. Checked all five sizes in the static export.
 - Links to screenshots focus the gallery, and the sticky menu hides text scrolling behind it. Checked the menu, homepage and footer in Chrome, Firefox and WebKit.
@@ -124,6 +127,8 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The project guide points to Play the opening, which keeps a link to the prototype archive. Checked by the site's build checks.
 
 -- Development --
+- Use the supported Dependabot cooldown for GitHub Actions. Checked by GitHub’s Dependabot validation.
+- The Godot editor has a project template for new Node scripts with an opening documentation comment. Checked with headless import and the script template format.
 - New Orca worktrees can finish installing dependencies before the agent starts. Checked the setup command and lockfile locally.
 - Android store exports keep separate logs for every attempt and stop early if the bundle already exists. Checked both signing modes with simulated tools.
 - Android exports show the Google Play release name with the build number first. Checked with a local unsigned bundle.
@@ -623,4 +628,4 @@ Summary: the first playable corridor: the engineer and WOLF, a door puzzle with 
 - More languages are planned; only English is offered today.
 - Story drafts stay private; this page records source changes without campaign spoilers.
 
-See Testing and deployment for test boundaries and credits for tools, research and asset provenance.
+See Development checks for test boundaries and credits for tools, research and asset provenance.

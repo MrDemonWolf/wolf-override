@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 /** Let a broken game or press link recover without prefetching the homepage artwork. */
 export default function NotFound() {
   return (
-    <div data-landing="" className={landingRoot}>
+    <div className={landingRoot}>
       <header className={`${landingWidth} border-b border-line py-4`}>
         <BrandLockup prefetch={false} />
       </header>
@@ -22,7 +22,7 @@ export default function NotFound() {
         <p className="max-w-[42ch] text-lead text-muted">This link may be out of date. Find a test build, check the controls or head back to the game site.</p>
         <nav aria-label="Page not found" className="mt-3 flex max-w-full flex-wrap gap-3">
           <Link href="/" className={primaryButton} prefetch={false}>Return home</Link>
-          <Link href="/docs/" className={chipLink}>Open the game guide</Link>
+          <Link href="/docs/get-game/" className={chipLink}>Play the opening</Link>
         </nav>
       </main>
     </div>

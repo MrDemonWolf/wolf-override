@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { RootProvider } from 'fumadocs-ui/provider/next';
 import localFont from 'next/font/local';
 import './global.css';
-// After global.css: the search-term highlight Tailwind cannot optimise without warnings (see the file).
-import './search-highlight.css';
 import { siteDescription, siteUrl, titleTemplate } from '@/lib/seo';
 import { gameName, studioName } from '@/lib/brand';
 import { contentSecurityPolicy } from '@/lib/csp';
@@ -60,18 +57,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${roboto.variable} ${montserrat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${roboto.variable} ${montserrat.variable}`}>
       <head>
         {/* GitHub Pages cannot send a CSP header, so every page carries the policy as a meta tag (lib/csp.ts). */}
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy(process.env.NODE_ENV === 'development')} />
       </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        {/* Fumadocs 16.13+ toggles the theme on a bare "D" key press; single-character shortcuts are switched off (WCAG 2.1.4). */}
-        {/* Search is static: the browser downloads the index from app/api/search.json/route.ts and searches it locally, since the GitHub Pages export has no server. Its default hotkey is Ctrl/Cmd+K, never a bare key. */}
-        <RootProvider search={{ options: { type: 'static', api: '/api/search.json' } }} theme={{ defaultTheme: 'dark', enableSystem: false, hotKey: false }}>
-          {children}
-        </RootProvider>
+        {children}
       </body>
     </html>
   );

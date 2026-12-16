@@ -1,8 +1,5 @@
-import type { BreadcrumbItem } from 'fumadocs-core/breadcrumb';
-import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
 import { gameName, studioName } from '@/lib/brand';
 import { socialCover, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
-import { source } from '@/lib/source';
 
 /*
  * schema.org JSON-LD for search engines (Google structured-data guides, checked 2026-10-16).
@@ -65,42 +62,22 @@ export function homeStructuredData(): JsonLdObject {
         author: { '@id': ids.author },
         creator: { '@id': ids.author },
         publisher: { '@id': ids.organization },
-        // The public source repository, already linked from every guide page.
+        // The public source repository, available from the site footer.
         sameAs: [repoUrl],
       },
     ],
   };
 }
 
-/**
- * BreadcrumbList for a guide page: Home > guide root > section > page, from the Fumadocs page
- * tree so renamed sections follow automatically. `pageUrl` is the page's `page.url` (no trailing
- * slash). Section folders without their own page have no URL and are skipped (Google needs an
- * `item` URL on crumbs), and a section index page is listed once. Always at least two items
- * (Google's minimum): the guide index itself is Home > guide root.
- */
-export function breadcrumbStructuredData(pageUrl: string): JsonLdObject {
-  const tree = source.getPageTree();
-  const trail: BreadcrumbItem[] = [
-    { name: 'Home', url: '/' },
-    { name: tree.name, url: '/docs' },
-    // The guide index is the root crumb itself; deeper pages add their sections and themselves.
-    ...(pageUrl === '/docs' ? [] : getBreadcrumbItems(pageUrl, tree, { includePage: true })),
-  ];
-  // A section's index page appears twice (as the folder and as the page): keep the first.
-  const crumbs = trail.filter(
-    (item, index): item is { name: string; url: string } =>
-      typeof item.name === 'string' && typeof item.url === 'string' && trail.findIndex((other) => other.url === item.url) === index,
-  );
+/** Connect a public player or reference page directly to the game homepage. */
+export function breadcrumbStructuredData(title: string, pageUrl: string): JsonLdObject {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map((item, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: item.name,
-      item: `${siteUrl}${item.url === '/' ? '/' : `${item.url}/`}`,
-    })),
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: title, item: `${siteUrl}${pageUrl}/` },
+    ],
   };
 }
 

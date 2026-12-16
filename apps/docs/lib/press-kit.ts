@@ -62,7 +62,7 @@ export const developmentStatus = `In development. ${releaseStatus} ${buildStatus
 export const gameplay = [
   { file: 'workshop-opening', title: 'The workshop', alt: 'An amber marker points to the radio. WOLF rests beside the engineer on the workshop floor.' },
   { file: 'charging-bay', title: 'The repair', alt: 'The engineer kneels by WOLF in the charging bay and says, “Okay. I’ll wait.”' },
-  { file: 'bay-door', title: 'The charging bay', alt: 'WOLF steps out of the charging bay towards an open blue-lit doorway.' },
+  { file: 'bay-door', title: 'The charging bay', alt: 'WOLF turns in the aisle between the raised charging grille and an open blue-lit doorway.' },
   { file: 'workshop-radio', title: 'The emergency radio', alt: 'The engineer listens at the workbench. The radio clicks under an amber lamp.' },
 ] as const;
 

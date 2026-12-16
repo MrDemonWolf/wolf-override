@@ -18,14 +18,14 @@ import { gameArtwork } from './seo';
 assert.equal(contrastRatio('#000000', '#ffffff'), 21);
 assert.equal(contrastRatio('#8be3ff', '#8be3ff'), 1);
 
-// Tokens are read as the first 6-digit hex value, so the light :root cyan wins over the .dark one.
-assert.equal(readToken(':root { --color-fd-primary: #006A95; }\n.dark { --color-fd-primary: #8be3ff; }', 'color-fd-primary'), '#006a95');
+// Token parsing uses the first hex value and normalizes its case.
+assert.equal(readToken(':root { --color-deep-cyan: #006A95; }\n.dark { --color-deep-cyan: #8be3ff; }', 'color-deep-cyan'), '#006a95');
 assert.throws(() => readToken('--color-ink: var(--x);', 'color-ink'), /color-ink/);
 
 // Every swatch resolves from the real stylesheet, and the text and accent colours the page
 // recommends for body copy on the dark ground reach WCAG AA (4.5:1).
 const colours = resolveBrandColors();
-for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-accent', 'color-fd-primary'].includes(c.token))) {
+for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-accent', 'color-deep-cyan'].includes(c.token))) {
   assert.ok(colour.contrast >= 4.5, `${colour.name} is ${colour.contrast}:1 against ${colour.againstName}, below AA`);
 }
 

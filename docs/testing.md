@@ -1,9 +1,4 @@
----
-title: Development checks
-description: "How to check the current Godot project and its public guide, and where to find the historical test records for the retired prototype."
----
-
-**What this page is for:** how to check the source project and the website.
+# Development checks
 
 1. From the repository root, run `scripts/check-game.sh` to check the Godot project without opening a window.
 2. Run `bun run docs:check` to check the website types.
@@ -16,4 +11,4 @@ description: "How to check the current Godot project and its public guide, and w
 2. Run `scripts/export-mobile.sh android .work/android` with a configured Android SDK and JDK 17 for the ARM64 APK.
 3. On a Mac with Xcode, run `scripts/export-mobile.sh ios .work/ios` for the Xcode project and unsigned device build.
 
-The [changelog](/docs/changelog/) records evidence from earlier versions. A headless check verifies project behavior. Timing, controls and game feel require hands-on play of a playable build.
+The [changelog](../apps/docs/content/docs/changelog.mdx) records evidence from earlier versions. A headless check verifies project behavior. Timing, controls and game feel require hands-on play of a playable build.

@@ -2,15 +2,8 @@
 # Guard the static site export in apps/docs/out. `bun run docs:build` runs this right
 # after `next build`, so it always checks a fresh export; `bun run docs:check-export`
 # re-runs it on the last build without rebuilding.
-# Fails when any exported page references the /_next/image optimiser (absent on
-# GitHub Pages), lacks the #main-content skip-link target, carries no robots meta tag or more
-# than one (robots and googlebot counted together), or when any page or stylesheet
-# references a .ttf font. Also fails when robots.txt lacks its Sitemap line, sitemap.xml
-# has a guide page without <lastmod>, the landing page or a guide page lacks its JSON-LD
-# block, any JSON-LD block is not valid JSON, a guide page's social card is not og:type article
-# with the game name in its og:title, or llms.txt, llms-full.txt or a guide
-# page's Markdown copy is missing or carries a raw component tag, or when the press kit zip is missing.
-# Also checks the referrer policy and the Content-Security-Policy meta tag, and resolves internal links and fragments with check-docs-links.py.
+# Check the marketing site's HTML, sitemap, social cards, compatibility routes,
+# press download and internal links. Retired guide tools must stay out of the export.
 # Usage: scripts/check-docs-export.sh
 # DOCS_OUT_DIR overrides the export directory (default apps/docs/out); no other environment variables.
 # Fails when apps/docs/out is missing rather than passing silently.
@@ -70,7 +63,7 @@ while IFS= read -r page; do
 done <<< "$pages"
 
 # Crawl files (apps/docs/app/robots.ts and sitemap.ts): robots.txt advertises the sitemap, and
-# every guide URL in the sitemap carries its Git date (the landing page has none by design).
+# every reference URL in the sitemap carries its Git date (the landing page has none by design).
 if ! grep -q '^Sitemap: https://' "$out/robots.txt" 2>/dev/null; then
   echo "FAIL  robots.txt is missing or has no Sitemap line" >&2
   status=1
@@ -82,10 +75,10 @@ else
   # Next writes <loc> and <lastmod> on separate lines, so join the file before matching;
   # `|| true` keeps a zero count from tripping pipefail before the message below.
   sitemap="$(tr -d '\n' < "$out/sitemap.xml")"
-  guide_urls="$( (grep -o '<loc>[^<]*/docs/[^<]*</loc>' <<< "$sitemap" || true) | wc -l | tr -d ' ')"
+  reference_urls="$( (grep -o '<loc>[^<]*/docs/[^<]*</loc>' <<< "$sitemap" || true) | wc -l | tr -d ' ')"
   dated="$( (grep -o '<loc>[^<]*/docs/[^<]*</loc><lastmod>' <<< "$sitemap" || true) | wc -l | tr -d ' ')"
-  if [ "$guide_urls" -eq 0 ] || [ "$dated" -ne "$guide_urls" ]; then
-    echo "FAIL  sitemap.xml: $dated of $guide_urls guide URLs have <lastmod>" >&2
+  if [ "$reference_urls" -eq 0 ] || [ "$dated" -ne "$reference_urls" ]; then
+    echo "FAIL  sitemap.xml: $dated of $reference_urls reference URLs have <lastmod>" >&2
     status=1
   fi
 fi
@@ -102,14 +95,14 @@ for stylesheet in sorted(out.rglob('*.css')):
         failed = True
         break
 
-# The landing page carries the site graph and every guide page one BreadcrumbList.
+# The landing page carries the site graph and each reference page one BreadcrumbList.
 # Each block must parse as JSON, or search engines drop it.
 for page in sorted(out.rglob('*.html')):
     rel = page.relative_to(out).as_posix()
     if rel.startswith('_next/'):
         continue
     blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(), re.S)
-    expected = 1 if rel == 'index.html' or rel.startswith('docs/') else 0
+    expected = 1 if rel == 'index.html' or rel.startswith('docs/') and rel != 'docs/index.html' else 0
     if len(blocks) != expected:
         print(f'FAIL  {rel} has {len(blocks)} JSON-LD blocks (expected {expected})', file=sys.stderr)
         failed = True
@@ -125,53 +118,41 @@ then
   status=1
 fi
 
-# Social cards (apps/docs/lib/seo.ts pageMetadata): every guide page is og:type article and its
-# og:title carries the game name, so a shared link never reads as a bare "Controls".
-while IFS= read -r guide; do
-  rel="${guide#"$out"/}"
-  if ! grep -q '<meta property="og:type" content="article"/>' "$guide"; then
-    echo "FAIL  $rel is not og:type article" >&2
+# These pages and fragments are linked by existing game builds, packaged readmes and the site.
+for page in get-game changelog credits creators legal terms privacy; do
+  file="$out/docs/$page/index.html"
+  if [ ! -s "$file" ]; then
+    echo "FAIL  /docs/$page/ is missing" >&2
+    status=1
+    continue
+  fi
+  if ! grep -q '<meta property="og:type" content="article"/>' "$file" ||
+    ! grep -qE '<meta property="og:title" content="[^"]+ \| WOLF//OVERRIDE"/>' "$file"; then
+    echo "FAIL  /docs/$page/ has no article card with the game name" >&2
     status=1
   fi
-  if ! grep -qE '<meta property="og:title" content="[^"]+ \| WOLF//OVERRIDE"/>' "$guide"; then
-    echo "FAIL  $rel has no og:title ending in ' | WOLF//OVERRIDE'" >&2
+  if ! grep -qF "/docs/$page/</loc>" "$out/sitemap.xml"; then
+    echo "FAIL  /docs/$page/ is missing from the sitemap" >&2
     status=1
   fi
-done < <(find "$out/docs" -name index.html | sort)
-
-# llms.txt files (apps/docs/app/llms*, lib/source.ts): the index opens with the project H1 and
-# summary, the full text has no [#heading-id] suffixes, no Markdown copy has a raw component tag, and every guide page
-# has the Markdown copy its rel=alternate link names.
-# Keep the line breaks so a one-line heading cannot masquerade as a separate summary.
-if ! intro="$(head -n 3 "$out/llms.txt" 2>/dev/null)" || [[ "$intro" != $'# WOLF//OVERRIDE\n\n> '?* ]]; then
-  echo "FAIL  llms.txt is missing or does not start with '# WOLF//OVERRIDE' and a '> ' summary" >&2
-  status=1
-fi
-if [ ! -s "$out/llms-full.txt" ]; then
-  echo "FAIL  llms-full.txt is missing or empty" >&2
-  status=1
-elif grep -q '\[#' "$out/llms-full.txt"; then
-  echo "FAIL  llms-full.txt has [#heading-id] suffixes" >&2
-  status=1
-fi
-# A component without a Markdown form (apps/docs/app/docs/guide-components.tsx) is written as a bare
-# JSX tag under its minified build name, such as <eg title="Status">, at the start of a line. Tags
-# inside code fences are examples (the style guide shows <Callout>), so fenced lines are skipped.
-# Markdown copies are listed with find, so the check also covers pages added later.
-if ! find "$out/llms-full.txt" "$out/llms.mdx" \( -name '*.txt' -o -name '*.md' \) -print0 | xargs -0 awk '
-  FNR == 1 { fenced = 0 }
-  /^ *```/ { fenced = !fenced; next }
-  !fenced && /^<\/?[A-Za-z][A-Za-z0-9]*( |>|\/|$)/ { print "FAIL  " FILENAME ":" FNR " has a raw component tag: " $0 > "/dev/stderr"; bad = 1 }
-  END { exit bad }'; then
-  status=1
-fi
-while IFS= read -r guide; do
-  rel="${guide#"$out"/docs}"
-  if [ ! -s "$out/llms.mdx/docs${rel%index.html}index.md" ]; then
-    echo "FAIL  docs${rel} has no Markdown copy at llms.mdx/docs${rel%index.html}index.md" >&2
+done
+for target in get-game:controls get-game:delete-a-save credits:art-in-the-playable-opening credits:sound-recordings credits:research-references credits:tools-used-in-the-earlier-prototype-and-website; do
+  if ! grep -q "id=\"${target#*:}\"" "$out/docs/${target%:*}/index.html"; then
+    echo "FAIL  /docs/${target%:*}/#${target#*:} is missing" >&2
     status=1
   fi
-done < <(find "$out/docs" -name index.html | sort)
+done
+if ! grep -q '<meta name="robots" content="noindex, follow"' "$out/docs/index.html" ||
+  grep -q '/docs/</loc>' "$out/sitemap.xml"; then
+  echo "FAIL  /docs/ should be a non-indexed compatibility page outside the sitemap" >&2
+  status=1
+fi
+for retired in docs/development api/search.json llms.txt llms-full.txt llms.mdx; do
+  if [ -e "$out/$retired" ]; then
+    echo "FAIL  retired documentation route still exported: /$retired" >&2
+    status=1
+  fi
+done
 
 # The press kit zip is git-ignored and built by apps/docs/scripts/build-press-kit.ts as part of the
 # docs build, so the export must contain it or its brand download link works.
@@ -185,6 +166,6 @@ python3 -I "$root/scripts/check-docs-links.py" --self-test || status=1
 python3 -I "$root/scripts/check-docs-links.py" "$out" || status=1
 
 if [ "$status" -eq 0 ]; then
-  echo "pass  $count exported pages: no /_next/image, one #main-content each, a CSP meta tag each, exactly one robots meta, no .ttf references; robots.txt names the sitemap; every guide URL in sitemap.xml has <lastmod>; valid JSON-LD on the landing and guide pages; guide pages are og:type article with the game name in og:title; llms.txt, llms-full.txt and a Markdown copy of every guide page, with no raw component tags; the press kit zip"
+  echo "pass  $count exported pages, legacy player routes and anchors, retired guide routes, sitemap, social cards and press kit"
 fi
 exit "$status"

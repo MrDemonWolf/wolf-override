@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # Full history, so each guide page's sitemap <lastmod> is its real last commit date
+          # Full history, so each reference page's sitemap <lastmod> is its real last commit date
           # (apps/docs/source.config.ts); a shallow clone would date every page to the latest commit.
           fetch-depth: 0
           # `git log` dates need only commits and trees, so old file contents (blobs) are not fetched;

@@ -52,8 +52,7 @@ route with a separate test save.
 Don't copy code. When two places need the same logic, move it into one
 shared file that both use and delete the copy. Run `bun run check:copies` to catch new duplicated code.
 
-The [testing guide](https://wolfoverride.mrdemonwolf.dev/docs/development/testing/)
-documents verification. Follow the [docs style guide](apps/docs/content/docs/development/style-guide.mdx)
+The [testing guide](docs/testing.md) documents verification. Follow the [website instructions](apps/docs/AGENTS.md)
 when editing a public page.
 
 ## Branches and pull requests
@@ -71,8 +70,7 @@ when editing a public page.
   `apps/game/assets/changelog.txt` in the same pull request. End each
   line with how it was checked, for example "Headless checks only; not
   played by hand." The export, and so `bun run game:check`, fails on a
-  line without one. Update the affected guide pages (first steps, controls,
-  saving, walkthrough) too.
+  line without one. Update the Play page when the available builds, controls or first steps change.
 - Versions are development versions, `0.MINOR.0`, cut once per
   milestone: Next version becomes `0.N.0 - <date>` and
   `application/config/version` in `apps/game/project.godot` is set to the

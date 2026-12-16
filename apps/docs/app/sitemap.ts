@@ -6,8 +6,8 @@ import { designSystemPath } from '@/lib/press-kit';
 export const dynamic = 'force-static';
 
 /**
- * sitemap.xml: the landing page, the design-system page and every guide page, with trailing slashes
- * matching the canonicals. Guide pages carry their last Git commit date as <lastmod> (see
+ * sitemap.xml: the landing page, the design-system page and each player and reference page, with trailing slashes
+ * matching the canonicals. Reference pages carry their last Git commit date as <lastmod> (see
  * source.config.ts); the landing and design-system pages are built from several components and data
  * files with no single date, so they have none rather than a guessed one. Google ignores priority and changefreq, so neither is set.
  */

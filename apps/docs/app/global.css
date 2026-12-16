@@ -1,15 +1,4 @@
 @import "tailwindcss";
-@import "fumadocs-ui/css/ocean.css";
-@import "fumadocs-ui/css/preset.css";
-/*
- * Fumadocs' search dialog (fumadocs-ui 16.17.x, dist/components/dialog/search.js) styles the matched
- * words with [&_::highlight(fd-search)] utilities. ::highlight() is valid CSS (the Custom Highlight
- * API), but Lightning CSS 1.32, which Tailwind uses to optimise this file, does not know it and
- * printed two "not recognized as a valid pseudo-element" warnings on every build (CI-14). No newer
- * fumadocs-ui drops the classes, so they are left out here, and app/search-highlight.css carries the
- * same two declarations outside Tailwind's optimiser.
- */
-@source not inline("[&_::highlight(fd-search)]:text-fd-primary [&_::highlight(fd-search)]:underline");
 
 /*
  * Site design tokens. `static` keeps every variable in the output even when
@@ -28,6 +17,7 @@
   --color-line: #385363;
   --color-line-strong: #5a7896;
   --color-accent: #8be3ff;
+  --color-deep-cyan: #006a95;
   /* The cyan eye and double slash in the game’s title art. */
   --color-signal: #3ce4ee;
   --color-corridor: #031328;
@@ -81,8 +71,6 @@
  *             sections tighten
  *   phone     700px and below: single-column phone layout
  *   phone-xs  360px and below: the narrowest phones
- * The guide has one of its own:
- *   guide-phone  680px and below: the guide's link cards stack in one column
  */
 /* The available room in the header follows the reader's text size, even on a wide screen. */
 @custom-variant nav-menu {
@@ -103,9 +91,6 @@
 @custom-variant phone {
   @media (max-width: 700px) { @slot; }
 }
-@custom-variant guide-phone {
-  @media (max-width: 680px) { @slot; }
-}
 @custom-variant phone-xs {
   @media (max-width: 360px) { @slot; }
 }
@@ -116,20 +101,13 @@
   --font-heading: var(--font-montserrat), Helvetica, Arial, Lucida, sans-serif;
 }
 
-/*
- * The one keyboard focus ring for the whole site. --color-fd-ring is the
- * accent token on dark surfaces (the landing page and the dark guide theme)
- * and the darker primary on the light guide theme, where plain cyan would
- * not reach 3:1 against the page. !important lets the ring beat the
- * focus-visible:outline-none utility on Fumadocs' own buttons (sidebar and
- * theme toggles) without a per-component rule for each of them.
- */
+/* Keyboard focus stays visible on the dark palette. */
 @layer base {
   /* The gallery fragment spans more than a phone screen. Highlight its accessible
    * heading so the focus indicator stays in view and clear of the thumbnails. */
   :is(a, button, select, summary, [tabindex]:not(:where(#screenshots))):focus-visible,
   #screenshots:focus-visible #screens-title {
-    outline: 3px solid var(--color-fd-ring) !important;
+    outline: 3px solid var(--color-accent) !important;
     outline-offset: 2px !important;
   }
 }
@@ -154,93 +132,29 @@
   }
 }
 
-:root {
-  color-scheme: light;
-  --color-fd-background: #f4f9fd;
-  --color-fd-foreground: #122540;
-  --color-fd-muted: #e7f1f8;
-  --color-fd-muted-foreground: #3d5873;
-  --color-fd-card: #ffffff;
-  --color-fd-card-foreground: #122540;
-  --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #122540;
-  --color-fd-border: #b8cad9;
-  --color-fd-primary: #006a95;
-  --color-fd-primary-foreground: #ffffff;
-  --color-fd-accent: #d9edf8;
-  --color-fd-accent-foreground: #102f4c;
-  --color-fd-ring: #006a95;
-}
-
-.dark {
+html {
   color-scheme: dark;
-  --color-fd-background: #000;
-  --color-fd-foreground: #eaf4ff;
-  --color-fd-muted: #112446;
-  --color-fd-muted-foreground: #b3c5db;
-  --color-fd-card: #10213c;
-  --color-fd-card-foreground: #eaf4ff;
-  --color-fd-popover: #10213c;
-  --color-fd-popover-foreground: #eaf4ff;
-  --color-fd-border: #345070;
-  --color-fd-primary: #8be3ff;
-  --color-fd-primary-foreground: #071625;
-  --color-fd-accent: #193457;
-  --color-fd-accent-foreground: #eaf4ff;
-  --color-fd-ring: #8be3ff;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) var(--color-ink);
+  background: var(--color-ink);
 }
 
-/*
- * Box sizing, body margin and the inherited font come from Tailwind's
- * preflight; the body background and text colour from Fumadocs' base layer.
- */
-html { scroll-behavior: smooth; }
 :where(h1, h2, h3, h4, h5, h6, button, [role="button"], select) {
   font-family: var(--font-heading);
 }
+
 .skip-link {
   position: fixed;
   z-index: 100;
   top: -4rem;
   left: 1rem;
   padding: .7rem 1rem;
-  background: #eaf4ff;
-  color: #091533;
+  background: var(--color-text);
+  color: var(--color-panel);
 }
 .skip-link:focus { top: 1rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-}
-
-/*
- * Theme-aware page scrollbar: scrollbar-color for Chrome and Firefox, the
- * ::-webkit-scrollbar rules for Safari. The landing overrides the colours
- * at the end of this file so it stays dark in either theme.
- */
-html {
-  scrollbar-width: thin;
-  scrollbar-color: #345070 #091533;
-}
-html:not(.dark) { scrollbar-color: #7394a7 #e7f1f8; }
-html::-webkit-scrollbar { width: .8rem; height: .8rem; }
-html::-webkit-scrollbar-track { background: #091533; }
-html:not(.dark)::-webkit-scrollbar-track { background: #e7f1f8; }
-html::-webkit-scrollbar-thumb { border: 3px solid #091533; border-radius: 999px; background: #345070; }
-html:not(.dark)::-webkit-scrollbar-thumb { border-color: #e7f1f8; background: #7394a7; }
-html::-webkit-scrollbar-thumb:hover { background: #8be3ff; }
-html:not(.dark)::-webkit-scrollbar-thumb:hover { background: #006a95; }
-
-/*
- * The landing page is dark only. Its colours are fixed @theme tokens, so the
- * guide's theme toggle (the .dark class on <html>) never changes it; this
- * rule keeps the root dark too: the focus ring colour (the skip link sits
- * outside the landing markup), the scrollbar and the overscroll area. It
- * stays last so it beats the theme-aware scrollbar rules above.
- */
-html:has([data-landing]) {
-  --color-fd-ring: var(--color-accent);
-  color-scheme: dark;
-  background: var(--color-ink);
-  scrollbar-color: var(--color-line) var(--color-ink);
 }
