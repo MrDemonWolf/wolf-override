@@ -60,7 +60,6 @@ func _layout() -> void:
 	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
 	%Toolbar.visible = workbench or slots
-	%Toolbar.get_node("Playback").visible = _page == &"credits"
 	%Tabs.visible = _page == &"settings"
 
 	_compact = size.y < 390.0
@@ -136,14 +135,11 @@ func _keep_menu_reachable(column: VBoxContainer) -> void:
 			column.size = inside.size
 	if %Toolbar.visible:
 		var height := OpeningTouchControls.MENU_ROW_HEIGHT if _touch else 40.0
-		for button: Button in [%Toolbar.get_node("Back"), %Toolbar.get_node("Playback")]:
-			button.custom_minimum_size.y = height
+		%Toolbar.get_node("Back").custom_minimum_size.y = height
 		var title: Label = %ToolbarTitle
 		title.text = %Heading.text
+		title.add_theme_font_size_override("font_size", 22 if _page == &"credits" else 28)
 		title.visible = true
-		# Keep playback reachable on narrow screens. The plate can carry the title.
-		if _page == &"credits" and %Toolbar.get_combined_minimum_size().x > column.size.x:
-			title.hide()
 
 
 ## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.
@@ -153,13 +149,19 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	# Keep about 340 units inside the bezel for the three tabs, switch labels
 	# and their state. The painting yields space first in a small window.
 	var usable := size.x - 2.0 * edge
-	var width := usable if _portrait else minf(usable, clampf(size.x * 0.49, 376.0, 520.0))
-	var wanted := clampf(size.y * 0.59, 460.0, 610.0) if _portrait else 560.0
+	var reading := _page == &"credits"
+	# Credits need enough width for a reading column and fewer wraps on short phones.
+	var column_fraction := 0.58 if reading else 0.49
+	var column_limit := 650.0 if reading else 520.0
+	var width := usable if _portrait else minf(usable, clampf(size.x * column_fraction, 376.0, column_limit))
+	var wanted := 560.0
+	if _portrait:
+		wanted = clampf(size.y * 0.68, 460.0, 900.0) if reading else clampf(size.y * 0.59, 460.0, 610.0)
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
 	var inset := 8.0 if _compact else 16.0
-	var top := 23.0 if _compact else 32.0
+	var top := inset if reading else (23.0 if _compact else 32.0)
 	column.position = _instrument.position + Vector2(inset, top)
 	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
 	_art_rect = Rect2(Vector2.ZERO, size)
@@ -229,7 +231,10 @@ func _draw() -> void:
 		if workbench_wolf_rect.has_area():
 			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
 			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
-		_draw_instrument()
+		if _page == &"credits":
+			_draw_credits_scrim(ink)
+		else:
+			_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
 	var clear := Color(ink, 0.0)
@@ -243,6 +248,22 @@ func _draw() -> void:
 		var fade_end := size.x * 0.60
 		CorridorCover.shade(self, Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
 		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
+
+
+## Blend the workbench illustration to solid ink before it reaches the reading column.
+## Rectangles use canvas-local UI pixels and follow the safe-area-aware credits layout.
+func _draw_credits_scrim(ink: Color) -> void:
+	var clear := Color(ink, 0.0)
+	if _portrait:
+		var end := _instrument.position.y + 12.0
+		var start := maxf(0.0, end - 100.0)
+		CorridorCover.shade(self, Rect2(0, start, size.x, end - start), clear, ink)
+		draw_rect(Rect2(0, end, size.x, size.y - end), ink)
+	else:
+		var end := _instrument.position.x + 12.0
+		var start := maxf(0.0, end - _instrument.size.x * 0.36)
+		CorridorCover.shade(self, Rect2(start, 0, end - start, size.y), clear, ink, true)
+		draw_rect(Rect2(end, 0, size.x - end, size.y), ink)
 
 
 ## Place both characters on the painted workshop floor. Dimensions are console units.

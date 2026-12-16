@@ -5,7 +5,7 @@ extends Node
 ## Cold boot loads both rooms as dependencies. The open doorway cuts directly to the workshop.
 @export var charging_bay: PackedScene
 @export var workshop: PackedScene
-@export var credit_roll: PackedScene
+@export var credits_summary: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
 const Saves := preload("res://storage/opening_saves.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
@@ -33,29 +33,19 @@ var _save_error := ""
 var _quitting := false
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
+	"Full credits and AI disclosure": "https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure",
 	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/creators/",
 	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/terms/",
 	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
-	"Tools used in production": "https://wolfoverride.mrdemonwolf.dev/credits/#tools-used-in-the-earlier-prototype-and-website",
-	"Research and design references": "https://wolfoverride.mrdemonwolf.dev/credits/#research-references",
 	"Godot engine license": "https://godotengine.org/license/",
 	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
-	"Sound recording credits": "https://wolfoverride.mrdemonwolf.dev/credits/#sound-recordings"
 }
 ## Takes a URL and returns OK once the system accepted it. The headless route swaps in a
 ## recorder so a check never opens a browser.
 var open_credit_url: Callable = OS.shell_open
 
-## Seconds to read the creator billing before the roll moves, then its speed in UI pixels
-## per second: about one 21 px body line with its 4 px gap each second.
-const CREDITS_HOLD := 3.0
-const CREDITS_SPEED := 22.0
-## UI pixels one Up or Down press or one stick push scrolls the credits or controls:
-## about two 21 px body lines with their 4 px gaps.
+## UI pixels one input step scrolls the settings controls reference.
 const READ_STEP := 52
-var _credits_playing := false
-var _credits_delay := 0.0
-var _credits_position := 0.0
 var _credits_parent: StringName
 var _settings_parent: StringName
 
@@ -99,7 +89,6 @@ func _ready() -> void:
 	%Toolbar.get_node("Back").pressed.connect(go_back)
 	for tab: Button in %Tabs.get_children():
 		tab.pressed.connect(_reset_scroll)
-	%Toolbar.get_node("Playback").pressed.connect(_toggle_credits)
 	preferences.restore()
 	_safe_area = OpeningTouchControls.display_safe_area.call()
 	_show_title()
@@ -358,13 +347,9 @@ func _input(event: InputEvent) -> void:
 	if screen == &"credits":
 		var down := _menu_step(event, &"ui_down")
 		if down or _menu_step(event, &"ui_up"):
-			_set_credits_playing(false)
-			if not _step_credit_focus(down):
-				%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
+			_step_credit_focus(down)
 			get_viewport().set_input_as_handled()
 			return
-	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
-		_set_credits_playing(false)
 	var back := event.is_action_pressed(&"ui_cancel") and screen != &"title"
 	var start := event.is_action_pressed(&"pause") and screen in [&"play", &"pause"]
 	if back or start:
@@ -427,15 +412,6 @@ func _process(delta: float) -> void:
 		_watch_safe_area(delta)
 	if screen == &"play":
 		room.update_prompt(_prompt)
-	elif screen == &"credits" and _credits_playing:
-		if _credits_delay > 0.0:
-			_credits_delay -= delta
-			return
-		var bar: VScrollBar = %Scroll.get_v_scroll_bar()
-		_credits_position = minf(_credits_position + CREDITS_SPEED * delta, bar.max_value - bar.page)
-		%Scroll.scroll_vertical = roundi(_credits_position)
-		if _credits_position >= bar.max_value - bar.page:
-			_set_credits_playing(false)
 
 
 ## Keep the desktop button at least 37 physical px tall in a small window.
@@ -673,70 +649,65 @@ func _track_device(event: InputEvent) -> void:
 		_set_note(_pause_note())
 
 
-## The original roll remains available from either menu. Back returns to the same place.
+## Keep the creator and website action visible. Build optional credits and license rows collapsed.
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
-	var roll: RichTextLabel = credit_roll.instantiate()
+	var summary: RichTextLabel = credits_summary.instantiate()
 	if preferences.large_captions:
-		roll.add_theme_font_size_override("normal_font_size", 25)
-	_menu.add_child(roll)
-	for label: String in CREDIT_LINKS:
+		summary.add_theme_font_size_override("normal_font_size", 22)
+	_menu.add_child(summary)
+	var labels := CREDIT_LINKS.keys()
+	var website: String = labels.pop_front()
+	_button(website, _open_credit_link.bind(CREDIT_LINKS[website])).theme_type_variation = &"CreditWebsite"
+
+	var more := _button("Show details")
+	more.theme_type_variation = &"CreditResource"
+	more.toggle_mode = true
+	var thanks := Label.new()
+	thanks.name = "DetailsSummary"
+	thanks.theme_type_variation = &"SecondaryText"
+	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	thanks.text = "Built with Godot. The opening uses Montserrat, eSpeak NG and FFmpeg. Thanks for playing."
+	_menu.add_child(thanks)
+	var details: Array[Control] = [thanks]
+	for label: String in labels:
 		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
-		# A playing roll resets the scroll every frame, which would carry the focused row
-		# back out of view. Focus from Tab, a pointer or the D-pad stops it first.
-		link.focus_entered.connect(_set_credits_playing.bind(false))
-	_credits_delay = CREDITS_HOLD
-	_set_credits_playing(not preferences.reduced_motion)
-	%Toolbar.get_node("Playback").grab_focus()
+		link.theme_type_variation = &"CreditResource"
+		details.append(link)
+	for item in details:
+		item.hide()
+	more.toggled.connect(func(expanded: bool) -> void:
+		more.text = "Hide details" if expanded else "Show details"
+		for item in details:
+			item.visible = expanded
+		if not expanded:
+			more.grab_focus()
+			_schedule_focus_check()
+			return
+		# On short screens, let the new rows lay out before bringing the summary into view.
+		await get_tree().process_frame
+		if is_instance_valid(more) and more.is_visible_in_tree() and more.button_pressed:
+			%Scroll.ensure_control_visible(thanks))
+	%Toolbar/Back.grab_focus()
+	%Scroll.set_deferred("scroll_vertical", 0)
 
 
-## Stop the roll before handing off to the browser so returning preserves the reading position.
+## Open the requested link and keep the focused row in reach after a launch failure.
 func _open_credit_link(url: String) -> void:
-	_set_credits_playing(false)
 	var failed: bool = open_credit_url.call(url) != OK
 	_show_feedback("Link failed. Check your browser and retry." if failed else "")
 	%Feedback.tooltip_text = url if failed else ""
+	_schedule_focus_check()
 
 
-## Pause in place or resume from the reader's current position. At the end, replay from the top.
-func _toggle_credits() -> void:
-	if not _credits_playing and _credits_at_end():
-		%Scroll.scroll_vertical = 0
-	_credits_delay = 0.0
-	_set_credits_playing(not _credits_playing)
-
-
-## True once the roll shows its last line, in the scroll bar's own units. Replay from the
-## top and the D-pad's entry into the link rows both start from here.
-func _credits_at_end() -> bool:
-	var bar: VScrollBar = %Scroll.get_v_scroll_bar()
-	return bar.value >= bar.max_value - bar.page
-
-
-## Give Up and Down a route into the link rows. From the toolbar they scroll the roll until
-## it shows its last line, and Down then enters the first link. On a link they step one row,
-## and Up from the first row returns to the toolbar. A controller has no Tab key, so this is
-## its only way to reach the links. Returns true when the press was spent on focus, so the
-## caller must not scroll as well.
-func _step_credit_focus(down: bool) -> bool:
-	var links := _menu.get_children().filter(func(child: Node) -> bool: return child is Button)
-	var row := links.find(get_viewport().gui_get_focus_owner())
-	if row < 0 and (not down or links.is_empty() or not _credits_at_end()):
-		return false
-	var target := row + (1 if down else -1)
-	if target < 0:
-		(%Toolbar.get_node("Playback") as Button).grab_focus()
-	elif target < links.size():
-		(links[target] as Button).grab_focus()
-	return true
-
-
-## Keep the stationary toolbar label and fractional scroll position in sync.
-func _set_credits_playing(playing: bool) -> void:
-	_credits_playing = playing
-	_credits_position = %Scroll.scroll_vertical
-	%Toolbar.get_node("Playback").text = "Pause scroll" if playing else "Play scroll"
+## Step through credits links, including Back above the scroll area, without wrapping.
+func _step_credit_focus(down: bool) -> void:
+	var rows: Array[Node] = [%Toolbar/Back]
+	rows.append_array(_menu.get_children().filter(func(child: Node) -> bool: return child is Button and child.visible))
+	var current := rows.find(get_viewport().gui_get_focus_owner())
+	var next := clampi(current + (1 if down else -1), 0, rows.size() - 1)
+	(rows[next] as Button).grab_focus()
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.

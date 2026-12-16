@@ -132,6 +132,15 @@ content_margin_right = 5.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
 
+[sub_resource type="StyleBoxFlat" id="CreditResource"]
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 1
+border_color = Color(0.1922, 0.2863, 0.3412, 1)
+content_margin_left = 16.0
+content_margin_right = 16.0
+content_margin_top = 7.0
+content_margin_bottom = 7.0
+
 [sub_resource type="StyleBoxFlat" id="SelectedTab"]
 bg_color = Color(0.1412, 0.2314, 0.2706, 1)
 border_width_bottom = 3
@@ -277,3 +286,9 @@ MeterValue/colors/font_color = Color(0.5725, 0.8588, 0.9294, 1)
 UtilityAction/base_type = &"Button"
 UtilityAction/styles/normal = SubResource("Tab")
 UtilityAction/font_sizes/font_size = 16
+
+CreditWebsite/base_type = &"PrimaryAction"
+CreditWebsite/font_sizes/font_size = 17
+CreditResource/base_type = &"Button"
+CreditResource/font_sizes/font_size = 17
+CreditResource/styles/normal = SubResource("CreditResource")

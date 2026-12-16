@@ -25,9 +25,9 @@ export const studioDescription =
  * The name follows his November 29, 2026 decision to write it WOLF//OVERRIDE.
  * Both decisions are indexed in the Notion project archive.
  * The one home of the text on the site: the Credits page (src/components/approved-copy.tsx), the
- * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, the game's
- * credits carry it word for word (lib/press-kit.test.ts checks), and store pages should paste it as
- * it is. Any other change requires a new approval.
+ * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here. The game
+ * links to the Credits page, and store pages should use the approved text. Any wording change
+ * requires a new approval.
  */
 export const aiDisclosure =
   'WOLF//OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.';
