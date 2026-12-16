@@ -109,6 +109,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Tighten the homepage hero and bring gameplay screenshots closer to the top, with gallery controls beside the active caption. Checked in the static export and at desktop and phone widths.
 - The marketing site now builds with Astro. Play, Press, Credits and legal pages have shorter URLs. Checked with the static export and browser navigation.
 - Refresh the game screenshots and group the footer links for players, followers and legal information. Update Privacy and Terms for the current site and playtest. Checked with off-screen game captures and the static export.
 - The game site leads with development updates and keeps playtest, press and credit links together. The public developer guide moved into the repository. Checked with the static export and link checks.
