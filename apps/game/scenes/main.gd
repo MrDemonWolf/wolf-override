@@ -661,7 +661,15 @@ func _show_credits() -> void:
 	for label: String in labels:
 		var open_link := _open_credit_link.bind(CREDIT_LINKS[label])
 		var link := _button(label, open_link)
-		link.theme_type_variation = &"PrimaryAction" if label == labels[0] else &"CreditResource"
+		if label == labels[0]:
+			link.theme_type_variation = &"PrimaryAction"
+			var thanks := Label.new()
+			thanks.theme_type_variation = &"SecondaryText"
+			thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			thanks.text = "WOLF//OVERRIDE is a solo project. Thanks for playing the opening."
+			_menu.add_child(thanks)
+		else:
+			link.theme_type_variation = &"CreditResource"
 	%Toolbar/Back.grab_focus()
 	%Scroll.set_deferred("scroll_vertical", 0)
 
