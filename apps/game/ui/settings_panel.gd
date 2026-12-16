@@ -40,12 +40,22 @@ func configure(settings: Preferences, room: Node, touch_enabled: bool, tabs: HBo
 	%Fullscreen.visible = not touch_enabled and settings.supports_fullscreen()
 	%KeepAwake.set_pressed_no_signal(settings.keep_screen_awake)
 	%KeepAwake.visible = touch_enabled
+	%Mouse.visible = not touch_enabled
 	%Touch.visible = touch_enabled
 	if touch_enabled:
 		%Controls.move_child(%Touch, 0)
 	_sync_sample()
 	_refresh_voices()
 	%Master.slider.grab_focus()
+
+
+## Return the first enabled focus stop in the visible form, or null for the read-only reference.
+func first_setting() -> Control:
+	if %Audio.visible:
+		return %Master.slider
+	if %Display.visible:
+		return %LowPower if %FrameLimit.disabled else %FrameLimit
+	return null
 
 
 func _ready() -> void:

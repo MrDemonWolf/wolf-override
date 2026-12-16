@@ -81,6 +81,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
 
 -- Accessibility --
+- Click Pause or the workshop radio on desktop. Use Up and Down to reach Settings tabs and rows, and Left and Right to adjust a focused volume slider with a controller. Checked with headless mouse, keyboard and controller input.
 - The wolf-branded cold-start screen shows the game loading percentage and keeps the retry message readable on small screens. Checked with the headless startup suite and off-screen renders.
 - Small landscape touchscreens show larger speaker names and captions. The FPS counter sits below Pause, clear of the radio prompt. Checked both text sizes in rendered scenes and headless tests.
 - Small windows keep both choices and the warning together when you leave a game or delete a save. Checked with headless tests and rendered stills.

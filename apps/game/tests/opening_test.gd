@@ -440,13 +440,35 @@ func _check_settings() -> void:
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
 		return
+	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	await _tap(KEY_UP)
+	_expect(_button("Audio").has_focus(), "Up reaches the active Settings tab from its first row")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	_expect(_button("Back").has_focus(), "D-pad Up reaches Back from Settings tabs")
+	await _push_stick(1.0)
+	_expect(_button("Audio").has_focus(), "A stick push from Back reaches the active tab")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(volume.has_focus(), "D-pad Down enters the first control of the active tab")
+	await _tap(KEY_TAB)
+	_expect(panel.get_node("%Dialogue").slider.has_focus(), "Tab reaches the next labeled fader")
+	var reverse_tab := _key(KEY_TAB)
+	reverse_tab.shift_pressed = true
+	await _tap_event(reverse_tab)
+	_expect(volume.has_focus(), "Shift+Tab returns to the previous fader")
 	var old_volume := volume.value
+	await _tap_button(JOY_BUTTON_DPAD_LEFT)
+	_expect(volume.value < old_volume, "D-pad Left adjusts the focused fader")
+	await _tap_button(JOY_BUTTON_DPAD_RIGHT)
+	_expect(is_equal_approx(volume.value, old_volume), "D-pad Right restores the fader's previous value")
+	await _push_stick(-1.0, JOY_AXIS_LEFT_X)
+	_expect(is_equal_approx(volume.value, old_volume - volume.step), "One horizontal stick push adjusts the fader one step")
+	await _push_stick(1.0, JOY_AXIS_LEFT_X)
+	_expect(is_equal_approx(volume.value, old_volume), "The opposite stick push restores the fader")
 	await _tap(KEY_LEFT)
 	var new_volume := volume.value
 	_expect(new_volume < old_volume, "Left adjusts the master volume")
 	var master := AudioServer.get_bus_index("Master")
 	_expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(master)), new_volume / 100.0), "The master mixer matches the slider")
-	var panel: Node = shell.get_node("%Menu/SettingsPanel")
 	# The font file starts at weight 100. Read the shaped font RID to catch variation
 	# keys silently ignored by the resource importer, even when the declared value looks valid.
 	var server := TextServerManager.get_primary_interface()
@@ -624,7 +646,7 @@ func _check_reference_navigation(panel: Node) -> void:
 	var last: Label = panel.get_node("%Controller/Bindings")
 	var tab := _button("Controls")
 	tab.grab_focus()
-	for step in 8:
+	for step in 16:
 		await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(scroll.get_global_rect().end.y + 1.0 >= last.get_global_rect().end.y,
 			"The D-pad can reveal the final binding on the Controls page")
@@ -985,8 +1007,8 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
 	_expect(workshop.scale.is_equal_approx(room_scale), "The walking view returns after the call")
 	await _frames(2)
-	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
-			"Completing the first call clears the marker and offers a keyboard replay")
+	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Click the radio or press Enter to call again."),
+			"Completing the first call clears the marker and explains mouse or keyboard replay")
 	_hold_key(KEY_LEFT, true)
 	await _frames(40)
 	_hold_key(KEY_LEFT, false)
@@ -1002,8 +1024,19 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
 			and is_equal_approx(workshop.engineer_x, workshop.MIC_X),
 			"A walks the engineer back to the radio and calls again after resuming")
+	var pointer_pause: Button = shell.get_node("%PointerPause")
+	_expect(pointer_pause.visible and not pointer_pause.has_focus(), "The desktop pause target is clickable without taking radio focus")
+	await _click(pointer_pause.get_global_rect().get_center())
+	_expect(shell.screen == &"pause" and not pointer_pause.visible and _note() == shell.pause_legend(false),
+			"Clicking Pause after using the controller opens the menu and switches the legend")
+	await _click(_button("Resume").get_global_rect().get_center())
+	_expect(shell.screen == &"play" and pointer_pause.visible and workshop.radio_seconds > 0.0,
+			"Clicking Resume continues the same radio call")
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0),
 			"The replayed call releases movement")
+	await _click(workshop.get_global_transform_with_canvas() * workshop.RADIO_HIT.get_center())
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0), "A mouse click on the radio starts another call")
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The mouse replay releases movement")
 
 
 
@@ -1070,7 +1103,7 @@ func _check_saved_run() -> void:
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
 	await _frames(2)
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
-	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Click the radio or press Enter to call again."),
 			"Continue after relaunch offers a replay for the completed call")
 	await _check_pause_warning(saved)
 	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
@@ -1692,6 +1725,15 @@ func _tap(code: Key) -> void:
 	await _tap_event(_key(code))
 
 
+## Click once in viewport pixels through the native GUI and room hit-testing path.
+func _click(position: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = position
+	event.global_position = position
+	await _tap_event(event)
+
+
 ## Press or release a key and leave it there, as a held walking key arrives.
 func _hold_key(code: Key, down: bool) -> void:
 	var event := _key(code)
@@ -1708,15 +1750,15 @@ func _key(code: Key) -> InputEventKey:
 	return event
 
 
-## Push the left stick once along Y (direction +1 down, -1 up) the way a real stick reports
+## Push the left stick once along an axis (+1 down/right, -1 up/left) as a real stick reports
 ## it: rising samples through the 0.5 deadzone, a hold, then a return to centre. Samples go
 ## out between process frames, where a real device's events arrive; inside a physics frame
 ## Input dates a new press to the next physics tick, so no sample would read as the push.
-func _push_stick(direction: float) -> void:
+func _push_stick(direction: float, axis: JoyAxis = JOY_AXIS_LEFT_Y) -> void:
 	for travel: float in [0.2, 0.45, 0.55, 0.75, 1.0, 1.0, 0.6, 0.3, 0.0]:
 		await process_frame
 		var event := InputEventJoypadMotion.new()
-		event.axis = JOY_AXIS_LEFT_Y
+		event.axis = axis
 		event.axis_value = travel * direction
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()

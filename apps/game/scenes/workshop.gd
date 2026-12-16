@@ -393,13 +393,13 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		if approaching_radio:
 			prompt.present("", caption_size)
 		elif radio_call_completed:
-			var replay := "Tap the radio to call again." if touch_framing else "Press Enter to call again."
+			var replay := "Tap the radio to call again." if touch_framing else "Click the radio or press Enter to call again."
 			prompt.present("Press A to call again." if prompt.controller else replay, caption_size, "EMERGENCY RADIO", true)
 		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
-			var action := "Tap the radio." if touch_framing else "Press Enter to use the radio."
+			var action := "Tap the radio." if touch_framing else "Click the radio or press Enter."
 			prompt.present("Press A to use the radio." if prompt.controller else action, caption_size, "WORKSHOP", true)
 		else:
-			var hint := "Tap the radio to call." if touch_framing else "Press Enter to call."
+			var hint := "Tap the radio to call." if touch_framing else "Click the radio or press Enter."
 			prompt.present("Press A to call." if prompt.controller else hint, caption_size, "EMERGENCY RADIO", true)
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)

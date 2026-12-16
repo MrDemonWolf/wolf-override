@@ -73,8 +73,8 @@ const SAFE_AREA_POLL := 0.25
 var _safe_area := Rect2i()
 var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
-## True while the last input was a controller button or a stick pushed past half travel; a
-## key press or a screen touch clears it. The Pause legend names this device's controls.
+## True while the last input was a controller button or a stick pushed past half travel.
+## A key, mouse button or screen touch press switches back to the other controls.
 var _uses_controller := false
 @onready var _touch: OpeningTouchControls = %TouchControls
 @onready var _prompt: RoomPrompt = %RoomPrompt
@@ -90,8 +90,11 @@ var _uses_controller := false
 func _ready() -> void:
 	_touch.pause_requested.connect(_show_pause)
 	_touch.direction_changed.connect(_touch_direction)
+	%PointerPause.pressed.connect(_show_pause)
 
 	get_viewport().size_changed.connect(_refit_fps)
+	get_viewport().size_changed.connect(_fit_pointer_pause)
+	_fit_pointer_pause()
 	%Scroll.resized.connect(_schedule_focus_check)
 	%Toolbar.get_node("Back").pressed.connect(go_back)
 	for tab: Button in %Tabs.get_children():
@@ -345,20 +348,15 @@ func _refocus(caption: String) -> void:
 ## Start/Menu (the pause action) toggles only between play and Pause; elsewhere it is unused.
 func _input(event: InputEvent) -> void:
 	_track_device(event)
-	var reading_controls: bool = screen == &"settings" and %ControlsTab.button_pressed
-	if screen == &"credits" or reading_controls:
+	if screen == &"settings" and _step_settings_focus(event):
+		get_viewport().set_input_as_handled()
+		return
+	if screen == &"credits":
 		var down := _menu_step(event, &"ui_down")
 		if down or _menu_step(event, &"ui_up"):
-			if reading_controls:
-				# Up at the start should reach Back. Down from Back should enter the tabs.
-				if %Toolbar.get_node("Back").has_focus() or (not down and %Scroll.scroll_vertical == 0):
-					return
-			else:
-				_set_credits_playing(false)
-				if _step_credit_focus(down):
-					get_viewport().set_input_as_handled()
-					return
-			%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
+			_set_credits_playing(false)
+			if not _step_credit_focus(down):
+				%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
 			get_viewport().set_input_as_handled()
 			return
 	if screen == &"credits" and (event is InputEventScreenDrag or event is InputEventPanGesture or (event is InputEventMouseButton and event.pressed and (event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or %Scroll.get_global_rect().has_point(event.position)))):
@@ -368,6 +366,42 @@ func _input(event: InputEvent) -> void:
 	if back or start:
 		get_viewport().set_input_as_handled()
 		go_back()
+
+
+## Join Back, the selected Settings tab, and the first row with Up/Down.
+## Use horizontal pad input to adjust a focused fader before the GUI can move focus.
+## In the read-only Controls section, the same keys and pad steps scroll the reference.
+## Return true only when the shell consumed a move or scroll.
+func _step_settings_focus(event: InputEvent) -> bool:
+	var focused := get_viewport().gui_get_focus_owner()
+	var fader := focused as HSlider
+	if fader and (event is InputEventJoypadButton or event is InputEventJoypadMotion):
+		var right := _menu_step(event, &"ui_right")
+		if right or _menu_step(event, &"ui_left"):
+			fader.value += fader.step if right else -fader.step
+			return true
+	var down := _menu_step(event, &"ui_down")
+	if not down and not _menu_step(event, &"ui_up"):
+		return false
+	var back: Button = %Toolbar.get_node("Back")
+	var selected: Button = %AudioTab.button_group.get_pressed_button()
+	var panel := _menu.get_child(0)
+	var first: Control = panel.first_setting()
+	if down and focused == back:
+		selected.grab_focus()
+	elif not down and focused == first and first != null:
+		selected.grab_focus()
+	elif focused and focused.get_parent() == %Tabs:
+		if first:
+			var target := first if down else back
+			target.grab_focus()
+		elif not down and %Scroll.scroll_vertical == 0:
+			back.grab_focus()
+		else:
+			%Scroll.scroll_vertical += READ_STEP if down else -READ_STEP
+	else:
+		return false
+	return true
 
 
 ## True when event is one menu step along action, judged as Viewport judges focus moves
@@ -398,6 +432,13 @@ func _process(delta: float) -> void:
 		%Scroll.scroll_vertical = roundi(_credits_position)
 		if _credits_position >= bar.max_value - bar.page:
 			_set_credits_playing(false)
+
+
+## Keep the desktop button at least 37 physical px tall in a small window.
+## Its upper-right pivot keeps it anchored while it grows toward the stage.
+func _fit_pointer_pause() -> void:
+	var units := get_viewport().get_visible_rect().size.x / maxi(1, get_window().size.x)
+	%PointerPause.scale = Vector2.ONE * maxf(1.0, 0.85 * units)
 
 
 ## A screen change can move Pause or the workbench before the next quarter-second sample.
@@ -454,6 +495,8 @@ func _fit_fps_counter(counter: Label) -> void:
 		var right := safe.end.x
 		if _touch.pause_button.is_visible_in_tree():
 			right = _touch.pause_button.position.x - _touch.side * 0.5
+		elif %PointerPause.visible:
+			right = %PointerPause.get_global_rect().position.x
 		counter.position.x = right - counter.size.x * counter.scale.x - inset
 
 
@@ -529,6 +572,7 @@ func _play() -> void:
 	screen = &"play"
 	_refit_fps()
 	_sync_touch_controls()
+	%PointerPause.visible = not touch_enabled
 	_prompt.enable_touch(touch_enabled)
 	get_tree().paused = false
 
@@ -617,7 +661,7 @@ func _track_device(event: InputEvent) -> void:
 	var pad := _uses_controller
 	if event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and absf(event.axis_value) > 0.5:
 		pad = true
-	elif event is InputEventKey and event.pressed or event is InputEventScreenTouch and event.pressed:
+	elif (event is InputEventKey or event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
 		pad = false
 	if pad == _uses_controller:
 		return
@@ -709,6 +753,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	screen = next
 	_refit_fps()
 	_touch.hide()
+	%PointerPause.hide()
 	_touch_direction(0.0)
 	_prompt.hide()
 	get_tree().paused = room != null
@@ -772,6 +817,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	if screen == &"credits":
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
 	button.custom_minimum_size.y = OpeningTouchControls.MENU_ROW_HEIGHT if touch_enabled else 48.0
 	_menu.add_child(button)

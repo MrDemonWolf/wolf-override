@@ -176,7 +176,20 @@ text = "KEYBOARD"
 [node name="Bindings" type="Label" parent="Controls/Keyboard"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Walk with A and D or the left and right arrows.\nUse arrow keys in menus.\nEnter or Space selects or calls by radio.\nEsc pauses and goes back."
+text = "Walk with A and D or the left and right arrows.\nUse arrow keys or Tab in menus. Shift+Tab moves back.\nLeft and Right adjust a focused slider.\nEnter or Space selects or calls by radio.\nEsc pauses and goes back."
+
+[node name="Mouse" type="VBoxContainer" parent="Controls"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Device" type="Label" parent="Controls/Mouse"]
+theme_type_variation = &"InstrumentLabel"
+text = "MOUSE"
+
+[node name="Bindings" type="Label" parent="Controls/Mouse"]
+theme_type_variation = &"ControlReference"
+autowrap_mode = 3
+text = "Click a menu action or drag a volume slider.\nScroll to read longer panels.\nClick the radio to call or Pause to open the menu."
 
 [node name="Controller" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
@@ -189,7 +202,7 @@ text = "CONTROLLER"
 [node name="Bindings" type="Label" parent="Controls/Controller"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Use the left stick or D-pad to walk and navigate.\nA (bottom button) selects or calls by radio.\nB (right button) goes back.\nStart or Menu pauses."
+text = "Use the left stick or D-pad to walk and navigate.\nPush left or right to adjust a focused slider.\nA (bottom button) selects or calls by radio.\nB (right button) goes back.\nStart or Menu pauses."
 
 [node name="Touch" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
