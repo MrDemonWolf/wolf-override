@@ -7,7 +7,9 @@
  * Scripts, styles, fonts and artwork load from the site itself. Links to GitHub and
  * publisher profiles are navigations, which the policy does not limit.
  *
- * Two allowances are needed:
+ * The Play page also reads public build metadata from GitHub's API.
+ *
+ * Two rendering allowances are needed:
  * - script-src 'unsafe-inline': Astro emits inline bootstrap scripts for interactive islands.
  * - style-src 'unsafe-inline': React writes inline styles such as the press kit's colour swatches.
  *
@@ -30,11 +32,12 @@ const directives: Record<string, string[]> = {
  * The policy as one `content` string, such as `default-src 'self'; script-src ...`.
  * `dev` (true under `astro dev`) adds 'unsafe-eval' to script-src and ws: to connect-src.
  */
-export function contentSecurityPolicy(dev = false): string {
+export function contentSecurityPolicy(dev = false, playtestDownloads = false): string {
   return Object.entries(directives)
     .map(([name, sources]) => {
       const extra = !dev ? [] : name === 'script-src' ? ["'unsafe-eval'"] : name === 'connect-src' ? ['ws:'] : [];
-      return [name, ...sources, ...extra].join(' ');
+      const buildMetadata = name === 'connect-src' && playtestDownloads ? ['https://api.github.com'] : [];
+      return [name, ...sources, ...extra, ...buildMetadata].join(' ');
     })
     .join('; ');
 }

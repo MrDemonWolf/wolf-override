@@ -1,45 +1,41 @@
-# WOLF//OVERRIDE
+# WOLF//OVERRIDE - An Illustrated Sci-Fi Adventure
 
 ![WOLF//OVERRIDE cover showing the engineer and WOLF looking at each other in a blue-lit corridor](art/press/wolf-override-cover.jpg)
 
-WOLF//OVERRIDE is a side-view science fiction adventure by Nathanial
-Henniges, in development at MrDemonWolf, Inc. You play the engineer
-who helped build WOLF, a rescue robot with a mind of his own.
+WOLF//OVERRIDE is a free, illustrated 2D sci-fi adventure by
+Nathanial Henniges, in development at MrDemonWolf, Inc. You play the
+engineer who helped build WOLF, a rescue robot with a mind of his own.
 
-[Play the opening](https://wolfoverride.mrdemonwolf.dev/play/)
-in the current test build. The full game will be free.
+You helped build WOLF to find people. This time, he’s looking for you.
 
-This repository contains the Godot project, website and press kit.
+[Download the playtest](https://wolfoverride.mrdemonwolf.dev/play/#downloads)
+· [Changelog](https://wolfoverride.mrdemonwolf.dev/changelog/)
+· [Press kit](https://wolfoverride.mrdemonwolf.dev/press/)
 
 ## Features
 
-- **Playable opening:** a short scene that runs from the charging bay
-  to the workshop.
-- **Three save slots:** checkpoints save automatically, each slot shows
-  how far it reached, and deleting one asks for confirmation.
-- **Settings:** separate audio levels, large captions, reduced motion,
-  a frame limit that matches the display or caps at 30, 60 or 120 FPS,
-  floor reflections, fullscreen on desktop and keep-awake on phones and
-  tablets.
-- **Keyboard, controller and touch:** the menus and the walk work with
-  each of them.
-- **Test builds:** Mac (Apple silicon), Windows x64 and ARM64, and
-  Android, plus an iPhone and iPad build through Xcode.
-- **Creator friendly:** written permission to stream and monetize your
-  gameplay, and a press kit with logos, cover art and a creator thumbnail.
+- **Playable opening** follows the engineer and WOLF from the charging
+  bay to the workshop.
+- **Three save slots** use automatic checkpoints and show each slot’s
+  progress.
+- **Accessibility and display settings** include large captions, reduced
+  motion, separate audio levels and a low-power mode.
+- **Keyboard, controller and touch** support navigation and movement.
+- **Test builds** cover Apple silicon Macs, Windows x64 and ARM64,
+  and Android. The source builds for iPhone and iPad through Xcode.
+- **Creator resources** include permission to stream and monetize
+  gameplay, plus cover art, logos and a thumbnail.
 
 ## Getting Started
 
-To try the current test build, follow these steps.
+1. Open [Download the playtest](https://wolfoverride.mrdemonwolf.dev/play/#downloads)
+   and choose your platform. GitHub requires sign-in for test builds.
+2. Unzip the download. On Android, install the APK inside the ZIP.
+3. Open the game, choose **Play**, and pick an empty save slot.
 
-1. Open the
-   [Test builds workflow](https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml)
-   and sign in to GitHub.
-2. Open the latest successful run and download the build for your
-   device.
-3. Unzip it and start the game. On Android, sideload the APK inside the
-   zip.
-4. Choose **Play**, then an empty save slot.
+For iPhone and iPad, build the project through Xcode with Apple
+development signing. The [mobile export script](scripts/export-mobile.sh)
+can prepare the unsigned Xcode project.
 
 To run the source instead, open `apps/game/project.godot` in Godot
 4.7.2 and run the project.
@@ -62,7 +58,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 | --------------- | ----------------------------------------------------------- |
 | Game engine     | Godot 4.7.2, typed GDScript, GL Compatibility renderer      |
 | Sound and voice | Synthesized by project scripts; eSpeak NG voice with FFmpeg |
-| Website         | Astro, MDX, Tailwind CSS 4, TypeScript       |
+| Website         | Astro, MDX, Tailwind CSS 4, TypeScript, React               |
 | Package manager | Bun 1.4.2                                                   |
 | Checks and CI   | GitHub Actions, headless Godot, Python 3 scripts            |
 | Hosting         | GitHub Pages                                                |
@@ -104,7 +100,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
   headless opening route, with isolated user data
 - `bun run check:copies` - fails on code copied since `origin/main`
 - `bun run website:dev` - the website on a local development server
-- `bun run website:check` - MDX and Next types, then TypeScript
+- `bun run website:check` - Astro, MDX and TypeScript diagnostics
 - `bun run website:test` - the website's unit tests
 - `bun run website:build` - static export of the website, then its export
   and link checks
@@ -131,7 +127,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 wolf-override/
 ├── apps/
 │   ├── game/          # Godot 4.7.2 project: scenes, UI, saves, tests, assets
-│   └── website/          # Marketing website, playtest info and press kit (Astro, MDX)
+│   └── website/       # Marketing website, playtest info and press kit (Astro, MDX)
 ├── art/               # Editable prop art and the portrait cover
 ├── docs/              # Decisions, handoff and project records
 ├── scripts/           # Check, export and changelog scripts

@@ -4,19 +4,23 @@ seoTitle: "Changelog: development versions"
 description: What changed in each development version of the WOLF//OVERRIDE source game and website, newest first. Spoiler-free.
 ---
 
-**What this page is for:** what changed in each development version, newest first. Spoiler-free.
-
 <CurrentVersion />
 
-- **Versions** are numbered `0.MINOR.0`, one per milestone (a day of finished work). They are development versions of the source build, not downloadable releases.
-- **No release yet.** There is no public release or automatic updater. The automatic test builds are debug builds for testing, not release-signed, kept for 14 days.
-- **Read the short lines.** Each version lists one-line changes by group. Open **Full notes** under a version for every detail.
-- **How it was checked** closes each version. "Not played by hand" means only automated tests and still images saw it.
-- **Credit:** original concept, core story and creative vision: Nathanial Henniges.
+Follow changes to the playable opening and website. For the current development build, [download the playtest](/play/#downloads).
+
+<nav aria-label="Changelog sections" className="flex flex-wrap gap-x-5 gap-y-1">
+  <a href="#gameplay">Gameplay</a>
+  <a href="#art">Art</a>
+  <a href="#audio">Audio</a>
+  <a href="#accessibility">Accessibility</a>
+  <a href="#settings">Settings</a>
+  <a href="#website">Website</a>
+  <a href="#development">Development</a>
+</nav>
 
 ## Next version (in development)
 
-Changes since 0.15.0, starting with the new playable opening. They become the next version when it is cut. Each line ends with how it was checked; nothing here has been played by hand yet. The [prototype changelog](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656eb6313c81623cf7ecd04aed91dd658ba/apps/docs/content/docs/changelog.mdx#next-version-in-development) records the retired prototype's work after 0.15.0.
+Changes since 0.15.0 cover the new playable opening. Each entry records how it was checked. The [prototype changelog](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656eb6313c81623cf7ecd04aed91dd658ba/apps/docs/content/docs/changelog.mdx#next-version-in-development) covers the earlier opening.
 
 ### Gameplay
 
@@ -222,42 +226,23 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 
 ### Website
 
-- Tighten the homepage hero and bring gameplay screenshots closer to the top, with gallery controls beside the active caption. Checked in the static export and at desktop and phone widths.
+- Find current Mac, Windows, and Android test builds by platform on the Play page. Jump directly to change categories from the changelog. Checked with the static export and desktop and phone browser tests.
 
-- The marketing site now builds with Astro. Play, Press, Credits and legal pages have shorter URLs. Checked with the static export and browser navigation.
+- The marketing site now builds with Astro. Play, Press, Credits and legal pages use shorter URLs, and developer guides live in the repository. Checked with the static export, browser navigation and link checks.
 
-- Refresh the game screenshots and group the footer links for players, followers and legal information. Update Privacy and Terms for the current site and playtest. Checked with off-screen game captures and the static export.
+- The homepage puts the playtest download beside development updates and displays four gameplay screenshots. The gallery uses smaller previews and opens originals on demand. Checked at desktop and phone widths in headless Chrome.
 
-- The game site leads with development updates and keeps playtest, press and credit links together. The public developer guide moved into the repository. Checked with the static export and link checks.
+- The compact menu and full-screen gallery support keyboard and touch. Screenshot links focus the gallery, and the sticky menu keeps text from scrolling behind it. Checked in Chrome, Firefox and WebKit.
 
-- The compact navigation uses an icon with an accessible name. Checked in the static site build.
+- The press kit includes the cover, logo variants, gameplay screenshots, editable creator art and credits. Checked the individual downloads against the ZIP and site export.
 
-- The site now includes a wolf icon for apps that look up the website by name. Checked all five sizes in the static export.
+- The Play page covers saves, settings, voice previews and controls for keyboard, controller and touch. It also links to the prototype archive. Checked in the site build and headless Chrome.
 
+- The footer groups player, development and legal links. Privacy, Terms and Creator Permissions explain local storage and streaming. Licensing confirms the full game will be free. Checked with the static export and desktop and phone browser tests.
 
-- Links to screenshots focus the gallery, and the sticky menu hides text scrolling behind it. Checked the menu, homepage and footer in Chrome, Firefox and WebKit.
+- Credits identify the source of the opening's art, menu references and AI-assisted pieces. Checked against the asset register and site export.
 
-- The homepage loads smaller previews and opens the original screenshot on demand. Checked all 13 previews against their sources and tested downloads in Chrome, Firefox and WebKit.
-
-- The licensing page now confirms the full game will be free. Checked in Chrome at phone and desktop widths.
-
-- The opening guide explains Continue, save recovery, voice previews and the radio. Credits identify the current art and menu references. Checked in the site build and headless Chrome.
-
-- The homepage pairs the game's title art with a test build guide and four screenshots. The menu and full-screen viewer support keyboard and touch. Checked in headless Chrome.
-
-- The press kit previews the new cover and all logo variants. Download individual files or get the full kit with editable creator art and credits. Checked against the ZIP and site export.
-
-- **Play the opening** (formerly Get the source) covers test builds, saves, settings and the controls for keyboard, controller and touch. Checked by the site's build checks.
-
-- Credits list how each piece of the opening's art was made, including every AI-made piece. Checked against the asset register and the site's build checks.
-
-- Terms, privacy and creator permissions explain local storage and how to stream and monetize gameplay videos. The privacy policy says where the game keeps its files on each device and how the studio handles messages sent to it. Checked by the site's build checks; not reviewed by a lawyer.
-
-- The dark guide uses a black background and the game's branded logo asset. Checked by the site's build checks.
-
-- The current site and press kit restore the cover's two-slash title, WOLF//OVERRIDE. Checked by the site's build checks.
-
-- The project guide points to **Play the opening**, which keeps a link to the prototype archive. Checked by the site's build checks.
+- The site and press kit use the WOLF//OVERRIDE spelling. The site includes a wolf icon in five sizes. Checked in the static export.
 
 ### Development
 

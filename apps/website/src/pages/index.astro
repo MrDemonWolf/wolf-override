@@ -2,6 +2,7 @@
 import Site from '@/layouts/site.astro';
 import GameGallery from '@/components/game-gallery';
 import FollowLinks from '@/components/follow-links';
+import { playDownloadPath } from '@/components/site-links';
 import { chipLink, inlineLink, landingWidth, primaryButton } from '@/components/landing-classes';
 import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
 import { categoryCoverPreview, designSystemPath, gameName, logoPath, releaseStatus } from '@/lib/press-kit';
@@ -27,10 +28,8 @@ const metadata = pageMetadata(`${gameName.name} · A sci-fi adventure`, siteDesc
           </h1>
           <p class="mt-5 max-w-[36ch] text-xl leading-relaxed text-balance text-text lg:text-2xl phone:mt-4 phone:text-lg landscape-phone:mt-3 landscape-phone:text-base landscape-phone:leading-snug">{gameHook}</p>
           <div class="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start landscape-phone:justify-center max-sm:mt-6 max-sm:w-full max-sm:max-w-xs max-sm:flex-col landscape-phone:mt-4 landscape-phone:gap-2">
-            <a href="#follow" class={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>
-              Follow development <span aria-hidden="true">↓</span>
-            </a>
-            <a href="/play/" class={`${chipLink} min-h-12 bg-ink/35 landscape-phone:px-3`}>Play the opening</a>
+            <a href={playDownloadPath} class={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>Download the playtest</a>
+            <a href="#follow" class={`${chipLink} min-h-12 bg-ink/35 landscape-phone:px-3`}>Follow development <span aria-hidden="true">↓</span></a>
           </div>
           <p class="mt-3 text-sm text-muted landscape-phone:mt-2">Free to play · In development · {releaseStatus}</p>
         </div>

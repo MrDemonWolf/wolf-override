@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import type { MDXInstance } from 'astro';
 import Site from '@/layouts/site.astro';
+import PlaytestDownloads from '@/components/playtest-downloads.astro';
 import { landingWidth } from '@/components/landing-classes';
 import { referenceSlugs } from '@/lib/reference-pages';
 import { getMDXComponents } from '@/mdx-components';
@@ -26,6 +27,7 @@ const url = `/${Astro.params.slug}`;
     <JsonLd data={breadcrumbStructuredData(title, url)} />
     <article class="mx-auto max-w-[56rem]">
       <h1 id="main-content" tabindex="-1" class="border-b border-line pb-5 text-headline font-bold tracking-tight">{title}</h1>
+      {Astro.params.slug === "play" && <PlaytestDownloads />}
       <div class="mt-7 space-y-4 leading-relaxed text-muted [&_:is(h2,h3,h4)]:mt-9 [&_:is(h2,h3,h4)]:font-bold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
         <Content components={getMDXComponents()} />
       </div>

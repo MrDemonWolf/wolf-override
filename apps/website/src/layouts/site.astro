@@ -27,7 +27,7 @@ const image = `${siteUrl}${socialCover}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy(import.meta.env.DEV)} />
+    <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy(import.meta.env.DEV, path === '/play/')} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="theme-color" content="#080f1b" />
     <meta name="application-name" content={gameName.name} />
