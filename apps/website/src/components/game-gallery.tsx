@@ -57,7 +57,8 @@ export default function GameGallery() {
           </svg>
         </span>
       </button>
-      <div className="my-4 grid grid-cols-4 gap-3 phone:gap-2">
+      <div className="mt-2 mb-3">{controls}</div>
+      <div className="grid grid-cols-4 gap-3 phone:gap-2">
         {gameplay.map(({ file, title }, i) => (
           <button key={file} type="button" className="min-h-11 cursor-pointer rounded-sm opacity-65 ring-1 ring-white/25 hover-always:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-signal"
             aria-label={`Show ${title.toLowerCase()}`} aria-pressed={i === index} onClick={() => setIndex(i)}>
@@ -65,7 +66,6 @@ export default function GameGallery() {
           </button>
         ))}
       </div>
-      {controls}
       <dialog ref={dialog} onClose={() => setEnlarged(false)} aria-label="Enlarged gameplay screenshot"
         className="fixed inset-0 m-auto max-h-[100dvh] w-[min(96vw,1600px)] max-w-none rounded-card bg-ink p-3 text-text backdrop:bg-black/90 [html:has(&[open])]:overflow-hidden">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
