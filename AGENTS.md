@@ -2,7 +2,7 @@
 
 The game is called WOLF//OVERRIDE, with two forward slashes, by Nathanial's decision on November 29, 2026. Use that spelling in the game and current project branding. Preserve earlier spellings in historical records. Keep the repository name, domain and established download filenames. The Astro migration changes the public page URLs as approved by Nathanial.
 
-For the November 25 story reset, start with [the current handoff](docs/next-session.md). The current Godot project contains the first playable opening. Use the previous prototype as a reference when Nathanial chooses material to carry forward.
+Start with the [WOLF//OVERRIDE project hub](https://app.notion.com/p/3e6d61481c7b818b9a39d4641d781bdb) for current status, decisions and playtest notes. The current Godot project contains the first playable opening. Use the previous prototype as a reference when Nathanial chooses material to carry forward.
 
 Each area has its own short `AGENTS.md` with the rules that apply only there. Read the one for the folder you work in, after this file:
 
@@ -17,7 +17,7 @@ This repository has no `CLAUDE.md` or other tool-specific instruction file; ever
 
 Read [AGENT.md](AGENT.md) before game, site or README work. It is the shared, public guide for playable quality, credits, asset provenance and honest test claims. Follow the [website instructions](apps/website/AGENTS.md) for marketing and player-facing pages. Keep development instructions in the repository and research in Notion.
 
-Read `PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md` and `docs/next-session.md` before story or gameplay changes; the November 25 reset decision in `docs/decisions.md` defines the current scope and the October canon is archived in `docs/archive/prototype-decisions.md`; research, design notes, reviews and plans go to Notion through Codex, with the repo keeping rules, decisions, the manifest, credits and [docs/NOTES.md](docs/NOTES.md). They hold provisional story and design decisions and are tracked in this repository by Nathanial's decision (October 11, 2026), so they are public. Keep spoiler-heavy material out of the website, in-game text and build output. The latest explicit user decision wins.
+Before story or gameplay work, read the current handoff and relevant decisions in the [WOLF//OVERRIDE project hub](https://app.notion.com/p/3e6d61481c7b818b9a39d4641d781bdb). Keep story, planning, research and playtest notes in Notion. The [Notion archive](https://app.notion.com/p/3fcd61481c7b81e999cbc0bda2a01fc5) links to historical records. Keep spoiler-heavy material out of the website, player-facing text and unrelated build output. The latest explicit user decision wins.
 
 Inspect Git status and task-relevant source before editing. Work in small, playable steps using the pinned Godot project at `apps/game`; keep the public site at `apps/website`. WOLF is an independent companion, the engineer is the sole playable character, and essential progress needs an engineer-only fallback. Keep the original game and story credit with Nathanial Henniges.
 

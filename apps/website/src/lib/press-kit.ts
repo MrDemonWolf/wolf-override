@@ -21,9 +21,9 @@ export const studioDescription =
   'MrDemonWolf, Inc. is the one-person studio of Nathanial Henniges, a software developer since 2012 based in Beloit, Wisconsin. He builds web apps, macOS apps, WordPress sites and open-source tools like FluffBoost, WolfWave and ConPaws, streams live coding on Twitch, makes videos on YouTube, and is now building his next game, WOLF//OVERRIDE.';
 
 /**
- * The AI disclosure as Nathanial Henniges approved it on 2026-10-19 (AI-01, now in
- * docs/archive/prototype-decisions.md), with one change: the game's name follows his November 29,
- * 2026 decision to write it WOLF//OVERRIDE (docs/decisions.md). Every other word is as approved.
+ * Nathanial Henniges approved the AI disclosure on October 19, 2026 (AI-01).
+ * The name follows his November 29, 2026 decision to write it WOLF//OVERRIDE.
+ * Both decisions are indexed in the Notion project archive.
  * The one home of the text on the site: the Credits page (src/components/approved-copy.tsx), the
  * design-system page and the press kit's FACTS.txt and COPY.txt all read it from here, the game's
  * credits carry it word for word (lib/press-kit.test.ts checks), and store pages should paste it as
