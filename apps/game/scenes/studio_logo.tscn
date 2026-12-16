@@ -5,6 +5,8 @@
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-turn-quarter.png" id="wolf"]
+[ext_resource type="Texture2D" path="res://assets/lighting/lamp_pool.tres" id="glow"]
 
 [node name="StudioLogo" type="Control"]
 layout_mode = 3
@@ -29,45 +31,41 @@ color = Color(0, 0, 0, 1)
 [node name="Stage" type="Control" parent="."]
 mouse_filter = 2
 
-[node name="Mark" type="TextureRect" parent="Stage"]
+[node name="LoadPanel" type="Panel" parent="Stage"]
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Stage"]
+mouse_filter = 2
+texture = ExtResource("glow")
+expand_mode = 1
+
+[node name="Hero" type="TextureRect" parent="Stage"]
+mouse_filter = 2
+texture = ExtResource("wolf")
 texture_filter = 4
-offset_left = 398.0
-offset_top = 53.0
-offset_right = 562.0
-offset_bottom = 217.0
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Mark" type="TextureRect" parent="Stage"]
 mouse_filter = 2
 texture = ExtResource("2_mark")
+texture_filter = 4
 expand_mode = 1
 stretch_mode = 5
 
 [node name="CompanyName" type="Label" parent="Stage"]
-modulate = Color(1, 1, 1, 0)
-layout_mode = 0
-offset_top = 225.0
-offset_right = 960.0
-offset_bottom = 274.0
-theme_type_variation = &"MenuHeading"
-theme_override_font_sizes/font_size = 35
-text = "MrDemonWolf, Inc."
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LoadPanel" type="Panel" parent="Stage"]
-offset_top = 306.0
-offset_bottom = 504.0
 mouse_filter = 2
+theme_type_variation = &"SecondaryText"
+text = "MrDemonWolf, Inc."
+vertical_alignment = 1
 
 [node name="CoverWordmark" parent="Stage" instance=ExtResource("wordmark")]
-offset_left = 384.0
-offset_top = 326.0
-offset_right = 576.0
-offset_bottom = 389.0
 
 [node name="Status" type="Label" parent="Stage"]
-horizontal_alignment = 1
+mouse_filter = 2
 vertical_alignment = 1
-theme_type_variation = &"SecondaryText"
-text = "Loading game assets"
+theme_type_variation = &"MenuHeading"
+text = "Loading assets"
 accessibility_live = 1
 
 [node name="LoadBar" type="ProgressBar" parent="Stage"]
@@ -78,9 +76,16 @@ mouse_filter = 2
 accessibility_name = "Game assets loaded"
 
 [node name="Percent" type="Label" parent="Stage"]
-horizontal_alignment = 1
+mouse_filter = 2
+horizontal_alignment = 2
+vertical_alignment = 1
 theme_type_variation = &"MeterValue"
 text = "0%"
+
+[node name="Action" type="Button" parent="Stage"]
+theme_type_variation = &"UtilityAction"
+mouse_default_cursor_shape = 2
+text = "Skip intro"
 
 [node name="Signature" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

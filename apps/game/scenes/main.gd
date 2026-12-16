@@ -186,7 +186,8 @@ func _fit_thumbnail(row: Button, summary: VBoxContainer, art: Texture2D) -> void
 func _choose_slot(slot: int) -> void:
 	_selected_slot = slot
 	_save_error = ""
-	var state := Saves.read_slot(slot)
+	var info := Saves.read_slot_info(slot)
+	var state: Dictionary = info.state
 	if state.is_empty():
 		state = {"checkpoint": Saves.BAY}
 		if Saves.write_slot(slot, state) != OK:
@@ -195,17 +196,19 @@ func _choose_slot(slot: int) -> void:
 			return
 		_start_slot(state)
 		return
-	_show_slot_actions(state)
+	_show_slot_actions(state, info.recovered)
 
 
 ## An occupied slot retains its identity while the player chooses Continue, Delete or Back.
-func _show_slot_actions(state: Dictionary) -> void:
+func _show_slot_actions(state: Dictionary, recovered: bool = false) -> void:
 	if state.is_empty():
 		_show_slots()
 		return
 	_page(&"slot", "Slot %d" % _selected_slot, Saves.progress_label(state))
 	if state.checkpoint != Saves.UNREADABLE:
 		_primary_button("Continue", _continue_slot)
+		if recovered:
+			_show_feedback("Continue from the last readable backup.")
 	else:
 		%Objective.text = "This save can’t be read. Go back to keep it."
 	_button("Delete save", _confirm_delete)
@@ -312,7 +315,8 @@ func go_back() -> void:
 		&"slot":
 			_show_slots()
 		&"delete":
-			_show_slot_actions(Saves.read_slot(_selected_slot))
+			var info := Saves.read_slot_info(_selected_slot)
+			_show_slot_actions(info.state, info.recovered)
 			_refocus("Delete save")
 		&"settings":
 			if _settings_parent == &"pause":
@@ -583,13 +587,11 @@ func _show_continue() -> bool:
 	var preferred := _selected_slot
 	var checkpoint := ""
 	for slot in range(1, Saves.SLOT_COUNT + 1):
-		var state := Saves.read_slot(slot)
+		var info := Saves.read_slot_info(slot)
+		var state: Dictionary = info.state
 		if state.is_empty() or state.checkpoint == Saves.UNREADABLE:
 			continue
-		var path := Saves._path(slot)
-		if not FileAccess.file_exists(path):
-			path += Saves.JsonFile.BACKUP_SUFFIX
-		var modified := FileAccess.get_modified_time(path)
+		var modified: int = info.modified
 		if modified > latest or (modified == latest and slot == preferred):
 			latest = modified
 			checkpoint = state.checkpoint

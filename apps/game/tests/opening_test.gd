@@ -4,7 +4,7 @@ extends SceneTree
 ## Every run ends through the game's own exit, a quit_cleanly that ends in MixerSync.stop_sounds_and_quit: --boot-only
 ## by Android Back on the title, --boot-only --close-in-settings by closing the window in Settings while its test tone
 ## plays, the full route by closing the window mid-walk, and --close-at-ident by closing the window on the studio card.
-## check-game.sh runs --close-at-ident in real time, without --fixed-fps, so the card holds for its real HOLD_UNTIL.
+## check-game.sh runs --close-at-ident in real time, without --fixed-fps, for the first-launch hold.
 ## --skip-mixer-wait cuts the mixer wait out of stop_sounds_and_quit before the studio card loads, a broken copy that
 ## scripts/check-game.sh expects to leak the sound playing at the exit.
 
@@ -97,8 +97,11 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
 	var percent: Label = studio.get_node("Stage/Percent")
+	if studio._preferences.studio_intro_seen:
+		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Action").visible,
+				"A repeat launch loads without replaying the introduction")
 	_expect(studio.get_node("Background").color == Color.BLACK and studio.get_node("Stage/Mark").texture != null, "Cold launch presents the company mark on black")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading game assets", "Cold launch tells players that game assets are loading")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets", "Cold launch tells players that game assets are loading")
 	_expect(is_zero_approx(bar.value) and percent.text == "0%", "Cold launch starts the bar and percentage at zero")
 	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
 	if touch_launch:
@@ -122,12 +125,14 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
 		return
+	_expect(shell.preferences.studio_intro_seen, "A successful title handoff records the first studio intro")
 	await process_frame
 
 
 ## Plant preference files the way a shared "preset" would arrive and expect restore() to run no
 ## code, keep only well-typed values, and migrate the legacy ConfigFile to JSON once.
 func _check_preference_files() -> void:
+	_expect(JsonFile.erase(Preferences.PATH) == OK, "The legacy migration fixture starts without a current preferences file")
 	# The payload sets this meta from its _init when ConfigFile.load builds it.
 	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init() -> void:\\n\\tEngine.set_meta(&\\\"planted_preferences\\\", true)\\n\"))"
 	_write_text(Preferences.LEGACY_PATH, "[audio]\n\nmaster=%s\ndialogue=55.0\n\n[text]\n\nlarge_captions=true\n\n[display]\n\nframe_limit=30\nfloor_reflections=Resource(\"user://planted.gd\")\n" % payload)
@@ -183,6 +188,9 @@ func _check_save_publish() -> void:
 	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
 	_write_text(path, "{\"checkpoint\": \"con")
 	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
+	var recovered := Saves.read_slot_info(2)
+	_expect(recovered.recovered and recovered.state == newer and recovered.modified == FileAccess.get_modified_time(path + JsonFile.BACKUP_SUFFIX),
+			"Continue metadata uses the recovered checkpoint source file")
 	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
 			"Deleting a slot removes its backup too")
 
@@ -201,8 +209,10 @@ func _check_studio_retry() -> void:
 	root.size = Vector2i(320, 180)
 	await _frames(3)
 	var status: Label = studio.get_node("Stage/Status")
-	var offered := failed and status.text == "Load failed. Tap or press any button to retry."
-	var visible := root.get_visible_rect().grow(1).encloses(status.get_global_rect())
+	var retry: Button = studio.get_node("Stage/Action")
+	var offered := failed and retry.text == "Retry" and retry.has_focus()
+	var bounds := root.get_visible_rect().grow(1)
+	var visible := bounds.encloses(status.get_global_rect()) and bounds.encloses(retry.get_global_rect())
 	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
@@ -254,8 +264,15 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
 		var mark: TextureRect = studio.get_node("Stage/Mark")
 		var company: Label = studio.get_node("Stage/CompanyName")
-		_expect(bounds.encloses(mark.get_global_rect()) and mark.get_global_rect().end.y <= company.get_global_rect().position.y, "The full mark sits above the company name at %s" % dimensions)
-		_expect(company.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the logo at %s" % dimensions)
+		_expect(bounds.encloses(mark.get_global_rect()) and bounds.encloses(company.get_global_rect())
+				and mark.get_global_rect().end.x <= company.get_global_rect().position.x,
+				"The studio signature fits in one row at %s" % dimensions)
+		var hero: TextureRect = studio.get_node("Stage/Hero")
+		var wordmark: TextureRect = studio.get_node("Stage/CoverWordmark")
+		_expect(bounds.encloses(hero.get_global_rect()) and bounds.encloses(wordmark.get_global_rect())
+				and not hero.get_global_rect().intersects(wordmark.get_global_rect()),
+				"The painted wolf and title have separate space at %s" % dimensions)
+		_expect(wordmark.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the title at %s" % dimensions)
 		var scale_y := status.get_screen_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 
@@ -1882,8 +1899,12 @@ func _break_mixer_wait() -> bool:
 ## For --close-at-ident: start the studio card and let it finish loading the title, so joining a load
 ## still running cannot hold the quit open long enough for the mixer by luck. Then close the window
 ## while the card still holds. check-game.sh runs this without --fixed-fps: fixed frames would spend the
-## card's 2.15 s HOLD_UNTIL in a fraction of a real second and hand over to the title first.
+## first-launch hold in a fraction of a real second and hand over to the title first.
 func _check_close_at_ident() -> void:
+	var preferences := Preferences.new()
+	preferences.restore()
+	preferences.studio_intro_seen = false
+	_expect(preferences.save() == OK, "The isolated close probe can start with the first-launch ident")
 	var studio: Control = main.instantiate()
 	root.add_child(studio)
 	current_scene = studio

@@ -1,162 +1,207 @@
 extends Control
-## Cold launch reveals the company mark and loads the title and both rooms.
-## The progress bar reports Godot's resource load. Elapsed time drives only the ident.
+## The startup console loads the title and both rooms. Its progress comes from Godot.
+## Only the first successful title handoff gets the full studio ident.
 
-## Scene loaded behind the card. Tests point it at a damaged file before the card enters the tree.
-var title_path := "res://scenes/main.tscn"
+const TITLE_PATH := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
-## Seconds on the studio card allow the sonic signature to resolve after a fast load.
-const HOLD_UNTIL := 2.15
-## Seconds for the studio card to yield to the title after the ident or a skip.
-const FADE_SECONDS := 0.24
-## Layout coordinates in the same design space as the title shell (960 × 540 units).
-const STAGE_CENTER := Vector2(480.0, 270.0)
-const PANEL_WIDTH := 448.0
-const TRACK_WIDTH := 352.0
-const TRACK_Y := 446.0
-## Room in physical pixels for the retry prompt at the 12 px font floor.
-const RETRY_WIDTH_PX := 310.0
+## Length of the authored first-launch audio signature, in seconds.
+const FIRST_IDENT_SECONDS := 1.82
+## Ease out the first ident after its signature. Repeat launches and skips cut to the title.
+const FADE_SECONDS := 0.18
+## Layout reference units for the wide and stacked startup compositions.
+const WIDE_STAGE := Vector2(960, 540)
+const TALL_STAGE := Vector2(560, 820)
+
+## Tests can point the card at a damaged scene before it enters the tree.
+var title_path := TITLE_PATH
 var elapsed := 0.0
 var fade_age := 0.0
 var skip_requested := false
 var reduced_motion := false
 var title: PackedScene
 var load_error := false
-## Leaves the app when Android Back or a window close reaches this card; empty means quit_cleanly.
-## The headless route records the call instead, because quitting would end the test run.
+## The headless route can record an exit instead of ending the test run.
 var quit_app := Callable()
-## Set by the first quit_cleanly call, which later calls then ignore.
 var _quitting := false
+var _preferences := Preferences.new()
 
-## Apply saved audio/display preferences before the sonic ident plays.
+
+## Apply saved audio and display preferences before the sonic ident plays.
 func _ready() -> void:
-	var prefs := Preferences.new()
-	prefs.restore()
-	reduced_motion = prefs.reduced_motion
+	_preferences.restore()
+	reduced_motion = _preferences.reduced_motion
 	var frame := StyleBoxFlat.new()
 	frame.bg_color = get_theme_color(&"recess", &"Console")
 	frame.border_color = get_theme_color(&"rim", &"Console")
-	frame.border_width_left = 2
-	frame.border_width_top = 1
-	frame.border_width_right = 1
-	frame.border_width_bottom = 1
+	frame.set_border_width_all(1)
+	frame.set_corner_radius_all(8)
 	$Stage/LoadPanel.add_theme_stylebox_override(&"panel", frame)
+	$Stage/Glow.modulate = Color(get_theme_color(&"signal", &"Console"), 0.21)
 	$Stage/LoadBar.value_changed.connect(_show_percent)
+	$Stage/Action.pressed.connect(_activate_action)
 	get_viewport().size_changed.connect(_fit)
 	resized.connect(_fit)
-	$Stage/Mark.modulate.a = 1.0 if reduced_motion else 0.0
-	$Stage/CompanyName.modulate.a = $Stage/Mark.modulate.a
 	_start_load()
-	$Signature.play()
+	if not _preferences.studio_intro_seen and not load_error:
+		$Signature.play()
 
-## Thread-load the complete opening, including the adjacent workshop, before the title offers Play.
+
+## Thread-load the complete opening before the title offers Play.
 func _start_load() -> void:
 	load_error = ResourceLoader.load_threaded_request(title_path, "PackedScene") != OK
-	$Stage/Status.theme_type_variation = &"SecondaryText"
-	$Stage/Status.text = "Loading game assets"
+	$Stage/Status.text = "Loading assets"
 	$Stage/LoadBar.value = 0.0
 	$Stage/LoadBar.show()
 	$Stage/Percent.show()
-	$Stage/CoverWordmark.show()
+	$Stage/Action.text = "Skip intro"
+	$Stage/Action.focus_mode = Control.FOCUS_NONE
+	$Stage/Action.visible = not _preferences.studio_intro_seen and not skip_requested
 	if load_error:
 		_show_load_failure()
 		return
 	_fit()
 
-## Replace the artwork and percentage with room for retry instructions when a load fails.
+
+## Keep the game identity and give the failure a focusable retry for every input device.
 func _show_load_failure() -> void:
-	$Stage/Status.theme_type_variation = &"InstrumentLabel"
-	$Stage/Status.text = "Load failed. Tap or press any button to retry."
+	$Stage/Status.text = "Couldn’t load the game."
 	$Stage/LoadBar.value = 0.0
 	$Stage/LoadBar.hide()
 	$Stage/Percent.hide()
-	$Stage/CoverWordmark.hide()
+	$Stage/Action.text = "Retry"
+	$Stage/Action.focus_mode = Control.FOCUS_ALL
+	$Stage/Action.show()
+	$Stage/Action.grab_focus()
 	_fit()
 
-## Fit the studio lockup and branded loading panel in the viewport's display safe area.
-## The loading status and percentage retain a 12 physical pixel text floor.
+
+## Frame painted WOLF alongside the console in landscape and above it in portrait.
+## Rectangles use stage units, with text sized against actual screen pixels.
 func _fit() -> void:
 	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	var fit := minf(safe.size.y / (STAGE_CENTER.y * 2.0), safe.size.x / (PANEL_WIDTH + 32.0))
+	var stacked := safe.size.x < safe.size.y * 0.86
+	var reference := TALL_STAGE if stacked else WIDE_STAGE
+	var fit := minf(safe.size.y / reference.y, safe.size.x / reference.x)
 	if fit <= 0:
 		return
 	$Stage.scale = Vector2.ONE * fit
-	$Stage.position = safe.get_center() - STAGE_CENTER * fit
-	var pixel_scale := fit * get_window().size.x / maxf(1.0, get_viewport_rect().size.x)
-	var status_size := maxi(17, ceili(12.0 / pixel_scale))
-	var name_label: Label = $Stage/CompanyName
-	name_label.add_theme_font_size_override("font_size", maxi(35, ceili(15.0 / pixel_scale)))
-	var panel: Panel = $Stage/LoadPanel
-	# Give the retry sentence most of the safe width on a small window. Its wrapping can
-	# take the wordmark's place while the failed state is visible.
-	var safe_width := safe.size.x / fit - 16.0
-	var panel_width := minf(safe_width, maxf(PANEL_WIDTH, RETRY_WIDTH_PX / pixel_scale)) if load_error else PANEL_WIDTH
-	panel.size.x = panel_width
-	panel.position.x = STAGE_CENTER.x - panel_width * 0.5
+	$Stage.position = safe.get_center() - reference * fit * 0.5
+	var pixel_scale := fit * maxi(1, get_window().size.x) / maxf(1.0, get_viewport_rect().size.x)
+	var status_size := maxi(22, ceili((14.0 if _preferences.large_captions else 12.0) / pixel_scale))
+	var brand_size := maxi(16, ceili(11.0 / pixel_scale))
+	var panel_rect := Rect2(28, 32, 504, 756) if stacked else Rect2(48, 47, 864, 446)
+	var hero_rect := Rect2(64, 127, 432, 326) if stacked else Rect2(507, 101, 369, 342)
+	var brand := Vector2(66, 61) if stacked else Vector2(90, 92)
+	var mark_side := 48.0
+	var column := Rect2(66, 463, 428, 284) if stacked else Rect2(90, 171, 404, 292)
+	_place($Stage/LoadPanel, panel_rect)
+	_place($Stage/Glow, hero_rect.grow(-12.0))
+	_place($Stage/Hero, hero_rect)
+	_place($Stage/Mark, Rect2(brand, Vector2.ONE * mark_side))
+	$Stage/CompanyName.add_theme_font_size_override("font_size", brand_size)
+	_place($Stage/CompanyName, Rect2(brand + Vector2(58, 0), Vector2(column.size.x - 58, mark_side)))
+	_place($Stage/CoverWordmark, Rect2(column.position, Vector2(column.size.x, 113)))
+	var status_y := column.position.y + 127.0
+	var track_y := status_y + 89.0
+	var percent: Label = $Stage/Percent
+	percent.add_theme_font_size_override("font_size", status_size)
+	var percent_width := ceili(percent.get_theme_font("font").get_string_size("100%", HORIZONTAL_ALIGNMENT_LEFT, -1, status_size).x) + 12.0
+	var status_width := column.size.x if load_error else column.size.x - percent_width - 8.0
 	var status: Label = $Stage/Status
 	status.add_theme_font_size_override("font_size", status_size)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var bar: ProgressBar = $Stage/LoadBar
-	bar.size = Vector2(TRACK_WIDTH, maxf(5.0, 2.0 / pixel_scale))
-	bar.position = Vector2(STAGE_CENTER.x - bar.size.x * 0.5, TRACK_Y)
-	var status_top := panel.position.y + 12.0 if load_error else 392.0
-	var status_bottom := panel.position.y + panel.size.y - 12.0 if load_error else TRACK_Y - 8.0
-	status.size = Vector2(panel_width - 16.0, status_bottom - status_top)
-	status.position = Vector2(STAGE_CENTER.x - status.size.x * 0.5, status_top)
-	var percent: Label = $Stage/Percent
-	percent.add_theme_font_size_override("font_size", status_size)
-	percent.size = Vector2(TRACK_WIDTH, 0.0)
-	percent.position = Vector2(bar.position.x, bar.position.y + bar.size.y + 5.0)
+	_place(status, Rect2(column.position.x, status_y, status_width, 80.0))
+	_place(percent, Rect2(column.end.x - percent_width, status_y, percent_width, 80.0))
+	percent.position.x = column.end.x - percent.size.x
+	_place($Stage/LoadBar, Rect2(column.position.x, track_y, column.size.x, maxf(7.0, 2.0 / pixel_scale)))
+	var action: Button = $Stage/Action
+	action.add_theme_font_size_override("font_size", brand_size)
+	_place(action, Rect2(column.position.x, track_y + (0.0 if load_error else 20.0), 182.0, 46.0))
+
+
+## Assign a control's stage-space bounds without changing the shared stage scale.
+func _place(control: Control, bounds: Rect2) -> void:
+	control.position = bounds.position
+	control.size = bounds.size
+
 
 ## Display the same 0–1 fraction as the bar, rounded down until the loader reaches 1.
 func _show_percent(fraction: float) -> void:
 	$Stage/Percent.text = "%d%%" % floori(fraction * 100.0)
 
-## Skipping shortens only the performance. The title receives fresh, released input.
+
+## Leave failed loads to the native Retry control. Consume pressed input on the
+## ident before it can also activate a command on the title.
 func _input(event: InputEvent) -> void:
+	if load_error or _quitting:
+		return
 	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo
 			or event is InputEventJoypadButton and event.pressed
 			or event is InputEventMouseButton and event.pressed
 			or event is InputEventScreenTouch and event.pressed)
 	if pressed:
 		get_viewport().set_input_as_handled()
-		if load_error:
-			_start_load()
-		else:
-			skip_requested = true
-			$Signature.stop()
+		_activate_action()
 
-## A fast load fills the bar immediately. A slow load keeps the finished studio card on screen.
+
+## Retry a failed request or skip the studio performance while assets keep loading.
+func _activate_action() -> void:
+	if load_error:
+		_start_load()
+		return
+	skip_requested = true
+	$Stage/Action.hide()
+	$Signature.stop()
+
+
+## Give Ready a process tick before replacing the scene. Repeat launches and
+## deliberate skips have no timed presentation gate.
 func _process(delta: float) -> void:
 	elapsed += delta
-	$Stage/Mark.modulate.a = 1.0 if reduced_motion else smoothstep(0.0, 0.44, elapsed)
-	$Stage/CompanyName.modulate.a = 1.0 if reduced_motion else smoothstep(0.23, 0.74, elapsed)
-	if not title and not load_error:
-		var progress: Array = []
-		var state := ResourceLoader.load_threaded_get_status(title_path, progress)
-		if not progress.is_empty():
-			$Stage/LoadBar.value = maxf($Stage/LoadBar.value, float(progress[0]))
-		if state == ResourceLoader.THREAD_LOAD_LOADED:
-			title = ResourceLoader.load_threaded_get(title_path) as PackedScene
-			load_error = title == null
-			if title:
-				$Stage/LoadBar.value = 1.0
-				$Stage/Status.text = "Ready"
-		elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			# Collect a failed request at once. Until load_threaded_get does, Godot answers a new
-			# request for the same path with the failed task, so a retry would never read the file again.
-			if state == ResourceLoader.THREAD_LOAD_FAILED:
-				ResourceLoader.load_threaded_get(title_path)
-			load_error = true
-		if load_error:
-			_show_load_failure()
-	if title and (skip_requested or elapsed >= HOLD_UNTIL):
+	if not reduced_motion and not _preferences.studio_intro_seen:
+		$Stage/Hero.modulate.a = lerpf(0.72, 1.0, smoothstep(0.0, 0.55, elapsed))
+	if not title:
+		if not load_error:
+			_poll_title()
+		return
+	if skip_requested or _preferences.studio_intro_seen:
+		_open_title()
+	elif elapsed >= FIRST_IDENT_SECONDS:
 		fade_age += delta
 		$Stage.modulate.a = 1.0 if reduced_motion else 1.0 - smoothstep(0.0, FADE_SECONDS, fade_age)
-		if fade_age >= FADE_SECONDS:
-			set_process(false)
-			get_tree().change_scene_to_packed(title)
+		if reduced_motion or fade_age >= FADE_SECONDS:
+			_open_title()
+
+
+## Convert the threaded resource status to useful UI, and drain failed requests so retry can reload.
+func _poll_title() -> void:
+	var progress: Array = []
+	var state := ResourceLoader.load_threaded_get_status(title_path, progress)
+	if not progress.is_empty():
+		$Stage/LoadBar.value = maxf($Stage/LoadBar.value, float(progress[0]))
+	if state == ResourceLoader.THREAD_LOAD_LOADED:
+		title = ResourceLoader.load_threaded_get(title_path) as PackedScene
+		load_error = title == null
+		if title:
+			$Stage/LoadBar.value = 1.0
+			$Stage/Status.text = "Ready"
+	elif state != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if state == ResourceLoader.THREAD_LOAD_FAILED:
+			ResourceLoader.load_threaded_get(title_path)
+		load_error = true
+	if load_error:
+		_show_load_failure()
+
+
+## Record first launch only when the declared game title can take over successfully.
+func _open_title() -> void:
+	set_process(false)
+	if get_tree().change_scene_to_packed(title) == OK and title_path == TITLE_PATH:
+		if not _preferences.studio_intro_seen:
+			_preferences.studio_intro_seen = true
+			_preferences.save()
+
 
 ## Android's Back button and back swipe arrive as a go-back request. project.godot sets
 ## quit_on_go_back=false so the title shell can step back one menu at a time, which leaves

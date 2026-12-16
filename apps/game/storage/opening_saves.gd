@@ -29,12 +29,29 @@ static func progress_label(state: Dictionary) -> String:
 ## A damaged or newer file stays occupied until the player explicitly deletes it.
 ## A save whose last publish was interrupted reads from its backup (see storage/json_file.gd).
 static func read_slot(slot: int) -> Dictionary:
+	return read_slot_info(slot).state
+
+
+## Read a slot and its provenance. modified is the Unix time in seconds of the file that
+## supplied the checkpoint. recovered is true only for a readable backup.
+static func read_slot_info(slot: int) -> Dictionary:
 	assert(slot >= 1 and slot <= SLOT_COUNT)
 	var path := _path(slot)
-	if not JsonFile.exists(path):
-		return {}
+	var stored := JsonFile.read_with_source(path, MAX_BYTES)
+	var state: Dictionary
+	if stored.data == null and not JsonFile.exists(path):
+		state = {}
+	else:
+		state = _checkpoint(stored.data)
+	var source: String = stored.source
+	var readable: bool = not state.is_empty() and state.checkpoint != UNREADABLE
+	return {"state": state, "modified": FileAccess.get_modified_time(source) if readable else 0,
+		"recovered": readable and source != path}
+
+
+## Validate the selected document without falling back for newer or incompatible schemas.
+static func _checkpoint(stored: Variant) -> Dictionary:
 	var unreadable := {"checkpoint": UNREADABLE}
-	var stored: Variant = JsonFile.read(path, MAX_BYTES)
 	if stored == null:
 		return unreadable
 	var data: Dictionary = stored
