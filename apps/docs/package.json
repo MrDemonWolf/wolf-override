@@ -12,9 +12,9 @@
     "press-kit": "bun scripts/build-press-kit.ts"
   },
   "dependencies": {
-    "fumadocs-core": "16.19.7",
-    "fumadocs-mdx": "15.6.4",
-    "next": "16.4.6",
+    "fumadocs-core": "16.20.1",
+    "fumadocs-mdx": "15.6.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
