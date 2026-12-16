@@ -33,6 +33,29 @@
       "implementation_status": "WOLF's turn outside the charging gate and his look back at the closing workshop shutter. Both share the same floor registration in greybox_room.gd."
     },
     {
+      "asset_id": "wolf-speech-portraits",
+      "path": "apps/game/assets/characters/wolf-speech-portraits.png",
+      "source_or_tool": "OpenAI ImageGen muzzle variant and ImageMagick crop, registration and atlas assembly.",
+      "source_reference": "wolf-turn-quarter.png and wolf-turn-front.png (asset IDs of the same names). The quarter view was the reference for the mouth-open edit. Raw ImageGen output SHA-256 60ea2e6ad3ff039e81e32cdfbb149eee08f1aecb72221a0c31edb04e95fdb9cc.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Three 190 px square cels. Cropped the existing quarter and front views. Registered and masked the new muzzle over the quarter portrait so the ears and eyes stay fixed through the speech swaps. Mirrored both quarter cels toward the engineer. Atlas SHA-256 ed471de620ae70eed52ace3739bb25fc59dbd212606e3934daf6b01fdf434a1f.",
+      "implementation_status": "Workshop warning portrait beside WOLF's caption. The in-room character and reflection still use the original standing cel."
+    },
+    {
+      "asset_id": "wolf-warning-views",
+      "path": "apps/game/assets/characters/wolf-warning-closed.png",
+      "published_copy": [
+        "apps/game/assets/characters/wolf-warning-open.png"
+      ],
+      "source_or_tool": "OpenAI ImageGen, then ImageMagick compositing onto the existing standing cel.",
+      "source_reference": "wolf-stand.png (asset ID wolf-stand). Built-in ImageGen closed edit SHA-256 36e766ccee22fc0c578185fc77174b6fae6e360f24424a04d5bb95ec7a1fa2f4; mouth-open edit based on the closed output, SHA-256 a48b01dc4b25a4ae479ce293c20a002f57fab070597622f9401301578103e4ea. Closed prompt: Edit the supplied WOLF//OVERRIDE standing robot wolf game sprite. Keep the same profile body, forward direction, all four paw contact points and tail, composition, original blue-gray steel plates and the original semi-realistic painted texture. Change only the head: yaw the muzzle about 25 degrees toward the viewer, still angled to the right, so the near cheek and the front face planes both read. Keep his ears upright and mouth closed, with a watchful, subdued expression. Maintain the original head size, angle of neck, overall asset dimensions and usable silhouette. This is a single transparent full-body PNG cel for a 2D side-view game. No floor, text, halo, outline treatments or background. Open prompt: Make the next mouth-open animation cel from this exact WOLF robot wolf sprite. Edit only the jaw directly beneath the nose: hinge the lower metal jaw down enough to create a visible dark speaking gap, with no teeth or tongue. Keep the nose position, both eyes, ears, head angle, neck, torso, paw locations, tail, scale, lighting, lighting colors, canvas framing and transparent alpha unchanged. The two images must alternate without any change outside the muzzle. Preserve the semi-realistic hand-painted material. No text, outline or scenery.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Both cels share the original 1028×549 canvas and planted paws. Only the head and upper neck were replaced in the closed cel, and only the muzzle region changes in the speaking cel. Closed SHA-256 29cb5b98eb5ef841eb996a438b26a762bb6c2334388038709e2bf713ca6f8e2f; open SHA-256 21e8f31166061336b31061bda4fdd139eaf42e8e1f7d2ea64a678f6adad189fa.",
+      "implementation_status": "In-room angle and mouth cels for WOLF's workshop warning, driven by the same timing as the caption portraits. Existing feet registration, light and reflection renderer are reused."
+    },
+    {
       "asset_id": "engineer-steps-sheet",
       "path": "apps/game/assets/characters/engineer-steps.png",
       "source_or_tool": "OpenAI ImageGen",
@@ -1452,13 +1475,13 @@
     },
     {
       "asset_id": "mrdemonwolf-studio-mark",
-      "path": "apps/game/assets/brand/mrdemonwolf-studio-mark.png",
+      "path": "art/press/mrdemonwolf-studio-mark.png",
       "source_or_tool": "MrDemonWolf, Inc. official blue wolf head mark from the company website.",
       "source_reference": "https://www.mrdemonwolf.com/wp-content/uploads/2022/12/cropped-logo-white-border.png",
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "Original 512 by 512 PNG, copied unchanged.",
-      "implementation_status": "The mark appears above the company name on cold launch."
+      "implementation_status": "Retained as source artwork. The loading screen uses a text-only studio credit on first launch."
     },
     {
       "asset_id": "studio-logo-boot-splash",
@@ -1680,7 +1703,7 @@
       "source_reference": "Two-line WOLF//OVERRIDE artwork from apps/game/assets/brand/game-wordmark.png at df3cdfa2.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Rebuilt clean outlines for both rows of the original title. Scaled for presentation on the website and at twice the menu texture resolution in Godot. 1,510 B, SHA-256 813141e31fa8c8a31a98b3450ed2f554116242c0ed52a8c24dd0214802aaf8ab. Earlier revision and provenance retained at df3cdfa2.",
+      "modifications": "Rebuilt clean outlines for both rows of the original title. The game and dark-background website export share the same 1624 × 532 PNG without a second wolf mark. 1,510 B, SHA-256 813141e31fa8c8a31a98b3450ed2f554116242c0ed52a8c24dd0214802aaf8ab. Earlier revision and provenance retained at df3cdfa2.",
       "implementation_status": "Game title and transparent wordmark family for the landing page and press kit."
     },
     {

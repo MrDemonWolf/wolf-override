@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxrym7pdtwk3x"
-path="res://.godot/imported/mrdemonwolf-studio-mark.png-d39d49967faba7ce2cda71d52d7b0b9f.ctex"
+uid="uid://bt2c2833d6lj0"
+path="res://.godot/imported/wolf-warning-open.png-5b9b2291c8cca48b2be707940d869531.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/brand/mrdemonwolf-studio-mark.png"
-dest_files=["res://.godot/imported/mrdemonwolf-studio-mark.png-d39d49967faba7ce2cda71d52d7b0b9f.ctex"]
+source_file="res://assets/characters/wolf-warning-open.png"
+dest_files=["res://.godot/imported/wolf-warning-open.png-5b9b2291c8cca48b2be707940d869531.ctex"]
 
 [params]
 

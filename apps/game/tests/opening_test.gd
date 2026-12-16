@@ -4,7 +4,7 @@ extends SceneTree
 ## Every run ends through the game's own exit, a quit_cleanly that ends in MixerSync.stop_sounds_and_quit: --boot-only
 ## by Android Back on the title, --boot-only --close-in-settings by closing the window in Settings while its test tone
 ## plays, the full route by closing the window mid-walk, and --close-at-ident by closing the window on the studio card.
-## check-game.sh runs --close-at-ident in real time, without --fixed-fps, so the card holds for its real HOLD_UNTIL.
+## check-game.sh runs --close-at-ident in real time, without --fixed-fps, for the first-launch hold.
 ## --skip-mixer-wait cuts the mixer wait out of stop_sounds_and_quit before the studio card loads, a broken copy that
 ## scripts/check-game.sh expects to leak the sound playing at the exit.
 
@@ -73,7 +73,7 @@ func _run() -> void:
 	if boot_only:
 		await _finish(_system_back, "Android Back on the title quits the game")
 		return
-	var wordmark: TextureRect = shell.get_node("%CoverWordmark")
+	var wordmark: TextureRect = shell.get_node("%CorridorCover/Wordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	_check_focus_style()
 	_check_asset_register()
@@ -96,38 +96,38 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
-	var percent: Label = studio.get_node("Stage/Percent")
-	_expect(studio.get_node("Background").color == Color.BLACK and studio.get_node("Stage/Mark").texture != null, "Cold launch presents the company mark on black")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading game assets", "Cold launch tells players that game assets are loading")
-	_expect(is_zero_approx(bar.value) and percent.text == "0%", "Cold launch starts the bar and percentage at zero")
-	_expect(studio.get_node("Stage/CompanyName").text == "MrDemonWolf, Inc.", "The cold ident credits the studio")
-	if touch_launch:
+	if studio._preferences.studio_intro_seen:
+		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Credit").visible,
+				"A repeat launch loads without replaying the studio cue")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets",
+			"Startup shows one progress readout for the corridor cover")
+	_expect(is_zero_approx(bar.value), "Startup starts progress at zero")
+	if not boot_only and not skip_ident and not touch_launch:
+		studio.set_process(false)
+		await _check_studio_sizes(studio, bar)
+		studio.set_process(true)
+	elif touch_launch:
 		await _touch_tap(root.get_visible_rect().get_center())
 	elif skip_ident:
 		await _tap(KEY_ENTER)
-	elif not boot_only:
-		await _check_studio_sizes(studio, bar)
 	var deadline := Time.get_ticks_msec() + 12000
-	var loaded := false
 	while Time.get_ticks_msec() < deadline:
-		if is_instance_valid(studio) and studio.title != null:
-			loaded = is_equal_approx(bar.value, bar.max_value) and percent.text == "100%" \
-					and studio.get_node("Stage/Status").text == "Ready"
 		if current_scene != null and current_scene.scene_file_path == "res://scenes/main.tscn":
 			break
 		OS.delay_msec(2)
 		await process_frame
-	_expect(loaded, "The bar and percentage report completion when the opening's resources are ready")
 	shell = current_scene
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
 		return
+	_expect(shell.preferences.studio_intro_seen, "A successful title handoff records the first studio intro")
 	await process_frame
 
 
 ## Plant preference files the way a shared "preset" would arrive and expect restore() to run no
 ## code, keep only well-typed values, and migrate the legacy ConfigFile to JSON once.
 func _check_preference_files() -> void:
+	_expect(JsonFile.erase(Preferences.PATH) == OK, "The legacy migration fixture starts without a current preferences file")
 	# The payload sets this meta from its _init when ConfigFile.load builds it.
 	var payload := "Object(RefCounted,\"script\":Object(GDScript,\"script/source\":\"extends RefCounted\\nfunc _init() -> void:\\n\\tEngine.set_meta(&\\\"planted_preferences\\\", true)\\n\"))"
 	_write_text(Preferences.LEGACY_PATH, "[audio]\n\nmaster=%s\ndialogue=55.0\n\n[text]\n\nlarge_captions=true\n\n[display]\n\nframe_limit=30\nfloor_reflections=Resource(\"user://planted.gd\")\n" % payload)
@@ -183,6 +183,9 @@ func _check_save_publish() -> void:
 	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
 	_write_text(path, "{\"checkpoint\": \"con")
 	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
+	var recovered := Saves.read_slot_info(2)
+	_expect(recovered.recovered and recovered.state == newer and recovered.modified == FileAccess.get_modified_time(path + JsonFile.BACKUP_SUFFIX),
+			"Continue metadata uses the recovered checkpoint source file")
 	_expect(Saves.erase(2) == OK and Saves.read_slot(2).is_empty() and not JsonFile.exists(path),
 			"Deleting a slot removes its backup too")
 
@@ -201,17 +204,23 @@ func _check_studio_retry() -> void:
 	root.size = Vector2i(320, 180)
 	await _frames(3)
 	var status: Label = studio.get_node("Stage/Status")
-	var offered := failed and status.text == "Load failed. Tap or press any button to retry."
-	var visible := root.get_visible_rect().grow(1).encloses(status.get_global_rect())
+	var retry: Button = studio.get_node("Stage/Action")
+	var offered := failed and retry.text == "Retry" and retry.has_focus()
+	var bounds := root.get_visible_rect().grow(1)
+	var visible := bounds.encloses(status.get_global_rect()) and bounds.encloses(retry.get_global_rect())
+	var retry_pixels := retry.get_global_rect().size.y * root.get_final_transform().get_scale().y
 	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
 	studio.propagate_notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	_write_text(broken, "[gd_scene format=3]\n\n[node name=\"Repaired\" type=\"Node\"]\n")
+	studio.set_process(false)
 	await _tap(KEY_ENTER)
-	var reloaded := await _until(func() -> bool: return studio.title != null)
+	var reloaded := await _until(func() -> bool:
+		studio._poll_title()
+		return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered and visible, "The retry prompt fits a small window after a failed title load")
+	_expect(offered and visible and retry_pixels >= 31.9, "Retry fits a small window with at least 32 px of hit area")
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
@@ -246,18 +255,29 @@ func _write_text(path: String, text: String) -> void:
 ## Resize the live loading screen, including windows with the same aspect but different DPI scale.
 func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 	var status: Label = studio.get_node("Stage/Status")
+	var track := bar.get_theme_stylebox(&"background") as StyleBoxFlat
+	var fill := bar.get_theme_stylebox(&"fill") as StyleBoxFlat
+	var ink := bar.get_theme_color(&"ink", &"Console")
+	_expect(_contrast(track.bg_color, ink) >= 3.0 and _contrast(fill.bg_color, track.bg_color) >= 3.0,
+			"Both the empty progress track and its filled portion stay visible")
 	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(960, 540)]:
+		studio.touch_enabled = dimensions.x in [390, 932, 2796]
 		root.size = dimensions
+		studio._fit()
 		await process_frame
 		await process_frame
 		var bounds := root.get_visible_rect().grow(1.0)
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
-		var mark: TextureRect = studio.get_node("Stage/Mark")
-		var company: Label = studio.get_node("Stage/CompanyName")
-		_expect(bounds.encloses(mark.get_global_rect()) and mark.get_global_rect().end.y <= company.get_global_rect().position.y, "The full mark sits above the company name at %s" % dimensions)
-		_expect(company.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the logo at %s" % dimensions)
-		var scale_y := status.get_screen_transform().get_scale().y
+		var cover: Control = studio.get_node("CorridorCover")
+		var wordmark: TextureRect = cover.get_node("Wordmark")
+		_expect(not wordmark.is_visible_in_tree() and cover.size.is_equal_approx(bounds.grow(-1.0).size),
+				"The shared corridor fills startup without a wordmark at %s" % dimensions)
+		_expect(status.get_global_rect().end.y <= bar.get_global_rect().position.y
+				and is_equal_approx(bar.get_global_rect().position.x, status.get_global_rect().position.x),
+				"Loading text and progress remain grouped at %s" % dimensions)
+		var scale_y := root.get_final_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
+		_expect(absf(bar.size.y * scale_y - 4.0) <= 0.1, "Startup progress stays 4 px thick at %s" % dimensions)
 
 
 ## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,
@@ -382,7 +402,7 @@ func _check_layout() -> void:
 		await process_frame
 		await process_frame
 		var area := root.get_visible_rect().grow(1)
-		var heading_path := "%CoverWordmark" if shell.screen == &"title" else "%Heading"
+		var heading_path := "%CorridorCover/Wordmark" if shell.screen == &"title" else "%Heading"
 		if shell.screen == &"settings":
 			heading_path = "%ToolbarTitle"
 		for path in [heading_path, "%Scroll", "%Menu"]:
@@ -440,13 +460,35 @@ func _check_settings() -> void:
 	var volume := root.gui_get_focus_owner() as HSlider
 	if not _expect(volume != null, "Keyboard lands on the master volume slider"):
 		return
+	var panel: Node = shell.get_node("%Menu/SettingsPanel")
+	await _tap(KEY_UP)
+	_expect(_button("Audio").has_focus(), "Up reaches the active Settings tab from its first row")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	_expect(_button("Back").has_focus(), "D-pad Up reaches Back from Settings tabs")
+	await _push_stick(1.0)
+	_expect(_button("Audio").has_focus(), "A stick push from Back reaches the active tab")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(volume.has_focus(), "D-pad Down enters the first control of the active tab")
+	await _tap(KEY_TAB)
+	_expect(panel.get_node("%Dialogue").slider.has_focus(), "Tab reaches the next labeled fader")
+	var reverse_tab := _key(KEY_TAB)
+	reverse_tab.shift_pressed = true
+	await _tap_event(reverse_tab)
+	_expect(volume.has_focus(), "Shift+Tab returns to the previous fader")
 	var old_volume := volume.value
+	await _tap_button(JOY_BUTTON_DPAD_LEFT)
+	_expect(volume.value < old_volume, "D-pad Left adjusts the focused fader")
+	await _tap_button(JOY_BUTTON_DPAD_RIGHT)
+	_expect(is_equal_approx(volume.value, old_volume), "D-pad Right restores the fader's previous value")
+	await _push_stick(-1.0, JOY_AXIS_LEFT_X)
+	_expect(is_equal_approx(volume.value, old_volume - volume.step), "One horizontal stick push adjusts the fader one step")
+	await _push_stick(1.0, JOY_AXIS_LEFT_X)
+	_expect(is_equal_approx(volume.value, old_volume), "The opposite stick push restores the fader")
 	await _tap(KEY_LEFT)
 	var new_volume := volume.value
 	_expect(new_volume < old_volume, "Left adjusts the master volume")
 	var master := AudioServer.get_bus_index("Master")
 	_expect(is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(master)), new_volume / 100.0), "The master mixer matches the slider")
-	var panel: Node = shell.get_node("%Menu/SettingsPanel")
 	# The font file starts at weight 100. Read the shaped font RID to catch variation
 	# keys silently ignored by the resource importer, even when the declared value looks valid.
 	var server := TextServerManager.get_primary_interface()
@@ -624,7 +666,7 @@ func _check_reference_navigation(panel: Node) -> void:
 	var last: Label = panel.get_node("%Controller/Bindings")
 	var tab := _button("Controls")
 	tab.grab_focus()
-	for step in 8:
+	for step in 16:
 		await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(scroll.get_global_rect().end.y + 1.0 >= last.get_global_rect().end.y,
 			"The D-pad can reveal the final binding on the Controls page")
@@ -672,7 +714,7 @@ func _check_system_back() -> void:
 
 ## Confirm the order, refusal, pause and exit before handing control to the workshop.
 func _check_bay() -> bool:
-	await _press_menu("Play")
+	await _press_menu("New Game")
 	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
 		return false
 	for slot in range(1, 4):
@@ -883,6 +925,7 @@ func _check_bay_wait_framing(bay: Node) -> void:
 ## can walk up to WOLF but never through him. WOLF's timing does not depend on the engineer.
 func _check_workshop() -> void:
 	var workshop: Node = shell.room
+	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	var door: Node2D = workshop.get_node("WorkshopPassage")
 	_expect(is_equal_approx(door.openness, 1.0), "The workshop side is open when control reaches the engineer")
 	_expect((door.transform * door.MOUTH.end).is_equal_approx(door.PAINT_MOUTH.end) and door.position.is_equal_approx(door.PAINT_MOUTH.position),
@@ -912,6 +955,11 @@ func _check_workshop() -> void:
 	var closest := [INF]
 	var backed := [false, false]
 	var last_x := [workshop.engineer_x]
+	var warning_frames := {}
+	var warning_body_frames: Array[Texture2D] = []
+	var previous_motion: bool = shell.preferences.reduced_motion
+	shell.preferences.reduced_motion = false
+	workshop.apply_preferences(shell.preferences)
 	var gap := func() -> void:
 		closest[0] = minf(closest[0], _actor_gap(workshop))
 		backed[0] = backed[0] or workshop.engineer_x < last_x[0]
@@ -919,7 +967,24 @@ func _check_workshop() -> void:
 		last_x[0] = workshop.engineer_x
 	_expect(await _until(func() -> bool:
 		gap.call()
+		if prompt._portrait:
+			warning_frames[prompt._portrait] = prompt.get_rect()
+		var warning_view: Texture2D = workshop._wolf_warning_standing_view()
+		if warning_view and warning_view not in warning_body_frames:
+			warning_body_frames.append(warning_view)
 		return workshop.stay_age >= workshop.RADIO_CALL_AT), "WOLF warns the engineer before they try the radio")
+	_expect(warning_frames.size() == 3, "WOLF uses both speaking cels and the front portrait during his warning")
+	if not warning_frames.is_empty():
+		var portrait_bounds: Rect2 = warning_frames.values()[0]
+		_expect(warning_frames.values().all(func(bounds: Rect2) -> bool: return bounds.is_equal_approx(portrait_bounds)),
+				"Changing WOLF's portrait never shifts his caption")
+	_expect(prompt._portrait == null, "WOLF's portrait disappears before the radio dialogue")
+	_expect(warning_body_frames.size() == 2 and warning_body_frames.all(
+			func(view: Texture2D) -> bool: return view.get_size() == workshop.wolf_standing.get_size()),
+			"WOLF's in-room speaking cels share his standing canvas")
+	_expect(workshop._wolf_warning_standing_view() == null, "WOLF returns to his profile after warning the engineer")
+	shell.preferences.reduced_motion = previous_motion
+	workshop.apply_preferences(shell.preferences)
 	_expect(is_equal_approx(door.openness, 1.0), "The passage stays open through the warning and transmission")
 	_expect(await _until(func() -> bool:
 		gap.call()
@@ -947,12 +1012,10 @@ func _check_workshop() -> void:
 	await _frames(2)
 	_expect(workshop.engineer_x < settled_x, "The arrow keys still walk the engineer")
 	var room_scale: Vector2 = workshop.scale
-	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	_expect(workshop._show_first_radio_marker(), "The available first call marks the receiver")
 	await _tap(KEY_ENTER)
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
 			and is_equal_approx(workshop.engineer_x, workshop.MIC_X), "Enter walks the engineer to the radio before calling")
-	var previous_motion: bool = shell.preferences.reduced_motion
 	shell.preferences.reduced_motion = false
 	workshop.apply_preferences(shell.preferences)
 	_expect(workshop.scale.x > room_scale.x and workshop.engineer_cel(workshop.stride, workshop.radio_seconds > 0.0) == workshop.SPECIAL_CEL, "The radio has a close shot and a handset")
@@ -964,8 +1027,8 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The radio releases movement after listening")
 	_expect(workshop.scale.is_equal_approx(room_scale), "The walking view returns after the call")
 	await _frames(2)
-	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
-			"Completing the first call clears the marker and offers a keyboard replay")
+	_expect(not workshop._show_first_radio_marker() and prompt.accessibility_name.ends_with("Click the radio or press Enter to call again."),
+			"Completing the first call clears the marker and explains mouse or keyboard replay")
 	_hold_key(KEY_LEFT, true)
 	await _frames(40)
 	_hold_key(KEY_LEFT, false)
@@ -981,8 +1044,19 @@ func _check_workshop() -> void:
 	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0)
 			and is_equal_approx(workshop.engineer_x, workshop.MIC_X),
 			"A walks the engineer back to the radio and calls again after resuming")
+	var pointer_pause: Button = shell.get_node("%PointerPause")
+	_expect(pointer_pause.visible and not pointer_pause.has_focus(), "The desktop pause target is clickable without taking radio focus")
+	await _click(pointer_pause.get_global_rect().get_center())
+	_expect(shell.screen == &"pause" and not pointer_pause.visible and _note() == shell.pause_legend(false),
+			"Clicking Pause after using the controller opens the menu and switches the legend")
+	await _click(_button("Resume").get_global_rect().get_center())
+	_expect(shell.screen == &"play" and pointer_pause.visible and workshop.radio_seconds > 0.0,
+			"Clicking Resume continues the same radio call")
 	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0),
 			"The replayed call releases movement")
+	await _click(workshop.get_global_transform_with_canvas() * workshop.RADIO_HIT.get_center())
+	_expect(await _until(func() -> bool: return workshop.radio_seconds > 0.0), "A mouse click on the radio starts another call")
+	_expect(await _until(func() -> bool: return workshop.radio_seconds <= 0.0), "The mouse replay releases movement")
 
 
 
@@ -1049,7 +1123,7 @@ func _check_saved_run() -> void:
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
 	await _frames(2)
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
-	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Press Enter to call again."),
+	_expect(not shell.room._show_first_radio_marker() and prompt.accessibility_name.ends_with("Click the radio or press Enter to call again."),
 			"Continue after relaunch offers a replay for the completed call")
 	await _check_pause_warning(saved)
 	# Keep walking into Back, so walk_stopped never fires and only Back can save the new mark.
@@ -1472,7 +1546,7 @@ func _check_phone_menu() -> void:
 				"All title actions fit the safe area at %s" % pixels)
 		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
 				"Continue keeps its checkpoint on one line at %s" % pixels)
-		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CoverWordmark").get_global_rect()),
+		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CorridorCover/Wordmark").get_global_rect()),
 				"The FPS counter stays clear of the wordmark at %s" % pixels)
 	OpeningTouchControls.display_safe_area = original_area
 	shell.preferences.show_fps = false
@@ -1671,6 +1745,15 @@ func _tap(code: Key) -> void:
 	await _tap_event(_key(code))
 
 
+## Click once in viewport pixels through the native GUI and room hit-testing path.
+func _click(position: Vector2) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.position = position
+	event.global_position = position
+	await _tap_event(event)
+
+
 ## Press or release a key and leave it there, as a held walking key arrives.
 func _hold_key(code: Key, down: bool) -> void:
 	var event := _key(code)
@@ -1687,15 +1770,15 @@ func _key(code: Key) -> InputEventKey:
 	return event
 
 
-## Push the left stick once along Y (direction +1 down, -1 up) the way a real stick reports
+## Push the left stick once along an axis (+1 down/right, -1 up/left) as a real stick reports
 ## it: rising samples through the 0.5 deadzone, a hold, then a return to centre. Samples go
 ## out between process frames, where a real device's events arrive; inside a physics frame
 ## Input dates a new press to the next physics tick, so no sample would read as the push.
-func _push_stick(direction: float) -> void:
+func _push_stick(direction: float, axis: JoyAxis = JOY_AXIS_LEFT_Y) -> void:
 	for travel: float in [0.2, 0.45, 0.55, 0.75, 1.0, 1.0, 0.6, 0.3, 0.0]:
 		await process_frame
 		var event := InputEventJoypadMotion.new()
-		event.axis = JOY_AXIS_LEFT_Y
+		event.axis = axis
 		event.axis_value = travel * direction
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
@@ -1816,15 +1899,20 @@ func _break_mixer_wait() -> bool:
 	return _expect(script.reload() == OK, "mixer_sync.gd recompiles without the mixer wait")
 
 
-## For --close-at-ident: start the studio card and let it finish loading the title, so joining a load
-## still running cannot hold the quit open long enough for the mixer by luck. Then close the window
-## while the card still holds. check-game.sh runs this without --fixed-fps: fixed frames would spend the
-## card's 2.15 s HOLD_UNTIL in a fraction of a real second and hand over to the title first.
+## For --close-at-ident, freeze handoff and settle the load before closing. Joining a
+## pending load must not give the mixer time to clean up the sound by luck.
 func _check_close_at_ident() -> void:
+	var preferences := Preferences.new()
+	preferences.restore()
+	preferences.studio_intro_seen = false
+	_expect(preferences.save() == OK, "The isolated close probe can start with the first-launch ident")
 	var studio: Control = main.instantiate()
 	root.add_child(studio)
 	current_scene = studio
-	var loaded := await _until(func() -> bool: return studio.title != null)
+	studio.set_process(false)
+	var loaded := await _until(func() -> bool:
+		studio._poll_title()
+		return studio.title != null)
 	var ident: AudioStreamPlayer = studio.get_node("Signature")
 	if not ident.playing:
 		# A load slower than the 1.82 s ident: replay it so a sound is in the mixer when the window closes.

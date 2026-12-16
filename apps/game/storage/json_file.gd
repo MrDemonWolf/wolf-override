@@ -33,10 +33,17 @@ static func exists(path: String) -> bool:
 ## Return the Dictionary stored at path (user:// or absolute), or null when neither path nor its
 ## backup holds a JSON object of at most max_bytes bytes. Callers still check each field's type.
 static func read(path: String, max_bytes: int) -> Variant:
+	return read_with_source(path, max_bytes).data
+
+
+## Read the bounded JSON object and its source path together. A failed read has an empty
+## source, so a caller can distinguish backup recovery without guessing from file existence.
+static func read_with_source(path: String, max_bytes: int) -> Dictionary:
 	var data: Variant = _parse(path, max_bytes)
-	if data == null and FileAccess.file_exists(path + BACKUP_SUFFIX):
-		data = _parse(path + BACKUP_SUFFIX, max_bytes)
-	return data
+	if data == null:
+		path += BACKUP_SUFFIX
+		data = _parse(path, max_bytes)
+	return {"data": data, "source": path if data != null else ""}
 
 
 ## Publish data as the document at path. Returns OK once path holds it. On any error the previous

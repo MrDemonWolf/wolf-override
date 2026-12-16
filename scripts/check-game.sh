@@ -94,8 +94,8 @@ check_quit_waits_for_mixer() {
 # The boot process starts the configured main scene, checks the title and its music, then leaves by
 # Android Back on the title. The settings process closes the window in Settings while its test tone plays,
 # in a user directory of its own: moving a fader saves the preferences, and the opening run expects none.
-# The ident process closes the window on the studio card once the title has loaded; it runs without
-# --fixed-fps, because fixed frames would end the card's real-time hold first. The opening process runs
+# The ident process freezes the loading scene after its resource request and closes the window while
+# the first-launch cue is in the mixer. The opening process runs
 # the interactive route and ends by closing the window mid-walk. All of them quit through
 # MixerSync.stop_sounds_and_quit, so a sound it fails to release fails them.
 check_runtime boot "${runtime_args[@]}" -- --boot-only

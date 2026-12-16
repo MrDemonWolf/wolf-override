@@ -35,6 +35,23 @@ const DOOR_HOLD := 1.4
 const SEND_AT := 3.3
 const RADIO_CALL_AT := 6.2
 const LOCKDOWN_AT := 9.3
+## Frame order in the portrait sheet. The quarter cels share the same eye and ear registration.
+enum WolfPortrait { QUARTER, SPEAKING, FRONT }
+## Three square cels separated by their source-pixel width in the portrait atlas.
+const WOLF_PORTRAIT_SIDE := 190
+@export var wolf_portrait_atlas: Texture2D
+## Grounded three-quarter warning cels, registered to the standing profile's paws.
+@export var wolf_warning_closed: Texture2D
+@export var wolf_warning_open: Texture2D
+## Finish the arrival on his profile before cutting to the planted eyeline.
+const WOLF_WARNING_VIEW_AT := 0.18
+## Open-mouth windows in seconds from WOLF reaching STOP_X. The caption-only line
+## has authored speech beats, followed by a held front view while the player reads.
+const WOLF_MOUTH_BEATS := [
+	Vector2(0.18, 0.36), Vector2(0.46, 0.67), Vector2(0.76, 0.90),
+	Vector2(1.00, 1.13), Vector2(1.28, 1.49), Vector2(1.59, 1.82),
+]
+const WOLF_FRONT_AT := 2.06
 ## Seconds into lockdown for the shutter's 1.33 s travel, matching the workshop shutter cue.
 const SHUTTER_START := 0.12
 const SHUTTER_SEALED := 1.45
@@ -64,6 +81,7 @@ var wolf_x := 874.0
 var door_wait := 0.0
 var rest_pose := 0.0
 var glance := 0.0
+var _wolf_portraits: Array[AtlasTexture] = []
 var stride := 0.0
 var facing := 1.0
 ## Seconds since WOLF reached STOP_X, held at SETTLED_AT once he has settled.
@@ -89,10 +107,16 @@ func _fit_room() -> void:
 	position.x = minf(position.x, 0.0)
 
 
-## Place the shared doorway assembly over the frame painted in the workshop plate.
+## Register the doorway with its painting and build the three caption cels once per workshop.
 func _ready() -> void:
 	super()
 	$WorkshopPassage.fit_to_painting()
+	for index in WolfPortrait.size():
+		var cel := AtlasTexture.new()
+		cel.atlas = wolf_portrait_atlas
+		cel.region = Rect2(index * WOLF_PORTRAIT_SIDE, 0, WOLF_PORTRAIT_SIDE, WOLF_PORTRAIT_SIDE)
+		cel.filter_clip = true
+		_wolf_portraits.append(cel)
 
 
 ## Step WOLF along his fixed doorway, walk-in and settle timeline, then the engineer from input,
@@ -328,13 +352,34 @@ func _draw() -> void:
 	# than each three-quarter band because the glance passes fastest at its midpoint.
 	var from_front := absf(glance - 0.5)
 	if from_front >= 0.38:
-		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait, false, 0.0, 1.0, guarded)
+		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait,
+				false, 0.0, 1.0, guarded, 0.0, _wolf_warning_standing_view())
 	else:
 		var height := ENGINEER_HEIGHT * 0.5 * lerpf(0.92, 1.0, smoothstep(0.0, 0.38, from_front))
 		if from_front <= 0.16:
 			draw_wolf_turn_cel(feet, height, -1.0, true)
 		else:
 			draw_wolf_turn_cel(feet, height, -1.0 if glance < 0.5 else 1.0, false)
+
+
+## Choose the warning's speaking state from the shared caption clock in seconds.
+## Reduced motion holds the closed three-quarter view throughout the line.
+func _wolf_warning_frame() -> WolfPortrait:
+	if not _reduced_motion:
+		if stay_age >= WOLF_FRONT_AT:
+			return WolfPortrait.FRONT
+		for beat: Vector2 in WOLF_MOUTH_BEATS:
+			if stay_age >= beat.x and stay_age < beat.y:
+				return WolfPortrait.SPEAKING
+	return WolfPortrait.QUARTER
+
+
+## Return a planted render cel during the warning beat, or the default profile
+## outside it. During the caption's front hold WOLF keeps his eyeline in the room.
+func _wolf_warning_standing_view() -> Texture2D:
+	if stay_age < WOLF_WARNING_VIEW_AT or stay_age >= SEND_AT:
+		return null
+	return wolf_warning_open if _wolf_warning_frame() == WolfPortrait.SPEAKING else wolf_warning_closed
 
 
 ## Let dialogue finish before directing the player to the bench. The confirm action
@@ -348,18 +393,18 @@ func update_prompt(prompt: RoomPrompt) -> void:
 		if approaching_radio:
 			prompt.present("", caption_size)
 		elif radio_call_completed:
-			var replay := "Tap the radio to call again." if touch_framing else "Press Enter to call again."
+			var replay := "Tap the radio to call again." if touch_framing else "Click the radio or press Enter to call again."
 			prompt.present("Press A to call again." if prompt.controller else replay, caption_size, "EMERGENCY RADIO", true)
 		elif absf(engineer_x - MIC_X) > engineer_reach() * 2.0:
-			var action := "Tap the radio." if touch_framing else "Press Enter to use the radio."
+			var action := "Tap the radio." if touch_framing else "Click the radio or press Enter."
 			prompt.present("Press A to use the radio." if prompt.controller else action, caption_size, "WORKSHOP", true)
 		else:
-			var hint := "Tap the radio to call." if touch_framing else "Press Enter to call."
+			var hint := "Tap the radio to call." if touch_framing else "Click the radio or press Enter."
 			prompt.present("Press A to call." if prompt.controller else hint, caption_size, "EMERGENCY RADIO", true)
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
-		prompt.present("He told me to kill you.", caption_size, "WOLF")
+		prompt.present("He told me to kill you.", caption_size, "WOLF", false, _wolf_portraits[_wolf_warning_frame()])
 	elif stay_age < RADIO_CALL_AT:
 		prompt.present("Are you hurt?", caption_size, "ENGINEER")
 	elif stay_age < LOCKDOWN_AT:

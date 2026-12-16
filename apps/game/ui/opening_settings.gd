@@ -41,6 +41,8 @@ var low_power := false
 var show_fps := false
 var floor_reflections := true
 var keep_screen_awake := true
+## Record the first completed title handoff. Later launches can skip the studio performance.
+var studio_intro_seen := false
 
 
 ## Restore known values only. A missing or damaged file leaves launch defaults in effect.
@@ -65,7 +67,8 @@ func restore() -> void:
 func save() -> Error:
 	var data := {"version": VERSION, "large_captions": large_captions, "reduced_motion": reduced_motion,
 		"fullscreen": fullscreen, "keep_screen_awake": keep_screen_awake, "frame_limit": frame_limit,
-		"floor_reflections": floor_reflections, "low_power": low_power, "show_fps": show_fps}
+		"floor_reflections": floor_reflections, "low_power": low_power, "show_fps": show_fps,
+		"studio_intro_seen": studio_intro_seen}
 	for bus: StringName in levels:
 		data[String(bus).to_lower()] = levels[bus]
 	return JsonFile.write(PATH, data, MAX_BYTES)
@@ -83,6 +86,7 @@ func _apply(data: Dictionary) -> void:
 	keep_screen_awake = _flag(data, "keep_screen_awake", true)
 	low_power = _flag(data, "low_power", false)
 	show_fps = _flag(data, "show_fps", false)
+	studio_intro_seen = _flag(data, "studio_intro_seen", false)
 	floor_reflections = _flag(data, "floor_reflections", true)
 	var limit: Variant = data.get("frame_limit")
 	var whole := JsonFile.is_number(limit) and float(limit) == roundf(float(limit))

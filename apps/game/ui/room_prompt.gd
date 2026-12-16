@@ -16,6 +16,10 @@ const TOUCH_LANDSCAPE_MIN_SCALE := 11.0 / SPEAKER_SIZE
 ## Opacity of the caption plate over the stage. The plate is the theme's recess colour at
 ## 93% (the old #09131eee literal), so the set still reads faintly behind a long line.
 const PLATE_ALPHA := 0.93
+## Portrait size and text inset in reference UI pixels. The inset includes a gutter
+## between the artwork and the caption text.
+const PORTRAIT_SIZE := Vector2(64, 64)
+const PORTRAIT_INSET := 72.0
 
 ## The shell tracks the last input device even while the room is paused.
 var controller := false
@@ -27,6 +31,7 @@ var _caption_size := CAPTION_NORMAL
 var _body_size := CAPTION_NORMAL
 var _speech_height := 0.0
 var _speaker := ""
+var _portrait: Texture2D
 
 
 ## Reference caption height in pixels for the player's Large captions setting.
@@ -57,12 +62,19 @@ func enable_touch(enabled: bool) -> void:
 	_fit()
 
 
-## Show `speech` from `speaker` at `caption_size` reference pixels. An empty line hides the strip.
-## Rooms call this every tick, so an unchanged line returns without refitting.
-func present(speech: String, caption_size: int, speaker: String = "DIRECTOR", objective: bool = false) -> void:
+## Show a caption at `caption_size` reference pixels with an optional portrait cel.
+## Refit when the line or portrait slot changes. Swapping cels only repaints the strip.
+func present(speech: String, caption_size: int, speaker: String = "DIRECTOR",
+		objective: bool = false, portrait: Texture2D = null) -> void:
 	visible = not speech.is_empty()
-	if _speech == speech and _caption_size == caption_size and _speaker == speaker and _objective == objective:
+	var same_line := _speech == speech and _caption_size == caption_size and _speaker == speaker and _objective == objective
+	var same_slot := (_portrait == null) == (portrait == null)
+	if same_line and same_slot:
+		if _portrait != portrait:
+			_portrait = portrait
+			queue_redraw()
 		return
+	_portrait = portrait
 	_objective = objective
 	_speaker = speaker
 	_speech = speech
@@ -114,7 +126,8 @@ func _fit() -> void:
 			available = available.grow_individual(available.position.x - left_edge, 0, 0, 0)
 		else:
 			safe.end.y = deck.right.position.y - deck.side * 0.5
-	var width := minf(590.0, available.size.x / units)
+	var portrait_inset := PORTRAIT_INSET if _portrait else 0.0
+	var width := minf(590.0 + portrait_inset, available.size.x / units)
 	if _objective:
 		var text_width := get_theme_default_font().get_string_size(_speech, HORIZONTAL_ALIGNMENT_LEFT, -1, _body_size).x
 		if compact_touch:
@@ -123,8 +136,10 @@ func _fit() -> void:
 		width = minf(width, text_width + 28.0)
 	# Shape and paint with the same font and width so larger captions can wrap on a phone.
 	_speech_height = get_theme_default_font().get_multiline_string_size(
-			_speech, HORIZONTAL_ALIGNMENT_LEFT, width - 26.0, _body_size).y
+		_speech, HORIZONTAL_ALIGNMENT_LEFT, width - 26.0 - portrait_inset, _body_size).y
 	var height := maxf(62.0 if short_window else 78.0, 33.0 + _speech_height)
+	if _portrait:
+		height = maxf(height, PORTRAIT_SIZE.y + 12.0)
 	size = Vector2(width, height)
 	var room_height := minf(view.x * Room.STAGE_SIZE.y / Room.STAGE_SIZE.x, view.y)
 	var lower_margin := minf(22.0 * units, view.y * 0.027)
@@ -149,8 +164,13 @@ func _draw() -> void:
 	var signal_color := get_theme_color("amber" if _objective else "signal", "Console")
 	draw_rect(Rect2(Vector2.ZERO, size), Color(get_theme_color("recess", "Console"), PLATE_ALPHA))
 	draw_rect(Rect2(0, 0, 3, size.y), signal_color)
+	var portrait_inset := PORTRAIT_INSET if _portrait else 0.0
+	if _portrait:
+		var portrait_rect := Rect2(Vector2(9.0, (size.y - PORTRAIT_SIZE.y) * 0.5), PORTRAIT_SIZE)
+		draw_rect(portrait_rect, get_theme_color("ink", "Console"))
+		draw_texture_rect(_portrait, portrait_rect, false)
 	var label_y := minf(18.0, size.y * 0.22)
-	draw_string(font, Vector2(14, label_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, SPEAKER_SIZE, signal_color)
+	draw_string(font, Vector2(14.0 + portrait_inset, label_y + 5), _speaker, HORIZONTAL_ALIGNMENT_LEFT, -1, SPEAKER_SIZE, signal_color)
 	var baseline := size.y - 8.0 - _speech_height + font.get_ascent(_body_size)
-	draw_multiline_string(font, Vector2(13, baseline), _speech, HORIZONTAL_ALIGNMENT_LEFT,
-			size.x - 26.0, _body_size, -1, paper)
+	draw_multiline_string(font, Vector2(13.0 + portrait_inset, baseline), _speech, HORIZONTAL_ALIGNMENT_LEFT,
+			size.x - 26.0 - portrait_inset, _body_size, -1, paper)
