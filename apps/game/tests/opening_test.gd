@@ -782,6 +782,14 @@ func _check_crossing(bay: Node, door: Node2D) -> bool:
 	var clear := await _until(func() -> bool: return is_equal_approx(door.openness, 1.0))
 	_expect(clear and bay.wolf_leading_x() < door.position.x, "The entire shutter clears before WOLF's muzzle reaches the threshold")
 	_expect(not bay.pad_charging(), "The wireless pad switches off as WOLF walks away")
+	_expect(await _until(func() -> bool: return bay.elapsed >= bay.PIVOT_AT),
+			"WOLF reaches the center of the aisle turn")
+	var planted_feet: Vector2 = bay.wolf_feet()
+	_expect(planted_feet.x - bay.wolf_reach() > bay.stall.FAR_X,
+			"WOLF turns with room for his tail beyond the charging gate")
+	_expect(await _until(func() -> bool: return bay.elapsed >= bay.PIVOT_AT + 0.12)
+			and bay.wolf_feet().is_equal_approx(planted_feet) and bay.facing_scale() < 0.0,
+			"WOLF holds his floor position while turning toward the workshop")
 	var crossing := await _until(func() -> bool: return bay.wolf_leading_x() >= door.position.x)
 	var view := root.get_visible_rect().size
 	var wide_scale := minf(view.x / bay.STAGE_SIZE.x, view.y / bay.STAGE_SIZE.y)

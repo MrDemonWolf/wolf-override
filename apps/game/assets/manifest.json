@@ -13,6 +13,26 @@
       "implementation_status": "Reference study for later key art. The gameplay wolf remains the registered standing, lying, and rising cutouts."
     },
     {
+      "asset_id": "wolf-turn-front",
+      "path": "apps/game/assets/characters/wolf-turn-front.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-15. Transparent animation drawing from the existing WOLF design.",
+      "source_reference": "wolf-stand.png (asset id wolf-stand).",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Frontal stance on the supporting forepaw. Trimmed transparent margins and resized to 480 px high with ImageMagick. SHA-256 d0563adef00fadffc8b5c35f07ca517c2f1bcaf22071fc1b0a0a8d82ebbac3c4.",
+      "implementation_status": "Charging bay turn after WOLF backs out of the gate. Registered to the floor in charging_bay.gd."
+    },
+    {
+      "asset_id": "wolf-turn-quarter",
+      "path": "apps/game/assets/characters/wolf-turn-quarter.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-15. Transparent animation drawing from the existing WOLF design.",
+      "source_reference": "wolf-stand.png (asset id wolf-stand). The new frontal pose was also used as a visual reference.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Three-quarter stance, mirrored as WOLF turns through the frontal view. Trimmed transparent margins and resized to 480 px high with ImageMagick. SHA-256 070ed411c6cec89f93434014afe4500e854d258881177cbcb53b06f68eb228cd.",
+      "implementation_status": "Charging bay turn after WOLF backs out of the gate. Registered to the floor in charging_bay.gd."
+    },
+    {
       "asset_id": "engineer-steps-sheet",
       "path": "apps/game/assets/characters/engineer-steps.png",
       "source_or_tool": "OpenAI ImageGen",

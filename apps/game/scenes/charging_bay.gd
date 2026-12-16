@@ -67,6 +67,16 @@ const PAD_X := GRIP_X - PAW_TARGET.x
 ## Four full strides put the tail clear of the gate before he pivots.
 const PIVOT_X := PAD_X + TROT_LENGTH * 4.0
 const PIVOT_AT := LEAVE_DOCK + 1.7
+## WOLF brakes onto his paws for 0.4 seconds in the clear aisle, then pushes off.
+const PIVOT_PLANT := PIVOT_AT - 0.22
+const PIVOT_PUSH := PIVOT_AT + 0.18
+## Both turn cels share the profile's standing height and are cropped to their sole line.
+@export var wolf_turn_front: Texture2D
+@export var wolf_turn_quarter: Texture2D
+## Horizontal registration in the cropped cels, measured from the supporting paw
+## in the front view and midway between the supporting paws in the quarter view.
+const TURN_FRONT_ANCHOR := Vector2(0.65, 1.0)
+const TURN_QUARTER_ANCHOR := Vector2(0.55, 1.0)
 ## Where the engineer kneels at the open case, in front of the cage's right end, in bay pixels.
 const KNEEL_X := 487.0
 ## The upright kneeling pose reaches 60% of standing height.
@@ -562,8 +572,8 @@ func _far_jamb_x() -> float:
 ## behind the near steel jamb, and ends once his body clears the opening.
 func wolf_feet() -> Vector2:
 	# Brake at the fourth stride. Change direction over planted paws before pushing off.
-	var x := lerpf(PAD_X, PIVOT_X, smoothstep(LEAVE_DOCK, PIVOT_AT, elapsed))
-	x += (_far_jamb_x() + WOLF_WIDTH * 0.78 - PIVOT_X) * smoothstep(PIVOT_AT, REACH_EXIT, elapsed)
+	var x := lerpf(PAD_X, PIVOT_X, smoothstep(LEAVE_DOCK, PIVOT_PLANT, elapsed))
+	x += (_far_jamb_x() + WOLF_WIDTH * 0.78 - PIVOT_X) * smoothstep(PIVOT_PUSH, REACH_EXIT, elapsed)
 	x -= 14.0 * _repair_wait()
 	return Vector2(x, FLOOR - 30.0 * _passage_depth(x))
 
@@ -591,14 +601,29 @@ func wolf_cleared_exit() -> bool:
 	return feet.x - WOLF_ORIGIN.x * WOLF_WIDTH >= _far_jamb_x()
 
 
-## WOLF backs out before pivoting in the clear aisle. Positions are local bay pixels.
+## Signed profile width. Narrow toward the frontal cel, then emerge facing the passage.
 func facing_scale() -> float:
-	return turn_scale(smoothstep(PIVOT_AT - 0.2, PIVOT_AT + 0.2, elapsed))
+	var yaw := cos(PI * smoothstep(PIVOT_PLANT - 0.12, PIVOT_PUSH + 0.10, elapsed))
+	return signf(yaw) * lerpf(0.53, 1.0, absf(yaw))
 
 
 ## Strides since leaving the pad. Shifting while lying down makes no footfall.
 func _paw_cycle(x: float) -> float:
 	return maxf(0.0, x - PAD_X) / TROT_LENGTH
+
+
+## Draw one turn cel at the planted floor point, with height in stage pixels and
+## direction of ±1. The shared painted mesh also keeps the wet-floor reflection.
+func _draw_turn_cel(cel: Texture2D, anchor: Vector2, feet: Vector2,
+		height: float, direction: float) -> void:
+	var size_px := cel.get_size() * (height / cel.get_height())
+	var points := PackedVector2Array()
+	points.resize(paint_uv.size())
+	for idx in paint_uv.size():
+		points[idx] = (paint_uv[idx] - anchor) * size_px
+	draw_set_transform(feet, 0, Vector2(direction, 1))
+	_paint(cel, points, feet, paint_uv)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Ground WOLF at the paws, show his attention during repair, then play the cutoff and exit.
@@ -607,8 +632,25 @@ func _draw_docked_wolf() -> void:
 	var feet := wolf_feet()
 	var paw := smoothstep(LIFT_PAW, LIFT_PAW + 0.3, elapsed) * (1.0 - smoothstep(LIFT_PAW + 0.62, PAW_DOWN, elapsed))
 	var gait := smoothstep(0.0, TROT_LENGTH * 0.3, minf(feet.x - PAD_X, absf(feet.x - PIVOT_X)))
-	_draw_light(feet, Vector2(95, 13), Color(0.02, 0.03, 0.05, 0.76))
+	var facing := facing_scale()
+	var pivot_time := absf(elapsed - PIVOT_AT)
+	# The upper body settles toward the planted feet before rising into the exit stride.
+	var load := 1.0 - smoothstep(0.02, 0.31, pivot_time)
+	var body_height := 1.0 - load * 0.08
+	_draw_light(feet, Vector2(lerpf(42, 95, absf(facing)), 13), Color(0.02, 0.03, 0.05, 0.76))
+	if load > 0.0:
+		# Tight contact on the deck stays under the support pair as his silhouette narrows.
+		_draw_light(feet + Vector2(0, 1), Vector2(32, 7), Color(0.01, 0.02, 0.04, 0.78 * load))
 	var attention := smoothstep(REASSURE - 0.15, REASSURE + 0.3, elapsed) * (1.0 - smoothstep(REASSURE + 3.6, REASSURE + 4.8, elapsed))
 	var awake := maxf(attention * 0.82, smoothstep(RADIO_ON + 0.15, RADIO_ON + 0.45, elapsed))
-	draw_wolf(feet, Vector2(facing_scale(), 1), 1.0 - rise,
-			0.0, _paw_cycle(feet.x), -TROT_LENGTH, gait, true, paw, awake, _repair_wait() * 0.36, paddle_down())
+	var cel_height := ENGINEER_HEIGHT * 0.5 * body_height
+	# Each painted angle holds a solid silhouette for several frames even at 30 FPS.
+	# Blending the drawings made the two heads and their reflections visible at once.
+	if pivot_time >= 0.22:
+		draw_wolf(feet, Vector2(facing, body_height), 1.0 - rise,
+				0.0, _paw_cycle(feet.x), -TROT_LENGTH, gait, true, paw, awake,
+				_repair_wait() * 0.36, paddle_down())
+	elif pivot_time >= 0.075:
+		_draw_turn_cel(wolf_turn_quarter, TURN_QUARTER_ANCHOR, feet, cel_height, -signf(facing))
+	else:
+		_draw_turn_cel(wolf_turn_front, TURN_FRONT_ANCHOR, feet, cel_height, -1.0)

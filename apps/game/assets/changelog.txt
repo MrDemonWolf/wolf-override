@@ -30,6 +30,7 @@ Changes since 0.15.0, starting with the new playable opening. They become the ne
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- WOLF plants his paws after backing out of the gate, then turns through new painted angles before heading for the workshop. Compared in off-screen desktop and phone captures and checked headlessly.
 - Archived the charging-bay WOLF study with its prompt and standing reference. Checked against the asset register.
 - WOLF walks on four separate beats in the workshop and trots in diagonal pairs in the charging bay. His footsteps follow his paws. Checked with rendered sequences and headless tests.
 - The engineer now takes eight poses per stride with and without the case. Checked with headless cycle tests and rendered sequences.
