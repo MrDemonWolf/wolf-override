@@ -52,9 +52,9 @@ FORBIDDEN_IN_PACK = re.compile(
     r"^(tests|tools|review|capture|trial|assets/trial|art-source)/|\.md$|^assets/manifest\.json$"
 )
 # The site's one page on downloading and opening a test build (moved out of the testing page in October 2026).
-TEST_BUILDS_URL = "https://wolfoverride.mrdemonwolf.dev/docs/get-game/"
-CREDITS_URL = "https://wolfoverride.mrdemonwolf.dev/docs/credits/"
-LEGAL_URL = "https://wolfoverride.mrdemonwolf.dev/docs/legal/"
+TEST_BUILDS_URL = "https://wolfoverride.mrdemonwolf.dev/play/"
+CREDITS_URL = "https://wolfoverride.mrdemonwolf.dev/credits/"
+LEGAL_URL = "https://wolfoverride.mrdemonwolf.dev/legal/"
 SOURCE_URL = "https://github.com/MrDemonWolf/wolf-override/tree/{commit}"
 GAME_LICENSE = Path(__file__).resolve().parent.parent / "LICENSE"
 

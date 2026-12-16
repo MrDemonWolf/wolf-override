@@ -8,7 +8,7 @@
 |---|---|
 | `check-game.sh` | Imports the project and boots its main scene headlessly |
 | `check-copies.py` | Fails on copied code (6 or more matching lines in two places) |
-| `check-docs-export.sh`, `check-docs-links.py` | Guard the built site in `apps/docs/out` |
+| `check-website-export.sh`, `check-website-links.py` | Guard the built site in `apps/website/dist` |
 | `export_changelog.py` | Copies the website changelog into `apps/game/assets/changelog.txt`; fails when a Next version line does not say how it was checked |
 | `make_app_icons.py` | Renders launcher icons and favicons from the Apple Icon Composer wolf |
 | `make_brand.py` | `bun run brand:build` rebuilds the icons, title, logo library and promotional artwork. Add `--store-dir .work/store/branding` for Play, IGDB and GitHub exports. Use `--web-previews-only` to resize the existing screenshots and cover for the homepage. |

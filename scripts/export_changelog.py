@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export the public changelog as plain text for game build tooling.
 
-Source: apps/docs/content/docs/changelog.mdx (the single source of truth).
+Source: apps/website/src/content/changelog.mdx (the single source of truth).
 Target: apps/game/assets/changelog.txt (committed; scripts/check-game.sh fails when it drifts).
 
 Usage:
@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = ROOT / "apps" / "docs" / "content" / "docs" / "changelog.mdx"
+SOURCE = ROOT / "apps" / "website" / "src" / "content" / "changelog.mdx"
 TARGET = ROOT / "apps" / "game" / "assets" / "changelog.txt"
 PROJECT = ROOT / "apps" / "game" / "project.godot"
 

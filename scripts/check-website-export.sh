@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+# Guard the static site export in apps/website/dist. `bun run website:build` runs this right
+# after `astro build`, so it always checks a fresh export; `bun run website:check-export`
+# re-runs it on the last build without rebuilding.
+# Check the marketing site's HTML, sitemap, social cards, public routes,
+# press download and internal links. Retired guide tools must stay out of the export.
+# Usage: scripts/check-website-export.sh
+# WEBSITE_OUT_DIR overrides the export directory (default apps/website/dist); no other environment variables.
+# Fails when apps/website/dist is missing rather than passing silently.
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+out="${WEBSITE_OUT_DIR:-$root/apps/website/dist}"
+
+if [ ! -d "$out" ]; then
+  echo "No export at $out; run 'bun run website:build' first." >&2
+  exit 1
+fi
+
+pages="$(find "$out" -name '*.html' -not -path '*/_astro/*' | sort)"
+if [ -z "$pages" ]; then
+  echo "No HTML pages found under $out." >&2
+  exit 1
+fi
+
+status=0
+count=0
+while IFS= read -r page; do
+  count=$((count + 1))
+  rel="${page#"$out"/}"
+  if grep -q '/_next/image' "$page"; then
+    echo "FAIL  $rel references /_next/image (the static export has no image optimiser)" >&2
+    status=1
+  fi
+  if ! grep -q 'id="main-content"' "$page"; then
+    echo "FAIL  $rel has no #main-content skip-link target" >&2
+    status=1
+  fi
+  if ! grep -q '<meta name="referrer" content="strict-origin-when-cross-origin"' "$page"; then
+    echo "FAIL  $rel has no strict-origin-when-cross-origin referrer policy" >&2
+    status=1
+  fi
+  # GitHub Pages cannot send headers, so the root layout writes the policy as a meta tag (apps/website/src/lib/csp.ts).
+  if ! grep -q '<meta http-equiv="Content-Security-Policy" content="default-src ' "$page"; then
+    echo "FAIL  $rel has no Content-Security-Policy meta tag" >&2
+    status=1
+  fi
+  # grep exits 1 when a page has none; under pipefail that ended the whole script with no FAIL line
+  # (Codex review finding M3), so the count is taken even then.
+  robots="$( (grep -oE '<meta name="(robots|googlebot)"' "$page" || true) | wc -l | tr -d ' ')"
+  # Every page gets one: the root layout's index/follow, or the layout's noindex on the 404 page.
+  if [ "$robots" -eq 0 ]; then
+    echo "FAIL  $rel has no robots meta tag (the root layout gives every page one)" >&2
+    status=1
+  elif [ "$robots" -gt 1 ]; then
+    echo "FAIL  $rel has $robots robots meta tags (expected at most one)" >&2
+    status=1
+  fi
+  if grep -qi '\.ttf' "$page"; then
+    echo "FAIL  $rel references a .ttf font (fonts ship as WOFF2)" >&2
+    status=1
+  fi
+done <<< "$pages"
+
+# Crawl files (apps/website/src/pages/robots.txt.ts and sitemap.xml.ts): robots.txt advertises the sitemap, and
+# every reference URL in the sitemap carries its Git date (the landing page has none by design).
+if ! grep -q '^Sitemap: https://' "$out/robots.txt" 2>/dev/null; then
+  echo "FAIL  robots.txt is missing or has no Sitemap line" >&2
+  status=1
+fi
+if [ ! -f "$out/sitemap.xml" ]; then
+  echo "FAIL  sitemap.xml is missing" >&2
+  status=1
+fi
+
+# Check each stylesheet directly. With xargs and pipefail, a grep batch with no matches
+# could hide a forbidden font in a different batch, as could an early exit by grep -q.
+if ! python3 -I - "$out" <<'PY'
+import json, pathlib, re, sys
+out = pathlib.Path(sys.argv[1])
+failed = False
+for stylesheet in sorted(out.rglob('*.css')):
+    if b'.ttf' in stylesheet.read_bytes().lower():
+        print(f'FAIL  {stylesheet.relative_to(out)} references a .ttf font (fonts ship as WOFF2)', file=sys.stderr)
+        failed = True
+        break
+
+# The landing page carries the site graph and each reference page one BreadcrumbList.
+# Each block must parse as JSON, or search engines drop it.
+for page in sorted(out.rglob('*.html')):
+    rel = page.relative_to(out).as_posix()
+    if rel.startswith('_astro/'):
+        continue
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(), re.S)
+    expected = 0 if rel in ('404.html', 'press/index.html') else 1
+    if len(blocks) != expected:
+        print(f'FAIL  {rel} has {len(blocks)} JSON-LD blocks (expected {expected})', file=sys.stderr)
+        failed = True
+    for block in blocks:
+        try:
+            json.loads(block)
+        except ValueError as error:
+            print(f'FAIL  {rel} has a JSON-LD block that is not valid JSON: {error}', file=sys.stderr)
+            failed = True
+sys.exit(1 if failed else 0)
+PY
+then
+  status=1
+fi
+
+# These pages and fragments are linked by existing game builds, packaged readmes and the site.
+for page in play changelog credits creators legal terms privacy; do
+  file="$out/$page/index.html"
+  if [ ! -s "$file" ]; then
+    echo "FAIL  /$page/ is missing" >&2
+    status=1
+    continue
+  fi
+  if ! grep -q '<meta property="og:type" content="article"' "$file" ||
+    ! grep -qE '<meta property="og:title" content="[^"]+ \| WOLF//OVERRIDE"' "$file"; then
+    echo "FAIL  /$page/ has no article card with the game name" >&2
+    status=1
+  fi
+  if ! grep -qF "/$page/</loc>" "$out/sitemap.xml"; then
+    echo "FAIL  /$page/ is missing from the sitemap" >&2
+    status=1
+  fi
+done
+for target in play:controls play:delete-a-save credits:art-in-the-playable-opening credits:sound-recordings credits:research-references credits:tools-used-in-the-earlier-prototype-and-website; do
+  if ! grep -q "id=\"${target#*:}\"" "$out/${target%:*}/index.html"; then
+    echo "FAIL  /${target%:*}/#${target#*:} is missing" >&2
+    status=1
+  fi
+done
+if ! grep -q '<meta name="robots" content="noindex, follow"' "$out/404.html"; then
+  echo "FAIL  fallback page should carry noindex" >&2
+  status=1
+fi
+for route in / /press/; do
+  if ! grep -qF "$route</loc>" "$out/sitemap.xml" || [ ! -s "$out${route}index.html" ]; then
+    echo "FAIL  $route is missing from the site or sitemap" >&2
+    status=1
+  fi
+done
+for retired in docs design-system api/search.json llms.txt llms-full.txt llms.mdx _redirects; do
+  if [ -e "$out/$retired" ]; then
+    echo "FAIL  retired documentation route still exported: /$retired" >&2
+    status=1
+  fi
+done
+
+# The press kit zip is git-ignored and built by apps/website/scripts/build-press-kit.ts as part of the
+# docs build, so the export must contain it or its brand download link works.
+if [ ! -s "$out/press/wolf-override-press-kit.zip" ]; then
+  echo "FAIL  press/wolf-override-press-kit.zip is missing from the export (the docs build script makes it)" >&2
+  status=1
+fi
+
+# Run the checker against planted failures too, so a broken checker cannot silently pass CI.
+python3 -I "$root/scripts/check-website-links.py" --self-test || status=1
+python3 -I "$root/scripts/check-website-links.py" "$out" || status=1
+
+if [ "$status" -eq 0 ]; then
+  echo "pass  $count exported pages, clean player routes and anchors, retired guide routes, sitemap, social cards and press kit"
+fi
+exit "$status"

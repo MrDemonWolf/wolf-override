@@ -51,7 +51,7 @@ timelines are aims rather than guarantees:
 
 - an acknowledgement within seven days;
 - a fix on `main` when one is ready, with a plain-language note in the
-  [changelog](https://wolfoverride.mrdemonwolf.dev/docs/changelog/) that
+  [changelog](https://wolfoverride.mrdemonwolf.dev/changelog/) that
   leaves out exploit details until the fix has landed;
 - credit in the changelog entry if you want it.
 
@@ -68,7 +68,7 @@ There is no bug bounty.
   which can run code. A crafted file in that
   folder that crashes the game, runs code or corrupts another slot is in
   scope. The
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/) says
+  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/) says
   where the folder is on each device.
 - **Links that leave the game.** The in-game Credits page opens fixed
   website links in the system browser. A way to make it open anything else is in
@@ -77,7 +77,7 @@ There is no bug bounty.
   telemetry, and sends nothing over the network.
 - **The website** stores only the guide's theme choice in your browser
   and loads no third-party scripts. See the
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/docs/privacy/).
+  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/).
 - **Dependency advisories** for the docs site are handled by updating the
   pinned packages on `main`; a report that names a specific reachable
   problem is more useful than a bare advisory link.

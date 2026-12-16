@@ -1,0 +1,15 @@
+---
+import Site from '@/layouts/site.astro';
+import { chipLink, landingWidth, primaryButton } from '@/components/landing-classes';
+---
+
+<Site title="Page not found | WOLF//OVERRIDE" notFound>
+  <main class={`${landingWidth} flex min-h-[65svh] flex-col items-start justify-center gap-5 py-12`}>
+    <h1 id="main-content" tabindex="-1" class="font-heading text-headline font-bold tracking-tight">Page not found</h1>
+    <p class="max-w-[42ch] text-lead text-muted">This link may be out of date. Find a test build, check the controls or head back to the game site.</p>
+    <nav aria-label="Page not found" class="mt-3 flex max-w-full flex-wrap gap-3">
+      <a href="/" class={primaryButton}>Return home</a>
+      <a href="/play/" class={chipLink}>Play the opening</a>
+    </nav>
+  </main>
+</Site>

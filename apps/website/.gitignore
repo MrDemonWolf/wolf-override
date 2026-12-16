@@ -1,0 +1,8 @@
+.astro/
+node_modules/
+dist/
+
+# Built by scripts/build-press-kit.ts before dev and build from files the repository already holds.
+public/press/wolf-override-press-kit.zip
+public/press/wolf-override-category-cover.jpg
+public/press/corridor-hero.webp
