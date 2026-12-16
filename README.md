@@ -131,7 +131,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 wolf-override/
 ├── apps/
 │   ├── game/          # Godot 4.7.2 project: scenes, UI, saves, tests, assets
-│   └── docs/          # Website, player guide and press kit (Next.js, Fumadocs)
+│   └── docs/          # Marketing website, playtest info and press kit (Next.js, MDX)
 ├── art/               # Editable prop art and the portrait cover
 ├── docs/              # Decisions, handoff and project records
 ├── scripts/           # Check, export and changelog scripts

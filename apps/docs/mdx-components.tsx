@@ -1,25 +1,24 @@
-import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
-import { Callout, Details, LinkCards, Screenshot, Summary } from '@/app/docs/guide-components';
+import { primaryButton, textLink } from '@/app/landing-classes';
+import { Callout, Details, Summary } from '@/app/docs/page-components';
 import { CurrentVersion } from '@/app/docs/current-version';
 import { AiDisclosure, CreditLine } from '@/app/docs/approved-copy';
 
-const DefaultPre = defaultMdxComponents.pre;
-
-export function getMDXComponents(components?: MDXComponents): MDXComponents {
+/** Wrap wide reference tables in a keyboard-scrollable region on phones. */
+export function getMDXComponents(): MDXComponents {
   return {
-    ...defaultMdxComponents,
-    // Fumadocs 16.17 dropped shadow-sm from code blocks; keep the guide's code blocks as they were.
-    pre: (props) => <DefaultPre {...props} className={['shadow-sm', props.className].filter(Boolean).join(' ')} />,
+    a: (props) => <a {...props} className={textLink} />,
+    table: (props) => (
+      <div role="region" aria-label="Reference table" tabIndex={0} className="my-5 max-w-full overflow-x-auto rounded-card border border-line">
+        <table {...props} className="w-full border-collapse text-left text-sm has-[tr>th:nth-child(4)]:min-w-[28rem] [&_td]:border-t [&_td]:border-line [&_td]:px-4 [&_td]:py-2.5 [&_th]:bg-surface [&_th]:px-4 [&_th]:py-3 [&_th]:text-text" />
+      </div>
+    ),
+    DownloadLink: ({ href, children }) => <a href={href} className={primaryButton}>{children}</a>,
     AiDisclosure,
     CreditLine,
-    // Fumadocs' Callout with a Markdown form for llms-full.txt and the .md copies (guide-components.tsx).
     Callout,
     CurrentVersion,
     Details,
     Summary,
-    LinkCards,
-    Screenshot,
-    ...components,
   };
 }

@@ -152,8 +152,7 @@ export default function DesignSystemPage() {
   const cyanOnWhite = contrastRatio(colours.find((colour) => colour.token === 'color-accent')!.hex, '#ffffff').toFixed(1);
   const logoCyanOnWhite = contrastRatio(logoLightCyan, '#ffffff').toFixed(1);
   return (
-    // data-landing keeps the root dark, as on the landing page; landingRoot clears the sticky header for the section links.
-    <div data-landing="" className={landingRoot}>
+    <div className={landingRoot}>
       <SiteHeader linkBase="/" />
       <main id="design-system-main">
         <section className={`${landingWidth} pt-12 pb-8 lg:pt-16 phone:pt-8`} aria-labelledby="main-content">
@@ -341,9 +340,6 @@ export default function DesignSystemPage() {
           </div>
           <h3 className={subHeading}>Display settings</h3>
           <img src="/press/workshop-settings.webp" alt="The Display tab beside the workbench shows the frame limit, low power mode and a caption preview." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
-          {/* One home per fact: the menu rules (theme styles, row sizes, Back and focus behaviour) are
-              in the game's interface guide, which changes with the code; this page only links to it. */}
-          <p className={sectionCopy}>Building a menu for the game? Follow the <a className={textLink} href={`${repoUrl}/blob/main/apps/game/ui/README.md`}>game interface guide</a>.</p>
         </Section>
 
         <Section id="imagery" title="Creator art" intro="Use the finished image for a stream or video. The editable version has space for an episode title.">

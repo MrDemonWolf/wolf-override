@@ -15,7 +15,7 @@ Each area has its own short `AGENTS.md` with the rules that apply only there. Re
 
 This repository has no `CLAUDE.md` or other tool-specific instruction file; every agent reads these `AGENTS.md` files. A rule that applies everywhere lives in this file only.
 
-Read [AGENT.md](AGENT.md) before game, site or README work. It is the shared, public guide for playable quality, credits, asset provenance and honest test claims. Write or change a page in `apps/docs` by the [docs style guide](apps/docs/content/docs/development/style-guide.mdx): one "What this page is for" line, one idea per bullet, numbered steps, short sections, plain words, one home per fact, spoiler-free, story wording untouched.
+Read [AGENT.md](AGENT.md) before game, site or README work. It is the shared, public guide for playable quality, credits, asset provenance and honest test claims. Follow the [website instructions](apps/docs/AGENTS.md) for marketing and player-facing pages. Keep development instructions in the repository and research in Notion.
 
 Read `PRIVATE_AGENTS.md`, `PROJECT_CONTEXT.md` and `docs/next-session.md` before story or gameplay changes; the November 25 reset decision in `docs/decisions.md` defines the current scope and the October canon is archived in `docs/archive/prototype-decisions.md`; research, design notes, reviews and plans go to Notion through Codex, with the repo keeping rules, decisions, the manifest, credits and [docs/NOTES.md](docs/NOTES.md). They hold provisional story and design decisions and are tracked in this repository by Nathanial's decision (October 11, 2026), so they are public. Keep spoiler-heavy material out of the website, in-game text and build output. The latest explicit user decision wins.
 

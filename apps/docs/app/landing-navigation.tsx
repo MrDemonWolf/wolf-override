@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { chipLink, navLink } from './landing-classes';
-import { discordUrl, isLandingFragment, mainNavLinks, withBase } from './site-links';
+import { isLandingFragment, mainNavLinks, withBase } from './site-links';
 
 /** One set of links for wide and compact navigation. Escape restores focus to the menu button. */
 export default function LandingNavigation({ linkBase = '' }: { linkBase?: string }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const region = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -62,7 +64,7 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
         className="flex items-center gap-2 nav-menu:absolute nav-menu:inset-x-0 nav-menu:top-full nav-menu:max-h-[calc(100dvh-100%)] nav-menu:flex-col nav-menu:items-stretch nav-menu:gap-0 nav-menu:overflow-y-auto nav-menu:overscroll-contain nav-menu:border-y nav-menu:border-line nav-menu:bg-ink nav-menu:px-5 nav-menu:py-3 nav-menu:pb-[max(1.25rem,env(safe-area-inset-bottom))] nav-menu:shadow-panel nav-menu:data-[open=false]:hidden">
         {mainNavLinks.map(([anchor, label]) => {
           const href = withBase(anchor, linkBase);
-          const current = linkBase && href === '/design-system/';
+          const current = pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
           const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
           return isLandingFragment(anchor) ? (
             <a key={href} href={href} className={style} onClick={navigate}>{label}</a>
@@ -70,8 +72,8 @@ export default function LandingNavigation({ linkBase = '' }: { linkBase?: string
             <Link key={href} href={href} className={style} aria-current={current ? 'page' : undefined} onClick={navigate}>{label}</Link>
           );
         })}
-        <a href={discordUrl} className={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`} onClick={navigate}>
-          Join Discord <span aria-hidden="true">↗</span>
+        <a href={withBase('#follow', linkBase)} className={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`} onClick={navigate}>
+          Follow development
         </a>
       </nav>
     </div>

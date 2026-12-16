@@ -4,8 +4,7 @@ import path from 'node:path';
 /*
  * The brand colours the design-system page shows, read from the site's own stylesheet at build time,
  * so the swatches and their hex codes can never drift from the colours the site really uses.
- * app/global.css is the single source: its @theme block holds the landing palette and its :root
- * block the light guide theme. Contrast ratios are computed here (WCAG 2.2 formula), not typed by hand.
+ * app/global.css is the single source: its @theme block holds the site palette and press contrast colours. Contrast ratios are computed here (WCAG 2.2 formula), not typed by hand.
  * Server-only: it reads the file system, so only server components, scripts and tests may import it.
  */
 
@@ -30,7 +29,7 @@ export type BrandColor = {
 
 /**
  * The swatches, in page order. The first six are the landing palette (the game's own dark look);
- * the last is the guide's light-theme cyan, used where the bright cyan would be too faint on white.
+ * the last is the press accent for light backgrounds.
  */
 const brandColors: BrandColor[] = [
   { name: 'Ink', token: 'color-ink', use: 'Page background, the darkest navy', against: 'color-text' },
@@ -39,13 +38,12 @@ const brandColors: BrandColor[] = [
   { name: 'Cyan', token: 'color-accent', use: 'Accents, links and labels on dark', against: 'color-ink' },
   { name: 'Text', token: 'color-text', use: 'Headings and body text on dark', against: 'color-ink' },
   { name: 'Muted', token: 'color-muted', use: 'Secondary text on dark', against: 'color-ink' },
-  { name: 'Deep cyan', token: 'color-fd-primary', use: 'Links and accents on white or light grounds', against: 'white' },
+  { name: 'Deep cyan', token: 'color-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },
 ];
 
 /**
  * Returns the first value of `--<token>:` in `css` as a lower-case hex code, or throws when it is
  * missing or not a 6-digit hex code, so a renamed token fails the build instead of showing a blank.
- * "First" matters for color-fd-primary: the light :root block comes before the .dark one.
  */
 export function readToken(css: string, token: string): string {
   const match = new RegExp(`--${token}:\\s*(#[0-9a-fA-F]{6})\\b`).exec(css);

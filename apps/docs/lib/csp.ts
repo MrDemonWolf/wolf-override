@@ -4,18 +4,15 @@
  * set one (Codex review, next.config.mjs:4). A meta policy cannot carry frame-ancestors,
  * report-uri or sandbox; browsers ignore those there, so they are left out.
  *
- * Every resource the export loads comes from the site itself: scripts and styles under /_next,
- * the WOFF2 fonts, images, the search index (/api/search.json) and the Markdown copies the page's
- * "Copy Markdown" button fetches. Outside links (GitHub, the publisher's profiles, ChatGPT and
- * Claude in the page menu) are plain navigations, which CSP does not limit.
+ * Scripts, styles, fonts and artwork load from the site itself. Links to GitHub and
+ * publisher profiles are navigations, which the policy does not limit.
  *
  * Two allowances are needed:
  * - script-src 'unsafe-inline': the static export writes inline scripts on every page (Next's
- *   `self.__next_f` page data and next-themes' theme script). A static site cannot hand out a
+ *   `self.__next_f` page data). A static site cannot hand out a
  *   per-request nonce, and the inline scripts change with every build and page, so hashes would
  *   need a post-build rewrite of every file.
- * - style-src 'unsafe-inline': React writes `style` attributes (such as Fumadocs' callout
- *   colour) into the HTML, which a policy without it blocks.
+ * - style-src 'unsafe-inline': React writes inline styles such as the press kit's colour swatches.
  *
  * `next dev` also needs eval for React's debugging and a WebSocket for hot reload, so
  * {@link contentSecurityPolicy} adds those only when `dev` is true.

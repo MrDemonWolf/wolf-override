@@ -1,39 +1,11 @@
-# Website agent instructions (`apps/docs`)
+# Marketing website
 
-**What this file is for:** the rules that apply only to the public site (Next.js, Fumadocs, Tailwind 4, static export to GitHub Pages). The repository rules in the root [AGENTS.md](../../AGENTS.md) apply first; this file does not repeat them.
+The site uses Next.js, MDX and Tailwind 4 and exports to GitHub Pages. Read the [project instructions](../../AGENTS.md) first.
 
-## Before you edit
+- Use the shared header, footer, colour tokens and typography in `app/`. Reuse existing art and components.
+- Write short, spoiler-free player copy. Preserve approved story wording, press copy and credit lines. Only claim what is playable or downloadable today.
+- Keep existing `/docs/` player, credit and legal URLs and their linked anchors working for older builds. Development notes belong in the repository and research in Notion.
+- Keep `content/docs/changelog.mdx` as the changelog source for the website and in-game copy. Regenerate the text with `python3 scripts/export_changelog.py`.
+- Keep the export static, without server-only routes, the Next.js image optimiser or non-WOFF2 fonts.
 
-1. Read the [docs style guide](content/docs/development/style-guide.mdx) before writing or changing a page.
-2. Look for an existing component, helper or token before adding one.
-
-## Where things live
-
-| Need | Home |
-|---|---|
-| Guide pages | `content/docs/` (`meta.json` sets the sidebar order) |
-| Landing page and shared layout | `app/` |
-| Shared helpers (SEO, press kit, version, colours) | `lib/` |
-| Colours, fonts and spacing | `@theme` tokens in `app/global.css` |
-| Changelog | `content/docs/changelog.mdx` (build checks verify the plain-text copy; see the root file) |
-
-## Rules
-
-- Every page starts with one "What this page is for" line.
-- One idea per bullet, numbered steps, short sections, plain words.
-- One home per fact. Link to it instead of repeating it.
-- Keep pages spoiler-free and leave story wording untouched.
-- Style with Tailwind tokens and utilities. Do not add bespoke CSS classes.
-- Only say what is playable or downloadable today.
-- Link a new or moved page from the docs index or its topic page.
-- The site is a static export: no server code, no `/_next/image` optimiser, WOFF2 fonts only.
-
-## Checks
-
-Run these from the repository root after a change:
-
-1. `bun run docs:check` (types)
-2. `bun run docs:test` (unit checks)
-3. `bun run docs:build` (build, then the export and link checks)
-
-A passing build does not prove a page reads well. Look at the changed page at phone and desktop width with a headless browser, and say what you did not look at.
+Run `bun run docs:check`, `bun run docs:test` and `bun run docs:build`. Check changed pages with a headless browser at phone and desktop widths.

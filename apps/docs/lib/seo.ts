@@ -33,40 +33,27 @@ export const publisherProfiles = publisherProfileLinks.map((profile) => profile.
 export const gameHook = 'You helped build WOLF to find people. This time, he’s looking for you.';
 export const siteDescription = `${gameName.name} is a free sci-fi adventure in development. ${gameHook}`;
 
-/**
- * How a page title reads in the browser tab and search results: the root layout's title template,
- * and the guide pages' social-card titles, which Next does not run through that template.
- */
+/** Suffix shared by browser titles and article link previews. */
 export const titleTemplate = `%s | ${gameName.name}`;
 
-/**
- * Title, description, canonical and social-card metadata for one page. `path` is the page's
- * site path with its trailing slash (`/docs/about/`). Guide pages also pass `guide`:
- * - `markdownPath`, the path of the page's Markdown copy, becomes
- *   `<link rel="alternate" type="text/markdown">`, the way llmstxt.org asks pages to point AI
- *   tools at their Markdown;
- * - the card becomes `og:type` article (a page of a site, not the site itself) with the game name
- *   in its title (`Controls | WOLF//OVERRIDE`, from `titleTemplate`), since a shared link otherwise shows only "Controls";
- * - `modifiedTime`, the page's last Git commit date (source.config.ts `lastModified`), becomes
- *   `article:modified_time`; it is left out when unknown rather than guessed.
- */
+/** Share consistent canonical URLs and social cards across the site. */
 export function pageMetadata(
   title: string,
   description: string,
   path: string,
-  guide?: { markdownPath: string; modifiedTime?: Date },
+  article?: { modifiedTime?: Date },
 ): Metadata {
   const url = `${siteUrl}${path}`;
   // Use the site-owned brand asset so link previews remain independent of the game runtime.
   const image = { url: `${siteUrl}${socialCover}`, width: 1200, height: 630, alt: creatorThumbnailAlt };
-  const cardTitle = guide ? titleTemplate.replace('%s', title) : title;
+  const cardTitle = article ? titleTemplate.replace('%s', title) : title;
   const card = { siteName: gameName.name, title: cardTitle, description, url, locale: 'en_US', images: [image] };
   return {
     title,
     description,
-    alternates: { canonical: url, ...(guide && { types: { 'text/markdown': `${siteUrl}${guide.markdownPath}` } }) },
-    openGraph: guide
-      ? { ...card, type: 'article', ...(guide.modifiedTime && { modifiedTime: guide.modifiedTime.toISOString() }) }
+    alternates: { canonical: url },
+    openGraph: article
+      ? { ...card, type: 'article', ...(article.modifiedTime && { modifiedTime: article.modifiedTime.toISOString() }) }
       : { ...card, type: 'website' },
     twitter: { card: 'summary_large_image', title: cardTitle, description, images: [image] },
   };

@@ -1,4 +1,4 @@
-import { designSystemPath, pressLinks } from '@/lib/press-kit';
+import { designSystemPath } from '@/lib/press-kit';
 import { repoUrl } from '@/lib/seo';
 
 /*
@@ -19,17 +19,13 @@ export const withBase = (href: string, linkBase: string) => (isLandingFragment(h
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [
   ['#screenshots', 'Screenshots'],
-  ['/docs/', 'Guide'],
-  ['/docs/changelog/', 'Changelog'],
+  ['/docs/get-game/', 'Play'],
   [designSystemPath, 'Press kit'],
 ] as const;
-
-/** The studio's confirmed invite, shared with the press guide. */
-export const discordUrl = pressLinks.find((profile) => profile.label === 'Discord')!.url;
 
 /** Credit, licensing and source links shared by the landing and press pages. */
 export const footerGroups = [
   { title: 'Project', label: 'Project information', links: mainNavLinks },
-  { title: 'Source', label: 'Project source', links: [[repoUrl, 'Source on GitHub'], ['/docs/development/testing/', 'Development checks']] },
+  { title: 'Development', label: 'Development updates', links: [['#follow', 'Follow development'], ['/docs/changelog/', 'Changelog'], [repoUrl, 'Source on GitHub']] },
   { title: 'Attribution', label: 'Attribution and rights', links: [['/docs/credits/', 'Credits'], ['/docs/creators/', 'Streaming permission'], ['/docs/legal/', 'Licensing'], ['/docs/terms/', 'Terms of Service'], ['/docs/privacy/', 'Privacy Policy']] },
 ] as const;
