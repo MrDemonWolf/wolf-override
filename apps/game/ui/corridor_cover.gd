@@ -25,12 +25,12 @@ func fit(touch: bool) -> void:
 	var art_size := painting.get_size()
 	if _portrait:
 		# Squarer tablets need more of the lower half for the complete touch action list.
-		var art_fraction := lerpf(0.57, 0.43, smoothstep(0.48, 0.88, size.aspect()))
+		var art_fraction := lerpf(0.62, 0.43, smoothstep(0.48, 0.88, size.aspect()))
 		_photo = Rect2(0, 0, size.x, minf(size.x / PORTRAIT_CROP.size.aspect(), safe.size.y * art_fraction))
 		_source = PORTRAIT_CROP
 		_source.size.y = _source.size.x / _photo.size.aspect()
 		_source.position.y = (art_size.y - _source.size.y) * 0.47
-		var logo_width := minf(safe.size.x * 0.59, 335.0)
+		var logo_width := minf(safe.size.x * 0.62, lerpf(450.0, 335.0, smoothstep(0.48, 0.88, size.aspect())))
 		var logo_height := logo_width / _wordmark.texture.get_size().aspect()
 		var logo_y := maxf(safe.position.y + pad, _photo.end.y - logo_height * 0.40)
 		_wordmark.position = Vector2(safe.get_center().x - logo_width * 0.5, logo_y)
@@ -47,7 +47,7 @@ func fit(touch: bool) -> void:
 		var left := right_edge - column_width
 		var logo_width := minf(column_width * 0.84, 390.0)
 		var logo_height := logo_width / _wordmark.texture.get_size().aspect()
-		var logo_y := safe.position.y + safe.size.y * (0.17 if horizontal_actions else 0.11)
+		var logo_y := safe.position.y + safe.size.y * (0.25 if horizontal_actions else 0.13)
 		if horizontal_actions:
 			var top := safe.end.y - maxf(93.0, safe.size.y * 0.24)
 			actions = Rect2(safe.position.x + pad, top, safe.size.x - pad * 2.0, safe.end.y - top - 12.0)

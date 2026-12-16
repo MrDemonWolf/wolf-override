@@ -256,7 +256,9 @@ func _write_text(path: String, text: String) -> void:
 func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 	var status: Label = studio.get_node("Stage/Status")
 	for dimensions: Vector2i in [Vector2i(320, 180), Vector2i(390, 844), Vector2i(1024, 768), Vector2i(2560, 1080), Vector2i(932, 430), Vector2i(2796, 1290), Vector2i(960, 540)]:
+		studio.touch_enabled = dimensions.x in [390, 932, 2796]
 		root.size = dimensions
+		studio._fit()
 		await process_frame
 		await process_frame
 		var bounds := root.get_visible_rect().grow(1.0)
@@ -265,7 +267,12 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		var wordmark: TextureRect = cover.get_node("Wordmark")
 		_expect(bounds.encloses(wordmark.get_global_rect()) and cover.size.is_equal_approx(bounds.grow(-1.0).size),
 				"The shared corridor and wordmark fit %s" % dimensions)
-		_expect(wordmark.get_global_rect().end.y <= status.get_global_rect().position.y, "Loading clears the title at %s" % dimensions)
+		var wordmark_bounds := wordmark.get_global_rect()
+		var status_gap := status.get_global_rect().position.y - wordmark_bounds.end.y
+		_expect(status_gap >= 0.0 and status_gap <= 28.0
+				and is_equal_approx(bar.get_global_rect().position.x, wordmark_bounds.position.x)
+				and is_equal_approx(bar.get_global_rect().size.x, wordmark_bounds.size.x),
+				"Loading stays grouped below the wordmark at %s" % dimensions)
 		var scale_y := root.get_final_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
 

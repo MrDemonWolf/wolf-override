@@ -611,7 +611,7 @@ func _show_title() -> void:
 	_discard_room()
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
-	_page(&"title", "WOLF//OVERRIDE", "Original game and story by Nathanial Henniges")
+	_page(&"title", "WOLF//OVERRIDE", "© 2026 MrDemonWolf, Inc.")
 	if _show_continue():
 		_button("Save slots", _show_slots)
 	else:
