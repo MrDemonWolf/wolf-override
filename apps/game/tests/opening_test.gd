@@ -914,6 +914,7 @@ func _check_workshop() -> void:
 	var backed := [false, false]
 	var last_x := [workshop.engineer_x]
 	var warning_frames := {}
+	var warning_body_frames: Array[Texture2D] = []
 	var previous_motion: bool = shell.preferences.reduced_motion
 	shell.preferences.reduced_motion = false
 	workshop.apply_preferences(shell.preferences)
@@ -926,6 +927,9 @@ func _check_workshop() -> void:
 		gap.call()
 		if prompt._portrait:
 			warning_frames[prompt._portrait] = prompt.get_rect()
+		var warning_view: Texture2D = workshop._wolf_warning_standing_view()
+		if warning_view and warning_view not in warning_body_frames:
+			warning_body_frames.append(warning_view)
 		return workshop.stay_age >= workshop.RADIO_CALL_AT), "WOLF warns the engineer before they try the radio")
 	_expect(warning_frames.size() == 3, "WOLF uses both speaking cels and the front portrait during his warning")
 	if not warning_frames.is_empty():
@@ -933,6 +937,10 @@ func _check_workshop() -> void:
 		_expect(warning_frames.values().all(func(bounds: Rect2) -> bool: return bounds.is_equal_approx(portrait_bounds)),
 				"Changing WOLF's portrait never shifts his caption")
 	_expect(prompt._portrait == null, "WOLF's portrait disappears before the radio dialogue")
+	_expect(warning_body_frames.size() == 2 and warning_body_frames.all(
+			func(view: Texture2D) -> bool: return view.get_size() == workshop.wolf_standing.get_size()),
+			"WOLF's in-room speaking cels share his standing canvas")
+	_expect(workshop._wolf_warning_standing_view() == null, "WOLF returns to his profile after warning the engineer")
 	shell.preferences.reduced_motion = previous_motion
 	workshop.apply_preferences(shell.preferences)
 	_expect(is_equal_approx(door.openness, 1.0), "The passage stays open through the warning and transmission")

@@ -312,10 +312,13 @@ func draw_wolf_turn_cel(feet: Vector2, height: float, direction: float, is_front
 
 ## Draw the painted wolf at the planted floor mark. Cycle is measured in full
 ## strides. Signed length opposes floor travel in world px. Gait eases from 0 to 1.
+## An optional standing view shares the profile's canvas and carries painted eye light.
 func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 		cycle: float, length: float, gait: float, trot: bool, reach: float = 0.0,
-		awake: float = 1.0, guarded: float = 0.0, paddle_travel: float = 0.0) -> void:
+		awake: float = 1.0, guarded: float = 0.0, paddle_travel: float = 0.0,
+		standing_view: Texture2D = null) -> void:
 	var piece := _wolf_piece(rest)
+	var texture := standing_view if standing_view and piece == wolf_standing else piece
 	var size_px := _piece_size(piece)
 	# WOLF pivots to check the open doorway, then turns back before folding his hind legs.
 	var actor_scale := body_scale * Vector2(turn_scale(glance), 1)
@@ -355,14 +358,14 @@ func draw_wolf(feet: Vector2, body_scale: Vector2, rest: float, glance: float,
 			if reach > 0.0:
 				point = _reach_paddle(point, uv, size_px, reach, paddle_travel)
 		points[idx] = point
-	_paint(piece, points, feet, uvs)
+	_paint(texture, points, feet, uvs)
 
 	# These glass lenses are dark in the approved cutouts so the runtime can light his eye.
 	var eye_uv := Vector2(0.921, 0.236)
 	if piece == wolf_resting:
 		eye_uv = Vector2(0.903, 0.418)
 	var eye := _wolf_point(eye_uv, size_px, guarded)
-	if awake > 0.0:
+	if awake > 0.0 and texture == piece:
 		draw_circle(eye, 1.2, Color(EYE_LIGHT, awake))
 	draw_set_transform(Vector2.ZERO)
 

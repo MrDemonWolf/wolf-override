@@ -12,11 +12,15 @@
 
 [ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-speech-portraits.png" id="wolf_portrait"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-warning-closed.png" id="wolf_warning_closed"]
+[ext_resource type="Texture2D" path="res://assets/characters/wolf-warning-open.png" id="wolf_warning_open"]
 
 
 [node name="Workshop" instance=ExtResource("room")]
 script = ExtResource("1")
 wolf_portrait_atlas = ExtResource("wolf_portrait")
+wolf_warning_closed = ExtResource("wolf_warning_closed")
+wolf_warning_open = ExtResource("wolf_warning_open")
 
 [node name="WorkshopPainting" type="TextureRect" parent="."]
 show_behind_parent = true

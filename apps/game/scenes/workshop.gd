@@ -40,6 +40,11 @@ enum WolfPortrait { QUARTER, SPEAKING, FRONT }
 ## Three square cels separated by their source-pixel width in the portrait atlas.
 const WOLF_PORTRAIT_SIDE := 190
 @export var wolf_portrait_atlas: Texture2D
+## Grounded three-quarter warning cels, registered to the standing profile's paws.
+@export var wolf_warning_closed: Texture2D
+@export var wolf_warning_open: Texture2D
+## Finish the arrival on his profile before cutting to the planted eyeline.
+const WOLF_WARNING_VIEW_AT := 0.18
 ## Open-mouth windows in seconds from WOLF reaching STOP_X. The caption-only line
 ## has authored speech beats, followed by a held front view while the player reads.
 const WOLF_MOUTH_BEATS := [
@@ -347,7 +352,8 @@ func _draw() -> void:
 	# than each three-quarter band because the glance passes fastest at its midpoint.
 	var from_front := absf(glance - 0.5)
 	if from_front >= 0.38:
-		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait, false, 0.0, 1.0, guarded)
+		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait,
+				false, 0.0, 1.0, guarded, 0.0, _wolf_warning_standing_view())
 	else:
 		var height := ENGINEER_HEIGHT * 0.5 * lerpf(0.92, 1.0, smoothstep(0.0, 0.38, from_front))
 		if from_front <= 0.16:
@@ -356,16 +362,24 @@ func _draw() -> void:
 			draw_wolf_turn_cel(feet, height, -1.0 if glance < 0.5 else 1.0, false)
 
 
-## Choose a portrait cel from the caption clock in seconds. Reduced motion holds
-## the closed three-quarter view for the whole line.
-func _wolf_warning_portrait() -> Texture2D:
+## Choose the warning's speaking state from the shared caption clock in seconds.
+## Reduced motion holds the closed three-quarter view throughout the line.
+func _wolf_warning_frame() -> WolfPortrait:
 	if not _reduced_motion:
 		if stay_age >= WOLF_FRONT_AT:
-			return _wolf_portraits[WolfPortrait.FRONT]
+			return WolfPortrait.FRONT
 		for beat: Vector2 in WOLF_MOUTH_BEATS:
 			if stay_age >= beat.x and stay_age < beat.y:
-				return _wolf_portraits[WolfPortrait.SPEAKING]
-	return _wolf_portraits[WolfPortrait.QUARTER]
+				return WolfPortrait.SPEAKING
+	return WolfPortrait.QUARTER
+
+
+## Return a planted render cel during the warning beat, or the default profile
+## outside it. During the caption's front hold WOLF keeps his eyeline in the room.
+func _wolf_warning_standing_view() -> Texture2D:
+	if stay_age < WOLF_WARNING_VIEW_AT or stay_age >= SEND_AT:
+		return null
+	return wolf_warning_open if _wolf_warning_frame() == WolfPortrait.SPEAKING else wolf_warning_closed
 
 
 ## Let dialogue finish before directing the player to the bench. The confirm action
@@ -390,7 +404,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
-		prompt.present("He told me to kill you.", caption_size, "WOLF", false, _wolf_warning_portrait())
+		prompt.present("He told me to kill you.", caption_size, "WOLF", false, _wolf_portraits[_wolf_warning_frame()])
 	elif stay_age < RADIO_CALL_AT:
 		prompt.present("Are you hurt?", caption_size, "ENGINEER")
 	elif stay_age < LOCKDOWN_AT:
