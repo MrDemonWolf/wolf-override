@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { MDXComponents } from 'mdx/types';
 import { textLink } from '@/components/landing-classes';
 import { Callout, Details, Summary } from '@/components/page-components';
@@ -5,7 +6,7 @@ import { CurrentVersion } from '@/components/current-version';
 import { AiDisclosure, CreditLine } from '@/components/approved-copy';
 
 /** Wrap wide reference tables in a keyboard-scrollable region on phones. */
-export function getMDXComponents(): MDXComponents {
+export function getMDXComponents(changelogVersion = 'next'): MDXComponents {
   return {
     a: (props) => <a {...props} className={textLink} />,
     table: (props) => (
@@ -15,6 +16,8 @@ export function getMDXComponents(): MDXComponents {
     ),
     AiDisclosure,
     CreditLine,
+    ChangelogEntry: ({ version, children }: { version: string; children?: ReactNode }) =>
+      version === changelogVersion ? <>{children}</> : null,
     Callout,
     CurrentVersion,
     Details,

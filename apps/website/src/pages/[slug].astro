@@ -1,13 +1,13 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import type { MDXInstance } from 'astro';
-import Site from '@/layouts/site.astro';
+import Reference from '@/layouts/reference.astro';
+import MobileStores from '@/components/mobile-stores.astro';
 import PlaytestDownloads from '@/components/playtest-downloads.astro';
-import { landingWidth } from '@/components/landing-classes';
+import { card, jumpLink } from '@/components/landing-classes';
 import { referenceSlugs } from '@/lib/reference-pages';
 import { getMDXComponents } from '@/mdx-components';
-import { pageMetadata } from '@/lib/seo';
-import { breadcrumbStructuredData, JsonLd } from '@/lib/structured-data';
+import { versions } from '@/lib/changelog';
 
 interface Frontmatter { title: string; seoTitle?: string; description: string }
 
@@ -19,18 +19,34 @@ export const getStaticPaths = (() => {
 const { page } = Astro.props;
 const { title, seoTitle, description } = page.frontmatter;
 const { Content } = page;
-const url = `/${Astro.params.slug}`;
+const slug = Astro.params.slug;
+const url = `/${slug}/`;
 ---
 
-<Site {...pageMetadata(seoTitle ?? title, description, `${url}/`, true)}>
-  <main class={`${landingWidth} min-h-[55vh] py-14 phone:py-9`}>
-    <JsonLd data={breadcrumbStructuredData(title, url)} />
-    <article class="mx-auto max-w-[56rem]">
-      <h1 id="main-content" tabindex="-1" class="border-b border-line pb-5 text-headline font-bold tracking-tight">{title}</h1>
-      {Astro.params.slug === "play" && <PlaytestDownloads />}
-      <div class="mt-7 space-y-4 leading-relaxed text-muted [&_:is(h2,h3,h4)]:mt-9 [&_:is(h2,h3,h4)]:font-bold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
-        <Content components={getMDXComponents()} />
-      </div>
-    </article>
-  </main>
-</Site>
+<Reference {title} {seoTitle} {description} {url}>
+  {slug === 'play' && <nav slot="navigation" aria-label="Play page sections" class="mt-5 flex flex-wrap gap-2">
+    <a href="#downloads" class={jumpLink}>Test downloads</a>
+    <a href="#mobile-stores" class={jumpLink}>Mobile stores</a>
+    <a href="#controls" class={jumpLink}>Controls</a>
+  </nav>}
+  {slug === 'changelog' && <nav slot="navigation" aria-label="Changelog pages" class="mt-5">
+    <a href="#version-history" class={jumpLink}>Version history</a>
+  </nav>}
+  {slug === 'play' && <Fragment slot="before-content"><PlaytestDownloads /><MobileStores /></Fragment>}
+  <Content components={getMDXComponents()} />
+  {slug === 'changelog' && (
+    <section slot="after-content" aria-labelledby="version-history" class="mt-12 border-t border-line pt-7">
+      <h2 id="version-history" tabindex="-1" class="mb-4 font-heading text-title font-bold">Version history</h2>
+      <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
+        {versions.map(({ version, date, href, anchor }) => (
+          <li>
+            <a id={anchor} href={href} class={`${card} flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 py-2 hover-always:border-accent`}>
+              <strong>{version}</strong>
+              <span class="text-sm text-muted">{date}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Reference>

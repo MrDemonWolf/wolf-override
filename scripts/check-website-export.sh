@@ -91,7 +91,8 @@ for page in sorted(out.rglob('*.html')):
     rel = page.relative_to(out).as_posix()
     if rel.startswith('_astro/'):
         continue
-    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(), re.S)
+    html = page.read_text()
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
     expected = 0 if rel in ('404.html', 'press/index.html') else 1
     if len(blocks) != expected:
         print(f'FAIL  {rel} has {len(blocks)} JSON-LD blocks (expected {expected})', file=sys.stderr)
@@ -101,6 +102,16 @@ for page in sorted(out.rglob('*.html')):
             json.loads(block)
         except ValueError as error:
             print(f'FAIL  {rel} has a JSON-LD block that is not valid JSON: {error}', file=sys.stderr)
+            failed = True
+
+    # The current notes and each historical milestone must ship in separate HTML documents.
+    if rel.startswith('changelog/'):
+        versions = re.findall(r'<h2\b[^>]*>(\d+\.\d+\.\d+) - ', html)
+        archive = re.fullmatch(r'changelog/(\d+\.\d+\.\d+)/index\.html', rel)
+        expected_versions = [archive[1]] if archive else []
+        has_current_notes = 'id="next-version-in-development"' in html
+        if versions != expected_versions or has_current_notes != (rel == 'changelog/index.html'):
+            print(f'FAIL  {rel} mixes current and historical changelog entries', file=sys.stderr)
             failed = True
 sys.exit(1 if failed else 0)
 PY

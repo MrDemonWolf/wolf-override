@@ -1,0 +1,21 @@
+---
+import { card, chipLink } from '@/components/landing-classes';
+import { mobileStores } from '@/components/site-links';
+---
+
+<section aria-labelledby="mobile-stores" class="my-8 border-y border-line py-6">
+  <h2 id="mobile-stores" tabindex="-1" class="mb-4 font-heading text-title font-bold">Mobile stores</h2>
+  <ul class="grid grid-cols-2 gap-3 phone:grid-cols-1">
+    {mobileStores.map(({ name, platform, url }) => (
+      <li class={`${card} flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-4`}>
+        <div>
+          <h3 class="font-heading font-bold">{name}</h3>
+          <p class="mt-1 text-sm text-muted">{platform}</p>
+        </div>
+        {url
+          ? <a href={url} class={chipLink}>View on {name}</a>
+          : <span class="text-sm font-semibold text-accent">Coming soon</span>}
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Reference from '@/layouts/reference.astro';
+import { Content } from '@/content/changelog.mdx';
+import { getMDXComponents } from '@/mdx-components';
+import { jumpLink } from '@/components/landing-classes';
+import { versions } from '@/lib/changelog';
+
+export const getStaticPaths = (() => versions.map(({ version }, index) => ({
+  params: { version },
+  props: { current: versions[index], newer: versions[index - 1], older: versions[index + 1] },
+}))) satisfies GetStaticPaths;
+
+const { current, newer, older } = Astro.props;
+---
+
+<Reference title="Changelog" seoTitle={`Changelog ${current.version}`}
+  description={`Development notes for WOLF//OVERRIDE ${current.version}, recorded on ${current.date}.`}
+  url={current.href}>
+  <nav slot="navigation" aria-label="Changelog archive" class="mt-5">
+    <a href="/changelog/#version-history" class={jumpLink}>Version history</a>
+  </nav>
+  <Content components={getMDXComponents(current.version)} />
+  <nav slot="after-content" aria-label="Adjacent versions" class="mt-8 flex flex-wrap gap-3 border-t border-line pt-5">
+    <a href={newer?.href ?? '/changelog/'} class={jumpLink}>Newer · {newer?.version ?? 'In development'}</a>
+    {older && <a href={older.href} class={jumpLink}>Older · {older.version}</a>}
+  </nav>
+</Reference>

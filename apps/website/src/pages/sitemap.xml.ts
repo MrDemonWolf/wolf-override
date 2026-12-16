@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { execFileSync } from 'node:child_process';
 import { siteUrl } from '@/lib/seo';
 import { designSystemPath } from '@/lib/press-kit';
+import { versions } from '@/lib/changelog';
 import { referenceSlugs } from '@/lib/reference-pages';
 
 /** Derive article dates from tracked content, omitting dates absent from a shallow checkout. */
@@ -18,6 +19,7 @@ export const GET: APIRoute = () => {
   const urls: { pathname: string; date?: string }[] = [
     { pathname: '/' },
     { pathname: designSystemPath },
+    ...versions.map(({ href }) => ({ pathname: href })),
     ...referenceSlugs.map((slug) => ({ pathname: `/${slug}/`, date: modifiedDate(slug) })),
   ];
   const entries = urls.map(({ pathname, date }) =>

@@ -109,6 +109,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Add App Store and Google Play coming-soon entries, give older changelog milestones their own pages, and refine the site layout. Checked in the static export and in desktop and phone browser tests.
 - Find current Mac, Windows, and Android test builds by platform on the Play page. Jump directly to change categories from the changelog. Checked with the static export and desktop and phone browser tests.
 - The marketing site now builds with Astro. Play, Press, Credits and legal pages use shorter URLs, and developer guides live in the repository. Checked with the static export, browser navigation and link checks.
 - The homepage puts the playtest download beside development updates and displays four gameplay screenshots. The gallery uses smaller previews and opens originals on demand. Checked at desktop and phone widths in headless Chrome.
@@ -613,12 +614,3 @@ Summary: the first playable corridor: the engineer and WOLF, a door puzzle with 
 
 -- How it was checked --
 - Checked: headless checks of both door routes and of saving and loading, and a scripted rendered replay at 960x540; not a full hands-on playthrough.
-
-== What is next ==
-- Complete hands-on route testing comes first.
-- Directional character animation, and release and device validation, remain future work.
-- Sound (since 0.7.0) and TEXT SIZE (0.14.0) are done.
-- More languages are planned; only English is offered today.
-- Story drafts stay private; this page records source changes without campaign spoilers.
-
-See Development checks for test boundaries and credits for tools, research and asset provenance.

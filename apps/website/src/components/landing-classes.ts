@@ -39,3 +39,9 @@ export const inlineLink =
 /** Links of the header navigation and the phone menu. */
 export const navLink =
   'inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-semibold text-text transition-colors hover-always:text-signal aria-[current=page]:text-signal motion-reduce:transition-none';
+
+/** Shared page heading band for guides and press resources. */
+export const pageMasthead = 'border-b border-line bg-[radial-gradient(ellipse_at_top_left,var(--color-panel),var(--color-ink)_70%)]';
+
+/** Compact in-page navigation with a full-size keyboard and touch target. */
+export const jumpLink = 'inline-flex min-h-11 items-center rounded-control border border-line bg-ink/60 px-3 py-2 text-sm font-semibold text-text hover-always:border-accent hover-always:text-accent';

@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import path from 'node:path';
 import type { ReactNode } from 'react';
 import FollowLinks from './follow-links';
-import { bulletList, card, chipLink, inlineLink, landingWidth, primaryButton, sectionCopy, textLink } from './landing-classes';
+import { bulletList, card, chipLink, inlineLink, jumpLink, landingWidth, pageMasthead, primaryButton, sectionCopy, textLink } from './landing-classes';
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
@@ -150,32 +150,34 @@ export default function DesignSystemPage() {
   const logoCyanOnWhite = contrastRatio(logoLightCyan, '#ffffff').toFixed(1);
   return (
     <main>
-        <section className={`${landingWidth} pt-12 pb-8 lg:pt-16 phone:pt-8`} aria-labelledby="main-content">
-          <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
-            <div>
-              <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
-              <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-bold tracking-tight">
-                Press kit &amp; brand guide
-              </h1>
-              <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <DownloadButton />
-                <a className={inlineLink} href="#download">Browse files <span aria-hidden="true">↓</span></a>
+        <section className={pageMasthead} aria-labelledby="main-content">
+          <div className={`${landingWidth} pt-12 pb-8 lg:pt-16 phone:pt-8`}>
+            <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
+              <div>
+                <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
+                <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-bold tracking-tight">
+                  Press kit &amp; brand guide
+                </h1>
+                <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <DownloadButton />
+                  <a className={inlineLink} href="#download">Browse files <span aria-hidden="true">↓</span></a>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
-            </div>
-            <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
-              <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
-              <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
-            </a>
-          </div>
-          <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-x-5 gap-y-1 phone:mt-6">
-            {sections.map(([id, title]) => (
-              <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border-b border-transparent font-heading text-sm font-semibold text-muted hover-always:border-signal hover-always:text-signal">
-                {title}
+              <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
+                <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
+                <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
               </a>
-            ))}
-          </nav>
+            </div>
+            <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2 phone:mt-6">
+              {sections.map(([id, title]) => (
+                <a key={id} href={`#${id}`} className={jumpLink}>
+                  {title}
+                </a>
+              ))}
+            </nav>
+          </div>
         </section>
 
         <Section id="name" title="Name" intro={`Write ${gameName.name} with two forward slashes and no spaces.`}>
