@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/studio_logo.gd" id="1_logo"]
 [ext_resource type="PackedScene" path="res://ui/corridor_cover.tscn" id="cover"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://assets/brand/mrdemonwolf-studio-mark.png" id="studio"]
 [ext_resource type="AudioStream" path="res://assets/audio/studio-ident.wav" id="chime"]
 
 [node name="StudioLogo" type="Control"]
@@ -36,18 +35,7 @@ step = 0.0
 mouse_filter = 2
 accessibility_name = "Game assets loaded"
 
-[node name="Credit" type="HBoxContainer" parent="Stage"]
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Mark" type="TextureRect" parent="Stage/Credit"]
-custom_minimum_size = Vector2(18, 18)
-mouse_filter = 2
-texture = ExtResource("studio")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="Stage/Credit"]
+[node name="Credit" type="Label" parent="Stage"]
 mouse_filter = 2
 theme_type_variation = &"SecondaryText"
 text = "MrDemonWolf, Inc."

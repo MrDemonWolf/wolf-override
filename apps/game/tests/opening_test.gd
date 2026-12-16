@@ -270,17 +270,14 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
 		var cover: Control = studio.get_node("CorridorCover")
 		var wordmark: TextureRect = cover.get_node("Wordmark")
-		_expect(bounds.encloses(wordmark.get_global_rect()) and cover.size.is_equal_approx(bounds.grow(-1.0).size),
-				"The shared corridor and wordmark fit %s" % dimensions)
-		var wordmark_bounds := wordmark.get_global_rect()
-		var status_gap := status.get_global_rect().position.y - wordmark_bounds.end.y
-		_expect(status_gap >= 0.0 and status_gap <= 28.0
-				and is_equal_approx(bar.get_global_rect().position.x, wordmark_bounds.position.x)
-				and is_equal_approx(bar.get_global_rect().size.x, wordmark_bounds.size.x),
-				"Loading stays grouped below the wordmark at %s" % dimensions)
+		_expect(not wordmark.is_visible_in_tree() and cover.size.is_equal_approx(bounds.grow(-1.0).size),
+				"The shared corridor fills startup without a wordmark at %s" % dimensions)
+		_expect(status.get_global_rect().end.y <= bar.get_global_rect().position.y
+				and is_equal_approx(bar.get_global_rect().position.x, status.get_global_rect().position.x),
+				"Loading text and progress remain grouped at %s" % dimensions)
 		var scale_y := root.get_final_transform().get_scale().y
 		_expect(status.get_theme_font_size("font_size") * scale_y >= 11.9, "Loading text stays readable at %s" % dimensions)
-		_expect(bar.size.y * scale_y >= 9.9, "Startup progress stays at least 10 px thick at %s" % dimensions)
+		_expect(absf(bar.size.y * scale_y - 4.0) <= 0.1, "Startup progress stays 4 px thick at %s" % dimensions)
 
 
 ## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,

@@ -24,6 +24,7 @@ var _preferences := Preferences.new()
 ## Apply saved audio levels before starting the first-launch cue or a threaded request.
 func _ready() -> void:
 	_preferences.restore()
+	_cover.get_node("Wordmark").hide()
 	$Stage/Credit.visible = not _preferences.studio_intro_seen
 	_retry.pressed.connect(_start_load)
 	get_viewport().size_changed.connect(_fit)
@@ -55,8 +56,8 @@ func _show_load_failure() -> void:
 	_fit()
 
 
-## Keep the real loading readout with the shared wordmark. Measure pixel floors
-## against the window so the progress label and Retry survive small viewports.
+## Use the title's quiet area for a logo-free readout. Convert the 4 px track
+## and the minimum readable text and Retry sizes from window pixels to canvas units.
 func _fit() -> void:
 	_cover.fit(touch_enabled)
 	var wordmark: TextureRect = _cover.get_node("Wordmark")
@@ -68,16 +69,16 @@ func _fit() -> void:
 	if load_error and not portrait:
 		text_width = minf(_cover.actions.size.x, safe.end.x - wordmark.position.x - 12.0)
 	var font_size := maxi(20, ceili((12.0 if load_error else 14.0) / pixel_scale))
-	var gap := clampf(wordmark.size.y * 0.23, 14.0, 27.0)
+	var readout_y := wordmark.position.y if portrait else safe.position.y + safe.size.y * 0.42
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
 	_status.add_theme_font_size_override(&"font_size", font_size)
-	_status.position = Vector2(wordmark.position.x, wordmark.get_rect().end.y + gap)
+	_status.position = Vector2(wordmark.position.x, readout_y)
 	_status.size = Vector2(text_width, font_size * 1.5)
 	_bar.position = Vector2(wordmark.position.x, _status.get_rect().end.y + 6.0)
-	_bar.size = Vector2(wordmark.size.x, maxf(14.0, 10.0 / pixel_scale))
-	var credit: HBoxContainer = $Stage/Credit
-	credit.alignment = BoxContainer.ALIGNMENT_CENTER if portrait else BoxContainer.ALIGNMENT_BEGIN
-	$Stage/Credit/Name.add_theme_font_size_override(&"font_size", maxi(15, ceili(11.0 / pixel_scale)))
+	_bar.size = Vector2(wordmark.size.x, 4.0 / pixel_scale)
+	var credit: Label = $Stage/Credit
+	credit.horizontal_alignment = _status.horizontal_alignment
+	credit.add_theme_font_size_override(&"font_size", maxi(15, ceili(11.0 / pixel_scale)))
 	credit.position = Vector2(wordmark.position.x, _bar.get_rect().end.y + 12.0)
 	credit.size = Vector2(wordmark.size.x, 0.0)
 	if _retry.visible:

@@ -1475,13 +1475,13 @@
     },
     {
       "asset_id": "mrdemonwolf-studio-mark",
-      "path": "apps/game/assets/brand/mrdemonwolf-studio-mark.png",
+      "path": "art/press/mrdemonwolf-studio-mark.png",
       "source_or_tool": "MrDemonWolf, Inc. official blue wolf head mark from the company website.",
       "source_reference": "https://www.mrdemonwolf.com/wp-content/uploads/2022/12/cropped-logo-white-border.png",
       "terms_reference": "MrDemonWolf, Inc. (company branding; no public licence)",
       "rights_review_status": "MrDemonWolf, Inc. branding; all rights reserved by MrDemonWolf, Inc. Not covered by the code/docs GPL license.",
       "modifications": "Original 512 by 512 PNG, copied unchanged.",
-      "implementation_status": "The mark appears above the company name on cold launch."
+      "implementation_status": "Retained as source artwork. The loading screen uses a text-only studio credit on first launch."
     },
     {
       "asset_id": "studio-logo-boot-splash",
