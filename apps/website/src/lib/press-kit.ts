@@ -102,7 +102,7 @@ export const assetTerms = [
   'Do not change the logo or the wolf mark: no stretching, recolouring, effects, cropping or redrawing. Use the files as they are.',
   `The logo is provisional and was made with AI assistance (details: ${siteUrl}/credits/). It may change before release.`,
   `All other rights are reserved by ${studioName}; these files are not covered by the GPL licence of the game's code.`,
-  'The fonts (Montserrat and Roboto) are under the SIL Open Font License 1.1; get them from their own projects.',
+  'The website fonts (Montserrat, Roboto and JetBrains Mono) are under the SIL Open Font License 1.1; get them from their own projects.',
 ];
 
 /** One file of the press kit. */

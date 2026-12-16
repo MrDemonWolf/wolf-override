@@ -1,35 +1,16 @@
 ---
 title: Play the opening
-seoTitle: "Play the opening: test builds and controls"
-description: "How to get a WOLF//OVERRIDE test build or run the source, play the opening, use save slots and settings, and the controls for keyboard, controller and touch."
+seoTitle: Download the free playtest
+description: "Download the free WOLF//OVERRIDE opening for Apple silicon Macs, Windows x64 or Arm, and Android. App Store and Google Play listings are coming soon."
 ---
 
-Try the opening in a development build. Find the download for your device and the controls below.
+## Install the playtest
 
-<DownloadLink href="https://github.com/MrDemonWolf/wolf-override/actions/workflows/builds.yml">Browse test builds</DownloadLink>
+1. Choose the download that matches your device.
+2. Unzip it. On Android, install the APK inside the ZIP. If your phone already has a test build signed with an older key, uninstall it only if Android refuses the update. Uninstalling removes your local saves.
+3. Open WOLF//OVERRIDE and choose an empty save slot.
 
-GitHub sign-in is required. Test downloads expire after 14 days.
-
-## Pick the build for your device
-
-| Device | Build to use |
-| --- | --- |
-| MacBook Air or MacBook Pro with an M-series chip | macOS, Apple silicon (ARM64) |
-| Windows PC with a 64-bit Intel or AMD processor | Windows x64 |
-| Windows PC with an Arm processor | Windows ARM64 |
-| iPhone or iPad | iOS device build through Xcode |
-| Android phone or tablet | Android ARM64 test APK |
-
-- **Android:** if an older test build is on the device, uninstall it once before installing a build signed with the project's fixed test key. Later builds then install over it.
-- **iPhone and iPad** need Apple development signing in Xcode to run on a device.
-
-## Get a test build
-
-1. Sign in to GitHub and choose the latest successful run.
-2. Download the build for your device from its list of files.
-3. Unzip it. On Android, install the APK inside the zip by sideloading it.
-
-To run the source instead, open `apps/game/project.godot` from the [source repository](https://github.com/MrDemonWolf/wolf-override) in Godot 4.7.2 and run the project.
+To run the source, open `apps/game/project.godot` from the [source repository](https://github.com/MrDemonWolf/wolf-override) in Godot 4.7.2. To prepare an iPhone or iPad build, use the [mobile export script](https://github.com/MrDemonWolf/wolf-override/blob/main/scripts/export-mobile.sh) to prepare an unsigned Xcode project.
 
 ## Play the opening
 

@@ -77,6 +77,8 @@ fi
 # could hide a forbidden font in a different batch, as could an early exit by grep -q.
 if ! python3 -I - "$out" <<'PY'
 import json, pathlib, re, sys
+from urllib.parse import urlsplit
+from xml.etree import ElementTree
 out = pathlib.Path(sys.argv[1])
 failed = False
 for stylesheet in sorted(out.rglob('*.css')):
@@ -85,23 +87,68 @@ for stylesheet in sorted(out.rglob('*.css')):
         failed = True
         break
 
-# The landing page carries the site graph and each reference page one BreadcrumbList.
-# Each block must parse as JSON, or search engines drop it.
+# Indexable pages share their canonical URL with the sitemap and social metadata.
+sitemap = ElementTree.parse(out / 'sitemap.xml')
+sitemap_urls = [item.text for item in sitemap.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+canonical_urls = set()
+titles = set()
+descriptions = set()
 for page in sorted(out.rglob('*.html')):
     rel = page.relative_to(out).as_posix()
     if rel.startswith('_astro/'):
         continue
-    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', page.read_text(), re.S)
-    expected = 0 if rel in ('404.html', 'press/index.html') else 1
+    html = page.read_text()
+    blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+    expected = 0 if rel == '404.html' else 1
     if len(blocks) != expected:
         print(f'FAIL  {rel} has {len(blocks)} JSON-LD blocks (expected {expected})', file=sys.stderr)
         failed = True
+    canonical = re.search(r'<link rel="canonical" href="([^"]+)">', html)
+    if expected:
+        route = '/' + rel.removesuffix('index.html')
+        og_url = re.search(r'<meta property="og:url" content="([^"]+)">', html)
+        if (not canonical or urlsplit(canonical[1]).path != route
+                or canonical[1] in canonical_urls or not og_url or og_url[1] != canonical[1]):
+            print(f'FAIL  {rel} has missing, duplicate or mismatched canonical and social URLs', file=sys.stderr)
+            failed = True
+        else:
+            canonical_urls.add(canonical[1])
+        for pattern, seen in [(r'<title>([^<]+)</title>', titles),
+                              (r'<meta name="description" content="([^"]+)">', descriptions)]:
+            value = re.search(pattern, html)
+            if not value or value[1] in seen:
+                print(f'FAIL  {rel} has missing or duplicate search metadata', file=sys.stderr)
+                failed = True
+            else:
+                seen.add(value[1])
+    elif canonical:
+        print(f'FAIL  {rel} has a canonical URL despite being the noindex fallback', file=sys.stderr)
+        failed = True
+
     for block in blocks:
         try:
-            json.loads(block)
+            data = json.loads(block)
+            if rel != 'index.html' and canonical:
+                crumbs = data.get('itemListElement', [])
+                if not crumbs or crumbs[-1].get('item') != canonical[1]:
+                    print(f'FAIL  {rel} breadcrumb does not end at its canonical URL', file=sys.stderr)
+                    failed = True
         except ValueError as error:
             print(f'FAIL  {rel} has a JSON-LD block that is not valid JSON: {error}', file=sys.stderr)
             failed = True
+
+    # The current notes and each historical milestone must ship in separate HTML documents.
+    if rel.startswith('changelog/'):
+        versions = re.findall(r'<h2\b[^>]*>(\d+\.\d+\.\d+) - ', html)
+        archive = re.fullmatch(r'changelog/(\d+\.\d+\.\d+)/index\.html', rel)
+        expected_versions = [archive[1]] if archive else []
+        has_current_notes = 'id="next-version-in-development"' in html
+        if versions != expected_versions or has_current_notes != (rel == 'changelog/index.html'):
+            print(f'FAIL  {rel} mixes current and historical changelog entries', file=sys.stderr)
+            failed = True
+if set(sitemap_urls) != canonical_urls or len(sitemap_urls) != len(canonical_urls):
+    print('FAIL  sitemap entries do not match the unique exported canonical URLs', file=sys.stderr)
+    failed = True
 sys.exit(1 if failed else 0)
 PY
 then

@@ -1,13 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Site design tokens. `static` keeps every variable in the output even when
- * only plain CSS (such as .hud-label below) or an arbitrary value reads it
- * through var().
- * Colours are the dark landing palette: ink is the page background,
- * surface the raised panel colour, panel the landing's header bar and phone
- * menu (used with an opacity modifier), text and muted the two copy colours,
- * line the resting border and line-strong the border for controls.
+ * The WOLF//OVERRIDE palette also feeds the press kit. Typography, row width,
+ * and soft corners follow the MrDemonWolf website's layout conventions.
  */
 @theme static {
   --color-ink: #080f1b;
@@ -35,7 +30,8 @@
   --text-title: clamp(1.6rem, 2.6vw, 2.2rem);
   --text-title--line-height: 1.15;
   --text-headline: clamp(2.1rem, 4vw, 3.6rem);
-  --text-headline--line-height: 1.08;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -.03em;
   --text-display: clamp(3.2rem, 6vw, 6rem);
   --text-display--line-height: 1.02;
   /* Landing section headings (h2). */
@@ -44,8 +40,8 @@
   --text-section--letter-spacing: -.045em;
   --text-section--font-weight: 700;
 
-  --radius-control: .45rem;
-  --radius-card: .625rem;
+  --radius-control: .75rem;
+  --radius-card: .75rem;
 
   --shadow-panel: 0 12px 32px rgba(0, 5, 18, .24);
   --shadow-scene: 0 28px 80px rgba(0, 0, 0, .47);
@@ -111,9 +107,18 @@
   font-weight: 500 800;
   font-display: swap;
 }
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jetbrains-mono-latin-wght400-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+}
+
 @theme inline static {
   --font-sans: "Roboto", Helvetica, Arial, Lucida, sans-serif;
-  --font-heading: "Montserrat", Helvetica, Arial, Lucida, sans-serif;
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 /* Keyboard focus stays visible on the dark palette. */

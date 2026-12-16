@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import path from 'node:path';
 import type { ReactNode } from 'react';
 import FollowLinks from './follow-links';
-import { bulletList, card, chipLink, inlineLink, landingWidth, primaryButton, sectionCopy, textLink } from './landing-classes';
+import { bulletList, card, chipLink, inlineLink, jumpLink, landingWidth, pageMasthead, primaryButton, sectionCopy, textLink } from './landing-classes';
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
@@ -23,7 +23,6 @@ import {
   pressKitPath,
   pressTextFiles,
   studioDescription,
-  studioName,
 } from '@/lib/press-kit';
 import { categoryCover, creatorThumbnail, creatorThumbnailAlt, gameArtwork, gameHook, pageMetadata, repoUrl, siteUrl, socialCover } from '@/lib/seo';
 
@@ -35,8 +34,8 @@ import { categoryCover, creatorThumbnail, creatorThumbnailAlt, gameArtwork, game
  */
 
 export const metadata = pageMetadata(
-  'Press kit and brand guide',
-  `Logos, colours, fonts, approved copy and one press kit download for ${gameName.name}, the game project by ${studioName}, and how to use them.`,
+  `${gameName.name} | Press Kit and Brand Guide`,
+  `Download the ${gameName.name} press kit for high-resolution screenshots, cover art, logos, creator permissions and contact details.`,
   designSystemPath,
 );
 
@@ -146,36 +145,38 @@ export default function DesignSystemPage() {
   const colours = resolveBrandColors();
   // The bright cyan's contrast on white, for the note on why light grounds use the deep cyan, and the
   // logo-only cyan's, for the note on why it is never used for text.
-  const cyanOnWhite = contrastRatio(colours.find((colour) => colour.token === 'color-accent')!.hex, '#ffffff').toFixed(1);
+  const accentOnWhite = contrastRatio(colours.find((colour) => colour.token === 'color-accent')!.hex, '#ffffff').toFixed(1);
   const logoCyanOnWhite = contrastRatio(logoLightCyan, '#ffffff').toFixed(1);
   return (
     <main>
-        <section className={`${landingWidth} pt-12 pb-8 lg:pt-16 phone:pt-8`} aria-labelledby="main-content">
-          <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
-            <div>
-              <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
-              <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-bold tracking-tight">
-                Press kit &amp; brand guide
-              </h1>
-              <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-                <DownloadButton />
-                <a className={inlineLink} href="#download">Browse files <span aria-hidden="true">↓</span></a>
+        <section className={pageMasthead} aria-labelledby="main-content">
+          <div className={`${landingWidth} pt-12 pb-8 lg:pt-[4.375rem] phone:pt-8`}>
+            <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
+              <div>
+                <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
+                <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-medium tracking-tight text-balance">
+                  Press kit &amp; brand guide
+                </h1>
+                <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <DownloadButton />
+                  <a className={inlineLink} href="#download">Browse files <span aria-hidden="true">↓</span></a>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
               </div>
-              <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
-            </div>
-            <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
-              <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
-              <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
-            </a>
-          </div>
-          <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-x-5 gap-y-1 phone:mt-6">
-            {sections.map(([id, title]) => (
-              <a key={id} href={`#${id}`} className="inline-flex min-h-11 items-center border-b border-transparent font-heading text-sm font-semibold text-muted hover-always:border-signal hover-always:text-signal">
-                {title}
+              <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
+                <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
+                <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
               </a>
-            ))}
-          </nav>
+            </div>
+            <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2 phone:mt-6">
+              {sections.map(([id, title]) => (
+                <a key={id} href={`#${id}`} className={jumpLink}>
+                  {title}
+                </a>
+              ))}
+            </nav>
+          </div>
         </section>
 
         <Section id="name" title="Name" intro={`Write ${gameName.name} with two forward slashes and no spaces.`}>
@@ -293,20 +294,20 @@ export default function DesignSystemPage() {
           </ul>
           <ul className={`${bulletList} mt-6 max-w-[62ch]`}>
             <li><strong className="text-text">Contrast</strong> is the WCAG ratio, worked out from the site&apos;s own colours when this page is built. AA needs 4.5:1 for body text; AAA needs 7:1.</li>
-            <li><strong className="text-text">Cyan is an accent,</strong> not a background for long text.</li>
-            <li><strong className="text-text">On white,</strong> the bright cyan is too faint ({cyanOnWhite}:1). Use the deep cyan, or the logo made for light backgrounds.</li>
+            <li><strong className="text-text">Signal cyan</strong> fills primary buttons. Ink is the button text colour.</li>
+            <li><strong className="text-text">On white,</strong> Website cyan is too faint ({accentOnWhite}:1). Use deep cyan for links and the light-background logo for artwork.</li>
             <li>
               <strong className="text-text">Logo cyan <code className="font-mono text-accent">{logoLightCyan.toUpperCase()}</code></strong> colours the slashes and the wolf’s eye on light backgrounds. Keep it out of body text ({logoCyanOnWhite}:1 on white).
             </li>
           </ul>
         </Section>
 
-        <Section id="type" title="Type" intro="Montserrat for headings, Roboto for text. Both are free under the SIL Open Font License.">
+        <Section id="type" title="Type" intro="The website uses Montserrat for headings, Roboto for body copy and JetBrains Mono for technical details.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-6`}>
-              <p className="hud-label mb-3 text-muted">Headings · Montserrat Bold</p>
-              <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-bold tracking-[-.03em]">{gameName.name}</p>
-              <p className="leading-[1.6] text-muted">Bold (700) for headings, Semibold (600) for small labels in capitals. The logo uses its own outlines; don&apos;t retype it.</p>
+              <p className="hud-label mb-3 text-muted">Headings · Montserrat Medium</p>
+              <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-medium tracking-[-.03em]">{gameName.name}</p>
+              <p className="leading-[1.6] text-muted">Medium (500) for page titles and Semibold (600) for smaller section headings. Use the supplied artwork for the wordmark.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Montserrat">Get Montserrat <span aria-hidden="true">↗</span></a>
             </div>
             <div className={`${card} p-6`}>
@@ -315,6 +316,12 @@ export default function DesignSystemPage() {
               <p className="leading-[1.6] text-muted">Regular (400) for body text, Bold (700) for emphasis. Line height about 1.6 to 1.8.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Roboto">Get Roboto <span aria-hidden="true">↗</span></a>
             </div>
+          </div>
+          <div className={`${card} mt-6 p-6`}>
+            <p className="hud-label mb-3 text-muted">Details · JetBrains Mono</p>
+            <p className="font-mono text-text">1920 × 1080 · PNG</p>
+            <p className="mt-2 text-muted">Use it for file details, version numbers and short technical labels.</p>
+            <a className={inlineLink} href="https://fonts.google.com/specimen/JetBrains+Mono">Get JetBrains Mono <span aria-hidden="true">↗</span></a>
           </div>
           <p className={`${sectionCopy} mt-6`}>
             Licence: <a className={textLink} href="https://openfontlicense.org/">SIL Open Font License 1.1</a>. The licence texts ship beside the fonts in the{' '}

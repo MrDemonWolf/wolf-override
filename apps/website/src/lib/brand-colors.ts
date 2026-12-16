@@ -28,14 +28,15 @@ export type BrandColor = {
 };
 
 /**
- * The swatches, in page order. The first six are the landing palette (the game's own dark look);
+ * The swatches, in page order. The dark swatches describe the website palette;
  * the last is the press accent for light backgrounds.
  */
 const brandColors: BrandColor[] = [
-  { name: 'Ink', token: 'color-ink', use: 'Page background, the darkest navy', against: 'color-text' },
-  { name: 'Panel navy', token: 'color-panel', use: 'Header bar; MrDemonWolf core navy', against: 'color-text' },
+  { name: 'Ink', token: 'color-ink', use: 'Page background', against: 'color-text' },
+  { name: 'Panel navy', token: 'color-panel', use: 'Header and footer', against: 'color-text' },
   { name: 'Surface', token: 'color-surface', use: 'Cards and raised panels', against: 'color-text' },
-  { name: 'Cyan', token: 'color-accent', use: 'Accents, links and labels on dark', against: 'color-ink' },
+  { name: 'Cyan', token: 'color-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
+  { name: 'Signal cyan', token: 'color-signal', use: 'Primary buttons with Ink text', against: 'color-ink' },
   { name: 'Text', token: 'color-text', use: 'Headings and body text on dark', against: 'color-ink' },
   { name: 'Muted', token: 'color-muted', use: 'Secondary text on dark', against: 'color-ink' },
   { name: 'Deep cyan', token: 'color-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },

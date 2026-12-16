@@ -1,0 +1,79 @@
+---
+import { card, chipLink, inlineLink } from '@/components/landing-classes';
+import { repoUrl } from '@/lib/seo';
+
+const platforms = [
+  { id: 'macos', label: 'Mac', detail: 'Apple silicon (M-series) · ZIP' },
+  { id: 'windows', label: 'Windows', detail: 'Intel or AMD (x64) · ZIP' },
+  { id: 'windows-arm64', label: 'Windows on Arm', detail: 'ARM64 · ZIP' },
+  { id: 'android-arm64', label: 'Android', detail: 'ARM64 · ZIP with APK' },
+];
+const workflow = `${repoUrl}/actions/workflows/builds.yml?query=branch%3Amain+is%3Asuccess`;
+---
+
+<section aria-labelledby="downloads" data-playtest-downloads class="my-8 space-y-4">
+  <h2 id="downloads" tabindex="-1" class="text-title font-bold text-text">Download the playtest</h2>
+  <p class="max-w-[65ch] text-muted">Try the free opening. GitHub sign-in is required, and builds expire after 14 days.</p>
+  <div class="grid grid-cols-2 gap-3 phone:grid-cols-1">
+    {platforms.map(({ id, label, detail }) => (
+      <div class={`${card} flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5`}>
+        <div>
+          <h3 class="font-heading font-bold text-text">{label}</h3>
+          <p class="mt-1 text-sm text-muted">{detail}</p>
+        </div>
+        <a data-platform={id} aria-label={`Download for ${label}`} class:list={[chipLink, 'hidden [&[href]]:inline-flex']}>Download</a>
+      </div>
+    ))}
+  </div>
+  <p data-download-status role="status" class="text-sm text-muted"></p>
+  <a href={workflow} class={inlineLink} data-all-builds>Browse all test builds <span aria-hidden="true">↗</span></a>
+  <p class="text-sm text-muted"><strong class="text-text">iPhone and iPad:</strong> build from source with Apple development signing in Xcode.</p>
+</section>
+
+<script>
+  import { repoUrl } from '@/lib/seo';
+
+  /** Get public Actions metadata with a shared deadline so the browse link always remains usable. */
+  async function githubJson(path: string, signal: AbortSignal) {
+    const response = await fetch(`https://api.github.com/repos/MrDemonWolf/wolf-override/actions/${path}`, { signal });
+    if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
+    return response.json();
+  }
+
+  /** Populate download URLs only for the latest successful main build and its unexpired artifacts. */
+  async function showDownloads(section: HTMLElement) {
+    const status = section.querySelector<HTMLElement>('[data-download-status]')!;
+    const links = section.querySelectorAll<HTMLAnchorElement>('a[data-platform]');
+    const browse = section.querySelector<HTMLAnchorElement>('[data-all-builds]')!;
+    status.textContent = 'Looking up the latest test builds…';
+    try {
+      const signal = AbortSignal.timeout(6000);
+      const runs = await githubJson('workflows/builds.yml/runs?branch=main&status=success&per_page=1', signal);
+      const run = runs.workflow_runs?.[0];
+      if (!Number.isSafeInteger(run?.id) || run.head_branch !== 'main' || run.conclusion !== 'success' ||
+          !/^[0-9a-f]{40}$/.test(run.head_sha ?? '')) throw new Error('No successful main build');
+      const runUrl = `${repoUrl}/actions/runs/${run.id}`;
+      const { artifacts } = await githubJson(`runs/${run.id}/artifacts`, signal);
+      let count = 0;
+      for (const link of links) {
+        const name = `wolf-override-${link.dataset.platform}-debug-${run.head_sha.slice(0, 7)}.zip`;
+        const artifact = artifacts.find((item: { name: string; id: number; expired: boolean; expires_at: string }) =>
+          item.name === name && item.expired === false && Number.isSafeInteger(item.id) && Date.parse(item.expires_at) > Date.now());
+        if (!artifact) continue;
+        link.href = `${runUrl}/artifacts/${artifact.id}`;
+        count += 1;
+      }
+      if (count === 0) throw new Error('No current downloads');
+      if (count === links.length) {
+        browse.href = runUrl;
+        browse.textContent = "View this build on GitHub";
+      }
+      status.textContent = count === links.length ? '' : 'Some downloads are unavailable. Browse GitHub for other runs.';
+    } catch {
+      status.textContent = 'Direct downloads are currently unavailable. Browse test builds on GitHub.';
+    }
+  }
+
+  const section = document.querySelector<HTMLElement>('[data-playtest-downloads]');
+  if (section) void showDownloads(section);
+</script>

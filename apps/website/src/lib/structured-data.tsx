@@ -1,4 +1,5 @@
 import { gameName, studioName } from '@/lib/brand';
+import { gameplay, stillPath } from '@/lib/press-kit';
 import { socialCover, publisherProfiles, publisherUrl, repoUrl, siteDescription, siteUrl } from '@/lib/seo';
 
 /*
@@ -58,6 +59,10 @@ export function homeStructuredData(): JsonLdObject {
         description: siteDescription,
         url: `${siteUrl}/`,
         image: `${siteUrl}${socialCover}`,
+        genre: ['Science fiction', 'Adventure'],
+        playMode: 'https://schema.org/SinglePlayer',
+        screenshot: gameplay.map(({ file }) => `${siteUrl}${stillPath(file)}`),
+        releaseNotes: `${siteUrl}/changelog/`,
         inLanguage: 'en',
         author: { '@id': ids.author },
         creator: { '@id': ids.author },
@@ -69,21 +74,24 @@ export function homeStructuredData(): JsonLdObject {
   };
 }
 
-/** Connect a public player or reference page directly to the game homepage. */
-export function breadcrumbStructuredData(title: string, pageUrl: string): JsonLdObject {
+/** Include the changelog index in the breadcrumb trail for an archived version. */
+export function breadcrumbStructuredData(title: string, pagePath: string, parent?: { title: string; path: string }): JsonLdObject {
+  const trail = [{ title: 'Home', path: '/' }, ...(parent ? [parent] : []), { title, path: pagePath }];
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
-      { '@type': 'ListItem', position: 2, name: title, item: `${siteUrl}${pageUrl}/` },
-    ],
+    itemListElement: trail.map(({ title: name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: `${siteUrl}${path}`,
+    })),
   };
 }
 
 /**
  * Renders one JSON-LD block. `<` is escaped so page text can never close the script tag
- * (the pattern in Next's JSON-LD guide); JSON parsers read `<` back as `<`.
+ * (including in generated static HTML); JSON parsers read `<` back as `<`.
  */
 export function JsonLd({ data }: { data: JsonLdObject }) {
   return (

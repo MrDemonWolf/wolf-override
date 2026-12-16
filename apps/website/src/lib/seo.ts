@@ -30,7 +30,7 @@ export const publisherProfileLinks = [
 export const publisherProfiles = publisherProfileLinks.map((profile) => profile.url);
 /** The approved store opening line is shared with the home page and its social preview. */
 export const gameHook = 'You helped build WOLF to find people. This time, he’s looking for you.';
-export const siteDescription = `${gameName.name} is a free sci-fi adventure in development. ${gameHook}`;
+export const siteDescription = `${gameName.name} is an illustrated 2D sci-fi adventure. ${gameHook} Try the free playtest.`;
 
 /** Suffix shared by browser titles and article link previews. */
 export const titleTemplate = `%s | ${gameName.name}`;
