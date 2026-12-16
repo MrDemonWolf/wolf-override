@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://ui/console_rich_text.gd" id="script"]
 
-[node name="CreditRoll" type="RichTextLabel"]
+[node name="CreditsSummary" type="RichTextLabel"]
 size_flags_horizontal = 3
 bbcode_enabled = true
 fit_content = true
@@ -13,26 +13,5 @@ theme_override_constants/line_separation = 4
 text = "[color={amber}]CREATED BY[/color]
 [font_size=32][b]Nathanial Henniges[/b][/font_size]
 Original game, story and creative direction
-MrDemonWolf, Inc.
-
-[font_size=25][color={accent}][b]Game and audio[/b][/color][/font_size]
-[b]Engine and type[/b] · Godot, GDScript and Montserrat.
-[b]Music and effects[/b] · Synthesized score, ambience, machinery and footsteps.
-[b]Voices[/b] · eSpeak NG for the public address and draft voices for the engineer and the Director. FFmpeg processed the drafts. The bay conversation has captions and a silent track for the Director’s expressions.
-
-[font_size=25][color={accent}][b]Production tools[/b][/color][/font_size]
-WOLF//OVERRIDE is a solo project by Nathanial Henniges (MrDemonWolf, Inc.). AI tools were used with careful human oversight to support the creative process for art and code. The story, characters and game design are his, and every AI-assisted asset is reviewed, edited and credited.
-
-ChatGPT and Codex by OpenAI and Claude Code by Anthropic supported research, writing and code. OpenAI image tools helped create provisional art, including WOLF’s turn poses. Nathanial directed, reviewed and edited the work.
-
-[font_size=25][color={accent}][b]Earlier prototype[/b][/color][/font_size]
-[b]Sound[/b] · Joseph Sardin’s CC0 steam and CC0 OpenGameArt recordings shaped into WOLF’s growls.
-[b]Controller icons[/b] · Kenney, with font conversion by univeous.
-
-[font_size=25][color={accent}][b]Research references[/b][/color][/font_size]
-[b]Companion behavior[/b] · Fumito Ueda’s The Last Guardian.
-[b]Accessibility and menus[/b] · The Last of Us Part II, Game Accessibility Guidelines, Xbox Accessibility Guidelines, W3C and Nielsen Norman Group.
-[b]Movement and room design[/b] · Canine gait research (PMC13403709), Stichting Natuurbeelden, Troax and Cornell.
-
-[font_size=25][color={accent}][b]Links and licenses[/b][/color][/font_size]"
+MrDemonWolf, Inc."
 script = ExtResource("script")

@@ -2,7 +2,7 @@
 
 The menus use the same visual language as the painted workshop. Cold steel frames the controls, cyan shows focus or a live level, and amber marks the selected section. Keep the cover painting visible on the title and use the workbench on Settings.
 
-Save slots, Settings and Credits share a fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. In narrow Credits layouts, the heading can move to the nameplate. Settings tabs and storage or link errors stay above the scrolling rows.
+Save slots, Settings and Credits share a fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. Settings tabs and storage or link errors stay above the scrolling rows.
 
 ## Use the shared theme
 
@@ -28,8 +28,8 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 | --- | --- |
 | `paper`, `secondary` | Main and supporting text. |
 | `signal` | Instrument cyan for focus and live levels. |
-| `accent` | Brand cyan (#8BE3FF) from the logo and the site accent, used for the wordmark slashes and the credit roll's section headings. |
-| `amber` | Selected section and labels, and the credit roll's opening line. |
+| `accent` | Brand cyan (#8BE3FF) from the logo and the site accent, used for the wordmark slashes. |
+| `amber` | Selected section and labels, and the creator billing. |
 | `ink` | Backdrop behind the art and screw slots. |
 | `face`, `recess`, `rim`, `groove` | Instrument face, recessed housings, steel edges and screws, engraved rules and switch grooves. |
 | `grip_off`, `active` | A control at rest and a pressed touch control. |
@@ -37,7 +37,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 ## Layout and input
 
 - Let [dock_console.gd](dock_console.gd) position the scroll area and crop the art. Keep controls inside the display safe area and allow vertical scrolling when rows exceed the available height.
-- Place Back outside the scroll area on long screens. Credits open at rest with optional auto-scroll. Credit links use full-width action rows and pause the roll when opened.
+- Place Back outside the scroll area on long screens. Credits give the creator billing up front. Use full-width action rows for the website disclosure and license links.
 - Make focus the strongest state on screen: the theme's `focus` style adds a tinted fill, a 2 px cyan ring and a 6 px left bar. Keep cyan edges off resting controls so only the focused row has one.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.

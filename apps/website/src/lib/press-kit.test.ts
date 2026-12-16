@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { contrastRatio, readToken, resolveBrandColors } from './brand-colors';
 import {
-  aiDisclosure, categoryCoverPreview, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts,
+  categoryCoverPreview, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts,
   logoLightCyan, logoPath, pressFiles, stillDisplayWidths, stillPath, stillPreviewPath, stillThumbWidth,
 } from './press-kit';
 import { gameArtwork } from './seo';
@@ -62,8 +62,11 @@ for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? co
 const creatorsPage = readFileSync(path.join(process.cwd(), 'src/content/creators.mdx'), 'utf8');
 assert.ok(creatorsPage.includes('<CreditLine />') && !creatorsPage.includes(creatorCredit), 'The creators page must use <CreditLine /> for the credit');
 
-// Keep the same disclosure in the press kit and the restored game credits.
-assert.ok(readFileSync(path.join(process.cwd(), '../game/ui/credits.tscn'), 'utf8').includes(aiDisclosure), 'Game and press kit AI disclosures differ');
+// The game links directly to the disclosure section, which uses the approved website copy.
+const creditsPage = readFileSync(path.join(process.cwd(), 'src/content/credits.mdx'), 'utf8');
+assert.match(creditsPage, /^## AI disclosure\s+<AiDisclosure \/>/m);
+const gameShell = readFileSync(path.join(process.cwd(), '../game/scenes/main.gd'), 'utf8');
+assert.ok(gameShell.includes('https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure'));
 // The preview, individual links and archive must all describe the same vector and raster set.
 const downloads = new Set(pressFiles.map(downloadUrl));
 assert.equal(downloads.size, pressFiles.length);

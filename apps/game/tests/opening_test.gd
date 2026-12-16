@@ -13,13 +13,6 @@ const JsonFile := preload("res://storage/json_file.gd")
 const Preferences := preload("res://ui/opening_settings.gd")
 const Workshop := preload("res://scenes/workshop.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
-## Kenney's controller prompt icons shipped as this font in the prototype (it resolves at
-## b4d15656). The credits may list them under this build only while the file exists.
-const PROMPT_ICON_FONT := "res://assets/fonts/Input-Prompt-Icons.ttf"
-## Idle frames a resumed credit roll runs before the test reads it: half a second at the fixed 60
-## frames/second, about 11 px at main.gd's CREDITS_SPEED, so a jump or a restart cannot hide in the
-## one-frame tolerance.
-const RESUME_FRAMES := 30
 ## A doorway checkpoint as the game writes one when the engineer stops during WOLF's pause in the
 ## doorway: stepped back to 300 world px, left of the workshop's starting mark, and facing left (-1),
 ## so a resume that drops either field shows.
@@ -280,69 +273,39 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(absf(bar.size.y * scale_y - 4.0) <= 0.1, "Startup progress stays 4 px thick at %s" % dimensions)
 
 
-## Open the original credit roll, step it with the arrow keys and the D-pad, resume it with Enter,
-## walk the D-pad into the links, then return through the menu we used.
+## Open Credits, verify the website handoff and use the D-pad to reach Back and licenses.
 func _check_credits(origin: StringName) -> void:
-	var credits := _button("Credits")
-	if credits == null:
-		return
-	credits.grab_focus()
-	await _tap(KEY_ENTER)
-	var roll: RichTextLabel = shell.get_node("%Menu/CreditRoll")
-	var words := roll.get_parsed_text()
-	_expect(words.contains("Nathanial Henniges") and words.contains("Joseph Sardin") and words.contains("Fumito Ueda"), "Creator, sound and craft credits are present")
-	var amber := roll.get_theme_color("amber", "Console").to_html(false)
-	var accent := roll.get_theme_color("accent", "Console").to_html(false)
-	_expect(roll.text.contains("[color=#%s]CREATED BY" % amber) and roll.text.contains("[color=#%s][b]Game and audio" % accent)
-			and not roll.text.contains("{"), "Credit headings take their amber and cyan from the Console theme")
-	# Credit the silent draft voices separately from the audible announcement.
-	# Kenney's prototype prompt icons belong here only if their font ships again.
-	var build_credits := words.get_slice("Game and audio", 1).get_slice("Production tools", 0)
-	_expect(build_credits.contains("eSpeak NG") and build_credits.contains("the engineer") and build_credits.contains("the Director")
-			and build_credits.contains("public address") and build_credits.contains("silent track"), "Build credits distinguish the draft voices from the public address")
-	_expect(not build_credits.contains("Kenney") or FileAccess.file_exists(PROMPT_ICON_FONT), "Build credits list prompt icons only when the build ships them")
-	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var playback: Button = shell.get_node("%Toolbar/Playback")
-	await _frames(210)
-	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == 0,
-			"Credits stay at the top until the player starts auto-scroll")
-	# A press is handled the moment it is sent, before the roll's next update, so each step lands
-	# exactly READ_STEP from where the roll stood, whether it was rolling or stopped.
-	var before := scroll.scroll_vertical
-	await _tap(KEY_DOWN)
-	_expect(scroll.scroll_vertical == before + shell.READ_STEP, "Down arrow scrolls the credits one step")
-	var stopped := scroll.scroll_vertical
-	await _frames(12)
-	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == stopped, "Manual scroll pauses the roll")
-	await _push_stick(1.0)
-	_expect(scroll.scroll_vertical == stopped + shell.READ_STEP, "One stick push scrolls the credits one step")
-	stopped = scroll.scroll_vertical
-	await _tap(KEY_ENTER)
-	for _frame in RESUME_FRAMES:
-		await process_frame
-	# The roll moves CREDITS_SPEED px/s on each idle frame; allow one frame either way plus rounding.
-	var per_frame: float = shell.CREDITS_SPEED * shell.get_process_delta_time()
-	var travelled := scroll.scroll_vertical - stopped
-	_expect(playback.text == "Pause scroll" and absf(travelled - RESUME_FRAMES * per_frame) <= per_frame + 0.5,
-			"Enter resumes the credits from the same position")
-	before = scroll.scroll_vertical
+	await _press_menu("Credits")
+	var summary: RichTextLabel = shell.get_node("%Menu/CreditsSummary")
+	var words := summary.get_parsed_text()
+	_expect(words.contains("Nathanial Henniges") and words.contains("Original game, story and creative direction"),
+			"Credits keep the original creator billing in the game")
+	var amber := summary.get_theme_color("amber", "Console").to_html(false)
+	_expect(summary.text.contains("[color=#%s]CREATED BY" % amber), "The creator heading uses the Console amber")
+	var disclosure := _button("Full credits and AI disclosure")
+	_expect(root.gui_get_focus_owner() == shell.get_node("%Toolbar/Back")
+			and shell.get_node("%Scroll").scroll_vertical == 0, "Credits open at the creator billing")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(playback.text == "Auto-scroll" and scroll.scroll_vertical == before + shell.READ_STEP, "D-pad down stops the roll and scrolls one step")
-	await _tap_button(JOY_BUTTON_DPAD_UP)
-	_expect(scroll.scroll_vertical == before, "D-pad up scrolls the credits back one step")
+	_expect(root.gui_get_focus_owner() == disclosure, "Moving down from Back reaches the disclosure first")
+	var original: Callable = shell.open_credit_url
+	var opened: Array[String] = []
+	shell.open_credit_url = func(url: String) -> Error:
+		opened.append(url)
+		return OK
+	await _tap(KEY_ENTER)
+	shell.open_credit_url = original
+	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure"],
+			"The disclosure button opens the website's disclosure section")
 	await _tap(KEY_UP)
-	_expect(scroll.scroll_vertical == before - shell.READ_STEP, "Up arrow scrolls the credits back one step")
-	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
+	_expect(root.gui_get_focus_owner() == shell.get_node("%Toolbar/Back"), "Back is above the first Credits link")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad reaches credit links after the roll")
+	_expect(root.gui_get_focus_owner() == disclosure, "D-pad Down returns to the disclosure")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "D-pad moves through individual links")
+	_expect(root.gui_get_focus_owner() == _button("Creator permissions"), "D-pad Down reaches the next resource")
 	await _push_stick(1.0)
-	_expect(root.gui_get_focus_owner() == _button("Privacy policy"), "One stick push moves one credit link")
-	await _push_stick(-1.0)
-	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "Pushing the stick up moves up the credit links")
+	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "One stick push moves one row")
 	await _tap(KEY_ESCAPE)
-	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back from credits restores the originating menu and focus")
+	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back returns to the originating menu and focus")
 
 
 ## Every export preset packs all resources, so anything in res://assets ships whether or not
@@ -1343,7 +1306,7 @@ func _check_touch_route() -> void:
 	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/privacy/"], "A touch on a credit link requests the matching browser URL once")
 	await _check_credit_feedback(privacy)
 	var toolbar_back: Button = shell.get_node("%Toolbar/Back")
-	_expect(shell.get_node("%Scroll").scroll_vertical > 0 and root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
+	_expect(root.get_visible_rect().encloses(toolbar_back.get_global_rect()), "Back stays on screen at the credit links")
 	await _touch_tap(toolbar_back.get_global_rect().get_center())
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
 	root.size = Vector2i(740, 360)
@@ -1559,9 +1522,12 @@ func _check_credit_feedback(link: Button) -> void:
 	root.size = Vector2i(568, 320)
 	await _frames(5)
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var longest := _button("Research and design references")
-	_expect(longest.get_global_rect().end.x <= minf(root.get_visible_rect().end.x, scroll.get_global_rect().end.x) + 1.0,
-			"Long credit links wrap inside the shortest phone layout")
+	var disclosure := _button("Full credits and AI disclosure")
+	shell.get_node("%Toolbar/Back").grab_focus()
+	scroll.scroll_vertical = 0
+	await _frames(3)
+	_expect(scroll.get_global_rect().grow(1).encloses(disclosure.get_global_rect()),
+			"The disclosure fits below the creator at the shortest phone layout")
 	var original: Callable = shell.open_credit_url
 	shell.open_credit_url = func(_url: String) -> Error: return ERR_UNAVAILABLE
 	link.grab_focus()

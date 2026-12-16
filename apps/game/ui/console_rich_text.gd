@@ -2,9 +2,8 @@ extends RichTextLabel
 ## Rich text whose BBCode names Console theme colours instead of typing them, so each colour has
 ## one source: Console/colors in dock_console.tres, listed in ui/README.md. Write a token such as
 ## `[color={accent}]` in the scene's text; when the label first enters the tree, and can read its
-## theme, every `{token}` becomes that colour as #rrggbb. The cover wordmark paints its slashes
-## this way and the credit roll its headings. A token the theme lacks is reported with
-## push_error, which fails scripts/check-game.sh, and left in the text.
+## theme, every `{token}` becomes that colour as #rrggbb. The credit summary styles its creator
+## heading this way. Unknown tokens stay in the text and fail scripts/check-game.sh via push_error.
 
 ## A Console colour token in braces, such as {amber}: lower-case letters and underscores.
 const TOKEN := "\\{([a-z_]+)\\}"

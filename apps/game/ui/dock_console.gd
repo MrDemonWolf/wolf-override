@@ -60,7 +60,6 @@ func _layout() -> void:
 	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
 	%Toolbar.visible = workbench or slots
-	%Toolbar.get_node("Playback").visible = _page == &"credits"
 	%Tabs.visible = _page == &"settings"
 
 	_compact = size.y < 390.0
@@ -136,14 +135,10 @@ func _keep_menu_reachable(column: VBoxContainer) -> void:
 			column.size = inside.size
 	if %Toolbar.visible:
 		var height := OpeningTouchControls.MENU_ROW_HEIGHT if _touch else 40.0
-		for button: Button in [%Toolbar.get_node("Back"), %Toolbar.get_node("Playback")]:
-			button.custom_minimum_size.y = height
+		%Toolbar.get_node("Back").custom_minimum_size.y = height
 		var title: Label = %ToolbarTitle
 		title.text = %Heading.text
 		title.visible = true
-		# Keep playback reachable on narrow screens. The plate can carry the title.
-		if _page == &"credits" and %Toolbar.get_combined_minimum_size().x > column.size.x:
-			title.hide()
 
 
 ## Crop in on the actual test bench and leave its lamp and scope exposed beside the panel.
@@ -165,7 +160,7 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
 	var inset := 8.0 if _compact else 16.0
-	var top := 23.0 if _compact else 32.0
+	var top := inset if reading else (23.0 if _compact else 32.0)
 	column.position = _instrument.position + Vector2(inset, top)
 	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
 	_art_rect = Rect2(Vector2.ZERO, size)
@@ -235,7 +230,12 @@ func _draw() -> void:
 		if workbench_wolf_rect.has_area():
 			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
 			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
-		_draw_instrument()
+		if _page == &"credits":
+			# A plain surface keeps the creator and website action ahead of the decoration.
+			draw_rect(_instrument, ink)
+			draw_rect(_instrument, get_theme_color("rim", "Console"), false, 1.0)
+		else:
+			_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
 	var clear := Color(ink, 0.0)
