@@ -5,7 +5,7 @@ description: What WOLF//OVERRIDE stores on your device and where, what GitHub re
 
 **What this page is for:** what happens to your information when you play WOLF//OVERRIDE, use this website or contact the studio.
 
-Updated December 12, 2026. MrDemonWolf, Inc. operates the game and this website.
+Updated December 15, 2026. MrDemonWolf, Inc. operates the game and this website.
 
 ## Playing the game
 
@@ -13,7 +13,9 @@ The game runs on your device. It has no account, advertising SDK, analytics or a
 
 - **Preferences.** Audio levels, caption size, reduced motion and display choices such as fullscreen or keeping the screen awake are kept in `opening_settings.json`. A preferences file from an earlier build, `opening_settings.cfg`, is copied into it once and then deleted.
 - **Saved progress.** Up to three slots, `opening_slot_1.json` to `opening_slot_3.json`, store your checkpoint. In the workshop, they also record the engineer’s position, which way the engineer faces and whether you finished the radio call. They contain no player name or account ID. While the game saves a slot or its preferences, a `.tmp` or `.bak` copy can sit briefly beside the file.
-- **Local diagnostics.** Mac and Windows builds write technical logs to a `logs` folder. The game does not upload them. Phone and tablet builds write no log files. [Godot’s logging guide](https://docs.godotengine.org/en/stable/tutorials/scripting/logging.html) describes the log files.
+- **Local diagnostics.** Mac and Windows builds can write technical logs to a `logs` folder. The game does not upload these files. Your operating system may keep its own diagnostics separately. [Godot’s logging guide](https://docs.godotengine.org/en/stable/tutorials/scripting/logging.html) describes the log files.
+
+The optional **Voice preview** in Settings asks your device’s text-to-speech service to read a built-in sample. Available voices and how the service handles that sample depend on your device and selected voice.
 
 ## Where the game keeps its files
 
@@ -21,7 +23,7 @@ All of these files sit in the game’s user-data folder. The folder name writes 
 
 - **Mac:** `~/Library/Application Support/Godot/app_userdata/WOLF--OVERRIDE`. In Finder, choose **Go > Go to Folder** and paste the path.
 - **Windows:** `%APPDATA%\Godot\app_userdata\WOLF--OVERRIDE`. Paste the path into the File Explorer address bar.
-- **iPhone, iPad and Android:** the app’s private storage, which only the game can open.
+- **iPhone, iPad and Android:** the app’s private storage, managed by the operating system.
 - **Retired prototype files** can sit in the same folder if you played it. The [archived privacy guide](https://github.com/MrDemonWolf/wolf-override/blob/b4d15656/apps/docs/content/docs/privacy.mdx) names them.
 
 ## Remove local data
@@ -34,15 +36,13 @@ To reset preferences on a Mac or Windows PC:
 2. Open the folder for your device from the list above.
 3. Delete `opening_settings.json`, and any `opening_settings.json.bak` or `opening_settings.json.tmp` beside it; the game reads a leftover `.bak` copy back. Delete the `logs` folder too if you want to clear the logs.
 
-On a phone or tablet, removing the app and its data through the system settings clears all of its local files. Your operating system manages any device backups.
+On a phone or tablet, use the system’s option to delete the app and its data. [Offloading an app on iPhone or iPad](https://support.apple.com/en-us/108429) keeps its data. Your operating system manages any device backups separately.
 
 ## Visiting this website
 
 GitHub Pages delivers the site. GitHub receives the page request and logs the visitor’s IP address for security. See [GitHub’s Pages data collection notice](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) and [GitHub’s Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
-- **Theme.** The guide stores your light or dark choice in your browser under `theme`. To remove it, clear site data for `wolfoverride.mrdemonwolf.dev`.
-- **Search.** Your browser downloads the search index from this site and searches it locally. Your search terms stay in the browser.
-- **Tracking.** The site serves its own fonts and images. It sets no tracking cookies and uses no analytics, advertising pixels or embedded social feeds.
+The site serves its own fonts and images. It uses no account, analytics, advertising pixels or embedded social feeds. The current site does not set browser cookies or save a theme preference. If you used the previous guide, you can clear its old theme preference in your browser’s site-data settings.
 
 ## Streaming your playthrough
 
@@ -56,14 +56,14 @@ GitHub handles downloads through its own service. If you post a GitHub issue, yo
 
 ## When you contact the studio
 
-This is the only personal information the studio itself receives: what you choose to send when you write to us.
+If you contact the studio directly, we receive the information you choose to share.
 
 - **Who is responsible:** MrDemonWolf, Inc., 645 3rd St, Beloit, Wisconsin 53511, United States. Privacy contact: [legal@mrdemonwolf.com](mailto:legal@mrdemonwolf.com).
 - **What we receive:** the contact details, message and attachments you choose to send.
 - **Why we use it:** to answer you, look into an issue you report, or handle a privacy request.
 - **Legal basis (EU and UK GDPR):** our legitimate interest in answering and following up messages sent to us (Article 6(1)(f)). For a privacy request, our legal obligation to answer it (Article 6(1)(c)).
-- **Who else handles it:** Google Workspace hosts the studio’s email, so messages are stored on Google’s servers, including in the United States. A message sent on Discord or GitHub stays with that service under its own policy.
-- **Where it goes:** the studio is in the United States, so your message is read and kept there.
+- **Who else handles it:** Google Workspace hosts the studio’s email, so messages are stored on Google’s servers, including in the United States. If you contact us through GitHub or Discord, that service also handles your message under its own privacy policy.
+- **Where it goes:** the studio is in the United States and handles messages there. Contact us if you have questions about how a message is handled across borders.
 - **How long we keep it:** while we handle your message, then only as long as we need it to follow up, to show how a request was handled or to meet a legal duty. Then we delete it.
 - **Your choice:** you never have to write to us to play the game or use this site. We make no automated decisions about you.
 

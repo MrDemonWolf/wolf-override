@@ -76,10 +76,10 @@
       "asset_id": "press-workshop-opening",
       "path": "apps/docs/public/press/workshop-opening.jpg",
       "source_or_tool": "Godot 4.7.2 rendered with tools/render/render.sh off-screen. Keyboard layout at 1920×1080.",
-      "source_reference": "Opening scenes at df3cdfa2. WOLF resting beside the engineer, the repair, the charging bay door and the workshop radio.",
+      "source_reference": "Opening scenes at ab1dac6a. Actual game viewport: workshop radio marker, charging-bay repair, WOLF turning after backing through the charging grille, and the radio listening beat.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/design-system/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "Captured the game viewport without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,590 B, SHA-256 4a6a5182206e2eb451fa301422cba30281ec1cf5ee5e177606a32e58708c7927. Earlier revision and provenance retained at df3cdfa2. scripts/make_brand.py uses ImageMagick to export 320, 768 and 1536 px wide WebP previews at quality 82 from each full-size JPEG.",
+      "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe. scripts/make_brand.py produces 320, 768 and 1536 px WebP previews at quality 82.",
       "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
       "published_copy": [
         "apps/docs/public/press/charging-bay.jpg",
@@ -175,10 +175,10 @@
       "asset_id": "workshop-settings-guide",
       "path": "apps/docs/public/press/workshop-settings.webp",
       "source_or_tool": "Godot 4.7.2 container renderer and ImageMagick.",
-      "source_reference": "apps/game/ui/settings_panel.tscn, Display tab.",
+      "source_reference": "Display tab in the game shell at ab1dac6a.",
       "terms_reference": "GPL-3.0-or-later for the project code and UI shown (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1",
       "rights_review_status": "Captured game UI, including the registered provisional workshop art and bundled fonts.",
-      "modifications": "1280×720 desktop capture encoded as WebP at quality 92. 160,912 B, SHA-256 8ae9b22500f5b01041711c419bf7fe6d6dd9b3dd8f8d9ff8f2a97b66b718b77a. Earlier revision and provenance retained at df3cdfa2.",
+      "modifications": "1920×1080 desktop game capture resized to 1280×720 and encoded as WebP at quality 92. 149,252 B, SHA-256 faf0815a34aef55a03af8f272c965d71f547b544a72ba5a19477d23ffeec201d.",
       "implementation_status": "Display controls shown in the brand guide."
     },
     {
