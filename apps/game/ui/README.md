@@ -52,6 +52,7 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 2. Set the player’s relative gain on its scene node. The player's audio preferences adjust the bus independently.
 3. Use [mixer_fader.tscn](mixer_fader.tscn) for a labelled, accessible volume control. [opening_settings.gd](opening_settings.gd) persists levels and display preferences separately from save slots.
 4. Play the sound from an `AudioStreamPlayer` (or its 2D or 3D form) in the scene tree. Every exit, from the studio card on, ends in `stop_sounds_and_quit` in [mixer_sync.gd](../audio/mixer_sync.gd), which stops every such player and waits for the mixer to release it. A sound played any other way must be stopped before the game quits, or it leaks at exit and fails the leak check in `scripts/check-game.sh`.
+5. Menu rows use `MenuHover` when the pointer or keyboard focus arrives and `MenuSelect` when the row is chosen. Both sit on Effects. A page's automatic first focus stays silent.
 
 ## Check a change
 
