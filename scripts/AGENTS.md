@@ -17,6 +17,7 @@
 | `add_ios_icon.py` | Puts the shared Icon Composer icon into the Xcode project; `export-mobile.sh ios` runs it |
 | `export_prop_art.py` | Exports the layered prop paintings in `art/props` to the game's PNGs and the field kit's atlas regions |
 | `generate_opening_audio.py` | Synthesizes the opening's original sound effects, room beds and studio ident |
+| `render_opening_voices.py` | Renders the opening's spoken lines with Kokoro into the game WAVs |
 | `godot-helpers.sh` | Shared shell functions; source it instead of copying them |
 
 ## Rules

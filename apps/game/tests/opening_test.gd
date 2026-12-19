@@ -69,6 +69,9 @@ func _run() -> void:
 	var wordmark: TextureRect = shell.get_node("%CorridorCover/Wordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
 	_check_focus_style()
+	await _tap(KEY_DOWN)
+	_expect(shell.get_node("MenuHover").playing, "Moving between menu rows ticks")
+	await _tap(KEY_UP)
 	_check_asset_register()
 	await _check_layout()
 	await _check_credits(&"title")
@@ -276,6 +279,7 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 ## Open Credits, verify the website handoff and use the D-pad to reach Back and licenses.
 func _check_credits(origin: StringName) -> void:
 	await _press_menu("Credits")
+	_expect(shell.get_node("MenuSelect").playing, "Selecting a menu row clicks")
 	var summary: RichTextLabel = shell.get_node("%Menu/CreditsSummary")
 	var words := summary.get_parsed_text()
 	_expect(words.contains("Nathanial Henniges") and words.contains("Original game, story and creative direction"),
@@ -418,6 +422,20 @@ func _open_settings() -> bool:
 	return _expect(shell.screen == &"settings", "Settings opens with keyboard input")
 
 
+## The settings wolf is fully inside the art, on the chair's floor, and clear of the boots and the panel.
+func _expect_workbench_wolf(console: Control, label: String) -> void:
+	var wolf: Rect2 = console.workbench_wolf_rect
+	var engineer: Rect2 = console._workbench_engineer_rect
+	_expect(wolf.has_area() and wolf.end.x < console._instrument.position.x,
+			"%s keeps the resting wolf clear of the controls" % label)
+	_expect(wolf.position.x >= 12.0 and wolf.position.y >= 12.0 and wolf.end.y <= console.size.y - 12.0,
+			"%s keeps the resting wolf inside the frame" % label)
+	_expect(wolf.end.y <= engineer.end.y + wolf.size.y * 0.08,
+			"%s puts the resting wolf on the workshop floor" % label)
+	_expect(wolf.end.x <= engineer.position.x + engineer.size.x * 0.56,
+			"%s keeps the resting wolf clear of the boots" % label)
+
+
 ## Change all four mixer channels, the display choices and captions with keyboard and controller
 ## input, then confirm they survive a preferences reload or a game relaunch.
 func _check_settings() -> void:
@@ -428,8 +446,10 @@ func _check_settings() -> void:
 	var initial_size := root.size
 	root.size = Vector2i(1024, 768)
 	await _frames(3)
-	_expect(console.workbench_wolf_rect.has_area() and console.workbench_wolf_rect.end.x < console._instrument.position.x,
-			"Tablet Settings keeps the resting wolf clear of the controls")
+	_expect_workbench_wolf(console, "Tablet Settings")
+	root.size = Vector2i(960, 540)
+	await _frames(3)
+	_expect_workbench_wolf(console, "Desktop Settings")
 	root.size = initial_size
 	await _frames(3)
 	var volume := root.gui_get_focus_owner() as HSlider
@@ -715,7 +735,8 @@ func _check_bay() -> bool:
 	var saw_order: bool = await _until(func() -> bool: return bay.beat == bay.Beat.ORDER)
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
-	_expect(not bay.get_node("Intercom").playing, "The playtest order uses captions while voice recording is pending")
+	_expect(bay.get_node("Intercom").playing, "The radio order plays when WOLF is told")
+	_expect(not bay.get_node("Refusal").playing, "The refusal recording waits until WOLF refuses")
 	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
 	await _check_captions(bay.FLOOR)
 	await _tap(KEY_ESCAPE)
@@ -742,6 +763,10 @@ func _check_bay() -> bool:
 	_expect(is_zero_approx(bay.call_strength()), "The private order has no picture as the grille rises")
 	_expect(rising and is_equal_approx(bay.bolt_release(), 1.0) and bay.beat == bay.Beat.ORDER and is_zero_approx(bay.paddle_down()), "The Director releases the stall before WOLF touches the cutoff")
 	_expect(await _until(func() -> bool: return bay.beat == bay.Beat.REFUSE), "WOLF initiates his refusal")
+	var refusal: AudioStreamPlayer = bay.get_node("Refusal")
+	_expect(refusal.playing and is_equal_approx(refusal.stream.get_length(), 0.92)
+			and refusal.stream.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"WOLF's refusal plays the credited recording once")
 	_expect(is_equal_approx(bay.gate_openness(), 1.0), "WOLF can already leave when he refuses")
 	var faces_inward := [true]
 	var departed := await _until(func() -> bool:
@@ -837,6 +862,7 @@ func _check_bay_title(bay: Node) -> void:
 	_expect(bay.beat == bay.Beat.DOCKED, "The in-story title clears before the Director speaks")
 	_expect(await _until(func() -> bool: return bay.elapsed >= bay.REASSURE + 0.6) and bay.wolf_feet().x < bay.PAD_X,
 			"WOLF pulls back while the engineer waits")
+	_expect(bay.get_node("EngineerVoice").playing, "The repair lines play when the engineer starts speaking")
 	await _check_bay_wait_framing(bay)
 	await _until(func() -> bool: return bay.elapsed >= bay.RECORD_REVEAL + 0.6)
 	_expect(is_equal_approx(bay.wolf_feet().x, bay.PAD_X), "WOLF returns before the engineer opens the file")
@@ -870,8 +896,8 @@ func _check_bay_title(bay: Node) -> void:
 	var feed_rect := display.transform * display.get_rect()
 	_expect(feed_rect.is_equal_approx(bay.CALL_SCREEN), "The Director's feed fills the receiver bezel")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_speaking), "The Director visibly speaks on the repair call")
-	_expect(not bay.get_node("Order").visible and is_equal_approx(display.scale.x, display.scale.y),
-			"The first reply clears the enlarged reader and preserves the portrait's proportions")
+	_expect(bay.get_node("Order").visible and is_equal_approx(display.scale.x, display.scale.y),
+			"The enlarged reader stays up while the Director speaks")
 	_expect(await _until(func() -> bool: return display.visible and display.texture == bay.director_idle), "His mouth closes between spoken sounds")
 
 

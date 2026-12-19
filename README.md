@@ -57,7 +57,7 @@ To run the source instead, open `apps/game/project.godot` in Godot
 | Layer           | Technology                                                  |
 | --------------- | ----------------------------------------------------------- |
 | Game engine     | Godot 4.7.2, typed GDScript, GL Compatibility renderer      |
-| Sound and voice | Synthesized by project scripts; eSpeak NG voice with FFmpeg |
+| Sound and voice | Project scripts for effects; Kokoro for speech, with FFmpeg on the radio |
 | Website         | Astro, MDX, Tailwind CSS 4, TypeScript, React               |
 | Package manager | Bun 1.4.2                                                   |
 | Checks and CI   | GitHub Actions, headless Godot, Python 3 scripts            |

@@ -137,6 +137,10 @@ var _cel_points: Array[PackedVector2Array] = []
 ## Narrowest profile width before a painted turn cel takes over, as a fraction of WOLF's side profile.
 const MIN_TURN_WIDTH := 0.82
 const PAINT_GRID := Vector2i(28, 20) # Subdivide below the width of a boot or paw at this scale.
+## The radio close-up fills the window with the 135 px engineer. The shared wolf grid
+## is sized for the wide room, and at that magnification its facets show on the hood and jaw.
+## Engineer cels are finished paintings, so they use this finer grid.
+const ENGINEER_GRID := Vector2i(32, 48)
 ## The standing painting has transparent channels between the tail and four legs.
 ## Split there so a swinging paw can pass a planted one without pulling its toes.
 const SEAMS := [5, 10, 16, 21]
@@ -146,10 +150,30 @@ var _walk_uv := PackedVector2Array()
 var _leg_index := PackedInt32Array()
 var paint_uv := PackedVector2Array()
 var paint_indices := PackedInt32Array()
+var _engineer_uv := PackedVector2Array()
+var _engineer_indices := PackedInt32Array()
+
+## Build the engineer grid once. Rows and columns are the cell counts; vertices are one more.
+func _prepare_engineer_mesh() -> void:
+	var cols := ENGINEER_GRID.x + 1
+	var rows := ENGINEER_GRID.y + 1
+	for row in rows:
+		for col in cols:
+			_engineer_uv.append(Vector2(col, row) / Vector2(ENGINEER_GRID))
+		if row == ENGINEER_GRID.y:
+			continue
+		var top := row * cols
+		var bottom := top + cols
+		for col in ENGINEER_GRID.x:
+			_engineer_indices.append_array(PackedInt32Array([
+				top + col, bottom + col, top + col + 1,
+				top + col + 1, bottom + col, bottom + col + 1]))
+
 
 ## A shared UV mesh lets boots, paws and ears move without cutting up the original paintings.
 ## Both rooms keep their triangles and UVs throughout the scene; only positions change.
 func _prepare_paint() -> void:
+	_prepare_engineer_mesh()
 	var columns := PAINT_GRID.x + 1 + SEAMS.size()
 	for row in range(PAINT_GRID.y + 1):
 		for strip in range(LEG_EDGES.size() - 1):
@@ -183,7 +207,7 @@ func _cache_pose(cel: int, columns: int, anchor: Vector2) -> void:
 	var canvas := engineer_paint.get_size()
 	var extent := Vector2(canvas.x / columns, canvas.y * 0.5)
 	var tile := Vector2(cel % columns, floori(float(cel) / columns)) * extent
-	for uv in paint_uv:
+	for uv in _engineer_uv:
 		var local := Vector2(uv.x * extent.x, uv.y * anchor.y)
 		uvs.append((tile + local) / canvas)
 		points.append((local - anchor) * CEL_SCALE)
@@ -193,15 +217,16 @@ func _cache_pose(cel: int, columns: int, anchor: Vector2) -> void:
 
 ## Reflect the painted feet into the wet floor, then draw the body. The reflection ends
 ## within 22 local pixels of contact so it cannot wash out the floor detail.
-func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2, uvs: PackedVector2Array) -> void:
+func _paint(texture: Texture2D, points: PackedVector2Array, feet: Vector2, uvs: PackedVector2Array, indices: PackedInt32Array = PackedInt32Array()) -> void:
+	var tris := paint_indices if indices.is_empty() else indices
 	var incident := actor_light(feet)
 	if floor_reflections:
-		_paint_reflection(texture, points, incident, uvs)
-	_paint_triangles(texture, points, PackedColorArray([incident]), uvs)
+		_paint_reflection(texture, points, incident, uvs, tris)
+	_paint_triangles(texture, points, PackedColorArray([incident]), uvs, tris)
 
 
 ## Build the optional reflected mesh only when the display preference enables it.
-func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color, uvs: PackedVector2Array) -> void:
+func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident: Color, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
 	var reflected := PackedVector2Array()
 	var tint := PackedColorArray()
 	reflected.resize(points.size())
@@ -210,15 +235,15 @@ func _paint_reflection(texture: Texture2D, points: PackedVector2Array, incident:
 		var depth := maxf(0.0, -points[idx].y * 0.50)
 		reflected[idx] = Vector2(points[idx].x + 0.75 * sin(depth * 0.7), depth)
 		tint[idx] = incident * Color(0.33, 0.51, 0.65, 0.30 * (1.0 - smoothstep(0.0, 22.0, depth)))
-	_paint_triangles(texture, reflected, tint, uvs)
+	_paint_triangles(texture, reflected, tint, uvs, indices)
 
 ## The bay lights the whole shot in a shader. Other rooms can sample fixtures at the feet.
 func actor_light(_feet: Vector2) -> Color:
 	return Color.WHITE
 
 ## Send the same indexed UVs to the canvas for the painted body and its reflection.
-func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray, uvs: PackedVector2Array) -> void:
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), paint_indices, points,
+func _paint_triangles(texture: Texture2D, points: PackedVector2Array, tint: PackedColorArray, uvs: PackedVector2Array, indices: PackedInt32Array) -> void:
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points,
 			tint, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 ## The lying, half-risen, and standing views each register their feet to the same floor origin.
@@ -408,5 +433,5 @@ func draw_engineer(feet: Vector2, facing: float, stride: float, special := false
 	if cel >= HIP_X.size():
 		texture = step_sheet
 	draw_set_transform(feet, 0, Vector2(facing, 1))
-	_paint(texture, _cel_points[cel], feet, _cel_uv[cel])
+	_paint(texture, _cel_points[cel], feet, _cel_uv[cel], _engineer_indices)
 	draw_set_transform(Vector2.ZERO)

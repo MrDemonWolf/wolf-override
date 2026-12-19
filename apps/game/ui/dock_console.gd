@@ -228,8 +228,9 @@ func _draw() -> void:
 	if _page in [&"settings", &"credits"]:
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(ink, 0.10))
-		if workbench_wolf_rect.has_area():
+		if _workbench_engineer_rect.has_area():
 			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
+		if workbench_wolf_rect.has_area():
 			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
 		if _page == &"credits":
 			_draw_credits_scrim(ink)
@@ -266,15 +267,17 @@ func _draw_credits_scrim(ink: Color) -> void:
 		draw_rect(Rect2(end, 0, size.x - end, size.y), ink)
 
 
-## Place both characters on the painted workshop floor. Dimensions are console units.
+## Place the engineer on the painted bench and W.O.L.F on that same floor.
+## Rects are console pixels. The lying sprite stays inside the art and stops
+## before the boots, so the glass does not crop him and he does not cover the feet.
 func _layout_workbench_characters() -> void:
 	var width := _instrument.position.x
 	var floor_y := size.y * lerpf(0.85, 0.90, smoothstep(1.15, 1.55, size.aspect()))
 	# The bench lip is at y=505 in the workshop painting. The seated sprite's
 	# wrists sit 55% of its height above the chair feet.
 	var worktop_y := _art_rect.position.y + (505.0 - _source.position.y) * _art_rect.size.y / _source.size.y
-	# Reserve 8% on each side of WOLF. Scale both subjects together and keep
-	# the wrists on the bench when a narrow column brings the chair forward.
+	# Scale both subjects together and keep the wrists on the bench when a
+	# narrow column brings the chair forward.
 	var seated_height := RoomArt.ENGINEER_HEIGHT * 0.76
 	var max_height := width * 0.84 * seated_height / RoomArt.WOLF_WIDTH
 	var engineer_height := minf((floor_y - worktop_y) / 0.55, max_height)
@@ -283,6 +286,16 @@ func _layout_workbench_characters() -> void:
 	# The seated cutout including its chair is about three quarters of standing height.
 	var actor_scale := engineer_height / seated_height
 	var wolf_width := RoomArt.WOLF_WIDTH * actor_scale
-	var wolf_size := Vector2(wolf_width, wolf_width / resting_wolf_art.get_size().aspect())
+	var wolf_aspect := resting_wolf_art.get_size().aspect()
 	_workbench_engineer_rect = Rect2(Vector2(width * 0.87, floor_y) - engineer_size * Vector2(0.80, 1.0), engineer_size)
-	workbench_wolf_rect = Rect2(Vector2(width * 0.08, minf(size.y, floor_y + size.y * 0.08)) - wolf_size * Vector2(0.0, 1.0), wolf_size)
+	# eng-seated-menu.png: the boots become the solid mass past 58% of the width.
+	var margin := 12.0
+	var boot_x := _workbench_engineer_rect.position.x + _workbench_engineer_rect.size.x * 0.56
+	var fit_width := minf(wolf_width, maxf(0.0, minf(boot_x - 10.0, width - margin) - margin))
+	var fit_height := fit_width / wolf_aspect
+	# The cutout's paws sit just above its last row, so a short drop lands them on the floor.
+	var baseline := minf(floor_y + fit_height * 0.06, size.y - margin)
+	if baseline - fit_height < margin:
+		fit_height = maxf(0.0, baseline - margin)
+		fit_width = fit_height * wolf_aspect
+	workbench_wolf_rect = Rect2(Vector2(margin, baseline - fit_height), Vector2(fit_width, fit_height))

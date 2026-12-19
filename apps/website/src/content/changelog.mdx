@@ -24,6 +24,12 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 
 ### Gameplay
 
+- W.O.L.F lies at the size of the same waist-high wolf, and the engineer still stops beside him. Checked with the headless opening route.
+
+- The service breaker throws from tripped to set, and the target record stays on screen until the case closes. Checked with the headless opening route.
+
+- His name in the opening is W.O.L.F. The game title stays WOLF//OVERRIDE. Checked with the headless opening route.
+
 - Keep the room at its last valid scale if the viewport briefly reports zero size. Checked with headless game tests.
 
 - Continue remembers a finished workshop radio call. Older saves still show the marker for the first call. Checked with headless saves and restarts.
@@ -77,6 +83,10 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 ### Art
+
+- Settings shows W.O.L.F lying on the workshop floor beside the chair, fully in the frame. Checked with the headless opening route.
+
+- The radio close-up draws the engineer on a finer mesh, so the hood and jaw keep the painting instead of breaking into facets. The scope keeps its painted trace, and the handset lead is a coil. Checked with the headless opening route.
 
 - WOLF takes a three-quarter view during his workshop warning, with matched mouth cues in the room and beside the caption. Reduced motion holds a closed-mouth view. Checked in the headless opening route and desktop and phone renders.
 
@@ -155,6 +165,12 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The new directory cover shows the engineer and WOLF together under the two-line title. Checked at thumbnail size.
 
 ### Audio
+
+- Menu rows tick when the pointer or focus arrives and click when chosen. Checked with the headless opening route; not heard in a hands-on session.
+
+- The charging bay and the workshop speak the lines their captions already show. Kokoro renders the engineer, the Director and the public address. WOLF's warning stays captioned. Checked with the headless opening route; not heard in a hands-on session.
+
+- WOLF's refusal in the charging bay plays one credited CC0 recording. Checked with the headless opening route; not heard in a hands-on session.
 
 - Give the gate latch, gate lift and workshop shutter distinct sounds timed to their motion. Open the title theme with layered chords, short echoes and a quieter pulse. Checked cue timing, loop length and headless startup. Audio still needs a listening test in game.
 
@@ -263,6 +279,8 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The site and press kit use the WOLF//OVERRIDE spelling. The site includes a wolf icon in five sizes. Checked in the static export.
 
 ### Development
+
+- The macOS debug run shows the Icon Composer app icon in the Dock. Headless tests do not cover the Dock icon.
 
 - Use the supported Dependabot cooldown for GitHub Actions. Checked by GitHub’s Dependabot validation.
 

@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/gate-drive.wav" id="gate_drive"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="audio_Cutoff"]
 [ext_resource type="AudioStream" path="res://assets/audio/door-drive.wav" id="audio_DoorDrive"]
+[ext_resource type="AudioStream" path="res://assets/audio/wolf-growl-refusal.wav" id="refusal"]
 [ext_resource type="Shader" path="res://assets/doors/passage_occlusion.gdshader" id="occlusion"]
 [ext_resource type="PackedScene" path="res://scenes/workshop_passage.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/greybox_room.tscn" id="room"]
@@ -79,7 +80,6 @@ modulate = Color(0.83, 0.84, 0.88, 1)
 [node name="Intercom" type="AudioStreamPlayer" parent="."]
 bus = &"Dialogue"
 stream = ExtResource("2")
-volume_db = -3.0
 
 [node name="WorkshopPassage" parent="." instance=ExtResource("door")]
 show_behind_parent = true
@@ -110,6 +110,11 @@ stream = ExtResource("gate_drive")
 [node name="DoorDrive" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"
 stream = ExtResource("audio_DoorDrive")
+
+[node name="Refusal" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("refusal")
+volume_db = -8.0
 
 
 [node name="DirectorFeed" type="Sprite2D" parent="."]
