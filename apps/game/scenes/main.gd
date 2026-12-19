@@ -9,6 +9,7 @@ extends Node
 const Preferences := preload("res://ui/opening_settings.gd")
 const Saves := preload("res://storage/opening_saves.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
+const AppleIcon := preload("res://ui/apple_icon.gd")
 ## Debug builds only: given after `--` on the command line, the game leaves through quit_cleanly as
 ## soon as the title score is in the mixer, printing BOOT_CHECK_PASSED first. godot_boot_check in
 ## scripts/godot-helpers.sh boots with it for scripts/check-game.sh and the Windows startup job in
@@ -31,6 +32,8 @@ var _last_saved: Dictionary = {}
 var _save_error := ""
 ## Set by the first quit_cleanly call. From then on nothing may change the screen or start a sound.
 var _quitting := false
+## False while a page is building its automatic focus, so opening a menu does not tick.
+var _menu_sounds := false
 ## Static destinations for the full-width credit links. Each opens in the system browser.
 const CREDIT_LINKS := {
 	"Full credits and AI disclosure": "https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure",
@@ -91,6 +94,11 @@ func _ready() -> void:
 		tab.pressed.connect(_reset_scroll)
 	preferences.restore()
 	_safe_area = OpeningTouchControls.display_safe_area.call()
+	AppleIcon.apply()
+	_connect_menu_sounds(%Toolbar)
+	_connect_menu_sounds(%Tabs)
+	_connect_menu_sounds(%PointerPause)
+	_touch.pause_button.pressed.connect(_play_menu_select)
 	_show_title()
 	if OS.is_debug_build() and BOOT_CHECK_ARG in OS.get_cmdline_user_args():
 		_boot_check()
@@ -287,6 +295,7 @@ func show_settings() -> void:
 	_menu.add_child(panel)
 	panel.feedback_changed.connect(_show_feedback)
 	panel.configure(preferences, room, touch_enabled, %Tabs)
+	_connect_menu_sounds(panel)
 
 
 ## Changing sections starts at the first row, even after reading a long reference.
@@ -604,7 +613,7 @@ func _show_pause() -> void:
 	_page(&"pause", "Paused", _pause_note())
 	_show_feedback(_save_error)
 	if _checkpoint == Saves.BAY:
-		%Objective.text = "Check WOLF’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
+		%Objective.text = "Check W.O.L.F’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
 	else:
 		%Objective.text = "Warn the council chair."
 	_primary_button("Resume", go_back)
@@ -668,7 +677,7 @@ func _show_credits() -> void:
 	thanks.name = "DetailsSummary"
 	thanks.theme_type_variation = &"SecondaryText"
 	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thanks.text = "Built with Godot. The opening uses Montserrat, eSpeak NG and FFmpeg. Thanks for playing."
+	thanks.text = "Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F's refusal uses a CC0 recording by bonebrah, pauliuw and AntumDeluge. Thanks for playing."
 	_menu.add_child(thanks)
 	var details: Array[Control] = [thanks]
 	for label: String in labels:
@@ -747,6 +756,8 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	_console.show()
 	_reset_scroll()
 	_schedule_focus_check()
+	_menu_sounds = false
+	_arm_menu_sounds.call_deferred()
 
 
 ## Reserve space above the scroll area only when a write or browser launch fails.
@@ -796,7 +807,52 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	_menu.add_child(button)
 	if command.is_valid():
 		button.pressed.connect(command)
+	_connect_menu_sounds(button)
 	return button
+
+
+## Let menu ticks start on the next frame, after this page's automatic focus has landed.
+func _arm_menu_sounds() -> void:
+	_menu_sounds = true
+
+
+## Connect one control, or every button under a branch, without attaching twice.
+func _connect_menu_sounds(node: Node) -> void:
+	var buttons: Array = []
+	if node is BaseButton:
+		buttons.append(node)
+	buttons.append_array(node.find_children("*", "BaseButton", true, false))
+	for node_button in buttons:
+		var button := node_button as BaseButton
+		if button.pressed.is_connected(_play_menu_select):
+			continue
+		button.pressed.connect(_play_menu_select)
+		if button.focus_mode == Control.FOCUS_NONE:
+			continue
+		button.mouse_entered.connect(_play_menu_hover.bind(button))
+		button.focus_entered.connect(_play_menu_focus.bind(button))
+
+
+## Tick when the pointer enters a row. Keyboard and controller focus uses the other path.
+func _play_menu_hover(button: BaseButton) -> void:
+	if not _menu_sounds or _quitting or button.disabled:
+		return
+	$MenuHover.play()
+
+
+## A pointer click also moves focus. Skip that second tick; mouse_entered already played.
+func _play_menu_focus(button: BaseButton) -> void:
+	if button.is_hovered():
+		return
+	_play_menu_hover(button)
+
+
+## Click for a chosen row, including Pause and a settings switch.
+## This is not gated on _menu_sounds: the row's own handler may rebuild the page first.
+func _play_menu_select() -> void:
+	if _quitting:
+		return
+	$MenuSelect.play()
 
 
 ## Style and focus the primary action after it enters the menu tree.

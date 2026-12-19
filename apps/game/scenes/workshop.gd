@@ -21,6 +21,10 @@ const WALK_ACCEL := WALK_SPEED / 0.125
 const WALK_MIN := 75.0
 ## Smallest gap, in world px, kept between the engineer's painting and WOLF's wherever he stands.
 const PERSONAL_SPACE := 8.0
+## The lying painting is fit to the standing width, which leaves his back only a quarter of the
+## engineer's height. This scale brings that back up to about the knee and the nose-to-tail
+## a little past the engineer's height, matching a waist-high wolf on the floor.
+const LIE_SCALE := 1.55
 ## WOLF's wary walk in world px/s, a little over half the engineer's pace. From the doorway mark
 ## to STOP_X (286 px) it takes 2.7 s.
 const WOLF_SPEED := 105.0
@@ -138,6 +142,10 @@ func _physics_process(delta: float) -> void:
 		# WOLF takes in the open doorway before lowering his weight on his own.
 		var previous_age := stay_age
 		stay_age = minf(stay_age + delta, SETTLED_AT)
+		if previous_age < SEND_AT and stay_age >= SEND_AT:
+			$CheckIn.play()
+		if previous_age < RADIO_CALL_AT and stay_age >= RADIO_CALL_AT:
+			$RadioCall.play()
 		if previous_age < LOCKDOWN_AT and stay_age >= LOCKDOWN_AT:
 			$Announcement.play()
 		if previous_age < LOCKDOWN_AT + SHUTTER_START and stay_age >= LOCKDOWN_AT + SHUTTER_START:
@@ -250,9 +258,14 @@ func walk_max() -> float:
 
 ## Rightmost engineer feet position, in world px, with WOLF's feet at `wolf_feet_x` (world px):
 ## PERSONAL_SPACE short of his painting, measured to his longer side because his glance back
-## mirrors him. lane_end(STOP_X), about x 427, is where the engineer stands beside him at rest.
+## mirrors him. Once he is down, wolf_reach includes LIE_SCALE, so the engineer stops beside the body.
 func lane_end(wolf_feet_x: float) -> float:
 	return wolf_feet_x - wolf_reach() - engineer_reach() - PERSONAL_SPACE
+
+
+## Standing reach, grown by LIE_SCALE as he folds onto the floor, in world px.
+func wolf_reach() -> float:
+	return super() * lerpf(1.0, LIE_SCALE, rest_pose)
 
 
 ## Put the engineer on a saved floor mark (world px) facing +1 right or -1 left. A mark inside or
@@ -291,6 +304,19 @@ func actor_light(feet: Vector2) -> Color:
 	return Color(0.83, 0.86, 0.90).lerp(Color(0.84, 0.96, 1.0), overhead).lerp(Color(1.0, 0.88, 0.74), bench)
 
 
+## A hanging coil from jack to socket, in world px. `hang` is the sag at mid-span.
+func _handset_cord(jack: Vector2, socket: Vector2, hang: float) -> PackedVector2Array:
+	var cord := PackedVector2Array()
+	var span := socket - jack
+	var normal := Vector2(-span.y, span.x).normalized()
+	for i in 49:
+		var t := i / 48.0
+		var sag := Vector2(0.0, sin(t * PI) * hang)
+		var coil := sin(t * TAU * 11.0) * 1.6
+		cord.append(jack.lerp(socket, t) + sag + normal * coil)
+	return cord
+
+
 ## Connect the receiver jack to the handset socket at the gloved fist.
 ## The mic rests in its cradle while the engineer moves freely.
 func _draw_radio() -> void:
@@ -303,21 +329,10 @@ func _draw_radio() -> void:
 		draw_rect(Rect2(240, 258, 12, 20), Color("111920"))
 		for y in [261, 264, 267]:
 			draw_line(Vector2(242, y), Vector2(250, y), Color("94a6ae"), 1.0)
-	var cord := PackedVector2Array()
-	# Twelve segments describe a hanging cable without a physics simulation.
-	for i in 13:
-		var t := i / 12.0
-		cord.append(jack.lerp(socket, t) + Vector2.DOWN * sin(t * PI) * (34.0 if radio_seconds > 0.0 else 15.0))
-	draw_polyline(cord, Color("060c13"), 3.5, true)
-	draw_polyline(cord, Color("586674"), 1.0, true)
-	var light := Color("534536")
-	if radio_seconds > LISTEN_SECONDS:
-		light = Color("ffae40")
-		# The painted scope already carries the signal. Light its transmit lamp instead.
-		draw_texture_rect(FALLOFF, Rect2(218, 248, 20, 20), false, Color(light, 0.55))
-	elif stay_age >= SETTLED_AT:
-		light = Color("83edff")
-	draw_circle(Vector2(228, 258), 2.0, light)
+	var cord := _handset_cord(jack, socket, 34.0 if radio_seconds > 0.0 else 15.0)
+	# A dark coil with a thin highlight. The painted scope already has its trace, so no lamp is drawn on the glass.
+	draw_polyline(cord, Color("101418"), 2.2, true)
+	draw_polyline(cord, Color("8b939c"), 0.7, true)
 	# Point to the receiver, away from the red switch beside it. The cue is
 	# static so the resting workshop still draws just once.
 	if _show_first_radio_marker():
@@ -337,7 +352,7 @@ func _draw() -> void:
 	draw_texture_rect(FALLOFF, Rect2(engineer_x - 34, FLOOR_Y - 6, 68, 12), false, shadow)
 	# Pull the contact shadow toward the planted paws while his body faces the camera.
 	var side := absf(cos(glance * PI))
-	var span := lerpf(WOLF_WIDTH * 0.78, WOLF_WIDTH, rest_pose)
+	var span := lerpf(WOLF_WIDTH * 0.78, WOLF_WIDTH * LIE_SCALE, rest_pose)
 	span *= lerpf(0.46, 1.0, side)
 	draw_texture_rect(FALLOFF, Rect2(feet - Vector2(span * 0.5, 7), Vector2(span, 14)), false, shadow)
 	var guarded := smoothstep(0.0, 0.24, door_wait) * (1.0 - smoothstep(0.9, DOOR_HOLD, door_wait))
@@ -352,7 +367,8 @@ func _draw() -> void:
 	# than each three-quarter band because the glance passes fastest at its midpoint.
 	var from_front := absf(glance - 0.5)
 	if from_front >= 0.38:
-		draw_wolf(feet, Vector2.ONE, rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait,
+		var lie := lerpf(1.0, LIE_SCALE, rest_pose)
+		draw_wolf(feet, Vector2(lie, lie), rest_pose, glance, _paw_cycle(), WALK_LENGTH, gait,
 				false, 0.0, 1.0, guarded, 0.0, _wolf_warning_standing_view())
 	else:
 		var height := ENGINEER_HEIGHT * 0.5 * lerpf(0.92, 1.0, smoothstep(0.0, 0.38, from_front))
@@ -404,7 +420,7 @@ func update_prompt(prompt: RoomPrompt) -> void:
 	elif stay_age <= 0.0 or stay_age >= LIE_DOWN_AT:
 		prompt.present("", caption_size)
 	elif stay_age < SEND_AT:
-		prompt.present("He told me to kill you.", caption_size, "WOLF", false, _wolf_portraits[_wolf_warning_frame()])
+		prompt.present("He told me to kill you.", caption_size, "W.O.L.F", false, _wolf_portraits[_wolf_warning_frame()])
 	elif stay_age < RADIO_CALL_AT:
 		prompt.present("Are you hurt?", caption_size, "ENGINEER")
 	elif stay_age < LOCKDOWN_AT:

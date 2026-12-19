@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="resting_wolf_art"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/title-theme.wav" id="music"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu-hover.wav" id="hover"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu-select.wav" id="select"]
 
 [sub_resource type="ButtonGroup" id="Sections"]
 
@@ -191,3 +193,11 @@ autowrap_mode = 3
 [node name="MenuMusic" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 stream = ExtResource("music")
+
+[node name="MenuHover" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("hover")
+
+[node name="MenuSelect" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("select")

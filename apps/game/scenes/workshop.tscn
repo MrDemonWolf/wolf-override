@@ -3,6 +3,8 @@
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 [ext_resource type="AudioStream" path="res://assets/audio/cutoff.wav" id="radio"]
 [ext_resource type="AudioStream" path="res://assets/audio/lockdown.wav" id="announcement"]
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-check.wav" id="check_in"]
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-radio.wav" id="radio_call"]
 [ext_resource type="AudioStream" path="res://assets/audio/workshop-shutter.wav" id="shutter"]
 [ext_resource type="AudioStream" path="res://assets/audio/workshop-bed.wav" id="audio_RoomTone"]
 [ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="audio_Settle"]
@@ -42,6 +44,14 @@ autoplay = true
 [node name="Announcement" type="AudioStreamPlayer" parent="."]
 bus = &"Dialogue"
 stream = ExtResource("announcement")
+
+[node name="CheckIn" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
+stream = ExtResource("check_in")
+
+[node name="RadioCall" type="AudioStreamPlayer" parent="."]
+bus = &"Dialogue"
+stream = ExtResource("radio_call")
 
 [node name="ShutterDrive" type="AudioStreamPlayer" parent="."]
 bus = &"Effects"

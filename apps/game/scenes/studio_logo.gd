@@ -4,6 +4,7 @@ extends Control
 const TITLE_PATH := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
 const MixerSync := preload("res://audio/mixer_sync.gd")
+const AppleIcon := preload("res://ui/apple_icon.gd")
 
 ## Tests can point startup at a broken scene before it enters the tree.
 var title_path := TITLE_PATH
@@ -23,6 +24,7 @@ var _preferences := Preferences.new()
 
 ## Apply saved audio levels before starting the first-launch cue or a threaded request.
 func _ready() -> void:
+	AppleIcon.apply()
 	_preferences.restore()
 	_cover.get_node("Wordmark").hide()
 	$Stage/Credit.visible = not _preferences.studio_intro_seen

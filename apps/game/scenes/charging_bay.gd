@@ -20,7 +20,7 @@ const REASSURE := 3.0
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
 ## The repair call, one slot each in bay-engineer.wav.
-const REPAIR_LINES := ["Okay. I’ll wait.", "Ready?", "There. Let’s see what knocked it out.", "Close the log.", "You sent this to WOLF?", "Yes.", "Why her?", "She has the votes to stop my appointment. Delete it."]
+const REPAIR_LINES := ["Okay. I’ll wait.", "Ready?", "There. Let’s see what knocked it out.", "Close the log.", "You sent this to W.O.L.F?", "Yes.", "Why her?", "She has the votes to stop my appointment. Delete it."]
 ## Cue indices spoken by the Director, alternating with the engineer.
 const DIRECTOR_REPLY := 3
 const DIRECTOR_CUES := [DIRECTOR_REPLY, 5, 7]
@@ -42,7 +42,7 @@ const RADIO_ON := CLEAR_BAY + 1.0
 ## The engineer opens the target record after WOLF returns to the contact.
 const RECORD_REVEAL := REASSURE + 2 * RADIO_CUE_SECONDS
 ## The radio order, one slot each in bay-radio.wav.
-const RADIO_LINES := ["WOLF. Kill the engineer."]
+const RADIO_LINES := ["W.O.L.F. Kill the engineer."]
 ## WOLF lifts his paw to the cutoff as the single radio cue ends (count checked
 ## in opening_test.gd like FINISH_CHECK).
 const LIFT_PAW := RADIO_ON + RADIO_CUE_SECONDS
@@ -181,12 +181,21 @@ func _physics_process(delta: float) -> void:
 	$WorkshopPassage.openness = service_gap + smoothstep(LEAVE_DOCK + 0.45, LEAVE_DOCK + 1.35, elapsed)
 	if previous_gap == 0.0 and $WorkshopPassage.openness > 0.0:
 		$DoorDrive.play()
+	# Kokoro renders, one 4.4 s slot per caption, so the mouth and the words stay together.
+	if previous_time < REASSURE and elapsed >= REASSURE:
+		$EngineerVoice.play()
+	if previous_time < RADIO_ON and elapsed >= RADIO_ON:
+		$Intercom.play()
 	if previous_time < RELEASE_START and elapsed >= RELEASE_START:
 		$GateLatch.play()
 	if previous_time < MOTOR_START and elapsed >= MOTOR_START:
 		$GateDrive.play()
 	if previous_cut < 0.5 and paddle_down() >= 0.5:
 		$Cutoff.play()
+	# The file peaks at -6 dBFS, so -8 dB on the player sits near the boot and the latch.
+	# CC0, credited in the game and on the website; it plays once and does not loop.
+	if previous_time < LIFT_PAW and elapsed >= LIFT_PAW:
+		$Refusal.play()
 	if elapsed >= REACH_EXIT:
 		beat = Beat.AT_EXIT
 	elif elapsed >= LEAVE_DOCK:
@@ -234,9 +243,9 @@ func _update_exposure() -> void:
 	# The carrying cels include the handle and box, so the floor kit yields once.
 	$FieldKit.visible = elapsed < TAKE_CASE
 	$FieldKit.pose(_reader_in_hand(), screen_light, lid_open)
-	# Dismiss the magnified record before the receiver takes over.
-	$Order.modulate.a = smoothstep(0.5, 1.0, file_lift) * (1.0 - smoothstep(DIRECTOR_REPLY_AT - 0.3, DIRECTOR_REPLY_AT, elapsed))
-	$Order.visible = $Order.modulate.a > 0.0
+	# The record stays readable through the call and closes with the case.
+	$Order.modulate.a = smoothstep(0.5, 1.0, file_lift)
+	$Order.visible = $Order.modulate.a > 0.02
 	_work_light = smoothstep(0.25, 1.18, elapsed)
 	_carrier = 1.0 if beat >= Beat.ORDER and paddle_down() < 0.5 else 0.0
 	_voice = 0.0
@@ -304,24 +313,46 @@ func _draw() -> void:
 		draw_engineer(Vector2(x, KNEE_LINE), 1.0, boot_phase(x - STAND_X), elapsed < FIRST_STEP, carry_sheet)
 
 
-## Low access hatch in bay pixels. It exposes the wireless pad's service contact,
-## then closes as the engineer reaches for the reader.
+## How far the service breaker has been thrown, from tripped (0) to set (1).
+## The press happens before the first reassurance line.
+func _breaker_set() -> float:
+	return smoothstep(REASSURE - 0.55, REASSURE - 0.15, elapsed)
+
+
+## Service breaker in bay pixels. The handle starts at the fingertip and snaps down
+## when the contact seats. The cover closes later, when the engineer takes the reader,
+## and leaves the set lamp outside the well.
 func _draw_service_hatch() -> void:
-	var socket := Rect2(SERVICE_TAB - Vector2(14, 10), Vector2(25, 26))
-	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.0, RECORD_REVEAL - 0.5, elapsed)
-	draw_line(Vector2(451, socket.end.y - 4), Vector2(451, FLOOR), Color("#36434c"), 3.0, true)
-	draw_texture_rect(service_port, socket, false)
-	if open > 0.8:
-		# Leave both ends of the amber pull visible around the closed glove.
-		var tab := Rect2(SERVICE_TAB - Vector2(9, 2), Vector2(17, 10))
-		draw_rect(tab, Color("#211a12"), false, 4.0)
-		draw_rect(tab, Color("#efa634"), false, 2.0)
-	# As the lid lowers, it covers only the recessed terminal and leaves the
-	# mounting flange and fasteners visible.
-	var lid := Rect2(socket.position + Vector2(4, 7), Vector2(17, 13.0 * (1.0 - open)))
-	if lid.has_area():
-		draw_texture_rect_region(stall.lower_rail, lid, stall.CATCHER)
-		draw_rect(lid, Color("#52636d"), false, 0.8)
+	var thrown := _breaker_set()
+	var open := 1.0 - smoothstep(RECORD_REVEAL - 1.05, RECORD_REVEAL - 0.42, elapsed)
+	var plate := Rect2(SERVICE_TAB + Vector2(-22, -8), Vector2(40, 32))
+	draw_line(Vector2(plate.get_center().x, plate.end.y), Vector2(plate.get_center().x, FLOOR), Color("#36434c"), 3.0, true)
+	draw_rect(plate, Color("#1a242c"))
+	draw_rect(plate.grow(-1.2), Color("#4a5c66"))
+	draw_rect(plate.grow(-2.6), Color("#243038"))
+	for corner in [Vector2(3.2, 3.2), Vector2(plate.size.x - 3.2, 3.2), Vector2(3.2, plate.size.y - 3.2), Vector2(plate.size.x - 3.2, plate.size.y - 3.2)]:
+		draw_circle(plate.position + corner, 1.15, Color("#9aa6ac"))
+	var well := Rect2(plate.position + Vector2(4, 5), Vector2(16, 18))
+	draw_rect(well, Color("#10161b"))
+	if open > 0.04:
+		var port := Rect2(well.position, Vector2(well.size.x, maxf(well.size.y * open, 1.0)))
+		draw_texture_rect(service_port, port, false)
+	var cover_h := well.size.y * (1.0 - open)
+	if cover_h > 0.6:
+		var cover := Rect2(well.position, Vector2(well.size.x, cover_h))
+		draw_rect(cover, Color("#3a4b55"))
+		draw_line(Vector2(cover.position.x, cover.end.y), cover.end, Color("#8ea0a8"), 0.8, true)
+	var pivot := SERVICE_TAB + Vector2(6, 8)
+	var tip := pivot + Vector2(-2, -10).lerp(Vector2(1, 9), thrown)
+	var handle := Color("#efa634").lerp(Color("#8ef0dc"), thrown)
+	draw_line(pivot, tip, Color("#211a12"), 3.6, true)
+	draw_line(pivot, tip, handle, 1.8, true)
+	draw_circle(pivot, 2.1, Color("#d5dee2"))
+	draw_circle(tip, 1.6, handle)
+	var lamp := plate.position + Vector2(plate.size.x - 7, plate.size.y - 7)
+	draw_circle(lamp, 2.3, Color("#14120e"))
+	draw_circle(lamp, 1.6, handle)
+	_draw_light(lamp, Vector2(12, 8), Color(handle, 0.35 + 0.25 * thrown))
 
 
 ## Engineer's horizontal exit position in bay pixels. The carry pose uses the same path.
