@@ -24,7 +24,7 @@ archive="${GODOT_TEMPLATE_ARCHIVE:-}"
 if [[ -z "$archive" ]]; then
   archive="$stage/templates.tpz"
   curl --fail --location --retry 3 --silent --show-error \
-    "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz" -o "$archive"
+    "https://github.com/godotengine/godot-builds/releases/download/${godot_release}/Godot_v${godot_release}_export_templates.tpz" -o "$archive"
 fi
 sha512="ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
 printf '%s  %s\n' "$sha512" "$archive" | sha512_check

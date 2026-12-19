@@ -9,7 +9,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck source=scripts/godot-helpers.sh
 source "$root/scripts/godot-helpers.sh"
 
-release="Godot_v4.7.2-stable"
+release="Godot_v${godot_release}"
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)
     asset="${release}_linux.x86_64"
@@ -23,7 +23,7 @@ case "$(uname -s)-$(uname -m)" in
     ;;
   *) echo "No pinned editor for this build host." >&2; exit 1 ;;
 esac
-url="https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/$asset.zip"
+url="https://github.com/godotengine/godot-builds/releases/download/${godot_release}/$asset.zip"
 
 mkdir -p "$dir"
 dir="$(cd "$dir" && pwd)"
