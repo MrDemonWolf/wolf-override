@@ -137,6 +137,8 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The site and press kit use the WOLF//OVERRIDE spelling. The site includes a wolf icon in five sizes. Checked in the static export.
 
 -- Development --
+- Game checks and exports stop before import if the Godot version is wrong. Checked with the pinned editor and a simulated version mismatch.
+- Website checks recognize mixed-case and multi-word icon links and verify fragments on pages like myindex.html. Checked with the static link self-test.
 - The macOS debug run shows the Icon Composer app icon in the Dock. Headless tests do not cover the Dock icon.
 - Use the supported Dependabot cooldown for GitHub Actions. Checked by GitHub’s Dependabot validation.
 - The Godot editor has a project template for new Node scripts with an opening documentation comment. Checked with headless import and the script template format.

@@ -31,11 +31,14 @@ class Page(HTMLParser):
             self.ids.add(attrs['id'])
         if tag == 'a' and attrs.get('href'):
             self.links.append(attrs['href'])
-        if tag == 'link' and attrs.get('rel') == 'canonical':
+        if tag != 'link' or not attrs.get('href'):
+            return
+        relations = set((attrs.get('rel') or '').lower().split())
+        if 'canonical' in relations:
             self.canonical = attrs.get('href')
-        if tag == 'link' and attrs.get('rel') in ('icon', 'apple-touch-icon') and attrs.get('href'):
+        if relations & {'icon', 'apple-touch-icon'}:
             self.links.append(attrs['href'])
-            if attrs['rel'] == 'icon':
+            if 'icon' in relations:
                 self.icons.add(attrs['href'])
 
 
@@ -54,10 +57,10 @@ def check(root):
     count = 0
     for path, page in pages.items():
         rel = path.relative_to(root).as_posix()
-        route = rel.removesuffix('index.html') if rel.endswith('index.html') else rel
+        route = rel.removesuffix('index.html') if path.name == 'index.html' else rel
+        base = urljoin(home.canonical, route)
         for href in page.links:
-            url = urlsplit(urljoin(home.canonical, route))
-            target_url = urlsplit(urljoin(url.geturl(), href))
+            target_url = urlsplit(urljoin(base, href))
             if (target_url.scheme, target_url.netloc) != (origin.scheme, origin.netloc):
                 continue
             count += 1
@@ -99,6 +102,9 @@ def self_test():
         assert any('no exported file' in error for error in errors), errors
         assert any('no matching ID' in error for error in errors), errors
         assert any('escapes the export' in error for error in errors), errors
+        (root / 'index.html').write_text(home.replace('canonical', 'Canonical').replace('"icon"', '"shortcut ICON"'))
+        (root / 'myindex.html').write_text('<a href="#missing">Broken</a>')
+        assert check(root) == (['myindex.html: #missing has no matching ID'], 3)
         (root / 'index.html').unlink()
         assert check(root)[0], 'Missing homepage must fail'
     print('pass  static-link checker self-test')

@@ -3,6 +3,10 @@
 # Source this file from bash; do not run it. The scripts in this folder source it, and so do the
 # windows-startup and mobile jobs in .github/workflows/builds.yml.
 
+# Godot uses a dot in editor output and template paths, a dash in release URLs.
+godot_version=4.7.2.stable
+godot_release="${godot_version%.stable}-stable"
+
 # isolate_godot_home DIR: point Godot's user and editor data at DIR, so a run never touches real saves,
 # editor settings or export templates. Godot resolves them from HOME on macOS and XDG_* on Linux.
 isolate_godot_home() {
@@ -77,7 +81,12 @@ godot_boot_check() {
 # Import apps/game once from the repository root. Print the Godot log on failure
 # so diagnostics survive automatic cleanup of the isolated user directory.
 import_game() {
-  local godot="$1" logs="$2" limit="$3"
+  local godot="$1" logs="$2" limit="$3" version
+  if ! version=$(bounded "$limit" "$godot" --headless --version) ||
+     [[ "${version}." != "$godot_version."* ]]; then
+    echo "Expected Godot $godot_version, got ${version:-no version} from $godot. Set GODOT_BIN to the pinned editor." >&2
+    return 1
+  fi
   if ! bounded "$limit" "$godot" --headless --path apps/game --import > "$logs/import.log" 2>&1 ||
      grep -qE "$godot_error_lines" "$logs/import.log"; then
     cat "$logs/import.log" >&2
@@ -98,9 +107,9 @@ sha512_check() {
 # godot_template_dir GODOT_HOME: where Godot 4.7.2 looks for export templates under that data home.
 godot_template_dir() {
   if [ "$(uname -s)" = "Darwin" ]; then
-    echo "$1/Library/Application Support/Godot/export_templates/4.7.2.stable"
+    echo "$1/Library/Application Support/Godot/export_templates/$godot_version"
   else
-    echo "$1/.local/share/godot/export_templates/4.7.2.stable"
+    echo "$1/.local/share/godot/export_templates/$godot_version"
   fi
 }
 
@@ -138,9 +147,9 @@ fetch_export_notices() {
   local notices="$1"
   mkdir -p "$notices"
   curl --fail --location --retry 3 --silent --show-error \
-    https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/LICENSE.txt -o "$notices/GODOT_LICENSE.txt"
+    "https://raw.githubusercontent.com/godotengine/godot/${godot_release}/LICENSE.txt" -o "$notices/GODOT_LICENSE.txt"
   curl --fail --location --retry 3 --silent --show-error \
-    https://raw.githubusercontent.com/godotengine/godot/4.7.2-stable/COPYRIGHT.txt -o "$notices/GODOT_COPYRIGHT.txt"
+    "https://raw.githubusercontent.com/godotengine/godot/${godot_release}/COPYRIGHT.txt" -o "$notices/GODOT_COPYRIGHT.txt"
   (cd "$notices" && sha256_check <<'SUMS'
 b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80  GODOT_LICENSE.txt
 cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d  GODOT_COPYRIGHT.txt
