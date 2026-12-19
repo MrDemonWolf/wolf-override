@@ -71,6 +71,17 @@ def workshop(t, n):
     return n * breeze + 0.12 * tone(84, t) + 0.045 * tone(168, t)
 
 
+def menu_hover(t, n):
+    """A light contact for arriving on a menu row, softer than the confirm click."""
+    return decay(t, 0.001, 0.016) * (0.22 * tone(1760, t) + 0.35 * n)
+
+
+def menu_select(t, n):
+    """A short switch click for confirming a menu row."""
+    tick = decay(t, 0.001, 0.022) * (0.42 * tone(880, t) + 0.18 * tone(1760, t) + 0.4 * n)
+    return tick + decay(t - 0.018, 0.001, 0.03) * (0.16 * tone(520, t) + 0.2 * n)
+
+
 def cutoff(t, n):
     """Opening the contact gives a sharp switch tick and a dead receiver's short discharge."""
     click = decay(t, 0.001, 0.018) * (n + 0.37 * tone(1120, t))
@@ -188,3 +199,5 @@ if __name__ == "__main__":
     write("settle", 0.51, -25, settle, (110, 830), 5008)
     write("wolf-paw", 0.22, -22, paw, (330, 1900), 5010)
     write("studio-ident", 1.82, -14, ident, (160, 1380), 5009)
+    write("menu-hover", 0.12, -18, menu_hover, (1400, 5200), 5015)
+    write("menu-select", 0.14, -12, menu_select, (400, 4200), 5016)
