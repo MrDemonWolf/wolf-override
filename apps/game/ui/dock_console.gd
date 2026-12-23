@@ -26,6 +26,7 @@ var _workbench_engineer_rect := Rect2()
 ## Rebuild both the artwork crop and the control layout on a display mode or window resize.
 func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
+	visibility_changed.connect(_sync_cover)
 	_layout()
 
 
@@ -38,7 +39,14 @@ func checkpoint_art(bay: bool) -> Texture2D:
 func present_page(page: StringName, touch: bool) -> void:
 	_touch = touch
 	_page = page
+	_sync_cover()
 	_layout()
+
+
+## The cover is a sibling so it can fill the viewport independently of menu scale.
+## Direct Continue hides the console without visiting another page.
+func _sync_cover() -> void:
+	%CorridorCover.visible = is_visible_in_tree() and _page == &"title"
 
 
 ## Fit in logical UI pixels. A physical 16 px body-text floor allows a short window
@@ -68,9 +76,8 @@ func _layout() -> void:
 	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	stack.add_theme_constant_override("separation", 6 if _compact else 18)
 	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
-	var cover := %CorridorCover as CorridorCover
-	cover.visible = _page == &"title"
-	if cover.visible:
+	if _page == &"title":
+		var cover := %CorridorCover as CorridorCover
 		cover.fit(_touch)
 		%Menu.vertical = not cover.horizontal_actions
 		%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cover.horizontal_actions else HORIZONTAL_ALIGNMENT_LEFT

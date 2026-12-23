@@ -1119,6 +1119,7 @@ func _check_saved_run() -> void:
 	await _press_menu("Continue · Slot 1 · Workshop")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
+	await _check_uncovered_room()
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
@@ -1144,6 +1145,10 @@ func _check_saved_run() -> void:
 	await _press_menu("Save slots")
 	await _press_menu("Slot 3 · Start new game")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
+	await _return_to_title()
+	await _press_menu("Continue · Slot 3 · Charging bay")
+	_expect(_room_is("charging_bay"), "Title Continue opens the newest bay slot directly")
+	await _check_uncovered_room()
 	await _return_to_title()
 	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop · 100%")
@@ -1171,6 +1176,18 @@ func _check_saved_run() -> void:
 	await _tap(KEY_ESCAPE)
 	await _check_earlier_checkpoints()
 	await _check_damaged_slots()
+
+
+## A loaded room can still be hidden under the title painting. Resizing must not bring it back.
+func _check_uncovered_room() -> void:
+	var cover: Control = shell.get_node("%CorridorCover")
+	_expect(not cover.is_visible_in_tree(), "Title Continue uncovers the room")
+	var size := root.size
+	root.size = Vector2i(667, 375)
+	await _frames(2)
+	_expect(not cover.is_visible_in_tree(), "The title painting stays hidden after a resize")
+	root.size = size
+	await _frames(2)
 
 
 ## Show the 0% and 50% captions while slot 3 holds the charging bay and slot 1 the workshop doorway,
