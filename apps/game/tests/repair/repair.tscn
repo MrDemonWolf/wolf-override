@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/repair/repair.gd" id="repair"]
+[ext_resource type="Script" path="res://tests/repair/repair_stage.gd" id="stage"]
+[ext_resource type="PackedScene" path="res://tests/repair/repair_hud.tscn" id="hud"]
+[ext_resource type="AudioStream" path="res://assets/audio/bay-bed.wav" id="room"]
+[ext_resource type="AudioStream" path="res://tests/repair/nate-space.wav" id="hint"]
+[ext_resource type="AudioStream" path="res://assets/audio/lead-clasp.wav" id="clasp"]
+[ext_resource type="AudioStream" path="res://assets/audio/engineer-boot.wav" id="boot"]
+[ext_resource type="AudioStream" path="res://assets/audio/settle.wav" id="slide"]
+[ext_resource type="AudioStream" path="res://assets/audio/menu-select.wav" id="click"]
+[ext_resource type="AudioStream" path="res://assets/audio/wolf-paw.wav" id="paw"]
+
+[node name="Repair" type="Node2D"]
+process_mode = 3
+script = ExtResource("repair")
+
+[node name="Stage" type="Node2D" parent="."]
+script = ExtResource("stage")
+
+[node name="HUD" parent="." instance=ExtResource("hud")]
+
+[node name="RoomTone" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("room")
+volume_db = -4.0
+autoplay = true
+bus = &"Effects"
+
+[node name="Hint" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("hint")
+volume_db = -6.0
+bus = &"Dialogue"
+
+[node name="Latch" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("clasp")
+volume_db = -7.0
+bus = &"Effects"
+
+[node name="Boot" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("boot")
+volume_db = -5.0
+bus = &"Effects"
+
+[node name="Slide" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("slide")
+volume_db = -5.0
+bus = &"Effects"
+
+[node name="Settle" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("click")
+volume_db = -6.0
+bus = &"Effects"
+
+[node name="Flinch" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("paw")
+bus = &"Effects"
