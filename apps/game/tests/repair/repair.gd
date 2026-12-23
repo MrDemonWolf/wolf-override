@@ -28,6 +28,7 @@ var elapsed := 0.0
 var step_back := 0.0
 var preferences := Settings.new()
 var _finger_axis := 0.0
+var _caption_left := 0.0
 var _quitting := false
 
 @onready var stage: Stage = $Stage
@@ -64,6 +65,7 @@ func _restart() -> void:
 		sound.stop()
 	step_back = 0.0
 	_finger_axis = 0.0
+	_caption_left = 0.0
 	stage.slide = 0.0
 	stage.kit_open = false
 	stage.holding = false
@@ -150,6 +152,11 @@ func quit_cleanly(exit_code: int = 0) -> void:
 func _physics_process(delta: float) -> void:
 	if get_tree().paused or phase in [Phase.CLOSED, Phase.SCAN, Phase.FINISHED]:
 		return
+	# A step taken mid-sentence must neither cut Nate off nor restart the caption clock.
+	if _caption_left > 0.0:
+		_caption_left = maxf(0.0, _caption_left - delta)
+		if _caption_left == 0.0:
+			hud.set_hint(false, preferences.large_captions)
 	var previous := elapsed
 	elapsed += delta
 	match phase:
@@ -203,22 +210,28 @@ func _physics_process(delta: float) -> void:
 ## One reversible, player-driven step in world pixels. Approaching again tightens the ears.
 func _walk(delta: float, previous: float) -> void:
 	var axis := clampf(_finger_axis + Input.get_axis(&"move_left", &"move_right"), -1.0, 1.0)
-	var old_step := step_back
 	step_back = clampf(step_back - axis * STEP_SPEED * delta, 0.0, Stage.STEP)
-	if step_back != old_step or (axis > 0.0 and stage.wolf != Wolf.FLINCH):
-		var striding := step_back >= Stage.STEP * 0.45
-		stage.nate = Nate.STRIDE if striding else Nate.LIFT if step_back > 0.0 else Nate.STAND
-		stage.wolf = Wolf.FLINCH if axis > 0.0 else Wolf.LOOK if striding else Wolf.WAIT
-		stage.queue_redraw()
 	if step_back >= Stage.STEP:
 		stage.nate = Nate.SETTLE
 		$Boot.play()
 		_enter(Phase.OFFER)
-	elif previous < HINT_DELAY and elapsed >= HINT_DELAY:
+		return
+	# The back boot lands just before halfway. A released key never leaves a boot in the air.
+	var planted := step_back >= Stage.STEP * 0.45
+	var feet := Nate.STRIDE if planted else Nate.STAND
+	if not planted and step_back > 0.0 and axis != 0.0:
+		feet = Nate.LIFT
+	var reaction := Wolf.LOOK if planted else Wolf.WAIT
+	if axis > 0.0:
+		reaction = Wolf.FLINCH
+	if stage.nate != feet or stage.wolf != reaction:
+		stage.nate = feet
+		stage.wolf = reaction
+		stage.queue_redraw()
+	if previous < HINT_DELAY and elapsed >= HINT_DELAY:
 		_hint.play()
+		_caption_left = CAPTION_SECONDS
 		hud.set_hint(true, preferences.large_captions)
-	elif previous < HINT_DELAY + CAPTION_SECONDS and elapsed >= HINT_DELAY + CAPTION_SECONDS:
-		hud.set_hint(false, preferences.large_captions)
 
 
 ## W.O.L.F looks down, makes contact, then lets the reader coast before looking back up.

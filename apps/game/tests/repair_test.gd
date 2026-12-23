@@ -142,6 +142,8 @@ func _check_route() -> void:
 	await _tap_key(KEY_ESCAPE)
 	await _frames(20)
 	_expect(not paused and is_equal_approx(distance, repair.step_back), "Resume releases the old movement touch")
+	_expect(repair.stage.nate == Repair.Nate.STAND and repair.stage.wolf == Repair.Wolf.WAIT,
+			"Letting go early leaves both boots on the deck and WOLF waiting")
 	await _tap_at(pause_point)
 	if not _expect(paused and restart.is_visible_in_tree(), "Pause offers Restart while waiting for movement"):
 		return
@@ -154,6 +156,15 @@ func _check_route() -> void:
 	if await _reach(Repair.Phase.SCAN, "Desktop click opens the case through the hand disc"):
 		await _click_at(case_point)
 		_expect(repair.phase == Repair.Phase.STOWING, "A desktop click on the case puts the scanner away")
+		if await _reach(Repair.Phase.SPACE, "Mouse route reaches the independent step"):
+			await _frames(510) # 1.5 seconds into Nate's three-second caption.
+			_key(KEY_LEFT, true)
+			await _frames(40)
+			_key(KEY_LEFT, false)
+			_expect(repair.phase == Repair.Phase.OFFER and caption.visible, "Moving lets Nate finish his line")
+			await _frames(70)
+			_expect(repair.phase == Repair.Phase.OFFER and not caption.visible,
+					"The caption expires on time when Nate steps back during his line")
 
 
 ## A short D-pad retreat moves Nate. Reversing it restores his mark and leaves the reader still.
