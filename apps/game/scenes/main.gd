@@ -678,7 +678,7 @@ func _show_credits() -> void:
 	attribution.name = "NoticesSummary"
 	attribution.theme_type_variation = &"SecondaryText"
 	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	attribution.text = "W.O.L.F’s refusal growl uses CC0 recordings credited to bonebrah, pauliuw and AntumDeluge."
+	attribution.text = "Built with Godot and set in Montserrat. Kokoro rendered dialogue, with radio effects processed in FFmpeg.\nW.O.L.F’s refusal growl uses CC0 recordings credited to bonebrah, pauliuw and AntumDeluge."
 	if preferences.large_captions:
 		attribution.add_theme_font_size_override("font_size", 22)
 	_menu.add_child(attribution)

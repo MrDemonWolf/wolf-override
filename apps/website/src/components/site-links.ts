@@ -17,7 +17,7 @@ export const mobileStores: { name: string; platform: string; url?: string }[] = 
 
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [
-  [previewPath, 'Preview'],
+  [previewPath, 'Repair preview'],
   [playPath, 'Player guide'],
   [changelogPath, 'Changelog'],
   [designSystemPath, 'Press kit'],

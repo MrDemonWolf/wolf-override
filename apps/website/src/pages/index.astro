@@ -100,8 +100,10 @@ const workshop = gameplay[0];
           easing: 'cubic-bezier(.2, .75, .25, 1)',
         });
       }
-    }, { threshold: 0.25 });
-    for (const scene of scenes) observer.observe(scene);
+    });
+    for (const scene of scenes) {
+      if (scene.getBoundingClientRect().top >= window.innerHeight) observer.observe(scene);
+    }
 
     reducedMotion.addEventListener('change', () => {
       if (!reducedMotion.matches) return;
