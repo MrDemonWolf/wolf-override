@@ -75,8 +75,8 @@ There is no bug bounty.
   scope.
 - **No network code.** The game has no accounts, online features or
   telemetry, and sends nothing over the network.
-- **The website** stores only the guide's theme choice in your browser
-  and loads no third-party scripts. See the
+- **The website** loads no third-party scripts and saves no browser
+  preferences. The Play page requests public build metadata from GitHub. See the
   [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/).
 - **Dependency advisories** for the docs site are handled by updating the
   pinned packages on `main`; a report that names a specific reachable

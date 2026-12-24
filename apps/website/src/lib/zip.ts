@@ -3,7 +3,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 /*
  * A minimal, deterministic ZIP writer for the press kit (scripts/build-press-kit.ts). Deterministic
  * means the same files always give the same bytes: every entry carries one fixed timestamp and no
- * extra fields, so the committed zip can be checked for drift by rebuilding it and comparing bytes.
+ * extra fields, so repeat builds of the generated ZIP can be compared byte for byte.
  * The docs app has no ZIP dependency and the `zip` command stamps each file's modification time,
  * which differs per clone, so neither can make a byte-stable archive.
  * Format: PKWARE APPNOTE 6.3.10 (local headers, central directory, end record); no ZIP64, so the
