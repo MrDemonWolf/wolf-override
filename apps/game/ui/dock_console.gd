@@ -7,6 +7,7 @@ const CorridorCover := preload("res://ui/corridor_cover.gd")
 const RAIL_INSET := 16.0
 ## Normalized vertical framing keeps the characters in the top crop on portrait displays.
 const SETTINGS_FOCAL_Y := 0.50
+const SETTINGS_TABLET_FOCAL_Y := 0.30
 const SAVES_FOCAL_Y := 0.65
 
 @export var settings_art: Texture2D
@@ -118,9 +119,10 @@ func _layout_gallery(column: VBoxContainer, safe: Rect2, shallow: bool, settings
 		_place_rail(column, Rect2(safe.position + Vector2(0.0, top), safe.size - Vector2(0.0, top + 8.0)))
 		return
 	var bounds := safe.grow(-12.0)
+	var portrait_tablet := smoothstep(0.48, 0.72, size.aspect()) if _portrait else 0.0
 	if _portrait:
 		# Narrow phones need more height for both faces. Tablets keep the first settings closer.
-		var art_fraction := lerpf(0.36, 0.31, smoothstep(0.48, 0.72, size.aspect()))
+		var art_fraction := lerpf(0.36, 0.31, portrait_tablet)
 		var art_height := minf(safe.size.y * art_fraction, size.x * 0.82)
 		illustration_rect = Rect2(Vector2.ZERO, Vector2(size.x, safe.position.y + art_height))
 		bounds.position.y = illustration_rect.end.y + 8.0
@@ -135,7 +137,8 @@ func _layout_gallery(column: VBoxContainer, safe: Rect2, shallow: bool, settings
 	if illustration_rect.has_area():
 		var ratio := illustration_rect.size.aspect()
 		var span := Vector2(minf(ratio, 1.0), minf(1.0 / ratio, 1.0))
-		var center := Vector2(0.5, SETTINGS_FOCAL_Y if settings else SAVES_FOCAL_Y)
+		var focal_y := lerpf(SETTINGS_FOCAL_Y, SETTINGS_TABLET_FOCAL_Y, portrait_tablet) if settings else SAVES_FOCAL_Y
+		var center := Vector2(0.5, focal_y)
 		var origin := (center - span * 0.5).clamp(Vector2.ZERO, Vector2.ONE - span)
 		illustration_crop = Rect2(origin, span)
 	_place_rail(column, bounds)
