@@ -134,6 +134,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- Share one header and footer across the website, add a contents list to the Player guide, and show the playable workshop separately from the redesigned repair preview. Landing images move briefly into place unless reduced motion is enabled. Checked in the site build and desktop and phone browser tests.
 - Credits in the game gives the creator credit and links directly to the full Credits, Terms of Service and Privacy Policy. The site adds clearer source, licence and privacy details. Checked in the headless menu route and with the website build and link checks.
 - The Play page explains test-build signing and identifies the app to open on each platform. Checked with the website build and browser preview.
 - The homepage shows the underground bay and one preview image of the redesigned repair. The playtest button identifies the available opening. Play, press, creator and sharing pages use the same artwork and premise. Checked with the site build and desktop and phone browser previews.

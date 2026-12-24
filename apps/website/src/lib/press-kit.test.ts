@@ -95,11 +95,12 @@ function previewBytes(url: string): number {
   return image.length;
 }
 
-// Budget the largest responsive hero and the actual first-repair screenshot on the homepage.
+// Budget the largest responsive hero and both gameplay images on the homepage.
 const hero = pressFiles.find((file) => downloadUrl(file) === gameArtwork);
 assert.ok(hero, 'The original hero artwork is missing from the kit');
 for (const width of [640, 1024]) previewBytes(`/repair-bay-key-art-${width}.webp`);
-const landingImageBytes = readFileSync(hero.source).length + previewBytes('/first-repair-preview.webp');
+const landingImageBytes = readFileSync(hero.source).length
+  + previewBytes('/first-repair-preview.webp') + previewBytes('/workshop-opening-preview.webp');
 assert.ok(landingImageBytes < 350_000, `Landing artwork exceeds 350 kB: ${landingImageBytes} bytes`);
 for (const { file } of gameplay) assert.ok(downloads.has(stillPath(file)), file);
 for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',
