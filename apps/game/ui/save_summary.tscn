@@ -4,8 +4,8 @@
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_right = -16.0
+offset_left = 12.0
+offset_right = -14.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
@@ -16,5 +16,5 @@ theme_type_variation = &"SaveAction"
 
 [node name="Checkpoint" type="Label" parent="."]
 mouse_filter = 2
-theme_type_variation = &"ControlReference"
+theme_type_variation = &"SaveCheckpoint"
 autowrap_mode = 3

@@ -478,18 +478,19 @@ func _open_settings() -> bool:
 	return _expect(shell.screen == &"settings", "Settings opens with keyboard input")
 
 
-## The settings wolf is fully inside the art, on the chair's floor, and clear of the boots and the panel.
-func _expect_workbench_wolf(console: Control, label: String) -> void:
-	var wolf: Rect2 = console.workbench_wolf_rect
-	var engineer: Rect2 = console._workbench_engineer_rect
-	_expect(wolf.has_area() and wolf.end.x < console._instrument.position.x,
-			"%s keeps the resting wolf clear of the controls" % label)
-	_expect(wolf.position.x >= 12.0 and wolf.position.y >= 12.0 and wolf.end.y <= console.size.y - 12.0,
-			"%s keeps the resting wolf inside the frame" % label)
-	_expect(wolf.end.y <= engineer.end.y + wolf.size.y * 0.08,
-			"%s puts the resting wolf on the workshop floor" % label)
-	_expect(wolf.end.x <= engineer.position.x + engineer.size.x * 0.56,
-			"%s keeps the resting wolf clear of the boots" % label)
+## The diagnostic gallery keeps both faces and W.O.L.F’s paws inside the normalized painting crop.
+func _expect_settings_illustration(console: Control, pixels: Vector2i) -> void:
+	var art: Rect2 = console.illustration_rect
+	var crop: Rect2 = console.illustration_crop
+	var rail: Rect2 = console._rail
+	_expect(art.has_area() and rail.has_area() and art.end.x <= rail.position.x
+			and Rect2(Vector2.ZERO, console.size).grow(1.0).encloses(art),
+			"The Settings illustration fits to the left of its controls at %s" % pixels)
+	# Faces and paws are landmarks in the baked 1254 px square Settings illustration.
+	_expect(Rect2(Vector2.ZERO, Vector2.ONE).grow(0.001).encloses(crop)
+			and crop.has_point(Vector2(0.30, 0.19)) and crop.has_point(Vector2(0.52, 0.35))
+			and crop.has_point(Vector2(0.61, 0.80)),
+			"The Settings crop keeps both faces and W.O.L.F’s paws at %s" % pixels)
 
 
 ## Change all four mixer channels, the display choices and captions with keyboard and controller
@@ -500,12 +501,10 @@ func _check_settings() -> void:
 	await _check_layout()
 	var console: Control = shell.get_node("%Console")
 	var initial_size := root.size
-	root.size = Vector2i(1024, 768)
-	await _frames(3)
-	_expect_workbench_wolf(console, "Tablet Settings")
-	root.size = Vector2i(960, 540)
-	await _frames(3)
-	_expect_workbench_wolf(console, "Desktop Settings")
+	for pixels: Vector2i in [Vector2i(1024, 768), Vector2i(960, 540), Vector2i(667, 375)]:
+		root.size = pixels
+		await _frames(3)
+		_expect_settings_illustration(console, pixels)
 	root.size = initial_size
 	await _frames(3)
 	var volume := root.gui_get_focus_owner() as HSlider
@@ -1205,8 +1204,9 @@ func _check_saved_run() -> void:
 	shell.free()
 	await _launch(true)
 	var resume := _button("Continue · Slot 1 · Workshop")
-	_expect(resume != null and resume.icon != null and root.gui_get_focus_owner() == resume,
-			"Title focuses the readable save with a workshop thumbnail")
+	_expect(resume != null and resume.icon == null and resume.accessibility_name == "Continue · Slot 1 · Workshop"
+			and root.gui_get_focus_owner() == resume,
+			"Title focuses Continue with the save slot and checkpoint in its accessible name")
 	# Carry a scrolled title through play so Pause has to reset the shared scroll area.
 	root.size = Vector2i(320, 180)
 	shell.preferences.show_fps = true
@@ -1276,14 +1276,15 @@ func _check_saved_run() -> void:
 	await _check_damaged_slots()
 
 
-## A loaded room can still be hidden under the title painting. Resizing must not bring it back.
+## A loaded room stays clear of the title cover and menu illustration, even after resizing.
 func _check_uncovered_room() -> void:
 	var cover: Control = shell.get_node("%CorridorCover")
-	_expect(not cover.is_visible_in_tree(), "Title Continue uncovers the room")
+	var console: Control = shell.get_node("%Console")
+	_expect(not cover.is_visible_in_tree() and not console.is_visible_in_tree(), "Title Continue uncovers the room")
 	var size := root.size
 	root.size = Vector2i(667, 375)
 	await _frames(2)
-	_expect(not cover.is_visible_in_tree(), "The title painting stays hidden after a resize")
+	_expect(not cover.is_visible_in_tree() and not console.is_visible_in_tree(), "Menu artwork stays hidden after a resize")
 	root.size = size
 	await _frames(2)
 
@@ -1450,11 +1451,20 @@ func _check_touch_route() -> void:
 	var initial_tabs := tabs.get_global_rect()
 	display_scroll.ensure_control_visible(awake)
 	await _frames(3)
-	_expect(display_scroll.get_global_rect().grow(1.0).encloses(awake.get_global_rect()),
+	# Godot scrolls in whole local units, which can cover more than one viewport pixel.
+	var scroll_step := ceilf(display_scroll.get_global_transform().get_scale().y)
+	_expect(display_scroll.get_global_rect().grow(scroll_step).encloses(awake.get_global_rect()),
 			"The last Display setting scrolls fully into view on a 667 × 375 phone")
 	_expect(toolbar.get_global_rect() == initial_toolbar and tabs.get_global_rect() == initial_tabs
 			and root.get_visible_rect().grow(1.0).encloses(initial_toolbar.merge(initial_tabs)),
 			"The Back toolbar and tabs stay visible while the settings scroll")
+	var keep_awake := awake.button_pressed
+	await _touch_tap(awake.get_global_rect().get_center())
+	_expect(awake.button_pressed != keep_awake, "The last visible Display switch accepts a tap at 667 × 375")
+	await _touch_tap(awake.get_global_rect().get_center())
+	reloaded.restore()
+	_expect(awake.button_pressed == keep_awake and reloaded.keep_screen_awake == keep_awake,
+			"A second tap restores the previous keep-awake setting")
 	await _touch_menu("Controls")
 	_expect(_button("Controls").button_pressed and display_scroll.scroll_vertical == 0,
 			"A tap on a pinned tab opens its content at the top")

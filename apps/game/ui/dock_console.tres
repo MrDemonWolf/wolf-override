@@ -76,25 +76,27 @@ bg_color = Color(0.29, 0.39, 0.47, 1)
 bg_color = Color(0.5451, 0.8902, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="SwitchFace"]
-bg_color = Color(0.082, 0.145, 0.185, 1)
+bg_color = Color(0, 0, 0, 0)
 border_width_bottom = 1
-border_color = Color(0.245, 0.337, 0.385, 1)
+border_color = Color(0.1922, 0.2863, 0.3412, 0.8)
 content_margin_left = 12.0
-content_margin_right = 92.0
+content_margin_right = 59.0
 content_margin_top = 6.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="FaderSlot"]
-bg_color = Color(0.024, 0.045, 0.061, 1)
-content_margin_top = 4.0
-content_margin_bottom = 3.0
-border_width_top = 1
-border_color = Color(0.35, 0.46, 0.51, 1)
+bg_color = Color(0.1922, 0.2863, 0.3412, 1)
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+expand_margin_top = -9.0
+expand_margin_bottom = 9.0
 
 [sub_resource type="StyleBoxFlat" id="FaderLevel"]
-bg_color = Color(0.40, 0.81, 0.92, 1)
-content_margin_top = 4.0
-content_margin_bottom = 3.0
+bg_color = Color(0.5451, 0.8902, 1, 1)
+content_margin_top = 1.0
+content_margin_bottom = 1.0
+expand_margin_top = -9.0
+expand_margin_bottom = 9.0
 
 [sub_resource type="StyleBoxFlat" id="Primary"]
 bg_color = Color(0.0863, 0.2824, 0.3882, 1)
@@ -130,18 +132,18 @@ content_margin_top = 7.0
 content_margin_bottom = 7.0
 
 [sub_resource type="StyleBoxFlat" id="Tab"]
-bg_color = Color(0.051, 0.1059, 0.1412, 1)
+bg_color = Color(0, 0, 0, 0)
 border_width_bottom = 1
-border_color = Color(0.3255, 0.4039, 0.4627, 1)
+border_color = Color(0.1922, 0.2863, 0.3412, 0.8)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="TabHover"]
-bg_color = Color(0.1294, 0.2196, 0.2667, 1)
+bg_color = Color(0.38, 0.30, 0.21, 0.20)
 border_width_bottom = 1
-border_color = Color(0.4941, 0.6, 0.6549, 1)
+border_color = Color(0.50, 0.41, 0.32, 0.7)
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 8.0
@@ -156,19 +158,44 @@ content_margin_right = 16.0
 content_margin_top = 7.0
 content_margin_bottom = 7.0
 
-[sub_resource type="StyleBoxFlat" id="MenuSurface"]
-bg_color = Color(0.030, 0.057, 0.091, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
+[sub_resource type="StyleBoxFlat" id="RailRest"]
+bg_color = Color(0, 0, 0, 0)
 border_width_bottom = 1
-border_color = Color(0.345, 0.447, 0.502, 0.82)
-corner_radius_top_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.1922, 0.2863, 0.3412, 0.8)
+content_margin_left = 12.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="RailHover"]
+bg_color = Color(0.38, 0.30, 0.21, 0.20)
+border_width_bottom = 1
+border_color = Color(0.50, 0.41, 0.32, 0.7)
+content_margin_left = 12.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="RailPress"]
+bg_color = Color(0.38, 0.30, 0.21, 0.27)
+border_width_bottom = 1
+border_color = Color(0.9294, 0.7412, 0.5373, 0.9)
+content_margin_left = 12.0
+content_margin_right = 14.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="RailFocus"]
+bg_color = Color(0.45, 0.86, 1, 0.08)
+border_width_left = 3
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5451, 0.8902, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="SelectedTab"]
-bg_color = Color(0.118, 0.184, 0.223, 1)
-border_width_bottom = 3
+bg_color = Color(0, 0, 0, 0)
+border_width_bottom = 2
 border_color = Color(0.9255, 0.7529, 0.5451, 1)
 content_margin_left = 5.0
 content_margin_right = 5.0
@@ -176,13 +203,13 @@ content_margin_top = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="SwitchHover"]
-bg_color = Color(0.1412, 0.2275, 0.2745, 1)
+bg_color = Color(0.38, 0.30, 0.21, 0.20)
 border_width_bottom = 1
-border_color = Color(0.4039, 0.5059, 0.5569, 1)
+border_color = Color(0.50, 0.41, 0.32, 0.7)
 content_margin_left = 12.0
-content_margin_right = 92.0
-content_margin_top = 7.0
-content_margin_bottom = 7.0
+content_margin_right = 59.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="Readout"]
 bg_color = Color(0.0353, 0.0824, 0.1294, 0.93)
@@ -192,9 +219,9 @@ content_margin_top = 2.0
 content_margin_bottom = 2.0
 
 [sub_resource type="StyleBoxFlat" id="CaptionPlate"]
-bg_color = Color(0.0471, 0.0902, 0.1255, 1)
-border_width_left = 3
-border_color = Color(0.851, 0.6471, 0.4196, 1)
+bg_color = Color(0.088, 0.081, 0.068, 0.60)
+border_width_left = 2
+border_color = Color(0.9294, 0.7412, 0.5373, 0.94)
 content_margin_left = 12.0
 content_margin_right = 10.0
 content_margin_top = 7.0
@@ -214,33 +241,45 @@ content_margin_right = 3.0
 content_margin_top = 0.0
 content_margin_bottom = 0.0
 
-[sub_resource type="Gradient" id="FaderMetal"]
-offsets = PackedFloat32Array(0, 0.18, 0.48, 0.56, 1)
-colors = PackedColorArray(0.88, 0.94, 0.95, 1, 0.64, 0.75, 0.79, 1, 0.75, 0.83, 0.84, 1, 0.43, 0.56, 0.63, 1, 0.30, 0.40, 0.47, 1)
+[sub_resource type="StyleBoxFlat" id="ScrollThumbActive"]
+bg_color = Color(0.702, 0.7725, 0.8039, 1)
+content_margin_left = 3.0
+content_margin_right = 3.0
+content_margin_top = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="Gradient" id="FaderPaper"]
+colors = PackedColorArray(0.9294, 0.9608, 0.9686, 1, 0.9294, 0.9608, 0.9686, 1)
 
 [sub_resource type="GradientTexture2D" id="FaderGrip"]
-gradient = SubResource("FaderMetal")
-width = 13
-height = 18
-fill_to = Vector2(0, 1)
+gradient = SubResource("FaderPaper")
+width = 2
+height = 10
 
 [resource]
 PanelSwitch/base_type = &"Button"
 PanelSwitch/styles/normal = SubResource("SwitchFace")
 PanelSwitch/styles/pressed = SubResource("SwitchFace")
+PanelSwitch/styles/focus = SubResource("RailFocus")
 CoverWordmark/base_type = &"RichTextLabel"
 CoverWordmark/fonts/normal_font = SubResource("Wordmark")
 CoverWordmark/font_sizes/normal_font_size = 55
 CoverWordmark/colors/default_color = Color(0.93, 0.96, 0.97, 1)
 CoverWordmark/constants/line_separation = 4
 CoverWordmark/constants/paragraph_separation = 4
-HSlider/styles/slider = SubResource("FaderSlot")
-HSlider/styles/grabber_area = SubResource("FaderLevel")
-HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
+VolumeMeter/base_type = &"HSlider"
+VolumeMeter/styles/slider = SubResource("FaderSlot")
+VolumeMeter/styles/grabber_area = SubResource("FaderLevel")
+VolumeMeter/styles/grabber_area_highlight = SubResource("FaderLevel")
+VolumeMeter/icons/grabber = SubResource("FaderGrip")
+VolumeMeter/icons/grabber_highlight = SubResource("FaderGrip")
+VolumeMeter/constants/grabber_offset = 9
 SaveAction/base_type = &"Label"
 SaveAction/fonts/font = SubResource("Command")
-SaveSlot/base_type = &"Button"
-SaveSlot/styles/normal = SubResource("CreditResource")
+SaveAction/font_sizes/font_size = 21
+SaveCheckpoint/base_type = &"SecondaryText"
+SaveCheckpoint/font_sizes/font_size = 17
+SaveSlot/base_type = &"RailAction"
 MenuHeading/base_type = &"Label"
 MenuHeading/fonts/font = ExtResource("heading")
 RichTextLabel/fonts/bold_font = ExtResource("heading")
@@ -270,7 +309,15 @@ PrimaryAction/base_type = &"Button"
 PrimaryAction/styles/normal = SubResource("Primary")
 PrimaryAction/styles/hover = SubResource("Hover")
 PrimaryAction/styles/pressed = SubResource("Pressed")
-DeleteAction/base_type = &"Button"
+RailAction/base_type = &"Button"
+RailAction/styles/normal = SubResource("RailRest")
+RailAction/styles/hover = SubResource("RailHover")
+RailAction/styles/pressed = SubResource("RailPress")
+RailAction/styles/focus = SubResource("RailFocus")
+RailPrimary/base_type = &"RailAction"
+RailPrimary/styles/normal = SubResource("RailPress")
+RailPrimary/colors/font_color = Color(0.9294, 0.7412, 0.5373, 1)
+DeleteAction/base_type = &"RailAction"
 DeleteAction/colors/font_color = Color(1, 0.74, 0.61, 1)
 DeleteAction/colors/font_hover_color = Color(1, 0.83, 0.73, 1)
 DeleteAction/colors/font_focus_color = Color(1, 0.83, 0.73, 1)
@@ -281,16 +328,17 @@ SettingsTab/styles/normal = SubResource("Tab")
 SettingsTab/styles/hover = SubResource("TabHover")
 SettingsTab/styles/pressed = SubResource("SelectedTab")
 SettingsTab/styles/hover_pressed = SubResource("SelectedTab")
+SettingsTab/styles/focus = SubResource("RailFocus")
+SettingsTab/colors/font_pressed_color = Color(0.9294, 0.7412, 0.5373, 1)
+SettingsTab/colors/font_hover_pressed_color = Color(0.9294, 0.7412, 0.5373, 1)
 PanelSwitch/styles/hover = SubResource("SwitchHover")
 PanelSwitch/styles/hover_pressed = SubResource("SwitchHover")
 CaptionGlass/base_type = &"PanelContainer"
 CaptionGlass/styles/panel = SubResource("CaptionPlate")
-HSlider/icons/grabber = SubResource("FaderGrip")
-HSlider/icons/grabber_highlight = SubResource("FaderGrip")
 VScrollBar/styles/scroll = SubResource("ScrollTrack")
 VScrollBar/styles/grabber = SubResource("ScrollThumb")
-VScrollBar/styles/grabber_highlight = SubResource("FaderLevel")
-VScrollBar/styles/grabber_pressed = SubResource("FaderLevel")
+VScrollBar/styles/grabber_highlight = SubResource("ScrollThumbActive")
+VScrollBar/styles/grabber_pressed = SubResource("ScrollThumbActive")
 SecondaryText/base_type = &"Label"
 SecondaryText/font_sizes/font_size = 16
 ControlReference/base_type = &"Label"
@@ -303,7 +351,6 @@ FrameCounter/styles/normal = SubResource("Readout")
 MeterValue/base_type = &"Label"
 MeterValue/fonts/font = ExtResource("heading")
 MeterValue/font_sizes/font_size = 17
-Console/styles/surface = SubResource("MenuSurface")
 Console/colors/paper = Color(0.9294, 0.9608, 0.9686, 1)
 Console/colors/secondary = Color(0.702, 0.7725, 0.8039, 1)
 Console/colors/signal = Color(0.5725, 0.8588, 0.9294, 1)
@@ -319,7 +366,7 @@ Console/colors/accent = Color(0.5451, 0.8902, 1, 1)
 SecondaryText/colors/font_color = Color(0.702, 0.7725, 0.8039, 1)
 InstrumentLabel/colors/font_color = Color(0.9294, 0.7412, 0.5373, 1)
 MeterValue/colors/font_color = Color(0.5725, 0.8588, 0.9294, 1)
-UtilityAction/base_type = &"Button"
+UtilityAction/base_type = &"RailAction"
 UtilityAction/styles/normal = SubResource("Tab")
 UtilityAction/font_sizes/font_size = 16
 

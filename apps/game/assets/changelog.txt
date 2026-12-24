@@ -119,7 +119,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 -- Settings --
-- Refresh Settings, Pause and save screens with the shared artwork and a clearer control panel. Group Display and Controls for quicker scanning and frame the current caption in Pause. Checked with the headless opening suite and offscreen desktop and phone captures.
+- Redesign Settings, Pause and save screens with new diagnostic-overlook and lift artwork, open menus and full-width volume meters. Keep the current caption readable in Pause and the checkpoint clear in each save row. Checked with the headless opening suite and offscreen desktop and phone captures.
 - Recover readable legacy preferences when the JSON file is damaged and keep them if writing fails. Older builds preserve preferences written in a newer format. Checked with headless migration and downgrade regressions.
 - Select Audio again to check for English voices if the list was empty. Checked with a headless test that simulates a voice becoming available.
 - Leaving Settings stops the voice sample. A headless test confirmed Back cancels an active preview once. Device audio still needs a listening test.

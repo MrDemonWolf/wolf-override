@@ -13,7 +13,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 6
 
 [node name="VolumeTitle" type="Label" parent="Audio"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "VOLUME"
 
 [node name="MixerChannels" type="VBoxContainer" parent="Audio"]
@@ -41,7 +41,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 6
 
 [node name="VoiceTitle" type="Label" parent="VoiceSample"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "VOICE PREVIEW"
 
 [node name="VoiceNote" type="Label" parent="VoiceSample"]
@@ -70,6 +70,8 @@ script = ExtResource("switch")
 [node name="Speak" type="Button" parent="VoiceSample"]
 unique_name_in_owner = true
 mouse_filter = 1
+theme_type_variation = &"RailAction"
+alignment = 0
 text = "Play voice sample"
 
 [node name="Display" type="VBoxContainer" parent="."]
@@ -81,12 +83,13 @@ theme_override_constants/separation = 14
 theme_override_constants/separation = 6
 
 [node name="SectionTitle" type="Label" parent="Display/Performance"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "PERFORMANCE"
 
 [node name="FrameLimit" type="Button" parent="Display/Performance"]
 unique_name_in_owner = true
 mouse_filter = 1
+theme_type_variation = &"RailAction"
 alignment = 0
 text = "Frame limit · Match display"
 
@@ -105,20 +108,11 @@ theme_type_variation = &"SecondaryText"
 autowrap_mode = 3
 text = "Limits the game to 30 FPS and turns off floor reflections."
 
-[node name="Reflections" type="Button" parent="Display/Performance"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"PanelSwitch"
-toggle_mode = true
-alignment = 0
-text = "Floor reflections"
-script = ExtResource("switch")
-
 [node name="Accessibility" type="VBoxContainer" parent="Display"]
 theme_override_constants/separation = 6
 
 [node name="SectionTitle" type="Label" parent="Display/Accessibility"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "ACCESSIBILITY"
 
 [node name="CaptionSize" type="Button" parent="Display/Accessibility"]
@@ -138,7 +132,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="PreviewTitle" type="Label" parent="Display/Accessibility/CaptionGlass/CaptionStack"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "CAPTION PREVIEW"
 
 [node name="CaptionSample" type="Label" parent="Display/Accessibility/CaptionGlass/CaptionStack"]
@@ -159,8 +153,17 @@ script = ExtResource("switch")
 theme_override_constants/separation = 6
 
 [node name="SectionTitle" type="Label" parent="Display/Screen"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "SCREEN"
+
+[node name="Reflections" type="Button" parent="Display/Screen"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Floor reflections"
+script = ExtResource("switch")
 
 [node name="ShowFps" type="Button" parent="Display/Screen"]
 unique_name_in_owner = true
@@ -199,7 +202,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Keyboard"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "KEYBOARD"
 
 [node name="Bindings" type="Label" parent="Controls/Keyboard"]
@@ -212,7 +215,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Mouse"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "MOUSE"
 
 [node name="Bindings" type="Label" parent="Controls/Mouse"]
@@ -225,7 +228,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Controller"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "CONTROLLER"
 
 [node name="Bindings" type="Label" parent="Controls/Controller"]
@@ -238,7 +241,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Touch"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "TOUCH"
 
 [node name="Bindings" type="Label" parent="Controls/Touch"]

@@ -146,14 +146,13 @@ func _show_slots() -> void:
 		var detail := "Start new game" if state.is_empty() else Saves.progress_label(state)
 		var row := _button(label, _choose_slot.bind(slot))
 		row.theme_type_variation = &"SaveSlot"
-		_describe_save(row, detail, state.get("checkpoint", ""))
+		_describe_save(row, detail)
 		if slot == _selected_slot:
 			row.grab_focus()
 
 
 ## Keep the action and checkpoint on separate lines in a single native button.
-## Decorative thumbnails yield to the full label when space is tight.
-func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
+func _describe_save(row: Button, detail: String) -> void:
 	var summary: VBoxContainer = save_summary.instantiate()
 	row.add_child(summary)
 	summary.get_node("Action").text = row.text
@@ -162,22 +161,6 @@ func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
 	row.text = ""
 	# The two lines need 46 UI pixels plus breathing room above and below.
 	row.custom_minimum_size.y = 60
-	if checkpoint in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
-		var art: Texture2D = _console.checkpoint_art(checkpoint == Saves.BAY)
-		row.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_theme_constant_override("icon_max_width", 76)
-		row.resized.connect(_fit_thumbnail.bind(row, summary, art))
-
-
-## The icon is 76 console units wide with a 12-unit gap and symmetric text margins.
-## Measure the current font so resizing a window restores art as soon as it fits.
-func _fit_thumbnail(row: Button, summary: VBoxContainer, art: Texture2D) -> void:
-	var line: Label = summary.get_node("Checkpoint")
-	var width := line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
-	var space := row.get_theme_constant("icon_max_width") + 12.0
-	var fits := row.size.x >= ceilf(width) + space + 2.0 * summary.offset_left
-	row.icon = art if fits else null
-	summary.offset_right = -summary.offset_left - (space if fits else 0.0)
 
 
 ## Create a save only when the player selects an empty row.
@@ -590,7 +573,7 @@ func _show_continue() -> bool:
 	if checkpoint.is_empty():
 		return false
 	var resume := _primary_button("Continue", _continue_slot)
-	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]], checkpoint)
+	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]])
 	return true
 
 
@@ -824,8 +807,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.name = caption
 	button.text = caption
-	if screen == &"title":
-		button.theme_type_variation = &"TitleAction"
+	button.theme_type_variation = &"TitleAction" if screen == &"title" else &"RailAction"
 	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
 		button.theme_type_variation = &"DeleteAction"
 	if screen == &"credits":
@@ -891,7 +873,7 @@ func _play_menu_select() -> void:
 func _primary_button(caption: String, command: Callable) -> Button:
 	var button := _button(caption, command)
 	if screen != &"title":
-		button.theme_type_variation = &"PrimaryAction"
+		button.theme_type_variation = &"RailPrimary"
 	button.grab_focus()
 	return button
 
