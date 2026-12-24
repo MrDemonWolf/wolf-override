@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { contrastRatio, readToken, resolveBrandColors } from './brand-colors';
 import {
-  categoryCoverPreview, creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts,
-  logoLightCyan, logoPath, pressFiles, stillDisplayWidths, stillPath, stillPreviewPath, stillThumbWidth,
+  creatorCredit, downloadUrl, gameplay, logoColourways, logoLayouts,
+  logoLightCyan, logoPath, pressFiles, stillPath,
 } from './press-kit';
 import { gameArtwork } from './seo';
 
@@ -99,11 +99,7 @@ assert.ok(hero, 'The original hero artwork is missing from the kit');
 for (const width of [640, 1024]) previewBytes(`/repair-bay-key-art-${width}.webp`);
 const landingImageBytes = readFileSync(hero.source).length + previewBytes('/first-repair-preview.webp');
 assert.ok(landingImageBytes < 350_000, `Landing artwork exceeds 350 kB: ${landingImageBytes} bytes`);
-previewBytes(categoryCoverPreview.src);
-for (const { file } of gameplay) {
-  assert.ok(downloads.has(stillPath(file)), file);
-  for (const width of [stillThumbWidth, ...stillDisplayWidths]) previewBytes(stillPreviewPath(file, width));
-}
+for (const { file } of gameplay) assert.ok(downloads.has(stillPath(file)), file);
 for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',
   'creator/rescue-crew-thumbnail.jpg', 'creator/rescue-crew-thumbnail.svg']) {
   assert.ok(pressFiles.some(({ zipPath }) => zipPath === file), file);

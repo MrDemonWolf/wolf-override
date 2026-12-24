@@ -124,19 +124,12 @@ def covers(store: Path | None) -> None:
 
 
 def web_previews() -> None:
-    """Write small static WebPs beside the original press assets using widths in pixels."""
+    """Write responsive WebP variants of the homepage painting."""
     def resize(source: Path, destination: Path, width: int) -> None:
         """Scale a press original to the requested width, preserving its aspect ratio and stripping metadata."""
         subprocess.run(["magick", str(source), "-resize", str(width), "-strip",
                         "-quality", "82", str(destination)], check=True)
 
-    # 320 px covers the four-up strip on high-density displays. The main view fills
-    # up to about 768 CSS px, so supply that width and a double-density version.
-    for name in ("workshop-opening", "charging-bay", "bay-door", "workshop-radio"):
-        for width in (320, 768, 1536):
-            resize(PRESS / f"{name}.jpg", PRESS / f"{name}-{width}.webp", width)
-
-    resize(ART / "wolf-override-cover.jpg", PRESS / "wolf-override-category-cover-480.webp", 480)
     for width in (640, 1024, 1672):
         resize(OUT / "title-bay.png", PUBLIC / f"repair-bay-key-art-{width}.webp", width)
 
@@ -145,7 +138,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--store-dir", type=Path, help="Also write the Play, IGDB and GitHub images here.")
-    mode.add_argument("--web-previews-only", action="store_true", help="Resize existing art for the landing gallery and press card.")
+    mode.add_argument("--web-previews-only", action="store_true", help="Resize the artwork for the homepage.")
     args = parser.parse_args()
     if not args.web_previews_only:
         icons.main()
@@ -153,4 +146,4 @@ if __name__ == "__main__":
         covers(args.store_dir)
         print("Rebuilt the game title, logo library, portrait, creator artwork and link previews.")
     web_previews()
-    print("Rebuilt the landing gallery and press card previews.")
+    print("Rebuilt the homepage artwork previews.")

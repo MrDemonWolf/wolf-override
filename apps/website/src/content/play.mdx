@@ -7,8 +7,14 @@ description: "Try the free WOLF//OVERRIDE opening on Apple silicon Macs, Windows
 ## Install the playtest
 
 1. Choose the download that matches your device.
-2. Unzip it. On Android, install the APK inside the ZIP. If your phone already has a test build signed with an older key, uninstall it only if Android refuses the update. Uninstalling removes your local saves.
-3. Open WOLF//OVERRIDE and choose an empty save slot.
+2. Extract the entire ZIP. Check that the build came from the official GitHub Actions link above.
+3. Open the app for your platform and choose an empty save slot.
+
+### First launch
+
+- **Apple silicon Mac.** Open `WOLF--OVERRIDE.app` from the extracted folder. The playtest has a local signature and no Apple notarization. If macOS shows a warning, see [Apple's guidance for opening trusted apps](https://support.apple.com/en-us/102445).
+- **Windows.** Run `WOLF-OVERRIDE.exe` from the extracted folder. Windows may block an unsigned test build. If your PC does not allow it, run from the source project or wait for a signed build.
+- **Android.** Open the APK inside the ZIP. Android may ask you to allow installs from the app opening the APK. If you already have the playtest and Android refuses the update, keep your installed copy if you want to keep your saves. Uninstalling clears them.
 
 To run the source, open `apps/game/project.godot` from the [source repository](https://github.com/MrDemonWolf/wolf-override) in Godot 4.7.2. To prepare an iPhone or iPad build, use the [mobile export script](https://github.com/MrDemonWolf/wolf-override/blob/main/scripts/export-mobile.sh) to prepare an unsigned Xcode project.
 

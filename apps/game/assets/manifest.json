@@ -102,24 +102,12 @@
       "source_reference": "Opening scenes at ab1dac6a. Actual game viewport: workshop radio marker, charging-bay repair, WOLF turning after backing through the charging grille, and the radio listening beat.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/press/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe. scripts/make_brand.py produces 320, 768 and 1536 px WebP previews at quality 82.",
-      "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
+      "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe.",
+      "implementation_status": "Four in-game stills for the press kit.",
       "published_copy": [
         "apps/website/public/press/charging-bay.jpg",
         "apps/website/public/press/bay-door.jpg",
-        "apps/website/public/press/workshop-radio.jpg",
-        "apps/website/public/press/workshop-opening-320.webp",
-        "apps/website/public/press/workshop-opening-768.webp",
-        "apps/website/public/press/workshop-opening-1536.webp",
-        "apps/website/public/press/charging-bay-320.webp",
-        "apps/website/public/press/charging-bay-768.webp",
-        "apps/website/public/press/charging-bay-1536.webp",
-        "apps/website/public/press/bay-door-320.webp",
-        "apps/website/public/press/bay-door-768.webp",
-        "apps/website/public/press/bay-door-1536.webp",
-        "apps/website/public/press/workshop-radio-320.webp",
-        "apps/website/public/press/workshop-radio-768.webp",
-        "apps/website/public/press/workshop-radio-1536.webp"
+        "apps/website/public/press/workshop-radio.jpg"
       ]
     },
     {
@@ -225,10 +213,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/ for the painting; the logo keeps the terms on entry wolf-override-logo.",
       "rights_review_status": "Provisional artwork, subject to final rights review. See repair-bay-cover and website-game-wordmark.",
       "modifications": "1200×1600 JPEG frames the two characters beneath the vector title. 538,238 B, SHA-256 332ac3ad2f1cf8f358c205f2acd12561c4c73ed9c118b5efa69c92ade9056acd.",
-      "implementation_status": "Website press kit, repository cover and proposed directory artwork for review.",
-      "published_copy": [
-        "apps/website/public/press/wolf-override-category-cover-480.webp"
-      ]
+      "implementation_status": "Website press kit and repository cover."
     },
     {
       "asset_id": "opening-bay-intercom",
