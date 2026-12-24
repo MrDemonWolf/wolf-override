@@ -83,6 +83,14 @@ func present(speech: String, caption_size: int, speaker: String = "DIRECTOR",
 	_fit()
 
 
+## Return the visible dialogue or sound cue with its speaker for the Pause menu.
+## Contextual control hints are omitted because Pause supplies its own instructions.
+func dialogue_text() -> String:
+	if not visible or _objective:
+		return ""
+	return "%s  %s" % [_speaker, _speech]
+
+
 ## Size the type against physical window pixels independently of the letterboxed room.
 ## In tall windows put instructions above the set and captions below the repair.
 ## Sizes below are local UI pixels; `units` converts them to canvas units.

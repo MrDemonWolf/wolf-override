@@ -54,6 +54,21 @@ border_color = Color(0.45, 0.86, 1, 1)
 corner_radius_top_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxEmpty" id="TitleRest"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="StyleBoxFlat" id="TitleFocus"]
+bg_color = Color(0.09, 0.31, 0.40, 0.50)
+border_width_left = 6
+border_width_top = 1
+border_width_bottom = 1
+border_width_right = 1
+border_color = Color(0.45, 0.86, 1, 1)
+skew = Vector2(0.15, 0)
+expand_margin_left = -5.0
+expand_margin_right = -5.0
+
 [sub_resource type="StyleBoxFlat" id="Track"]
 bg_color = Color(0.29, 0.39, 0.47, 1)
 
@@ -231,6 +246,14 @@ default_font = SubResource("Body")
 Button/fonts/font = SubResource("Command")
 Button/styles/disabled = SubResource("Disabled")
 Button/colors/font_disabled_color = Color(0.5961, 0.6549, 0.6824, 1)
+TitleAction/base_type = &"Button"
+TitleAction/styles/normal = SubResource("TitleRest")
+TitleAction/styles/hover = SubResource("CreditResource")
+TitleAction/styles/focus = SubResource("TitleFocus")
+TitleAction/colors/font_color = Color(0.81, 0.88, 0.90, 1)
+TitleAction/colors/font_focus_color = Color(1, 1, 1, 1)
+TitleAction/colors/font_hover_color = Color(0.5451, 0.8902, 1, 1)
+TitleAction/font_sizes/font_size = 22
 PrimaryAction/base_type = &"Button"
 PrimaryAction/styles/normal = SubResource("Primary")
 PrimaryAction/styles/hover = SubResource("Hover")

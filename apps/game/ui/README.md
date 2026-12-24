@@ -13,6 +13,7 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `Button` | A menu command with normal, hover, pressed, disabled and focused states. |
 | `DeleteAction` | Destructive save command. Keep the safe action first and focused. |
 | `PrimaryAction` | The first action to recommend, such as Play or Continue. Its lighter fill marks it at rest; it has no cyan edge, so it never looks focused. |
+| `TitleAction` | Right-hand title commands. The angled cyan frame follows keyboard and controller focus. |
 | `SaveAction` | First line of a [save summary](save_summary.tscn). Keep the action and checkpoint together in a single button with one accessible name. |
 | `FrameCounter` | Live FPS reading on a dark backing. Keep it clear of the title mark and the Pause button. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
@@ -44,7 +45,8 @@ Montserrat uses weight 500 for body text, 600 for commands and 700 for headings.
 - Give each command one focus stop. Keep Back reachable in the same place across sections. Return focus to the command that opened the page.
 - Use `OpeningTouchControls.MENU_ROW_HEIGHT` for touch menus. Preserve room for a finger on the fader track and a second finger on Pause during walking.
 - State should survive the loss of color. The switch moves and displays On or Off. A fader shows its percentage. A disabled action remains labelled.
-- Use the shared [corridor cover](corridor_cover.tscn) for loading and the title so the crop and wordmark stay in place at the handoff. Keep essential text in Godot controls so it can scale independently of the painting.
+- Use the shared [repair bay cover](corridor_cover.tscn) for loading and the title so the crop and wordmark stay in place at the handoff. Keep essential text in Godot controls so it can scale independently of the painting.
+- Keep the title footer below the scrolling commands and inside the safe area. The version label reads the project version in debug builds.
 
 ## Add a sound
 

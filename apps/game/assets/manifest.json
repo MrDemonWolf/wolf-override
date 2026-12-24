@@ -1756,7 +1756,17 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "modifications": "Adjusted the engineer design and exported WebP at quality 91.",
-      "implementation_status": "In-game title and menu art."
+      "implementation_status": "Save menu and press kit corridor art."
+    },
+    {
+      "asset_id": "repair-bay-cover",
+      "path": "apps/game/assets/brand/title-bay.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23.",
+      "source_reference": "Original WOLF//OVERRIDE illustration based on the approved Nate B, W.O.L.F D and underground repair bay studies (first-repair-nate-step, first-repair-wolf and first-repair-bay at 5ee0b323).",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged 1672 × 941 PNG. SHA-256 9c46040d9d4e88cf964ad93b5033d39875e61faa208725a3c933264eadad7d02. Godot crops it to the display and draws the existing wordmark separately.",
+      "implementation_status": "Shared loading, title and Credits painting."
     },
     {
       "asset_id": "engineer-radio-handset",

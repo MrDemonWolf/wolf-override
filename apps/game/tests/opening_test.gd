@@ -68,6 +68,10 @@ func _run() -> void:
 		return
 	var wordmark: TextureRect = shell.get_node("%CorridorCover/Wordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var build_version: Label = shell.get_node("%TitleFooter/BuildVersion")
+	_expect(build_version.is_visible_in_tree() == OS.is_debug_build()
+			and build_version.text == "v%s" % ProjectSettings.get_setting("application/config/version"),
+			"The title reads its development build label from the project version")
 	_check_focus_style()
 	await _tap(KEY_DOWN)
 	_expect(shell.get_node("MenuHover").playing, "Moving between menu rows ticks")
@@ -92,11 +96,12 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
+	var logo_bounds: Rect2 = studio.get_node("CorridorCover/Wordmark").get_global_rect()
 	if studio._preferences.studio_intro_seen:
 		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Credit").visible,
 				"A repeat launch loads without replaying the studio cue")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets",
-			"Startup shows one progress readout for the corridor cover")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading",
+			"Startup shows a single loading readout")
 	_expect(is_zero_approx(bar.value), "Startup starts progress at zero")
 	if not boot_only and not skip_ident and not touch_launch:
 		studio.set_process(false)
@@ -116,6 +121,8 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
 		return
+	_expect(shell.get_node("%CorridorCover/Wordmark").get_global_rect().is_equal_approx(logo_bounds),
+			"The wordmark stays still between loading and the menu")
 	_expect(shell.preferences.studio_intro_seen, "A successful title handoff records the first studio intro")
 	await process_frame
 
@@ -204,7 +211,9 @@ func _check_studio_retry() -> void:
 	var offered := failed and retry.text == "Retry" and retry.has_focus()
 	var bounds := root.get_visible_rect().grow(1)
 	var visible := bounds.encloses(status.get_global_rect()) and bounds.encloses(retry.get_global_rect())
-	var retry_pixels := retry.get_global_rect().size.y * root.get_final_transform().get_scale().y
+	var separated := status.get_global_rect().end.y < retry.get_global_rect().position.y
+	var retry_pixels := retry.size.y * _rendered_y_scale(retry)
+	var retry_layout := "%s, %s, %.2f px tall" % [status.get_global_rect(), retry.get_global_rect(), retry_pixels]
 	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
@@ -216,22 +225,34 @@ func _check_studio_retry() -> void:
 		studio._poll_title()
 		return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered and visible and retry_pixels >= 31.9, "Retry fits a small window with at least 32 px of hit area")
+	_expect(offered and visible and separated and retry_pixels >= 31.9,
+			"Retry clears the load error and fits a small window with at least 32 px of hit area (%s)" % retry_layout)
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
 	DirAccess.remove_absolute(broken)
 
 
-## Keyboard and controller focus must outweigh the Primary command's resting style: compare the
-## focus ring with Primary's border composited on its fill (WCAG 2.2 non-text contrast, 3:1).
+## Read the actual initial title action's theme states, including the transparent resting box.
+## Blend the focus fill and edge over the console scrim and check their non-text contrast (3:1).
 func _check_focus_style() -> void:
-	var button: Button = shell.find_children("*", "Button", true, false)[0]
-	var focus := button.get_theme_stylebox("focus", "Button") as StyleBoxFlat
-	var primary := button.get_theme_stylebox("normal", "PrimaryAction") as StyleBoxFlat
-	var resting := primary.bg_color.lerp(Color(primary.border_color, 1.0), primary.border_color.a)
-	_expect(_contrast(focus.border_color, resting) >= 3.0, "Focus stands out from the Primary command's resting edge")
-	_expect(focus.draw_center and focus.border_width_left > primary.border_width_left, "Focus fills and widens the focused row")
+	var button := root.gui_get_focus_owner() as Button
+	if not _expect(button == _button("New Game") and button != null, "New Game receives initial title focus"):
+		return
+	var focus := button.get_theme_stylebox("focus") as StyleBoxFlat
+	var rest := button.get_theme_stylebox("normal")
+	if not _expect(focus != null and rest is StyleBoxEmpty, "The title action has a cyan focus box and a clear resting state"):
+		return
+	var scrim := button.get_theme_color("ink", "Console")
+	var focused_fill := scrim.blend(focus.bg_color)
+	var edge := focused_fill.blend(focus.border_color)
+	_expect(_contrast(edge, focused_fill) >= 3.0 and _contrast(edge, scrim) >= 3.0, "Focus stands out on the title action")
+	_expect(focus.draw_center and focus.border_width_left > 0, "Focus fills and frames the focused title row")
+
+
+## Transform local UI lengths to rendered px, including viewport stretch in headless tests.
+func _rendered_y_scale(control: Control) -> float:
+	return (root.get_final_transform() * control.get_global_transform_with_canvas()).y.length()
 
 
 ## WCAG relative-luminance contrast ratio between two opaque colours.
@@ -266,8 +287,10 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
 		var cover: Control = studio.get_node("CorridorCover")
 		var wordmark: TextureRect = cover.get_node("Wordmark")
-		_expect(not wordmark.is_visible_in_tree() and cover.size.is_equal_approx(bounds.grow(-1.0).size),
-				"The shared corridor fills startup without a wordmark at %s" % dimensions)
+		_expect(wordmark.is_visible_in_tree() and bounds.encloses(wordmark.get_global_rect())
+				and cover.size.is_equal_approx(bounds.grow(-1.0).size)
+				and wordmark.get_global_rect().end.y < status.get_global_rect().position.y,
+				"The shared title stays above the loading readout at %s" % dimensions)
 		_expect(status.get_global_rect().end.y <= bar.get_global_rect().position.y
 				and is_equal_approx(bar.get_global_rect().position.x, status.get_global_rect().position.x),
 				"Loading text and progress remain grouped at %s" % dimensions)
@@ -279,10 +302,11 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 ## Open Credits, verify the website handoff and use the D-pad to reach Back and licenses.
 func _check_credits(origin: StringName) -> void:
 	await _press_menu("Credits")
+	_expect(not shell.get_node("%TitleFooter").is_visible_in_tree(), "Credits does not show the title footer")
 	_expect(shell.get_node("MenuSelect").playing, "Selecting a menu row clicks")
 	var summary: RichTextLabel = shell.get_node("%Menu/CreditsSummary")
 	var words := summary.get_parsed_text()
-	_expect(words.contains("Nathanial Henniges") and words.contains("Original game, story and creative direction"),
+	_expect(words.contains("Nathanial Henniges") and words.contains("Original concept, core story and creative vision"),
 			"Credits keep the original creator billing in the game")
 	var amber := summary.get_theme_color("amber", "Console").to_html(false)
 	_expect(summary.text.contains("[color=#%s]CREATED BY" % amber), "The creator heading uses the Console amber")
@@ -312,12 +336,24 @@ func _check_credits(origin: StringName) -> void:
 	await _tap_button(JOY_BUTTON_A)
 	_expect(more.button_pressed and more.text == "Hide details" and permissions.is_visible_in_tree(),
 			"The controller expands credits details in place")
-	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	var research: Label = shell.get_node("%Menu/ResearchSummary")
+	_expect(research.visible and research.text.contains("Celeste"), "Details credit the menu references")
+	if shell.preferences.large_captions:
+		for label: Control in [disclosure, more, research, permissions]:
+			var variation := label.theme_type_variation
+			_expect(label.get_theme_font_size("font_size") > shell.get_node("%Console").theme.get_font_size("font_size", variation),
+					"Large captions increase the Credits row %s" % label.name)
+	for step in 10:
+		await _tap_button(JOY_BUTTON_DPAD_DOWN)
+		if root.gui_get_focus_owner() == permissions:
+			break
 	_expect(root.gui_get_focus_owner() == permissions, "D-pad Down reaches the first revealed resource")
 	await _push_stick(1.0)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "One stick push moves one row")
-	await _tap_button(JOY_BUTTON_DPAD_UP)
-	await _tap_button(JOY_BUTTON_DPAD_UP)
+	for step in 10:
+		await _tap_button(JOY_BUTTON_DPAD_UP)
+		if root.gui_get_focus_owner() == more:
+			break
 	await _tap(KEY_ENTER)
 	_expect(root.gui_get_focus_owner() == more and more.text == "Show details" and not permissions.is_visible_in_tree(),
 			"Collapsing the details leaves focus on the toggle")
@@ -389,7 +425,7 @@ func _check_layout() -> void:
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
 		var heading: Control = shell.get_node(heading_path)
 		var heading_size := heading.size.y if heading is TextureRect else float(heading.get_theme_font_size("font_size"))
-		var physical_height := heading_size * heading.get_screen_transform().get_scale().y
+		var physical_height := heading_size * _rendered_y_scale(heading)
 		_expect(physical_height >= 22.0, "%s retains a readable heading at %s" % [shell.screen, pixels])
 	root.size = Vector2i(960, 540)
 	await process_frame
@@ -736,6 +772,10 @@ func _check_bay() -> bool:
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
 	_expect(bay.get_node("Intercom").playing, "The radio order plays when WOLF is told")
+	for player_name in ["EngineerVoice", "Intercom"]:
+		var speech: AudioStreamWAV = bay.get_node(player_name).stream
+		_expect(speech.format == AudioStreamWAV.FORMAT_16_BITS and speech.mix_rate == 22050 and not speech.stereo,
+				"%s uses the 22,050 Hz mono PCM layout read by the portrait animation" % player_name)
 	_expect(not bay.get_node("Refusal").playing, "The refusal recording waits until WOLF refuses")
 	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
 	await _check_captions(bay.FLOOR)
@@ -743,14 +783,28 @@ func _check_bay() -> bool:
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
 	_expect(shell.get_node("%Objective").is_visible_in_tree() and not shell.get_node("%Objective").text.is_empty(), "Pause names the objective")
 	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
-	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
+	var paused_dialogue: Label = shell.get_node("%PausedDialogue")
+	var paused_line := paused_dialogue.text
+	_expect(paused_dialogue.is_visible_in_tree() and paused_line.contains(bay.RADIO_LINES[0])
+			and paused_line.begins_with("DIRECTOR"), "Pause holds the current order with its speaker")
+	for pixels: Vector2i in [Vector2i(320, 180), Vector2i(932, 430)]:
+		root.size = pixels
+		await _frames(3)
+		var scroll: ScrollContainer = shell.get_node("%Scroll")
+		_expect(scroll.get_global_rect().grow(1).encloses(paused_dialogue.get_global_rect()),
+				"The paused line remains readable at %s" % pixels)
+	root.size = Vector2i(960, 540)
+	await _frames(3)
 	await _check_credits(&"pause")
 	await _check_live_reflections(bay)
+	_expect(paused_dialogue.is_visible_in_tree() and paused_dialogue.text == paused_line,
+			"Returning from another Pause page keeps the exact line")
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
-	_expect(shell.screen == &"play", "East face button resumes from pause")
+	_expect(shell.screen == &"play" and not paused_dialogue.is_visible_in_tree(),
+			"East face button resumes and closes the paused transcript")
 	await _tap_button(JOY_BUTTON_START)
 	_expect(shell.screen == &"pause" and _note() == shell.pause_legend(true), "Start/Menu pauses and the legend names the controller buttons")
 	await _tap(KEY_DOWN)
@@ -870,10 +924,25 @@ func _check_bay_title(bay: Node) -> void:
 			"The order opens upright in the reflected bay")
 	root.size = Vector2i(390, 844)
 	await _frames(4)
-	var detail: Label = bay.get_node("Order/Details")
-	var reader_scale := detail.get_global_transform_with_canvas().y.length() * root.size.x / root.get_visible_rect().size.x
-	_expect(detail.get_theme_font_size("font_size") * reader_scale >= 13.0,
+	var record_text: VBoxContainer = bay.get_node("Order/Text")
+	var detail: Label = record_text.get_node("Details")
+	_expect(detail.get_theme_font_size("font_size") * _rendered_y_scale(detail) >= 13.0,
 			"The order remains readable in a portrait window")
+	bay.set_large_captions(false)
+	var normal_sizes := PackedInt32Array()
+	for label: Label in record_text.get_children():
+		normal_sizes.append(label.get_theme_font_size("font_size"))
+	bay.set_large_captions(true)
+	await _frames(3)
+	# service-slate.svg's glass spans x=38–236 and y=40–172 in its 280×216 texture.
+	var glass := Rect2(38.0, 40.0, 198.0, 132.0)
+	_expect(glass.encloses(record_text.get_rect()), "Large captions keep the order text inside the painted glass")
+	for label: Label in record_text.get_children():
+		var size_px := label.get_theme_font_size("font_size")
+		var shaped := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px)
+		_expect(size_px > normal_sizes[label.get_index()] and shaped.x <= label.size.x
+				and label.get_rect().end.y <= record_text.size.y + 1.0,
+				"Large captions grow %s without clipping on the reader" % label.name)
 	root.size = Vector2i(960, 540)
 	await _frames(4)
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")
@@ -1119,6 +1188,7 @@ func _check_saved_run() -> void:
 	await _press_menu("Continue · Slot 1 · Workshop")
 	if not _expect(_room_is("workshop"), "Continue reopens the saved workshop"):
 		return
+	await _check_uncovered_room()
 	_expect(is_equal_approx(shell.room.engineer_x, x) and is_equal_approx(shell.room.facing, direction)
 			and shell.room.rest_pose == 1.0 and shell.room.get_node("WorkshopPassage").openness == 0.0,
 			"The engineer, WOLF and shutter resume at the playable checkpoint")
@@ -1144,6 +1214,10 @@ func _check_saved_run() -> void:
 	await _press_menu("Save slots")
 	await _press_menu("Slot 3 · Start new game")
 	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
+	await _return_to_title()
+	await _press_menu("Continue · Slot 3 · Charging bay")
+	_expect(_room_is("charging_bay"), "Title Continue opens the newest bay slot directly")
+	await _check_uncovered_room()
 	await _return_to_title()
 	await _press_menu("Save slots")
 	await _press_menu("Slot 1 · Workshop · 100%")
@@ -1171,6 +1245,18 @@ func _check_saved_run() -> void:
 	await _tap(KEY_ESCAPE)
 	await _check_earlier_checkpoints()
 	await _check_damaged_slots()
+
+
+## A loaded room can still be hidden under the title painting. Resizing must not bring it back.
+func _check_uncovered_room() -> void:
+	var cover: Control = shell.get_node("%CorridorCover")
+	_expect(not cover.is_visible_in_tree(), "Title Continue uncovers the room")
+	var size := root.size
+	root.size = Vector2i(667, 375)
+	await _frames(2)
+	_expect(not cover.is_visible_in_tree(), "The title painting stays hidden after a resize")
+	root.size = size
+	await _frames(2)
 
 
 ## Show the 0% and 50% captions while slot 3 holds the charging bay and slot 1 the workshop doorway,
@@ -1351,7 +1437,7 @@ func _check_touch_route() -> void:
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
 	root.size = Vector2i(740, 360)
 	await _frames(4)
-	_expect(not shell.get_node("%Menu").vertical, "Wide phones put title actions in one row")
+	_expect(shell.get_node("%Menu").vertical, "Wide phones stack actions beside the characters")
 	await _check_phone_menu()
 	await _touch_menu("Save slots")
 	root.size = Vector2i(1024, 1366)
@@ -1534,6 +1620,7 @@ func _check_phone_menu() -> void:
 	var original_area := OpeningTouchControls.display_safe_area
 	var column: Control = shell.get_node("%Column")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var footer: Control = shell.get_node("%TitleFooter")
 	var counter: Label = shell.get_node("%FpsCounter")
 	shell.preferences.show_fps = true
 	for pixels: Vector2i in [Vector2i(568, 320), Vector2i(667, 375), Vector2i(2796, 1290)]:
@@ -1544,8 +1631,15 @@ func _check_phone_menu() -> void:
 		await _frames(20)
 		var usable := OpeningTouchControls.safe_rect(root).grow(1.0)
 		var summary: Label = shell.get_node("%Menu/Continue/SaveSummary/Checkpoint")
+		var mark: Control = shell.get_node("%CorridorCover/Wordmark")
+		_expect(column.get_global_rect().position.x >= root.get_visible_rect().size.x * 0.55
+				and mark.get_global_rect().end.y < column.get_global_rect().position.y
+				and usable.encloses(mark.get_global_rect()), "The menu clears both faces and the wordmark at %s" % pixels)
 		_expect(usable.encloses(column.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(_button("Credits").get_global_rect()),
 				"All title actions fit the safe area at %s" % pixels)
+		_expect(footer.is_visible_in_tree() and usable.encloses(footer.get_global_rect())
+				and scroll.get_global_rect().end.y < footer.get_global_rect().position.y,
+				"The separate footer fits the phone and clears the menu at %s" % pixels)
 		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
 				"Continue keeps its checkpoint on one line at %s" % pixels)
 		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CorridorCover/Wordmark").get_global_rect()),

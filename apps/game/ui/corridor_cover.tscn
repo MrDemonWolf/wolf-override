@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/corridor_cover.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="painting"]
+[ext_resource type="Texture2D" path="res://assets/brand/title-bay.png" id="painting"]
 [ext_resource type="PackedScene" path="res://ui/cover_wordmark.tscn" id="wordmark"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="theme"]
 

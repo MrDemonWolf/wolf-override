@@ -2,6 +2,7 @@
 Changes since 0.15.0 cover the new playable opening. Each entry records how it was checked. The prototype changelog covers the earlier opening.
 
 -- Gameplay --
+- Continue clears the title painting so the saved room is visible, even after a resize. Checked with headless tests and rendered stills.
 - W.O.L.F lies at the size of the same waist-high wolf, and the engineer still stops beside him. Checked with the headless opening route.
 - The service breaker throws from tripped to set, and the target record stays on screen until the case closes. Checked with the headless opening route.
 - His name in the opening is W.O.L.F. The game title stays WOLF//OVERRIDE. Checked with the headless opening route.
@@ -33,6 +34,8 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- The title screen keeps copyright at lower left and shows the version at lower right in development builds. Checked with the headless opening route and desktop and phone renders.
+- Loading, the main menu and Credits share a close-up of Nate and W.O.L.F in the underground bay. Checked in desktop and phone renders.
 - Settings shows W.O.L.F lying on the workshop floor beside the chair, fully in the frame. Checked with the headless opening route.
 - The radio close-up draws the engineer on a finer mesh, so the hood and jaw keep the painting instead of breaking into facets. The scope keeps its painted trace, and the handset lead is a coil. Checked with the headless opening route.
 - WOLF takes a three-quarter view during his workshop warning, with matched mouth cues in the room and beside the caption. Reduced motion holds a closed-mouth view. Checked in the headless opening route and desktop and phone renders.
@@ -89,20 +92,22 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
 
 -- Accessibility --
+- Pause holds the current caption with its speaker so you can finish reading. Checked with the headless opening route.
+- Large captions also enlarge the order reader and Credits links and labels. Checked with headless layout and navigation tests.
+- The title choices stack beside the characters in landscape. Credits keep Back in reach while you read. Checked with headless input tests and rendered stills.
 - Credits show a compact creator credit and website disclosure link, with a Details control for local attributions and license links. Checked with headless navigation tests and off-screen renders.
 - Loading and the title share the illustrated corridor, with a high-contrast, 4 px loading bar and a wordmark on the title menu, a focusable Retry, and title buttons available as soon as assets are ready. The title footer shows the studio copyright. A fresh game starts from New Game. Continue ranks recovered saves by the checkpoint that actually loaded. Checked with the headless startup and save suite and off-screen renders.
 - Click Pause or the workshop radio on desktop. Use Up and Down to reach Settings tabs and rows, and Left and Right to adjust a focused volume slider with a controller. Checked with headless mouse, keyboard and controller input.
-- The wolf-branded cold-start screen shows the game loading percentage and keeps the retry message readable on small screens. Checked with the headless startup suite and off-screen renders.
+- Retry sits below the full loading error, including when the text wraps in a small window. Checked with the headless startup suite.
 - Small landscape touchscreens show larger speaker names and captions. The FPS counter sits below Pause, clear of the radio prompt. Checked both text sizes in rendered scenes and headless tests.
 - Small windows keep both choices and the warning together when you leave a game or delete a save. Checked with headless tests and rendered stills.
 - Save slots show progress on a separate line. Small windows keep Settings and the FPS counter in view. Checked with headless tests and rendered stills.
 - The D-pad and arrow keys scroll the controls list. Save and link errors stay visible. Checked with headless tests and rendered stills.
 - Captions include the speaker in the accessible name. The frame counter leaves room for Pause. Checked with headless tests and rendered stills.
 - The Settings toolbar keeps its heading and Back above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.
-- The controller D-pad or left stick moves from the credit roll into its links, one line or link per push, and pushing up moves up. Focusing a link pauses the roll. Headless tests only; not played with a controller.
+- Use the controller D-pad or left stick to read Credits and move through its links. Checked with headless navigation tests.
 - Settings and Credits keep Back in view while the page scrolls. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
 - Credits include touch-sized links to creator permissions, privacy, licenses and sources. Headless tests only; opening a link in a phone's browser not tried on a device.
-- Credits scroll automatically after a short hold. Pause or resume at any point. Reduced motion starts the roll paused, and large captions also enlarge the credits body text. Headless tests only; not played by hand.
 - Touch players can pause during the opening and walk as soon as WOLF pauses in the workshop doorway. Headless touch tests only; not tried on a device.
 - Reduced motion holds the camera steady during the bay reveal. Headless tests only; not played by hand.
 - Captions scale with the window size and fit on screen at four tested window sizes, from 320×180 to 960×540. Headless caption-fit test and rendered stills only; not played by hand.
@@ -124,6 +129,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- The credits list the title painting and interface references. Checked in the site build.
 - Apply MrDemonWolf typography and spacing with macOS-style rounded controls and the WOLF//OVERRIDE palette. Link to gameplay beside the playtest action. Update page titles, search descriptions and changelog navigation for search engines. Checked with contrast calculations, the static export, and desktop and phone browser tests.
 - Add App Store and Google Play coming-soon entries, give older changelog milestones their own pages, and refine the site layout. Checked in the static export and in desktop and phone browser tests.
 - Find current Mac, Windows, and Android test builds by platform on the Play page. Jump directly to change categories from the changelog. Checked with the static export and desktop and phone browser tests.
