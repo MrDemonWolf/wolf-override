@@ -934,9 +934,12 @@ func _check_bay_title(bay: Node) -> void:
 		normal_sizes.append(label.get_theme_font_size("font_size"))
 	bay.set_large_captions(true)
 	await _frames(3)
+	# service-slate.svg's glass spans x=38–236 and y=40–172 in its 280×216 texture.
+	var glass := Rect2(38.0, 40.0, 198.0, 132.0)
+	_expect(glass.encloses(record_text.get_rect()), "Large captions keep the order text inside the painted glass")
 	for label: Label in record_text.get_children():
 		var size_px := label.get_theme_font_size("font_size")
-		var shaped := label.get_theme_default_font().get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px)
+		var shaped := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px)
 		_expect(size_px > normal_sizes[label.get_index()] and shaped.x <= label.size.x
 				and label.get_rect().end.y <= record_text.size.y + 1.0,
 				"Large captions grow %s without clipping on the reader" % label.name)

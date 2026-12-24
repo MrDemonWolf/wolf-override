@@ -168,11 +168,12 @@ func _ready() -> void:
 ## the glass, so the record and the charging bay keep their framing.
 func set_large_captions(enabled: bool) -> void:
 	super(enabled)
-	var factor := float(caption_size) / RoomPrompt.CAPTION_NORMAL
-	var normal_sizes := PackedInt32Array([18, 16, 21, 17])
-	for index in normal_sizes.size():
+	# Font sizes in source slate pixels. The status and sender run wider than the
+	# name, so their largest sizes must fit the glass's 198 px of usable width.
+	var sizes := PackedInt32Array([21, 21, 28, 21] if enabled else [18, 16, 21, 17])
+	for index in sizes.size():
 		var label: Label = $Order/Text.get_child(index)
-		label.add_theme_font_size_override("font_size", roundi(normal_sizes[index] * factor))
+		label.add_theme_font_size_override("font_size", sizes[index])
 
 
 ## Follow the autonomous performance. The actor never waits
