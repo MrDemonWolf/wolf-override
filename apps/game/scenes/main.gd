@@ -479,12 +479,6 @@ func _fit_fps_counter(counter: Label) -> void:
 		counter.position.x = right - counter.size.x * counter.scale.x - inset
 
 
-## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
-func _touch_direction(direction: float) -> void:
-	if is_instance_valid(room) and room.has_method("set_touch_direction"):
-		room.set_touch_direction(direction)
-
-
 ## Closing the window leaves through quit_cleanly, which saves a run in progress first. project.godot
 ## sets auto_accept_quit=false, so the engine never quits on a close request by itself.
 ## A phone interruption releases held movement before it can return to the suspended game.
@@ -505,6 +499,12 @@ func _notification(what: int) -> void:
 			quit_cleanly()
 		else:
 			go_back()
+
+
+## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
+func _touch_direction(direction: float) -> void:
+	if is_instance_valid(room) and room.has_method("set_touch_direction"):
+		room.set_touch_direction(direction)
 
 
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.
@@ -655,14 +655,7 @@ func _show_credits() -> void:
 	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	thanks.text = "Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F's refusal uses a CC0 recording by bonebrah, pauliuw and AntumDeluge. Thanks for playing."
 	_menu.add_child(thanks)
-	var research: Label = thanks.duplicate()
-	research.name = "ResearchSummary"
-	research.text = ("Research for a private repair test. Epic Games’ Fortnite mobile guide informed the two touch targets. "
-			+ "UX Magazine’s interview with Fireproof Games about The Room informed the equipment cues. "
-			+ "genDESIGN’s The Last Guardian interview and the International Wolf Center informed the companion’s glance and posture. "
-			+ "Naughty Dog’s The Last of Us Part II accessibility guide informed when to offer help.")
-	_menu.add_child(research)
-	var details: Array[Control] = [thanks, research]
+	var details: Array[Control] = [thanks]
 	for label: String in labels:
 		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
 		link.theme_type_variation = &"CreditResource"

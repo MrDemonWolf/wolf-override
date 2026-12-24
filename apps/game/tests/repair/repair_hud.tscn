@@ -65,3 +65,12 @@ text = "Restart"
 unique_name_in_owner = true
 size_flags_horizontal = 3
 text = "Exit"
+
+[node name="Research" type="LinkButton" parent="Menu/Content"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../Commands/Restart")
+focus_mode = 2
+text = "Repair research"
+uri = "https://wolfoverride.mrdemonwolf.dev/credits/#private-repair-test"

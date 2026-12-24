@@ -280,8 +280,6 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 
 ### Development
 
-- A separate repair test lets Nate put away a scanner and give W.O.L.F space. It leaves the regular opening and saves unchanged. Checked with headless input tests and rendered stills.
-
 - Game checks and exports stop before import if the Godot version is wrong. Checked with the pinned editor and a simulated version mismatch.
 
 - Website checks recognize mixed-case and multi-word icon links and verify fragments on pages like myindex.html. Checked with the static link self-test.
@@ -305,6 +303,8 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Site checks catch references to TTF fonts across large sets of stylesheets and malformed `llms.txt` headings. Checked with valid and broken exports.
 
 - Package checks now look for the shared menu theme, settings, save summaries and room controls. Checked with a macOS debug export.
+
+- A separate repair test lets Nate put away a scanner and give W.O.L.F space. Its completion menu links to its research credits, and its assets are registered and excluded from regular builds. Checked with headless input tests, rendered stills and export inspection.
 
 - The headless startup check now waits for the title music and verifies that its audio resources close cleanly. Checked by running the game checks.
 

@@ -74,6 +74,7 @@ func _check_route() -> void:
 	var pause_button: TouchScreenButton = repair.get_node("HUD/TouchControls/Pause")
 	var resume: Button = repair.get_node("HUD/Menu/Content/Commands/Resume")
 	var restart: Button = repair.get_node("HUD/Menu/Content/Commands/Restart")
+	var research: LinkButton = repair.get_node("HUD/Menu/Content/Research")
 	await _tap_key(KEY_ENTER)
 	if not await _reach(Repair.Phase.SCAN, "Enter opens the case for the scan"):
 		return
@@ -97,6 +98,7 @@ func _check_route() -> void:
 	if not _expect(paused and repair.phase == Repair.Phase.STOWING and resume.has_focus(),
 			"Controller Start freezes stowing and focuses Resume"):
 		return
+	_expect(not research.is_visible_in_tree(), "Research stays out of the Pause menu")
 	await _tap_button(JOY_BUTTON_B)
 	if not await _reach(Repair.Phase.SPACE, "Controller Back resumes the same stow"):
 		return
@@ -114,6 +116,14 @@ func _check_route() -> void:
 			"A quick retreat moves Nate and completes without the hint")
 	if not _expect(restart.has_focus() and restart.text == "Replay", "The finished route focuses Replay"):
 		return
+	var safe := OpeningTouchControls.safe_rect(root)
+	_expect(research.is_visible_in_tree() and safe.encloses(research.get_global_rect())
+			and research.uri.ends_with("/credits/#private-repair-test"),
+			"The private repair's source link fits in the finished phone menu")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	_expect(research.has_focus(), "D-pad Down reaches the repair research link")
+	await _tap_button(JOY_BUTTON_DPAD_UP)
+	_expect(restart.has_focus(), "D-pad Up returns from research to Replay")
 	await _tap_button(JOY_BUTTON_A)
 	if not await _reach(Repair.Phase.CLOSED, "Controller Accept activates Replay"):
 		return

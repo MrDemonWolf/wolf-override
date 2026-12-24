@@ -78,9 +78,13 @@ func show_menu(paused: bool, finished: bool) -> void:
 	_menu.visible = paused or finished
 	%Heading.visible = paused
 	_resume.visible = paused
+	%Research.visible = finished
 	_commands.vertical = paused
 	_restart.text = "Replay" if finished else "Restart"
 	_restart.theme_type_variation = &"PrimaryAction" if finished else &"Button"
+	# The centered footer sits between Replay and Exit on the finished menu.
+	for button: Button in [_restart, _exit]:
+		button.focus_neighbor_bottom = button.get_path_to(%Research) if finished else NodePath()
 	_menu.reset_size()
 	_update_controls()
 	_fit()
@@ -118,7 +122,7 @@ func _fit() -> void:
 	_action_shape.radius = _action_side * 0.5
 	_action.queue_redraw()
 	if _menu.visible:
-		for button: Button in [_resume, _restart, _exit]:
+		for button: BaseButton in [_resume, _restart, _exit, %Research]:
 			button.custom_minimum_size.y = maxf(OpeningTouchControls.MENU_ROW_HEIGHT, side)
 		var inset := safe.grow(-side * 0.35)
 		_menu.size = Vector2(minf(MENU_WIDTH, inset.size.x), _menu.get_combined_minimum_size().y)
