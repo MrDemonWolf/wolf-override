@@ -6,6 +6,10 @@
 mouse_filter = 2
 script = ExtResource("fader")
 
+[node name="Plate" type="PanelContainer" parent="."]
+mouse_filter = 2
+theme_type_variation = &"BindingPlate"
+
 [node name="Level" type="HSlider" parent="."]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(40, 44)

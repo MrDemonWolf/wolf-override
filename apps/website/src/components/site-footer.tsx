@@ -7,7 +7,7 @@ import { creatorCredit, designSystemPath, studioName } from '@/lib/press-kit';
 const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-accent';
 
 /**
- * The homepage footer pairs the copyright with three destinations. Reference pages show
+ * The homepage footer keeps credits, the press kit and both policies in reach. Reference pages show
  * the full creator credit, development resources and legal navigation.
  */
 export default function SiteFooter({ compact = false }: { compact?: boolean }) {
@@ -18,6 +18,7 @@ export default function SiteFooter({ compact = false }: { compact?: boolean }) {
         <nav aria-label="Site links" className="flex flex-wrap gap-x-[clamp(1.15rem,2.7vw,2.5rem)]">
           <a href="/credits/" className={footerLink}>Credits</a>
           <a href={designSystemPath} className={footerLink}>Press kit</a>
+          <a href="/terms/" className={footerLink}>Terms</a>
           <a href="/privacy/" className={footerLink}>Privacy</a>
         </nav>
       </footer>

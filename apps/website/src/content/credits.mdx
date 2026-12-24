@@ -1,43 +1,40 @@
 ---
 title: Credits and references
-description: Who created WOLF//OVERRIDE, what informed its development, and which tools the source build uses.
+description: Creator credits, AI disclosure, and sources for the art, audio and tools used in WOLF//OVERRIDE.
 ---
 
-**What this page is for:** who made WOLF//OVERRIDE, how AI tools were used, which tools, fonts and sounds it uses, and which research informed it.
-
-Nathanial Henniges created the story, characters and game design. MrDemonWolf, Inc. develops and publishes the game.
-
-The source build has a short playable opening. [Art in the playable opening](#art-in-the-playable-opening) says how each of its pictures was made, including every AI-made one.
-
-The opening uses original synthesized room tones, footsteps, machinery and a studio signature. W.O.L.F's refusal uses one processed CC0 recording by bonebrah, pauliuw and AntumDeluge. Spoken lines are rendered with [Kokoro](https://github.com/hexgrad/kokoro) (Apache License 2.0). eSpeak NG supplies pronunciation only. The Director, the engineer's radio call and the public address are band-limited with FFmpeg so they stay on a receiver. W.O.L.F's warning in the workshop stays captioned. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records how each sound was made.
-
-The sections from [Production tools](#tools-used-in-the-earlier-prototype-and-website) down keep the records of the earlier prototype and the website. The research table also identifies references used for the current opening.
-
-- [Production tools](#tools-used-in-the-earlier-prototype-and-website) lists what helped build the game and site.
-- [Sound recordings](#sound-recordings) identifies the original recordings and how they were used.
-- [Research references](#research-references) lists the games, accessibility guidance and hardware that informed the design.
+import { jumpLink } from '@/components/landing-classes';
 
 ## Original work
 
-**Original game concept, core story, and creative vision:** Nathanial Henniges. W.O.L.F's self-awakening, his independent bond with the engineer, and the evidence and accountability direction come from Nathanial's concept. **Development:** MrDemonWolf, Inc., with AI assistance directed and reviewed by Nathanial. Research references below inform craft and plausibility; they did not originate the game or its story.
+**Nathanial Henniges** created the original concept, core story, characters and game design. W.O.L.F.’s self-awakening, his independent bond with the engineer, and the story’s focus on evidence and accountability come from his creative vision.
+
+**MrDemonWolf, Inc.** develops and publishes the game, with AI assistance directed and reviewed by Nathanial.
+
+- [AI disclosure](#ai-disclosure), [art](#art-in-the-playable-opening), [audio](#audio-in-the-playable-opening) and [fonts](#fonts-in-use)
+- [Production tools](#tools-used-in-the-earlier-prototype-and-website) and [research references](#research-references)
+
+<nav aria-label="Policies and licensing" className="my-6 flex flex-wrap gap-2">
+  <a className={jumpLink} href="/terms/">Terms of Service</a>
+  <a className={jumpLink} href="/privacy/">Privacy Policy</a>
+  <a className={jumpLink} href="/legal/">Licensing</a>
+</nav>
 
 ## AI disclosure
 
 <AiDisclosure />
 
-The in-game Credits screen links here for the full disclosure. The [press kit](/press/#imagery) uses the same text, which is also planned for the store pages.
-- **Tool by tool:** the next sections list each AI tool and what it made.
+The [press kit](/press/#imagery) carries the same disclosure. The sections below credit individual tools and the work they helped make.
 
 ## Art in the playable opening
 
-- **What this is:** every picture the current opening shows, plus the portrait cover, and how each was made.
-- **Status:** all of it is provisional art for playtests. The final art and rights review is still open.
-- **Per file:** each file's source, terms and review are in the [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json).
+The opening and its promotional images use provisional art for playtests. Sources, terms and pending rights reviews for individual files appear in the [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json).
 
 | Art | How it was made |
 | --- | --- |
 | Loading, title and Credits | OpenAI ImageGen created the underground close-up from the project’s character and repair bay studies. Godot places the wordmark and controls over the painting. |
-| Save menu painting and engineer poses for walking, repair, Settings and the radio | OpenAI image generation using project references, then prepared with ImageMagick |
+| Settings and save slots | OpenAI ImageGen used the title painting as a character and lighting reference for the Settings overlook and the save menu’s lift chamber. ImageMagick prepared both WebP files. |
+| Engineer poses for walking, repair and the radio | OpenAI image generation using project references, then prepared with ImageMagick. |
 | WOLF standing, charging and getting up | Earlier prototype paintings made with the Codex image tool in October 2026 |
 | WOLF turning in the charging bay | OpenAI image generation used WOLF’s standing painting as reference for the front and three-quarter views. ImageMagick prepared the transparent cels. |
 | The charging bay, the cage and its rolling grille, its charger and the intercom switch | Reused prototype paintings, cut and reassembled into new layers by project scripts; Godot rolls the grille up |
@@ -49,6 +46,11 @@ The in-game Credits screen links here for the full disclosure. The [press kit](/
 | Portrait cover, creator thumbnail and sharing images | The underground bay painting and the vector game title, placed by [the artwork export script](https://github.com/MrDemonWolf/wolf-override/blob/main/scripts/make_brand.py) |
 | The first repair preview on the homepage | Actual gameplay captured from the separate repair prototype. The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps/game/assets/manifest.json) records the source of its artwork. |
 | WOLF//OVERRIDE title and icons | Mechanical wolf traced into vector layers from the project’s AI-assisted mascot study. Letter outlines follow the two-line game title. |
+
+## Audio in the playable opening
+
+- **Sound design.** The studio signature, title theme, room tones, footsteps, machinery and menu cues use the project’s own synthesis scripts. The [CC0 recording credits](#sound-recordings) name the sources used to make W.O.L.F.’s refusal growl.
+- **Spoken lines.** [Kokoro](https://github.com/hexgrad/kokoro) (Apache License 2.0) rendered the engineer, Director and public address lines through [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). eSpeak NG supplied pronunciation. FFmpeg gave radio and public address lines their receiver sound. The game ships the finished recordings. W.O.L.F.’s workshop warning appears as a caption.
 
 ## Studio logo
 
@@ -121,14 +123,16 @@ The [asset register](https://github.com/MrDemonWolf/wolf-override/blob/main/apps
 
 | Font | Copyright | Used in | Licence |
 | --- | --- | --- | --- |
-| Roboto | The Roboto Project Authors | Game and website; also the stencilled marks on the corridor's door end and its **RESTRICTED AREA** sign | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Montserrat | The Montserrat Project Authors | Game and website; a small subset of it draws four symbols Roboto lacks (the touch arrows among them) | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Roboto | The Roboto Project Authors | Website. The earlier prototype used it for game text, stencilled corridor markings and its **RESTRICTED AREA** sign. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Montserrat | The Montserrat Project Authors | Game and website. A four-symbol subset supplied touch arrows and other symbols in the earlier prototype. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 | JetBrains Mono | The JetBrains Mono Project Authors | Website code, version numbers and file details | [SIL Open Font License 1.1](https://openfontlicense.org/) |
-| Noto Sans JP, KR, SC and TC (Noto Sans CJK 2.004) | Adobe | Game only, cut down to common characters: each draws its own translation (Japanese, Korean, Simplified or Traditional Chinese) and is used only while that language is chosen; plus four tiny cuts for the language list | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Noto Sans JP, KR, SC and TC (Noto Sans CJK 2.004) | Adobe | Earlier prototype. Each subset drew its own translation (Japanese, Korean, Simplified or Traditional Chinese), with four smaller subsets for the language list. | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 
-- **Controller prompt icons (earlier prototype only; the current opening shows no button icons):** [Kenney’s CC0 artwork](https://kenney.nl/assets/input-prompts), converted to a font by [univeous under MIT](https://github.com/univeous/Input-Action-Prompt-Icon-Font/tree/a487aade870c1a7e66e9924c77bd8e276cb68f48). Both notices shipped with that prototype and stay in the repository.
+- **Earlier controller prompt font.** [Kenney’s CC0 artwork](https://kenney.nl/assets/input-prompts), converted to a font by [univeous under MIT](https://github.com/univeous/Input-Action-Prompt-Icon-Font/tree/a487aade870c1a7e66e9924c77bd8e276cb68f48). Both notices shipped with the earlier prototype and stay in the repository.
 
 ## Sound
+
+These sound design notes describe the earlier prototype.
 
 - **Most sound effects** are generated by the game's own code from fixed recipes (`scripts/sfx_bank.gd`).
 - **A few are recordings:** the steam heard at the corridor's **MANUAL BYPASS** and in the Service Junction, and two of WOLF's growls, are CC0 recordings processed with project scripts (see [sound recordings](#sound-recordings)).
@@ -218,7 +222,7 @@ Each file's source, licence and processing are recorded in the [asset register](
 - **Where the notes are:** design notes and research moved to Notion on October 16, 2026. The research files stay in the repository's history at commit [`1cf8d73`](https://github.com/MrDemonWolf/wolf-override/tree/1cf8d73c4703f8d8dfb693c41fc57c62c43118e3/docs/research-2026-10); links below point there.
 
 <Callout type="info" title="Not contributors or endorsers">
-These are craft references, not project contributors, sources of copied artwork or story, or endorsements of WOLF//OVERRIDE. No artwork, text or story was taken from them. Reviewed references do not imply that every feature they describe has been implemented.
+These sources informed craft and plausibility. Original artwork, writing and story credits are listed above. The links record research and do not imply endorsement, participation or implementation of the features described.
 </Callout>
 
 | Source | What it informed |
@@ -226,6 +230,7 @@ These are craft references, not project contributors, sources of copied artwork 
 | [Celeste change log](https://www.celestegame.com/changelog.html) and [Godot background loading](https://docs.godotengine.org/en/stable/tutorials/io/background_loading.html) | Showing real progress until the game is ready |
 | [INSIDE](https://interfaceingame.com/games/inside/) and [Firewatch, figure 9](https://personales.upv.es/thinkmind/dl/conferences/visual/visual_2022/visual_2022_1_20_70008.pdf#page=5) | Keeping both characters visible beside the menu |
 | [A Short Hike](https://interfaceingame.com/screenshots/a-short-hike-created-by/) and [Hollow Knight](https://interfaceingame.com/screenshots/hollow-knight-game-credits/) | Giving names priority beside the illustration |
+| [A Short Hike’s website](https://ashorthike.com/) and [Campo Santo’s team page](https://www.camposanto.com/about/) | Clear creator credit and short role descriptions on the website |
 | [IGDA credit guidelines](https://igda.org/wp-content/uploads/2021/11/IGDA-Game-Crediting-Guidelines-10.1-March-2023.pdf#page=11) | Credits available from the title and Pause |
 | [Apple game interfaces](https://developer.apple.com/design/human-interface-guidelines/designing-for-games) and [Xbox focus guidance](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/113) | Touch layout and visible focus |
 | [Axelent X-Guard mesh panel](https://www.axelent.com/en/safety-solutions/protect/machinery-and-robots/machine-guarding/x-guard/panels/mesh-panel-contour) | Wire thickness and how a guard panel joins its frame |

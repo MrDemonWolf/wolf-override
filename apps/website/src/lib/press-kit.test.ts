@@ -62,11 +62,13 @@ for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? co
 const creatorsPage = readFileSync(path.join(process.cwd(), 'src/content/creators.mdx'), 'utf8');
 assert.ok(creatorsPage.includes('<CreditLine />') && !creatorsPage.includes(creatorCredit), 'The creators page must use <CreditLine /> for the credit');
 
-// The game links directly to the disclosure section, which uses the approved website copy.
+// The full Credits page keeps the approved disclosure and the game links directly to the public policies.
 const creditsPage = readFileSync(path.join(process.cwd(), 'src/content/credits.mdx'), 'utf8');
 assert.match(creditsPage, /^## AI disclosure\s+<AiDisclosure \/>/m);
 const gameShell = readFileSync(path.join(process.cwd(), '../game/scenes/main.gd'), 'utf8');
-assert.ok(gameShell.includes('https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure'));
+for (const slug of ['credits', 'terms', 'privacy']) {
+  assert.ok(gameShell.includes(`https://wolfoverride.mrdemonwolf.dev/${slug}/`), `The game must link to /${slug}/`);
+}
 // The preview, individual links and archive must all describe the same vector and raster set.
 const downloads = new Set(pressFiles.map(downloadUrl));
 assert.equal(downloads.size, pressFiles.length);
