@@ -65,8 +65,8 @@ class StoreBuildTests(unittest.TestCase):
             with patch("subprocess.check_output", return_value=invalid), self.assertRaises(ValueError):
                 store.verify(bundle, "1.0.0", 1)
 
-    def test_android_store_guards_and_log_paths(self):
-        """Run each preflight and stop at template setup without exporting or signing."""
+    def test_store_guards_and_android_log_paths(self):
+        """Use a disposable Git checkout and stop at template setup before exporting or signing."""
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             tools = root / "bin"
@@ -80,16 +80,11 @@ class StoreBuildTests(unittest.TestCase):
                 shutil.copyfile(store.ROOT / "scripts" / name, scripts / name)
             (scripts / "store-version.json").write_text('{"version":"1.0.0","build":1}')
 
-            # Supply only the Git responses and executable presence checks needed for preflight.
-            git = tools / "git"
-            git.write_text('#!/bin/sh\ncase "$1" in\n'
-                           'status) exit 0;;\nrev-parse) echo abc12345;;\n'
-                           'archive) tar -cf - apps/game;;\n*) exit 2;;\nesac\n')
-            git.chmod(0o755)
+            # Only SDK commands are simulated. Git checks real paths and archives the fixture.
             uname = tools / "uname"
             uname.write_text("#!/bin/sh\necho Darwin\n")
             uname.chmod(0o755)
-            for executable in ("bin/keytool", "bin/bundletool", "platform-tools/adb",
+            for executable in ("bin/keytool", "bin/bundletool", "bin/xcrun", "platform-tools/adb",
                                "build-tools/fake/apksigner", "build-tools/fake/aapt",
                                "scripts/get-export-templates.sh"):
                 path = root / executable
@@ -97,22 +92,48 @@ class StoreBuildTests(unittest.TestCase):
                 path.write_text('#!/bin/sh\necho "Unexpected tool call: $0" >&2\nexit 99\n')
                 path.chmod(0o755)
 
-            def run(output, mode, tool_root):
+            def git(*arguments):
+                """Run Git in the fixture with signing and hooks disabled."""
+                return subprocess.check_output(
+                    ["git", "-C", folder, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null",
+                     "-c", "user.name=Store build test", "-c", "user.email=fixture@example.invalid",
+                     *arguments],
+                    text=True,
+                ).strip()
+
+            git("init", "--quiet", "--template=")
+            git("add", "--", "apps/game", "scripts")
+            git("commit", "--quiet", "-m", "Store build inputs")
+            revision = git("rev-parse", "HEAD")[:8]
+
+            def run(output, mode, tool_root, platform="android"):
                 """Run preflight with stub tools or a deliberately missing SDK."""
                 return subprocess.run(
-                    ["bash", str(scripts / "export-mobile.sh"), "android-store", str(output)],
+                    ["bash", str(scripts / "export-mobile.sh"), f"{platform}-store", str(output)],
                     env={"PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "HOME": str(root),
                          "JAVA_HOME": str(tool_root), "ANDROID_HOME": str(tool_root),
                          "STORE_UNSIGNED": "1" if mode == "unsigned" else "0"},
                     capture_output=True, text=True, check=False,
                 )
 
+            for path in (preset, scripts / "store-version.json", scripts / "godot-helpers.sh"):
+                original = path.read_bytes()
+                try:
+                    path.write_bytes(original + b"\n")
+                    for platform in ("android", "ios"):
+                        with self.subTest(dirty=path.name, platform=platform):
+                            result = run(root / "dirty", "unsigned", root, platform)
+                            self.assertEqual(result.returncode, 1, result.stderr)
+                            self.assertIn("Commit the game and packaging scripts", result.stderr)
+                finally:
+                    path.write_bytes(original)
+
             for mode, other in (("signed", "unsigned"), ("unsigned", "signed")):
                 with self.subTest(mode=mode):
                     output = root / mode
-                    release = output / "android-1.0.0-1-abc12345"
-                    bundles = {"signed": release / "wolf-override-1.0.0-1-abc12345.aab",
-                               "unsigned": release / "wolf-override-1.0.0-1-abc12345-unsigned.aab"}
+                    release = output / f"android-1.0.0-1-{revision}"
+                    bundles = {"signed": release / f"wolf-override-1.0.0-1-{revision}.aab",
+                               "unsigned": release / f"wolf-override-1.0.0-1-{revision}-unsigned.aab"}
                     release.mkdir(parents=True)
                     bundles[other].write_bytes(b"previous candidate")
                     previous_logs = release / "logs" / f"android-{other}" / "run.previous"

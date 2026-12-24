@@ -62,7 +62,12 @@ func restore() -> void:
 		DirAccess.remove_absolute(LEGACY_PATH)
 
 ## Persist preferences independently of the current room or any story progress.
+## Refuse to replace preferences from a newer build, including when recovering from a backup.
 func save() -> Error:
+	var stored: Variant = JsonFile.read(PATH, MAX_BYTES)
+	var version: Variant = stored.get("version") if stored != null else null
+	if JsonFile.is_number(version) and version > VERSION:
+		return ERR_UNAVAILABLE
 	var data := {"version": VERSION, "large_captions": large_captions, "reduced_motion": reduced_motion,
 		"fullscreen": fullscreen, "keep_screen_awake": keep_screen_awake, "frame_limit": frame_limit,
 		"floor_reflections": floor_reflections, "low_power": low_power, "show_fps": show_fps,
