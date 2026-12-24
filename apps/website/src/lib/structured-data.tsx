@@ -59,7 +59,7 @@ export function homeStructuredData(): JsonLdObject {
         description: siteDescription,
         url: `${siteUrl}/`,
         image: `${siteUrl}${socialCover}`,
-        genre: ['Science fiction', 'Adventure'],
+        genre: ['Science fiction', 'Puzzle', 'Adventure'],
         playMode: 'https://schema.org/SinglePlayer',
         screenshot: gameplay.map(({ file }) => `${siteUrl}${stillPath(file)}`),
         releaseNotes: `${siteUrl}/changelog/`,

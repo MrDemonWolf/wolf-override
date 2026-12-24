@@ -162,7 +162,8 @@ export const downloadUrl = (file: PressFile) => file.publishAs ?? file.source.sl
 export const pressFiles: PressFile[] = [
   ...logoFiles,
   { zipPath: 'art/wolf-override-category-cover.jpg', source: '../../art/press/wolf-override-cover.jpg', publishAs: categoryCover, title: 'Portrait cover (JPEG, 1200×1600)' },
-  { zipPath: 'art/corridor-hero.webp', source: '../game/assets/brand/title-corridor.webp', publishAs: gameArtwork, title: 'Artwork without type (WebP, 1672×941)' },
+  { zipPath: 'art/corridor-hero.webp', source: '../game/assets/brand/title-corridor.webp', publishAs: '/press/corridor-hero.webp', title: 'Earlier corridor illustration (WebP, 1672×941)' },
+  { zipPath: 'art/repair-bay-key-art.webp', source: `public${gameArtwork}`, title: 'Underground bay artwork (WebP, 1672×941)' },
   { zipPath: 'art/wolf-override-social-cover.jpg', source: `public${socialCover}`, title: 'Link preview (JPEG, 1200×630)' },
   ...gameplay.map(({ file, title }) => ({ zipPath: `screenshots/${file}.jpg`, source: `public${stillPath(file)}`, title: `${title} (JPEG, 1920×1080)` })),
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },

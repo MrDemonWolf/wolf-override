@@ -18,17 +18,20 @@ const footerLink = 'underline underline-offset-[3px]';
  * "© <year> WOLF//OVERRIDE by MrDemonWolf, Inc.", plus " · built from <short commit>" when the
  * build knows its commit. Follows the footer of MrDemonWolf's WolfWave site. A server component:
  * the year and commit are read when the static export is built, not in the visitor's browser.
+ * The homepage compact variant shows just the year and studio.
  * `className` styles the wrapping <p> (size and colour come from the page that places it).
  */
-export default function SiteCopyright({ className }: { className?: string }) {
+export default function SiteCopyright({ className, compact = false }: { className?: string; compact?: boolean }) {
   const currentYear = new Date().getFullYear();
   return (
     <p className={className}>
-      © {currentYear} {gameName.name} by{' '}
-      <a href={publisherUrl} target="_blank" rel="noopener noreferrer" className={footerLink}>
-        {studioName}
-      </a>
-      {commitSha ? (
+      © {currentYear} {compact ? '' : `${gameName.name} by `}
+      {compact ? studioName : (
+        <a href={publisherUrl} target="_blank" rel="noopener noreferrer" className={footerLink}>
+          {studioName}
+        </a>
+      )}
+      {commitSha && !compact ? (
         <>
           {' · built from '}
           <a href={`${repoUrl}/commit/${commitSha}`} target="_blank" rel="noopener noreferrer" className={`${footerLink} font-mono`}>

@@ -93,19 +93,17 @@ function previewBytes(url: string): number {
   return image.length;
 }
 
-// Budget the hero, all four thumbnails, the press card and the largest first gallery image.
+// Budget the largest responsive hero and the actual first-repair screenshot on the homepage.
 const hero = pressFiles.find((file) => downloadUrl(file) === gameArtwork);
 assert.ok(hero, 'The original hero artwork is missing from the kit');
-let initialImageBytes = readFileSync(hero.source).length + previewBytes(categoryCoverPreview.src);
+for (const width of [640, 1024]) previewBytes(`/repair-bay-key-art-${width}.webp`);
+const landingImageBytes = readFileSync(hero.source).length + previewBytes('/first-repair-preview.webp');
+assert.ok(landingImageBytes < 350_000, `Landing artwork exceeds 350 kB: ${landingImageBytes} bytes`);
+previewBytes(categoryCoverPreview.src);
 for (const { file } of gameplay) {
   assert.ok(downloads.has(stillPath(file)), file);
-  initialImageBytes += previewBytes(stillPreviewPath(file, stillThumbWidth));
-  for (const width of stillDisplayWidths) {
-    const bytes = previewBytes(stillPreviewPath(file, width));
-    if (file === gameplay[0].file && width === stillDisplayWidths.at(-1)) initialImageBytes += bytes;
-  }
+  for (const width of [stillThumbWidth, ...stillDisplayWidths]) previewBytes(stillPreviewPath(file, width));
 }
-assert.ok(initialImageBytes < 1_000_000, `Landing artwork exceeds 1 MB: ${initialImageBytes} bytes`);
 for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',
   'creator/rescue-crew-thumbnail.jpg', 'creator/rescue-crew-thumbnail.svg']) {
   assert.ok(pressFiles.some(({ zipPath }) => zipPath === file), file);

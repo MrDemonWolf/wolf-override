@@ -1,9 +1,9 @@
 ---
 import { chipLink, navLink } from './landing-classes';
-import { isLandingFragment, mainNavLinks, withBase } from './site-links';
+import { followPath, mainNavLinks } from './site-links';
 
-interface Props { linkBase: string; pathname: string }
-const { linkBase, pathname } = Astro.props;
+interface Props { pathname: string }
+const { pathname } = Astro.props;
 const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
 ---
 
@@ -19,12 +19,11 @@ const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-li
   </button>
   <nav id="site-menu" aria-label="Main navigation" data-open="false"
     class="flex items-center gap-2 nav-menu:absolute nav-menu:inset-x-0 nav-menu:top-full nav-menu:max-h-[calc(100dvh-100%)] nav-menu:flex-col nav-menu:items-stretch nav-menu:gap-0 nav-menu:overflow-y-auto nav-menu:overscroll-contain nav-menu:border-y nav-menu:border-line nav-menu:bg-panel nav-menu:px-5 nav-menu:py-3 nav-menu:pb-[max(1.25rem,env(safe-area-inset-bottom))] nav-menu:shadow-panel nav-menu:data-[open=false]:hidden">
-    {mainNavLinks.map(([anchor, label]) => {
-      const href = withBase(anchor, linkBase);
-      const current = !isLandingFragment(anchor) && pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
+    {mainNavLinks.map(([href, label]) => {
+      const current = pathname === href;
       return <a href={href} class={style} aria-current={current ? 'page' : undefined}>{label}</a>;
     })}
-    <a href={withBase('#follow', linkBase)} class={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`}>Follow development</a>
+    <a href={followPath} class={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`}>Follow development</a>
   </nav>
 </div>
 

@@ -13,7 +13,8 @@ const workflow = `${repoUrl}/actions/workflows/builds.yml?query=branch%3Amain+is
 
 <section aria-labelledby="downloads" data-playtest-downloads class="my-8 space-y-4">
   <h2 id="downloads" tabindex="-1" class="text-title font-bold text-text">Download the playtest</h2>
-  <p class="max-w-[65ch] text-muted">Try the free opening. GitHub sign-in is required, and builds expire after 14 days.</p>
+  <p class="max-w-[65ch] text-muted">The free playtest starts in the charging bay and continues in the workshop. The new repair shown on the homepage is still in development.</p>
+  <p class="text-sm text-muted">Sign in to GitHub to download a build. Builds expire after 14 days.</p>
   <div class="grid grid-cols-2 gap-3 phone:grid-cols-1">
     {platforms.map(({ id, label, detail }) => (
       <div class={`${card} flex flex-wrap items-center justify-between gap-x-4 gap-y-3 p-4 sm:p-5`}>

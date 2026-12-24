@@ -1,11 +1,9 @@
 ---
 import Site from '@/layouts/site.astro';
-import GameGallery from '@/components/game-gallery';
-import FollowLinks from '@/components/follow-links';
-import { mobileStores, mobileStoresPath, playDownloadPath } from '@/components/site-links';
-import { chipLink, inlineLink, landingWidth, primaryButton } from '@/components/landing-classes';
-import { artworkAlt, gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
-import { categoryCoverPreview, designSystemPath, gameName, logoPath } from '@/lib/press-kit';
+import { homeWidth, primaryButton } from '@/components/landing-classes';
+import { playDownloadPath } from '@/components/site-links';
+import { gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
+import { gameName, logoPath } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, siteDescription, '/');
@@ -14,60 +12,55 @@ const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, sit
 <Site {...metadata}>
   <JsonLd data={homeStructuredData()} />
   <main id="main-content" tabindex={-1}>
-    <section aria-labelledby="game-title" class="relative isolate overflow-hidden bg-corridor">
-      <div class="absolute inset-0 -z-10 mx-auto max-w-[2000px] max-md:relative max-md:aspect-[1.24] max-md:max-h-[32rem]">
-        <img src={gameArtwork} width={1672} height={941} alt={artworkAlt} fetchpriority="high"
-          class="h-full w-full object-cover object-[12%_center] max-md:object-[1%_center] md:max-lg:object-[25%_center] landscape-phone:object-left" />
-        <div aria-hidden="true" class="absolute inset-0 bg-linear-to-l from-ink/75 via-ink/10 via-50% to-transparent to-60% max-md:bg-none" />
-        <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink to-transparent to-14% max-md:from-corridor max-md:to-30%" />
+    <section aria-labelledby="game-title" class="relative isolate bg-ink">
+      <div class="relative -z-10 mx-auto aspect-[1.36] max-h-[28rem] max-w-[120rem] md:absolute md:inset-0 md:aspect-auto md:max-h-none landscape-phone:absolute landscape-phone:inset-0 landscape-phone:aspect-auto landscape-phone:max-h-none">
+        <img src={gameArtwork}
+          srcset={`/repair-bay-key-art-640.webp 640w, /repair-bay-key-art-1024.webp 1024w, ${gameArtwork} 1672w`}
+          sizes="(max-width: 767px) 133vw, 100vw"
+          width={1672} height={941} alt="" fetchpriority="high"
+          class="h-full w-full object-cover object-left md:object-[left_53%]" />
+        <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-ink to-transparent to-27% md:to-18% landscape-phone:to-18%" />
+        <div aria-hidden="true" class="absolute inset-0 hidden bg-linear-to-r from-transparent from-47% via-ink/65 via-59% to-ink to-74% md:block landscape-phone:block landscape-phone:via-ink/85 landscape-phone:via-54%" />
       </div>
-      <div class={`${landingWidth} grid items-center md:min-h-[clamp(29rem,46vw,47rem)] md:grid-cols-2 landscape-phone:min-h-[calc(100svh-3.5rem)]`}>
-        <div class="relative mx-auto flex w-full max-w-lg flex-col items-center pb-9 text-center md:col-start-2 md:py-9 lg:items-start lg:py-16 lg:text-left landscape-phone:items-center landscape-phone:text-center landscape-phone:py-4 max-md:-mt-6 max-md:max-w-[27rem]">
-          <h1 id="game-title" class="w-full max-md:w-[90%] landscape-phone:max-w-[min(60dvh,22rem)]">
-            <img src={logoPath('wordmark', 'for-dark-bg')} alt={gameName.name} width={1624} height={532} class="h-auto w-full" />
+      <div class={`${homeWidth} grid pb-8 max-md:-mt-6 md:min-h-[clamp(28rem,43.5vw,47rem)] md:grid-cols-[3fr_2fr] md:items-center md:py-12 landscape-phone:mt-0 landscape-phone:min-h-[min(100svh,26rem)] landscape-phone:grid-cols-[1.15fr_1fr] landscape-phone:items-center landscape-phone:py-4`}>
+        <div class="w-full md:col-start-2 landscape-phone:col-start-2">
+          <h1 id="game-title">
+            <img src={logoPath('wordmark', 'for-dark-bg')} alt={gameName.name} width={1624} height={532}
+              class="h-auto w-[min(100%,21.75rem)] max-md:w-[min(65%,17rem)] landscape-phone:w-[min(100%,32vw,15rem)]" />
           </h1>
-          <p class="mt-5 max-w-[36ch] text-xl leading-relaxed text-balance text-text lg:text-2xl phone:mt-4 phone:text-lg landscape-phone:mt-3 landscape-phone:text-base landscape-phone:leading-snug">{gameHook}</p>
-          <p class="mt-3 text-sm text-muted landscape-phone:mt-2">Free 2D sci-fi adventure · In development</p>
-          <div class="mt-5 flex flex-wrap justify-center gap-3 lg:justify-start landscape-phone:justify-center max-sm:w-full max-sm:max-w-xs max-sm:flex-col landscape-phone:mt-4 landscape-phone:gap-2">
-            <a href={playDownloadPath} class={`${primaryButton} landscape-phone:px-3 landscape-phone:text-sm`}>Download the playtest <span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-panel text-accent">↓</span></a>
-            <a href="#screenshots" class={`${chipLink} min-h-12 bg-panel/70 landscape-phone:px-3`}>See gameplay <span aria-hidden="true">↓</span></a>
-          </div>
-          <a href={mobileStoresPath} class={`${inlineLink} text-sm`}>
-            {mobileStores.map(({ name }) => name).join(' & ')}{mobileStores.every(({ url }) => !url) && ' · Coming soon'}
-            <span aria-hidden="true">→</span>
+          <p class="mt-[clamp(1.1rem,2.25vw,2rem)] font-heading text-[clamp(1.65rem,3.55vw,3.3rem)] leading-[1.06] font-extrabold tracking-[-.054em] text-balance landscape-phone:mt-3 landscape-phone:text-[clamp(1.3rem,3.2vw,1.95rem)]">
+            He was built to obey.
+            <span class="block text-signal">He chose you.</span>
+          </p>
+          <p class="mt-[clamp(.85rem,1.35vw,1.3rem)] max-w-[42ch] text-[clamp(1rem,1.66vw,1.5rem)] leading-[1.38] text-text landscape-phone:mt-2">
+            {gameHook}
+          </p>
+          <a href={playDownloadPath}
+            class={`${primaryButton} relative isolate mt-[clamp(1.4rem,3vw,2.7rem)] min-h-13 gap-5 rounded-none bg-transparent px-[clamp(1.6rem,3.25vw,3rem)] font-heading text-[clamp(1rem,2.35vw,2.15rem)] font-extrabold tracking-tight hover-always:bg-transparent before:absolute before:inset-0 before:-z-10 before:skew-x-[-12deg] before:bg-signal before:transition-colors hover-always:before:bg-accent motion-reduce:before:transition-none landscape-phone:mt-4`}>
+            Join the playtest <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
     </section>
+
     <section id="screenshots" tabindex={-1} aria-labelledby="screens-title"
-      class={`${landingWidth} grid items-center gap-8 border-t border-line/70 py-14 focus-visible:outline-none lg:grid-cols-[.72fr_1.65fr] lg:gap-12 lg:py-[4.375rem] phone:gap-6 phone:py-10`}>
+      class={`${homeWidth} grid items-center gap-4 pt-5 pb-8 md:grid-cols-[1fr_2fr] md:gap-[clamp(1.5rem,4vw,3.75rem)] md:pt-1 md:pb-8`}>
       <div>
-        <h2 id="screens-title" class="w-fit rounded-sm border-t-2 border-signal pt-4 font-heading text-headline font-semibold tracking-tight text-balance">The opening</h2>
-        <p class="mt-5 max-w-[51ch] text-lead text-muted">
-          The repair starts in the charging bay. Once you’re in the workshop, walk the engineer to the radio and listen for a reply. What W.O.L.F does next is up to him.
+        <h2 id="screens-title" class="flex items-baseline gap-3 font-heading text-[clamp(1.45rem,3.05vw,2.7rem)] leading-[1.12] font-extrabold tracking-tight">
+          <span aria-hidden="true" class="shrink-0 -skew-x-12 font-mono whitespace-nowrap text-signal">//</span> The first repair
+        </h2>
+        <p class="mt-3 max-w-[32ch] text-[clamp(1rem,1.66vw,1.5rem)] leading-[1.35] text-text">
+          When W.O.L.F pulls away, can you read what he needs?
         </p>
-        <a href="/play/#controls" class={`${inlineLink} mt-3`}>See the controls <span aria-hidden="true">→</span></a>
       </div>
-      <GameGallery client:load />
-    </section>
-    <section aria-label="Community and creator resources" class="border-y border-line/70 bg-[linear-gradient(120deg,var(--color-panel),var(--color-ink)_80%)]">
-      <div class={`${landingWidth} grid gap-10 py-14 md:grid-cols-2 md:gap-12 lg:py-[4.375rem] phone:gap-8 phone:py-10`}>
-        <section id="follow" tabindex={-1} aria-labelledby="follow-title">
-          <h2 id="follow-title" class="font-heading text-title font-bold">Follow development</h2>
-          <p class="mt-4 max-w-[44ch] leading-relaxed text-muted">Follow MrDemonWolf for development updates, or read what’s changed in the latest source build.</p>
-          <FollowLinks className="mt-5" />
-          <a href="/changelog/" class={`${inlineLink} mt-3`}>Read the changelog <span aria-hidden="true">→</span></a>
-        </section>
-        <div class="flex flex-wrap items-start gap-6 border-t border-line pt-8 md:border-t-0 md:border-s md:ps-10 md:pt-0 phone:gap-4">
-          <img {...categoryCoverPreview} alt="" loading="lazy" decoding="async" class="h-auto w-[30%] max-w-40 flex-none rounded-control ring-1 ring-white/15" />
-          <div class="min-w-0 flex-[1_1_11rem]">
-            <h2 class="font-heading text-title font-bold">Press &amp; creators</h2>
-            <p class="mt-4 leading-relaxed text-muted">Download the cover, logos, gameplay screenshots and a thumbnail for your video.</p>
-            <a href={designSystemPath} class={`${inlineLink} mt-2`}>Open the press kit <span aria-hidden="true">→</span></a>
-            <div><a href="/creators/" class={inlineLink}>Streaming permissions</a></div>
-          </div>
-        </div>
-      </div>
+      <figure>
+        <img src="/first-repair-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
+          alt="Nate kneels with a scanner beside an open yellow kit while W.O.L.F lies out of reach on the metal floor."
+          class="h-auto w-full" />
+        <figcaption class="mt-2 text-caption text-muted">
+          In-development preview of the redesigned repair. The free playtest includes the original charging bay and workshop.
+        </figcaption>
+      </figure>
     </section>
   </main>
 </Site>
