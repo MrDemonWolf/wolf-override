@@ -5,26 +5,34 @@
 [ext_resource type="Script" path="res://ui/panel_switch.gd" id="switch"]
 
 [node name="SettingsPanel" type="VBoxContainer"]
-theme_override_constants/separation = 10
+theme_override_constants/separation = 14
 script = ExtResource("settings")
 
 [node name="Audio" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 theme_override_constants/separation = 6
 
-[node name="Master" parent="Audio" instance=ExtResource("fader")]
+[node name="VolumeTitle" type="Label" parent="Audio"]
+theme_type_variation = &"SecondaryText"
+text = "VOLUME"
+
+[node name="MixerChannels" type="VBoxContainer" parent="Audio"]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="Master" parent="Audio/MixerChannels" instance=ExtResource("fader")]
 unique_name_in_owner = true
 bus = &"Master"
 
-[node name="Dialogue" parent="Audio" instance=ExtResource("fader")]
+[node name="Dialogue" parent="Audio/MixerChannels" instance=ExtResource("fader")]
 unique_name_in_owner = true
 bus = &"Dialogue"
 
-[node name="Music" parent="Audio" instance=ExtResource("fader")]
+[node name="Music" parent="Audio/MixerChannels" instance=ExtResource("fader")]
 unique_name_in_owner = true
 bus = &"Music"
 
-[node name="Effects" parent="Audio" instance=ExtResource("fader")]
+[node name="Effects" parent="Audio/MixerChannels" instance=ExtResource("fader")]
 unique_name_in_owner = true
 bus = &"Effects"
 
@@ -33,7 +41,7 @@ unique_name_in_owner = true
 theme_override_constants/separation = 6
 
 [node name="VoiceTitle" type="Label" parent="VoiceSample"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "VOICE PREVIEW"
 
 [node name="VoiceNote" type="Label" parent="VoiceSample"]
@@ -62,20 +70,30 @@ script = ExtResource("switch")
 [node name="Speak" type="Button" parent="VoiceSample"]
 unique_name_in_owner = true
 mouse_filter = 1
+theme_type_variation = &"RailAction"
+alignment = 0
 text = "Play voice sample"
 
 [node name="Display" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
+theme_override_constants/separation = 14
+
+[node name="Performance" type="VBoxContainer" parent="Display"]
 theme_override_constants/separation = 6
 
-[node name="FrameLimit" type="Button" parent="Display"]
+[node name="SectionTitle" type="Label" parent="Display/Performance"]
+theme_type_variation = &"SecondaryText"
+text = "PERFORMANCE"
+
+[node name="FrameLimit" type="Button" parent="Display/Performance"]
 unique_name_in_owner = true
 mouse_filter = 1
+theme_type_variation = &"RailAction"
 alignment = 0
 text = "Frame limit · Match display"
 
-[node name="LowPower" type="Button" parent="Display"]
+[node name="LowPower" type="Button" parent="Display/Performance"]
 unique_name_in_owner = true
 mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
@@ -84,31 +102,20 @@ alignment = 0
 text = "Low power"
 script = ExtResource("switch")
 
-[node name="PowerNote" type="Label" parent="Display"]
+[node name="PowerNote" type="Label" parent="Display/Performance"]
 unique_name_in_owner = true
 theme_type_variation = &"SecondaryText"
 autowrap_mode = 3
 text = "Limits the game to 30 FPS and turns off floor reflections."
 
-[node name="ShowFps" type="Button" parent="Display"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"PanelSwitch"
-toggle_mode = true
-alignment = 0
-text = "Show FPS"
-script = ExtResource("switch")
+[node name="Accessibility" type="VBoxContainer" parent="Display"]
+theme_override_constants/separation = 6
 
-[node name="Reflections" type="Button" parent="Display"]
-unique_name_in_owner = true
-mouse_filter = 1
-theme_type_variation = &"PanelSwitch"
-toggle_mode = true
-alignment = 0
-text = "Floor reflections"
-script = ExtResource("switch")
+[node name="SectionTitle" type="Label" parent="Display/Accessibility"]
+theme_type_variation = &"SecondaryText"
+text = "ACCESSIBILITY"
 
-[node name="CaptionSize" type="Button" parent="Display"]
+[node name="CaptionSize" type="Button" parent="Display/Accessibility"]
 unique_name_in_owner = true
 mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
@@ -117,23 +124,23 @@ alignment = 0
 text = "Large captions"
 script = ExtResource("switch")
 
-[node name="CaptionGlass" type="PanelContainer" parent="Display"]
+[node name="CaptionGlass" type="PanelContainer" parent="Display/Accessibility"]
 theme_type_variation = &"CaptionGlass"
 mouse_filter = 2
 
-[node name="CaptionStack" type="VBoxContainer" parent="Display/CaptionGlass"]
+[node name="CaptionStack" type="VBoxContainer" parent="Display/Accessibility/CaptionGlass"]
 theme_override_constants/separation = 0
 
-[node name="PreviewTitle" type="Label" parent="Display/CaptionGlass/CaptionStack"]
-theme_type_variation = &"InstrumentLabel"
+[node name="PreviewTitle" type="Label" parent="Display/Accessibility/CaptionGlass/CaptionStack"]
+theme_type_variation = &"SecondaryText"
 text = "CAPTION PREVIEW"
 
-[node name="CaptionSample" type="Label" parent="Display/CaptionGlass/CaptionStack"]
+[node name="CaptionSample" type="Label" parent="Display/Accessibility/CaptionGlass/CaptionStack"]
 unique_name_in_owner = true
 text = "Can you hear me?"
 autowrap_mode = 3
 
-[node name="Motion" type="Button" parent="Display"]
+[node name="Motion" type="Button" parent="Display/Accessibility"]
 unique_name_in_owner = true
 mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
@@ -142,7 +149,32 @@ alignment = 0
 text = "Reduced motion"
 script = ExtResource("switch")
 
-[node name="Fullscreen" type="Button" parent="Display"]
+[node name="Screen" type="VBoxContainer" parent="Display"]
+theme_override_constants/separation = 6
+
+[node name="SectionTitle" type="Label" parent="Display/Screen"]
+theme_type_variation = &"SecondaryText"
+text = "SCREEN"
+
+[node name="Reflections" type="Button" parent="Display/Screen"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Floor reflections"
+script = ExtResource("switch")
+
+[node name="ShowFps" type="Button" parent="Display/Screen"]
+unique_name_in_owner = true
+mouse_filter = 1
+theme_type_variation = &"PanelSwitch"
+toggle_mode = true
+alignment = 0
+text = "Show FPS"
+script = ExtResource("switch")
+
+[node name="Fullscreen" type="Button" parent="Display/Screen"]
 unique_name_in_owner = true
 mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
@@ -151,7 +183,7 @@ alignment = 0
 text = "Fullscreen"
 script = ExtResource("switch")
 
-[node name="KeepAwake" type="Button" parent="Display"]
+[node name="KeepAwake" type="Button" parent="Display/Screen"]
 unique_name_in_owner = true
 mouse_filter = 1
 theme_type_variation = &"PanelSwitch"
@@ -163,59 +195,59 @@ script = ExtResource("switch")
 [node name="Controls" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
 visible = false
-theme_override_constants/separation = 10
+theme_override_constants/separation = 16
 
 [node name="Keyboard" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Keyboard"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "KEYBOARD"
 
 [node name="Bindings" type="Label" parent="Controls/Keyboard"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Walk with A and D or the left and right arrows.\nUse arrow keys or Tab in menus. Shift+Tab moves back.\nLeft and Right adjust a focused slider.\nEnter or Space selects or calls by radio.\nEsc pauses and goes back."
+text = "Walk · A and D or Left/Right\nMove focus · Arrow keys, Tab or Shift+Tab\nAdjust a slider · Left/Right\nSelect or call the radio · Enter or Space\nEsc pauses and goes back."
 
 [node name="Mouse" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Mouse"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "MOUSE"
 
 [node name="Bindings" type="Label" parent="Controls/Mouse"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Click a menu action or drag a volume slider.\nScroll to read longer panels.\nClick the radio to call or Pause to open the menu."
+text = "Select · Click a menu action\nAdjust volume · Drag its slider\nRead longer panels · Scroll\nCall or pause · Click the radio or Pause"
 
 [node name="Controller" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Controller"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "CONTROLLER"
 
 [node name="Bindings" type="Label" parent="Controls/Controller"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Use the left stick or D-pad to walk and navigate.\nPush left or right to adjust a focused slider.\nA (bottom button) selects or calls by radio.\nB (right button) goes back.\nStart or Menu pauses."
+text = "Walk or move focus · Left stick or D-pad\nAdjust a slider · Left/Right\nSelect or call the radio · A (bottom button)\nB (right button) goes back.\nStart or Menu pauses."
 
 [node name="Touch" type="VBoxContainer" parent="Controls"]
 unique_name_in_owner = true
 theme_override_constants/separation = 2
 
 [node name="Device" type="Label" parent="Controls/Touch"]
-theme_type_variation = &"InstrumentLabel"
+theme_type_variation = &"SecondaryText"
 text = "TOUCH"
 
 [node name="Bindings" type="Label" parent="Controls/Touch"]
 theme_type_variation = &"ControlReference"
 autowrap_mode = 3
-text = "Hold an arrow to walk.\nTap the workshop radio to make a call.\nTap Pause to open the menu."
+text = "Walk · Hold an arrow\nCall · Tap the workshop radio\nPause · Tap Pause"
 
 [node name="Monitor" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true

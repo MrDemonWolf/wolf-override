@@ -8,17 +8,13 @@
 [ext_resource type="PackedScene" path="res://ui/settings_panel.tscn" id="settings"]
 [ext_resource type="PackedScene" path="res://ui/save_summary.tscn" id="summary"]
 [ext_resource type="PackedScene" path="res://ui/corridor_cover.tscn" id="corridor"]
-[ext_resource type="Texture2D" path="res://assets/brand/title-corridor.webp" id="cover"]
-[ext_resource type="Texture2D" path="res://assets/rooms/dock-mid.png" id="bay_art"]
-[ext_resource type="Texture2D" path="res://assets/rooms/workshop.png" id="workshop_art"]
+[ext_resource type="Texture2D" path="res://assets/brand/settings-gallery.webp" id="settings_art"]
+[ext_resource type="Texture2D" path="res://assets/brand/save-gallery.webp" id="saves_art"]
 
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="workshop"]
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
 [ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
-
-[ext_resource type="Texture2D" path="res://assets/characters/eng-seated-menu.png" id="engineer_art"]
-[ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="resting_wolf_art"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/title-theme.wav" id="music"]
 [ext_resource type="AudioStream" path="res://assets/audio/menu-hover.wav" id="hover"]
@@ -83,11 +79,8 @@ unique_name_in_owner = true
 unique_name_in_owner = true
 theme = ExtResource("3")
 script = ExtResource("2")
-key_art = ExtResource("cover")
-bay_art = ExtResource("bay_art")
-workbench_art = ExtResource("workshop_art")
-engineer_art = ExtResource("engineer_art")
-resting_wolf_art = ExtResource("resting_wolf_art")
+settings_art = ExtResource("settings_art")
+saves_art = ExtResource("saves_art")
 
 [node name="FpsCounter" type="Label" parent="Interface"]
 unique_name_in_owner = true
@@ -115,6 +108,7 @@ unique_name_in_owner = true
 size_flags_horizontal = 3
 theme_type_variation = &"MenuHeading"
 theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
 text = "Settings"
 
 [node name="Tabs" type="HBoxContainer" parent="Interface/Console/Column"]
@@ -180,9 +174,15 @@ visible = false
 theme_type_variation = &"InstrumentLabel"
 autowrap_mode = 3
 
-[node name="PausedDialogue" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
+[node name="PausedDialoguePlate" type="PanelContainer" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
 visible = false
+mouse_filter = 2
+theme_type_variation = &"CaptionGlass"
+
+[node name="PausedDialogue" type="Label" parent="Interface/Console/Column/Scroll/Stack/PausedDialoguePlate"]
+unique_name_in_owner = true
+mouse_filter = 2
 autowrap_mode = 3
 
 [node name="Menu" type="VBoxContainer" parent="Interface/Console/Column/Scroll/Stack"]

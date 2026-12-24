@@ -1,15 +1,14 @@
 extends Button
-## A latching equipment switch. The whole labelled row is a native focusable toggle.
+## Draw the setting's state at the trailing edge of a native focusable toggle row.
 
-## Draw its word and movable contact after the button background; the contact position
-## identifies the state even when the light is indistinguishable from the dark track.
+## The row style reserves 59 UI pixels for the state word and marker.
 func _draw() -> void:
-	var housing := Rect2(size.x - 57.0, (size.y - 18.0) * 0.5, 42.0, 18.0)
-	var lit := get_theme_color("signal", "Console")
-	draw_rect(housing, get_theme_color("recess", "Console"))
-	draw_rect(housing, get_theme_color("rim", "Console"), false, 1.0)
 	var state := "On" if button_pressed else "Off"
-	draw_string(get_theme_default_font(), Vector2(housing.position.x - 42.0, size.y * 0.5 + 5.0), state, HORIZONTAL_ALIGNMENT_RIGHT, 32, 15, lit if button_pressed else get_theme_color("secondary", "Console"))
-	var contact := Rect2(housing.position + Vector2(23 if button_pressed else 3, 3), Vector2(16, 12))
-	draw_rect(contact, lit if button_pressed else get_theme_color("grip_off", "Console"))
-	draw_line(contact.position + Vector2(7, 2), contact.position + Vector2(7, 10), get_theme_color("groove", "Console"), 1)
+	var color := get_theme_color("signal" if button_pressed else "secondary", "Console")
+	if disabled:
+		color = Color(color, 0.65)
+	var font := get_theme_font("font", "InstrumentLabel")
+	var font_px := get_theme_font_size("font_size", "InstrumentLabel")
+	var baseline := (size.y + font.get_ascent(font_px) - font.get_descent(font_px)) * 0.5
+	draw_string(font, Vector2(size.x - 55.0, baseline), state, HORIZONTAL_ALIGNMENT_RIGHT, 31, font_px, color)
+	draw_circle(Vector2(size.x - 14.0, size.y * 0.5), 3.0, color, button_pressed, -1.0 if button_pressed else 1.0, true)
