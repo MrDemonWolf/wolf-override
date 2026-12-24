@@ -1,6 +1,6 @@
 # WOLF//OVERRIDE interface
 
-The menus use the same visual language as the painted workshop. Cold steel frames the controls, cyan shows focus or a live level, and amber marks the selected section. Keep the cover painting visible on the title and use the workbench on Settings.
+The menus use the same visual language as the painted workshop. A dark steel surface holds the controls, cyan shows focus or a live level, and amber marks the selected section. The loading screen, title, save pages and Credits share the cover painting. Settings keep the workbench and its characters visible beside the controls. Pause keeps the room in view, with the current line held in the caption panel.
 
 Save slots, Settings and Credits share a fixed toolbar. Keep Back on the left, the page heading beside it and optional controls on the right. Settings tabs and storage or link errors stay above the scrolling rows.
 
@@ -15,6 +15,7 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `PrimaryAction` | The first action to recommend, such as Play or Continue. Its lighter fill marks it at rest; it has no cyan edge, so it never looks focused. |
 | `TitleAction` | Right-hand title commands. The angled cyan frame follows keyboard and controller focus. |
 | `SaveAction` | First line of a [save summary](save_summary.tscn). Keep the action and checkpoint together in a single button with one accessible name. |
+| `SaveSlot` | A save summary row inside the save list. Keep its resting surface quiet so focus can stand out. |
 | `FrameCounter` | Live FPS reading on a dark backing. Keep it clear of the title mark and the Pause button. |
 | `SettingsTab` | A selectable section in a native ButtonGroup. Amber underlines the open page. Cyan outlines keyboard or controller focus. |
 | `CreditWebsite` | The primary website link in Credits. |
@@ -23,7 +24,7 @@ Assign [dock_console.tres](dock_console.tres) to each independent UI root. Its c
 | `PanelSwitch` | A full-width toggle. Attach [panel_switch.gd](panel_switch.gd) to draw the moving contact and On or Off. |
 | `MenuHeading`, `SecondaryText` | Screen title and supporting information. |
 | `InstrumentLabel`, `MeterValue` | Amber section labels and numeric readings. Labels are 16 px: 11 pt on the shortest landscape iPhone (375 pt for 540 units), Apple's minimum. |
-| `CaptionGlass` | Dark panel for a caption preview. Use the active caption size from `RoomPrompt.caption_pixels()`. |
+| `CaptionGlass` | Dark panel for a caption preview or a line held in Pause. Use the active caption size from `RoomPrompt.caption_pixels()`. |
 
 Montserrat uses weight 500 for body text, 600 for commands and 700 for headings. The font file opens at weight 100 when used directly. Custom drawings read the theme palette with `get_theme_color("signal", "Console")`. Rich text names a token instead, as in `[color={amber}]`, and [console_rich_text.gd](console_rich_text.gd) fills in the colour. Type no colour literals in UI code; add a `Console` colour to dock_console.tres and list it here.
 

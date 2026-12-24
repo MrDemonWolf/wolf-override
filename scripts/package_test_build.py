@@ -40,7 +40,7 @@ REQUIRED_IN_PACK = [
     "assets/audio/studio-ident.wav.import", "assets/audio/workshop-bed.wav.import",
     "project.binary", "assets/changelog.txt", "assets/fonts/Montserrat-OFL.txt",
     "assets/rooms/workshop.png.import", "assets/rooms/dock-mid.png.import",
-    "assets/brand/title-corridor.webp.import", "assets/brand/game-wordmark.png.import", "assets/characters/wolf-stand.png.import",
+    "assets/brand/title-bay.png.import", "assets/brand/game-wordmark.png.import", "assets/characters/wolf-stand.png.import",
     "scenes/main.tscn.remap", "scenes/charging_bay.tscn.remap", "scenes/workshop.tscn.remap",
     "default_bus_layout.tres.remap", "ui/mixer_fader.tscn.remap",
     "ui/dock_console.tres.remap", "ui/save_summary.tscn.remap", "ui/settings_panel.tscn.remap",

@@ -145,6 +145,7 @@ func _show_slots() -> void:
 		var label := "Slot %d" % slot
 		var detail := "Start new game" if state.is_empty() else Saves.progress_label(state)
 		var row := _button(label, _choose_slot.bind(slot))
+		row.theme_type_variation = &"SaveSlot"
 		_describe_save(row, detail, state.get("checkpoint", ""))
 		if slot == _selected_slot:
 			row.grab_focus()
@@ -622,7 +623,7 @@ func _show_pause() -> void:
 	_page(&"pause", "Paused", _pause_note())
 	var paused_dialogue: Label = %PausedDialogue
 	paused_dialogue.text = dialogue
-	paused_dialogue.visible = not dialogue.is_empty()
+	%PausedDialoguePlate.visible = not dialogue.is_empty()
 	paused_dialogue.add_theme_font_size_override("font_size", RoomPrompt.caption_pixels(preferences.large_captions))
 	_show_feedback(_save_error)
 	if _checkpoint == Saves.BAY:
@@ -777,7 +778,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	# Put the consequence ahead of the action, including on short screens.
 	var lead := next in [&"slot", &"delete", &"confirm"]
 	%Objective.visible = lead or next == &"pause"
-	%PausedDialogue.hide()
+	%PausedDialoguePlate.hide()
 	if lead:
 		%Objective.text = note
 		note = ""

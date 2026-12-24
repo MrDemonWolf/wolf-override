@@ -1735,13 +1735,13 @@
     },
     {
       "asset_id": "engineer-playtest-cover",
-      "path": "apps/game/assets/brand/title-corridor.webp",
+      "path": "art/press/corridor-hero.webp",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
       "source_reference": "Game corridor cover at 187bb8df and a private creator-supplied likeness reference.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "modifications": "Adjusted the engineer design and exported WebP at quality 91.",
-      "implementation_status": "Save menu and press kit corridor art."
+      "implementation_status": "Earlier corridor illustration in the press kit."
     },
     {
       "asset_id": "website-first-repair-preview",
@@ -1761,7 +1761,7 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
       "modifications": "Unchanged 1672 × 941 PNG. SHA-256 9c46040d9d4e88cf964ad93b5033d39875e61faa208725a3c933264eadad7d02. Godot crops it to the display and draws the existing wordmark separately.",
-      "implementation_status": "Shared loading, title, Credits and website hero painting. The website uses responsive WebP previews at 640, 1024 and 1672 px."
+      "implementation_status": "Shared loading, title, save menus, Credits and website hero painting. The website uses responsive WebP previews at 640, 1024 and 1672 px."
     },
     {
       "asset_id": "engineer-radio-handset",

@@ -1442,6 +1442,22 @@ func _check_touch_route() -> void:
 	Input.flush_buffered_events()
 	await _frames(2)
 	_expect(display_scroll.scroll_vertical > scroll_before, "The compact Display page scrolls while the pointer is over its rows")
+	root.size = Vector2i(667, 375)
+	await _frames(3)
+	var toolbar: Control = shell.get_node("%Toolbar")
+	var tabs: Control = shell.get_node("%Tabs")
+	var initial_toolbar := toolbar.get_global_rect()
+	var initial_tabs := tabs.get_global_rect()
+	display_scroll.ensure_control_visible(awake)
+	await _frames(3)
+	_expect(display_scroll.get_global_rect().grow(1.0).encloses(awake.get_global_rect()),
+			"The last Display setting scrolls fully into view on a 667 × 375 phone")
+	_expect(toolbar.get_global_rect() == initial_toolbar and tabs.get_global_rect() == initial_tabs
+			and root.get_visible_rect().grow(1.0).encloses(initial_toolbar.merge(initial_tabs)),
+			"The Back toolbar and tabs stay visible while the settings scroll")
+	await _touch_menu("Controls")
+	_expect(_button("Controls").button_pressed and display_scroll.scroll_vertical == 0,
+			"A tap on a pinned tab opens its content at the top")
 	root.size = Vector2i(1024, 1366)
 	await _frames(3)
 	await _touch_menu("Back")

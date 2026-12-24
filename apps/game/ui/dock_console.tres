@@ -156,8 +156,18 @@ content_margin_right = 16.0
 content_margin_top = 7.0
 content_margin_bottom = 7.0
 
+[sub_resource type="StyleBoxFlat" id="MenuSurface"]
+bg_color = Color(0.030, 0.057, 0.091, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.345, 0.447, 0.502, 0.82)
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="SelectedTab"]
-bg_color = Color(0.1412, 0.2314, 0.2706, 1)
+bg_color = Color(0.118, 0.184, 0.223, 1)
 border_width_bottom = 3
 border_color = Color(0.9255, 0.7529, 0.5451, 1)
 content_margin_left = 5.0
@@ -229,6 +239,8 @@ HSlider/styles/grabber_area = SubResource("FaderLevel")
 HSlider/styles/grabber_area_highlight = SubResource("FaderLevel")
 SaveAction/base_type = &"Label"
 SaveAction/fonts/font = SubResource("Command")
+SaveSlot/base_type = &"Button"
+SaveSlot/styles/normal = SubResource("CreditResource")
 MenuHeading/base_type = &"Label"
 MenuHeading/fonts/font = ExtResource("heading")
 RichTextLabel/fonts/bold_font = ExtResource("heading")
@@ -291,6 +303,7 @@ FrameCounter/styles/normal = SubResource("Readout")
 MeterValue/base_type = &"Label"
 MeterValue/fonts/font = ExtResource("heading")
 MeterValue/font_sizes/font_size = 17
+Console/styles/surface = SubResource("MenuSurface")
 Console/colors/paper = Color(0.9294, 0.9608, 0.9686, 1)
 Console/colors/secondary = Color(0.702, 0.7725, 0.8039, 1)
 Console/colors/signal = Color(0.5725, 0.8588, 0.9294, 1)

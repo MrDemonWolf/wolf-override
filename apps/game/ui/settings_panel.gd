@@ -22,7 +22,7 @@ const DESKTOP_ROW_HEIGHT := 44.0
 func configure(settings: Preferences, room: Node, touch_enabled: bool, tabs: HBoxContainer) -> void:
 	_settings = settings
 	_room = room
-	for channel in %Audio.get_children():
+	for channel in %MixerChannels.get_children():
 		channel.configure(settings.levels[channel.bus], touch_enabled)
 	for section: Control in [%Audio, %Display, %Controls]:
 		var tab: Button = tabs.get_node(String(section.name) + "Tab")
@@ -59,7 +59,7 @@ func first_setting() -> Control:
 
 
 func _ready() -> void:
-	for channel in %Audio.get_children():
+	for channel in %MixerChannels.get_children():
 		channel.adjusted.connect(_change_volume)
 	%CaptionSize.toggled.connect(_change_captions)
 	%FrameLimit.pressed.connect(_cycle_frame_limit)
