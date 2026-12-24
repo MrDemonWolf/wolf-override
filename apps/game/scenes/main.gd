@@ -677,9 +677,16 @@ func _show_credits() -> void:
 	thanks.name = "DetailsSummary"
 	thanks.theme_type_variation = &"SecondaryText"
 	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thanks.text = "Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F's refusal uses a CC0 recording by bonebrah, pauliuw and AntumDeluge. Thanks for playing."
+	thanks.text = "Developed and published by MrDemonWolf, Inc. Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F’s growl uses a CC0 recording by bonebrah, pauliuw and AntumDeluge."
+	if preferences.large_captions:
+		thanks.add_theme_font_size_override("font_size", 22)
 	_menu.add_child(thanks)
-	var details: Array[Control] = [thanks]
+	var research: Label = thanks.duplicate()
+	research.name = "ResearchSummary"
+	research.text = ("Menu design\nCeleste and Godot informed loading. INSIDE and Firewatch informed the framing. "
+			+ "Apple and Xbox informed touch and focus.\n\nCredits\nA Short Hike and Hollow Knight informed the billing. IGDA guidance informed access from Title and Pause.")
+	_menu.add_child(research)
+	var details: Array[Control] = [thanks, research]
 	for label: String in labels:
 		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
 		link.theme_type_variation = &"CreditResource"
@@ -716,7 +723,17 @@ func _step_credit_focus(down: bool) -> void:
 	rows.append_array(_menu.get_children().filter(func(child: Node) -> bool: return child is Button and child.visible))
 	var current := rows.find(get_viewport().gui_get_focus_owner())
 	var next := clampi(current + (1 if down else -1), 0, rows.size() - 1)
-	(rows[next] as Button).grab_focus()
+	# Read long attributions a viewport at a time before focus jumps to a distant link.
+	var scroll: ScrollContainer = %Scroll
+	var target: Button = rows[next]
+	var gap := target.global_position.y - scroll.global_position.y
+	var height := scroll.get_global_rect().size.y
+	if next > 0 and next != current and (gap > height if down else gap < -target.get_global_rect().size.y):
+		scroll.scroll_vertical += int(scroll.size.y * 0.7) * (1 if down else -1)
+		return
+	target.grab_focus()
+	if next == 0:
+		scroll.scroll_vertical = 0
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.
@@ -793,9 +810,7 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	button.name = caption
 	button.text = caption
 	if screen == &"title":
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if caption == "Continue":
-			button.size_flags_stretch_ratio = 2.6
+		button.theme_type_variation = &"TitleAction"
 	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
 		button.theme_type_variation = &"DeleteAction"
 	if screen == &"credits":
@@ -858,7 +873,8 @@ func _play_menu_select() -> void:
 ## Style and focus the primary action after it enters the menu tree.
 func _primary_button(caption: String, command: Callable) -> Button:
 	var button := _button(caption, command)
-	button.theme_type_variation = &"PrimaryAction"
+	if screen != &"title":
+		button.theme_type_variation = &"PrimaryAction"
 	button.grab_focus()
 	return button
 

@@ -1,6 +1,6 @@
 extends Control
 ## Lay out the scrollable game menus around their artwork and safe controls.
-## The loading and title scenes share the corridor cover composition.
+## The title and Credits share the opening painting with the loading screen.
 
 @export var key_art: Texture2D
 @export var bay_art: Texture2D
@@ -46,7 +46,7 @@ func present_page(page: StringName, touch: bool) -> void:
 ## The cover is a sibling so it can fill the viewport independently of menu scale.
 ## Direct Continue hides the console without visiting another page.
 func _sync_cover() -> void:
-	%CorridorCover.visible = is_visible_in_tree() and _page == &"title"
+	%CorridorCover.visible = is_visible_in_tree() and _page in [&"title", &"credits"]
 
 
 ## Fit in logical UI pixels. A physical 16 px body-text floor allows a short window
@@ -63,34 +63,34 @@ func _layout() -> void:
 	var pad := clampf(size.x * 0.045, 16.0, 54.0)
 	var column: VBoxContainer = %Column
 	var stack := %Scroll.get_child(0) as VBoxContainer
-	var workbench := _page in [&"settings", &"credits"]
+	var workbench := _page == &"settings"
 	var slots := _page in [&"slots", &"slot"]
-	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots else BoxContainer.ALIGNMENT_CENTER
+	stack.alignment = BoxContainer.ALIGNMENT_BEGIN if workbench or slots or _page == &"credits" else BoxContainer.ALIGNMENT_CENTER
 	var heading: Label = %Heading
-	%Toolbar.visible = workbench or slots
-	%Tabs.visible = _page == &"settings"
+	%Toolbar.visible = workbench or slots or _page == &"credits"
+	%Tabs.visible = workbench
 
 	_compact = size.y < 390.0
 	heading.visible = _page != &"title" and not %Toolbar.visible
-	%Menu.vertical = true
-	%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var title := _page == &"title"
+	%Menu.size_flags_vertical = Control.SIZE_EXPAND_FILL if title else Control.SIZE_FILL
+	%Menu.add_theme_constant_override("separation", 3 if title else 7)
 	stack.add_theme_constant_override("separation", 6 if _compact else 18)
 	heading.add_theme_font_size_override("font_size", 27 if _compact else 37)
-	if _page == &"title":
+	workbench_wolf_rect = Rect2()
+	_workbench_engineer_rect = Rect2()
+	if title or _page == &"credits":
 		var cover := %CorridorCover as CorridorCover
-		cover.fit(_touch)
-		%Menu.vertical = not cover.horizontal_actions
-		%Note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if cover.horizontal_actions else HORIZONTAL_ALIGNMENT_LEFT
+		cover.fit(not title)
 		stack.alignment = BoxContainer.ALIGNMENT_BEGIN
-		stack.add_theme_constant_override("separation", 8)
+		stack.add_theme_constant_override("separation", 5)
 		var bounds := get_global_transform().affine_inverse() * cover.actions
 		column.position = bounds.position
 		column.size = bounds.size
+		_keep_menu_reachable(column)
 		queue_redraw()
 		return
 
-	workbench_wolf_rect = Rect2()
-	_workbench_engineer_rect = Rect2()
 	if workbench:
 		_layout_workbench(column)
 		_keep_menu_reachable(column)
@@ -156,19 +156,15 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	# Keep about 340 units inside the bezel for the three tabs, switch labels
 	# and their state. The painting yields space first in a small window.
 	var usable := size.x - 2.0 * edge
-	var reading := _page == &"credits"
-	# Credits need enough width for a reading column and fewer wraps on short phones.
-	var column_fraction := 0.58 if reading else 0.49
-	var column_limit := 650.0 if reading else 520.0
-	var width := usable if _portrait else minf(usable, clampf(size.x * column_fraction, 376.0, column_limit))
+	var width := usable if _portrait else minf(usable, clampf(size.x * 0.49, 376.0, 520.0))
 	var wanted := 560.0
 	if _portrait:
-		wanted = clampf(size.y * 0.68, 460.0, 900.0) if reading else clampf(size.y * 0.59, 460.0, 610.0)
+		wanted = clampf(size.y * 0.59, 460.0, 610.0)
 	var height := minf(size.y - 2.0 * edge, wanted)
 	var y := size.y - height - edge if _portrait else (size.y - height) * 0.5
 	_instrument = Rect2(size.x - width - edge, y, width, height)
 	var inset := 8.0 if _compact else 16.0
-	var top := inset if reading else (23.0 if _compact else 32.0)
+	var top := 23.0 if _compact else 32.0
 	column.position = _instrument.position + Vector2(inset, top)
 	column.size = _instrument.size - Vector2(inset * 2.0, top + inset)
 	_art_rect = Rect2(Vector2.ZERO, size)
@@ -184,7 +180,7 @@ func _layout_workbench(column: VBoxContainer) -> void:
 	if not _portrait:
 		crop_left += 95.0 * (1.0 - smoothstep(1.15, 1.55, ratio))
 	_source = Rect2(crop_left, clampf(459.0 - crop_h * 0.5, 0.0, workbench_art.get_height() - crop_h), crop_w, crop_h)
-	if _page == &"settings" and not _portrait and _instrument.position.x >= size.x * 0.42:
+	if not _portrait and _instrument.position.x >= size.x * 0.42:
 		_layout_workbench_characters()
 
 
@@ -222,27 +218,23 @@ func _draw_instrument() -> void:
 			draw_line(Vector2(x - 0.9, y + 0.9), Vector2(x + 0.9, y - 0.9), get_theme_color("ink", "Console"), 0.8, true)
 
 
-## Paint the original pixels, then tint just the text zones. A single source image
-## keeps filtering, credits and character proportions consistent across all four screens.
+## Title and Credits use the sibling cover. Pause keeps the player's room underneath.
 func _draw() -> void:
-	if _page == &"title":
+	if _page in [&"title", &"credits"]:
 		return
 	var ink := get_theme_color("ink", "Console")
 	if _page in [&"pause", &"confirm"]:
 		CorridorCover.shade(self, Rect2(Vector2.ZERO, size), Color(ink, 0.94), Color(ink, 0.48), not _portrait)
 		return
 	draw_rect(Rect2(Vector2.ZERO, size), ink)
-	if _page in [&"settings", &"credits"]:
+	if _page == &"settings":
 		draw_texture_rect_region(workbench_art, _art_rect, _source)
 		draw_rect(_art_rect, Color(ink, 0.10))
 		if _workbench_engineer_rect.has_area():
 			draw_texture_rect(engineer_art, _workbench_engineer_rect, false)
 		if workbench_wolf_rect.has_area():
 			draw_texture_rect(resting_wolf_art, workbench_wolf_rect, false)
-		if _page == &"credits":
-			_draw_credits_scrim(ink)
-		else:
-			_draw_instrument()
+		_draw_instrument()
 		return
 	draw_texture_rect_region(key_art, _art_rect, _source)
 	var clear := Color(ink, 0.0)
@@ -256,22 +248,6 @@ func _draw() -> void:
 		var fade_end := size.x * 0.60
 		CorridorCover.shade(self, Rect2(size.x * 0.42, 0.0, fade_end - size.x * 0.42, size.y), clear, Color(ink, 0.86), true)
 		draw_rect(Rect2(fade_end, 0, size.x - fade_end, size.y), Color(ink, 0.86))
-
-
-## Blend the workbench illustration to solid ink before it reaches the reading column.
-## Rectangles use canvas-local UI pixels and follow the safe-area-aware credits layout.
-func _draw_credits_scrim(ink: Color) -> void:
-	var clear := Color(ink, 0.0)
-	if _portrait:
-		var end := _instrument.position.y + 12.0
-		var start := maxf(0.0, end - 100.0)
-		CorridorCover.shade(self, Rect2(0, start, size.x, end - start), clear, ink)
-		draw_rect(Rect2(0, end, size.x, size.y - end), ink)
-	else:
-		var end := _instrument.position.x + 12.0
-		var start := maxf(0.0, end - _instrument.size.x * 0.36)
-		CorridorCover.shade(self, Rect2(start, 0, end - start, size.y), clear, ink, true)
-		draw_rect(Rect2(end, 0, size.x - end, size.y), ink)
 
 
 ## Place the engineer on the painted bench and W.O.L.F on that same floor.

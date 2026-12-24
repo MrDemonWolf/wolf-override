@@ -25,7 +25,7 @@ mouse_filter = 2
 vertical_alignment = 1
 theme_type_variation = &"SecondaryText"
 autowrap_mode = 3
-text = "Loading assets"
+text = "Loading"
 accessibility_live = 1
 
 [node name="LoadBar" type="ProgressBar" parent="Stage"]
@@ -33,7 +33,7 @@ show_percentage = false
 max_value = 1.0
 step = 0.0
 mouse_filter = 2
-accessibility_name = "Game assets loaded"
+accessibility_name = "Loading progress"
 
 [node name="Credit" type="Label" parent="Stage"]
 mouse_filter = 2

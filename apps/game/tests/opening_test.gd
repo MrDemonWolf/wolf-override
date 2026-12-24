@@ -92,11 +92,12 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	root.add_child(studio)
 	current_scene = studio
 	var bar: ProgressBar = studio.get_node("Stage/LoadBar")
+	var logo_bounds: Rect2 = studio.get_node("CorridorCover/Wordmark").get_global_rect()
 	if studio._preferences.studio_intro_seen:
 		_expect(not studio.get_node("Signature").playing and not studio.get_node("Stage/Credit").visible,
 				"A repeat launch loads without replaying the studio cue")
-	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading assets",
-			"Startup shows one progress readout for the corridor cover")
+	_expect(bar.is_visible_in_tree() and studio.get_node("Stage/Status").text == "Loading",
+			"Startup shows a single loading readout")
 	_expect(is_zero_approx(bar.value), "Startup starts progress at zero")
 	if not boot_only and not skip_ident and not touch_launch:
 		studio.set_process(false)
@@ -116,6 +117,8 @@ func _launch(skip_ident: bool = false, touch_launch: bool = false) -> void:
 	if not _expect(is_instance_valid(shell) and shell.scene_file_path == "res://scenes/main.tscn", "The studio ident opens the title menu"):
 		quit(1)
 		return
+	_expect(shell.get_node("%CorridorCover/Wordmark").get_global_rect().is_equal_approx(logo_bounds),
+			"The wordmark stays still between loading and the menu")
 	_expect(shell.preferences.studio_intro_seen, "A successful title handoff records the first studio intro")
 	await process_frame
 
@@ -266,8 +269,10 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 		_expect(bounds.encloses(bar.get_global_rect()), "Studio progress bar fits %s" % dimensions)
 		var cover: Control = studio.get_node("CorridorCover")
 		var wordmark: TextureRect = cover.get_node("Wordmark")
-		_expect(not wordmark.is_visible_in_tree() and cover.size.is_equal_approx(bounds.grow(-1.0).size),
-				"The shared corridor fills startup without a wordmark at %s" % dimensions)
+		_expect(wordmark.is_visible_in_tree() and bounds.encloses(wordmark.get_global_rect())
+				and cover.size.is_equal_approx(bounds.grow(-1.0).size)
+				and wordmark.get_global_rect().end.y < status.get_global_rect().position.y,
+				"The shared title stays above the loading readout at %s" % dimensions)
 		_expect(status.get_global_rect().end.y <= bar.get_global_rect().position.y
 				and is_equal_approx(bar.get_global_rect().position.x, status.get_global_rect().position.x),
 				"Loading text and progress remain grouped at %s" % dimensions)
@@ -282,7 +287,7 @@ func _check_credits(origin: StringName) -> void:
 	_expect(shell.get_node("MenuSelect").playing, "Selecting a menu row clicks")
 	var summary: RichTextLabel = shell.get_node("%Menu/CreditsSummary")
 	var words := summary.get_parsed_text()
-	_expect(words.contains("Nathanial Henniges") and words.contains("Original game, story and creative direction"),
+	_expect(words.contains("Nathanial Henniges") and words.contains("Original concept, core story and creative vision"),
 			"Credits keep the original creator billing in the game")
 	var amber := summary.get_theme_color("amber", "Console").to_html(false)
 	_expect(summary.text.contains("[color=#%s]CREATED BY" % amber), "The creator heading uses the Console amber")
@@ -312,12 +317,19 @@ func _check_credits(origin: StringName) -> void:
 	await _tap_button(JOY_BUTTON_A)
 	_expect(more.button_pressed and more.text == "Hide details" and permissions.is_visible_in_tree(),
 			"The controller expands credits details in place")
-	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	var research: Label = shell.get_node("%Menu/ResearchSummary")
+	_expect(research.visible and research.text.contains("Celeste"), "Details credit the menu references")
+	for step in 10:
+		await _tap_button(JOY_BUTTON_DPAD_DOWN)
+		if root.gui_get_focus_owner() == permissions:
+			break
 	_expect(root.gui_get_focus_owner() == permissions, "D-pad Down reaches the first revealed resource")
 	await _push_stick(1.0)
 	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "One stick push moves one row")
-	await _tap_button(JOY_BUTTON_DPAD_UP)
-	await _tap_button(JOY_BUTTON_DPAD_UP)
+	for step in 10:
+		await _tap_button(JOY_BUTTON_DPAD_UP)
+		if root.gui_get_focus_owner() == more:
+			break
 	await _tap(KEY_ENTER)
 	_expect(root.gui_get_focus_owner() == more and more.text == "Show details" and not permissions.is_visible_in_tree(),
 			"Collapsing the details leaves focus on the toggle")
@@ -1368,7 +1380,7 @@ func _check_touch_route() -> void:
 	_expect(shell.screen == &"title", "Pinned Back returns directly to title from the links")
 	root.size = Vector2i(740, 360)
 	await _frames(4)
-	_expect(not shell.get_node("%Menu").vertical, "Wide phones put title actions in one row")
+	_expect(shell.get_node("%Menu").vertical, "Wide phones stack actions beside the characters")
 	await _check_phone_menu()
 	await _touch_menu("Save slots")
 	root.size = Vector2i(1024, 1366)
@@ -1561,6 +1573,10 @@ func _check_phone_menu() -> void:
 		await _frames(20)
 		var usable := OpeningTouchControls.safe_rect(root).grow(1.0)
 		var summary: Label = shell.get_node("%Menu/Continue/SaveSummary/Checkpoint")
+		var mark: Control = shell.get_node("%CorridorCover/Wordmark")
+		_expect(column.get_global_rect().position.x >= root.get_visible_rect().size.x * 0.55
+				and mark.get_global_rect().end.y < column.get_global_rect().position.y
+				and usable.encloses(mark.get_global_rect()), "The menu clears both faces and the wordmark at %s" % pixels)
 		_expect(usable.encloses(column.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(_button("Credits").get_global_rect()),
 				"All title actions fit the safe area at %s" % pixels)
 		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,

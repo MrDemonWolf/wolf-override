@@ -1,5 +1,5 @@
 extends Control
-## Thread-load the title and both rooms over the same corridor painting used by the menu.
+## Thread-load the title and both rooms over the same painting used by the menu.
 
 const TITLE_PATH := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")
@@ -26,7 +26,6 @@ var _preferences := Preferences.new()
 func _ready() -> void:
 	AppleIcon.apply()
 	_preferences.restore()
-	_cover.get_node("Wordmark").hide()
 	$Stage/Credit.visible = not _preferences.studio_intro_seen
 	_retry.pressed.connect(_start_load)
 	get_viewport().size_changed.connect(_fit)
@@ -41,7 +40,7 @@ func _start_load() -> void:
 	if load_error:
 		_show_load_failure()
 		return
-	_status.text = "Loading assets"
+	_status.text = "Loading"
 	_bar.value = 0.0
 	_bar.show()
 	_retry.hide()
@@ -58,38 +57,28 @@ func _show_load_failure() -> void:
 	_fit()
 
 
-## Use the title's quiet area for a logo-free readout. Convert the 4 px track
-## and the minimum readable text and Retry sizes from window pixels to canvas units.
+## Reserve the menu column for live progress or Retry. Scale the track and minimum
+## text size from window pixels to canvas units, including in a small desktop window.
 func _fit() -> void:
-	_cover.fit(touch_enabled)
-	var wordmark: TextureRect = _cover.get_node("Wordmark")
-	var safe := OpeningTouchControls.safe_rect(get_viewport())
-	var portrait := safe.size.y > safe.size.x
+	_cover.fit()
+	var area: Rect2 = _cover.actions
 	var pixel_scale := float(get_window().size.x) / maxf(1.0, get_viewport_rect().size.x)
-	# Keep the error on the wider action column at tiny desktop sizes.
-	var text_width := wordmark.size.x
-	if load_error and not portrait:
-		text_width = minf(_cover.actions.size.x, safe.end.x - wordmark.position.x - 12.0)
 	var font_size := maxi(20, ceili((12.0 if load_error else 14.0) / pixel_scale))
-	var readout_y := wordmark.position.y if portrait else safe.position.y + safe.size.y * 0.42
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if portrait else HORIZONTAL_ALIGNMENT_LEFT
 	_status.add_theme_font_size_override(&"font_size", font_size)
-	_status.position = Vector2(wordmark.position.x, readout_y)
-	_status.size = Vector2(text_width, font_size * 1.5)
-	_bar.position = Vector2(wordmark.position.x, _status.get_rect().end.y + 6.0)
-	_bar.size = Vector2(wordmark.size.x, 4.0 / pixel_scale)
+	_status.position = area.position
+	_status.size = Vector2(area.size.x, 0.0)
+	_bar.position = Vector2(area.position.x, _status.get_rect().end.y + 12.0)
+	_bar.size = Vector2(area.size.x, 4.0 / pixel_scale)
 	var credit: Label = $Stage/Credit
-	credit.horizontal_alignment = _status.horizontal_alignment
-	credit.add_theme_font_size_override(&"font_size", maxi(15, ceili(11.0 / pixel_scale)))
-	credit.position = Vector2(wordmark.position.x, _bar.get_rect().end.y + 12.0)
-	credit.size = Vector2(wordmark.size.x, 0.0)
+	credit.add_theme_font_size_override(&"font_size", maxi(16, ceili(11.0 / pixel_scale)))
+	credit.position = Vector2(area.position.x, _bar.get_rect().end.y + 18.0)
+	credit.size = Vector2(area.size.x, 0.0)
 	if _retry.visible:
-		var retry_height := OpeningTouchControls.target_side(get_viewport(), safe) if touch_enabled else maxf(52.0, 32.0 / pixel_scale)
-		var retry_width := minf(text_width, 200.0)
-		var left := wordmark.position.x + ((wordmark.size.x - retry_width) * 0.5 if portrait else 0.0)
+		var safe := OpeningTouchControls.safe_rect(get_viewport())
+		var height := OpeningTouchControls.target_side(get_viewport(), safe) if touch_enabled else maxf(52.0, 32.0 / pixel_scale)
 		_retry.add_theme_font_size_override(&"font_size", font_size)
-		_retry.position = Vector2(left, minf(_status.get_rect().end.y + 6.0, safe.end.y - retry_height - 6.0))
-		_retry.size = Vector2(retry_width, retry_height)
+		_retry.position = Vector2(area.position.x, minf(_status.get_rect().end.y + 10.0, safe.end.y - height - 6.0))
+		_retry.size = Vector2(minf(area.size.x, 200.0), height)
 
 
 ## Route player input to Retry on failure. During a wait, an accept press belongs to
