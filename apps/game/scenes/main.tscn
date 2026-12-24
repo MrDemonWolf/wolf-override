@@ -180,6 +180,11 @@ visible = false
 theme_type_variation = &"InstrumentLabel"
 autowrap_mode = 3
 
+[node name="PausedDialogue" type="Label" parent="Interface/Console/Column/Scroll/Stack"]
+unique_name_in_owner = true
+visible = false
+autowrap_mode = 3
+
 [node name="Menu" type="VBoxContainer" parent="Interface/Console/Column/Scroll/Stack"]
 unique_name_in_owner = true
 

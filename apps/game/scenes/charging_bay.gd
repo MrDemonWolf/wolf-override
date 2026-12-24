@@ -164,6 +164,17 @@ func _ready() -> void:
 	$Inspector.draw.connect(_draw_service_check)
 
 
+## Enlarge the order's native labels in step with dialogue. Their stack reflows inside
+## the glass, so the record and the charging bay keep their framing.
+func set_large_captions(enabled: bool) -> void:
+	super(enabled)
+	var factor := float(caption_size) / RoomPrompt.CAPTION_NORMAL
+	var normal_sizes := PackedInt32Array([18, 16, 21, 17])
+	for index in normal_sizes.size():
+		var label: Label = $Order/Text.get_child(index)
+		label.add_theme_font_size_override("font_size", roundi(normal_sizes[index] * factor))
+
+
 ## Follow the autonomous performance. The actor never waits
 ## for a command to wake, refuse, or walk. Scene handoff emits exactly once.
 func _physics_process(delta: float) -> void:
