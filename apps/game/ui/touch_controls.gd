@@ -17,6 +17,13 @@ const MENU_ROW_HEIGHT := 56.0
 static var display_safe_area: Callable = func() -> Rect2i:
 	return DisplayServer.get_display_safe_area() if OS.has_feature("mobile") else Rect2i()
 
+## Seconds between safe-area checks on a handheld. Turning the device between its two
+## landscape sides keeps the window size, so Viewport.size_changed never fires, yet a
+## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
+## controls within a glance without a platform call every frame.
+const SAFE_AREA_POLL := 0.25
+var _safe_area := Rect2i()
+var _safe_area_wait := 0.0
 var side := 0.0
 @onready var left: TouchScreenButton = $Left
 @onready var right: TouchScreenButton = $Right
@@ -24,6 +31,7 @@ var side := 0.0
 
 
 func _ready() -> void:
+	_safe_area = display_safe_area.call()
 	for button: TouchScreenButton in [left, right]:
 		button.pressed.connect(_move)
 		button.released.connect(_move)
@@ -32,7 +40,21 @@ func _ready() -> void:
 	_fit()
 
 
-## Only the workshop exposes walking. Hiding the overlay releases its owned touch indices.
+## Refit every safe-area layout when the display's safe area moves without a resize (see
+## SAFE_AREA_POLL). Each layout script already refits on Viewport.size_changed, so this overlay
+## re-announces that signal instead of reaching into each of them. delta is in seconds.
+func _process(delta: float) -> void:
+	_safe_area_wait -= delta
+	if _safe_area_wait > 0.0:
+		return
+	_safe_area_wait = SAFE_AREA_POLL
+	var area: Rect2i = display_safe_area.call()
+	if area != _safe_area:
+		_safe_area = area
+		get_viewport().size_changed.emit()
+
+
+## Keep Pause available between actions. Hiding the overlay releases its owned touch indices.
 func present(walking: bool) -> void:
 	left.visible = walking
 	right.visible = walking

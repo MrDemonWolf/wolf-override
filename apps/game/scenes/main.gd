@@ -58,13 +58,6 @@ var _settings_parent: StringName
 const KEYBOARD_LEGEND := ["← → / A D  Move", "Enter / Space  Select", "Esc  Resume"]
 const CONTROLLER_LEGEND := ["Stick / D-pad  Move", "A  Select", "B / Menu  Resume"]
 
-## Seconds between safe-area checks on a handheld. Turning the device between its two
-## landscape sides keeps the window size, so Viewport.size_changed never fires, yet a
-## one-sided camera cutout moves to the opposite edge. Four checks a second refit the
-## controls within a glance without a platform call every frame.
-const SAFE_AREA_POLL := 0.25
-var _safe_area := Rect2i()
-var _safe_area_wait := 0.0
 var touch_enabled := OS.has_feature("mobile")
 ## True while the last input was a controller button or a stick pushed past half travel.
 ## A key, mouse button or screen touch press switches back to the other controls.
@@ -93,7 +86,6 @@ func _ready() -> void:
 	for tab: Button in %Tabs.get_children():
 		tab.pressed.connect(_reset_scroll)
 	preferences.restore()
-	_safe_area = OpeningTouchControls.display_safe_area.call()
 	AppleIcon.apply()
 	_connect_menu_sounds(%Toolbar)
 	_connect_menu_sounds(%Tabs)
@@ -417,8 +409,6 @@ func _menu_step(event: InputEvent, action: StringName) -> bool:
 func _process(delta: float) -> void:
 	if preferences.show_fps or %FpsCounter.visible:
 		_update_fps_counter(delta)
-	if touch_enabled:
-		_watch_safe_area(delta)
 	if screen == &"play":
 		room.update_prompt(_prompt)
 
@@ -489,12 +479,6 @@ func _fit_fps_counter(counter: Label) -> void:
 		counter.position.x = right - counter.size.x * counter.scale.x - inset
 
 
-## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
-func _touch_direction(direction: float) -> void:
-	if is_instance_valid(room) and room.has_method("set_touch_direction"):
-		room.set_touch_direction(direction)
-
-
 ## Closing the window leaves through quit_cleanly, which saves a run in progress first. project.godot
 ## sets auto_accept_quit=false, so the engine never quits on a close request by itself.
 ## A phone interruption releases held movement before it can return to the suspended game.
@@ -517,18 +501,10 @@ func _notification(what: int) -> void:
 			go_back()
 
 
-## Refit every safe-area layout when the display's safe area moves without a resize (see
-## SAFE_AREA_POLL). Each layout script already refits on Viewport.size_changed, so the shell
-## re-announces that signal instead of reaching into each of them. delta is in seconds.
-func _watch_safe_area(delta: float) -> void:
-	_safe_area_wait -= delta
-	if _safe_area_wait > 0.0:
-		return
-	_safe_area_wait = SAFE_AREA_POLL
-	var area: Rect2i = OpeningTouchControls.display_safe_area.call()
-	if area != _safe_area:
-		_safe_area = area
-		get_viewport().size_changed.emit()
+## Touch input belongs only to the live room. Returning from Pause starts with both arrows up.
+func _touch_direction(direction: float) -> void:
+	if is_instance_valid(room) and room.has_method("set_touch_direction"):
+		room.set_touch_direction(direction)
 
 
 ## Both rooms are resident after the studio ident. The new room owns the next physics tick.

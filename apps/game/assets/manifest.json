@@ -3,6 +3,66 @@
   "design_revision": 5,
   "assets": [
     {
+      "asset_id": "first-repair-bay",
+      "path": "apps/game/tests/repair/art/bay.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23. Original private WOLF//OVERRIDE environment study.",
+      "source_reference": "Uses the underground repair, reader and kit concepts for framing, with the characters omitted.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged downloaded 1862 × 845 RGB PNG. SHA-256 a049e2015f3a8172fbee6ca61507c7d1ce4987cbda0023ce84429b8f91df48d6.",
+      "implementation_status": "Background for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
+      "asset_id": "first-repair-nate-kneel",
+      "path": "apps/game/tests/repair/art/nate_repair.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23. Original private WOLF//OVERRIDE character study.",
+      "source_reference": "Uses the selected Nate B design and the phone repair prop study.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged downloaded 1254 × 1254 RGBA PNG. SHA-256 2130648e41a7ac13fbfe49a82c739877e16b68c860a3cb0f14281f2bd32b4cf3.",
+      "implementation_status": "Four Nate repair frames for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
+      "asset_id": "first-repair-nate-step",
+      "path": "apps/game/tests/repair/art/nate_step.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23. Original private WOLF//OVERRIDE character study.",
+      "source_reference": "Uses the selected Nate B design and the generated kneeling sheet.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged downloaded 1254 × 1254 RGBA PNG. SHA-256 a2768be4b81496eb90a75b9baf6c60e7a75690e384eac63299189ad246e49049.",
+      "implementation_status": "Six Nate standing and stepping frames for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
+      "asset_id": "first-repair-wolf",
+      "path": "apps/game/tests/repair/art/wolf_repair.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23. Original private WOLF//OVERRIDE character study.",
+      "source_reference": "Uses the W.O.L.F D pose and reader-nudge studies.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged downloaded 1672 × 941 RGBA PNG. SHA-256 80fe2c6d08621a5a03b5ca634f987a938bf77c5014518fe34eccb82b2f0f635e.",
+      "implementation_status": "W.O.L.F pose sheet for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
+      "asset_id": "first-repair-tools",
+      "path": "apps/game/tests/repair/art/tools.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23. Original private WOLF//OVERRIDE prop study.",
+      "source_reference": "Isolated from the original kit and repair studies in a second transparency pass.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted playtest art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged downloaded 1536 × 1024 RGBA PNG. SHA-256 7d29e93e73a1dadee6fc7184fa7db584b82f23e85e453fc8dfcf3d53ee835803.",
+      "implementation_status": "Repair equipment sheet for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
+      "asset_id": "first-repair-nate-space-voice",
+      "path": "apps/game/tests/repair/nate-space.wav",
+      "source_or_tool": "Kokoro 82M by hexgrad, rendered with kokoro-onnx 0.4.7. eSpeak NG supplies pronunciation only.",
+      "source_reference": "Stock am_adam from voices-v1.0.bin, matching engineer-check.wav. Rendered by scripts/render_opening_voices.py.",
+      "terms_reference": "Kokoro model and weights: Apache License 2.0, https://github.com/hexgrad/kokoro/blob/main/LICENSE. kokoro-onnx: MIT, https://github.com/thewh1teagle/kokoro-onnx. eSpeak NG: https://github.com/espeak-ng/espeak-ng.",
+      "rights_review_status": "Rendered speech of the project's own line using a Kokoro stock voice.",
+      "modifications": "Speed 1.0, unfiltered, peak-normalized to -3 dBFS. Mono 16-bit PCM at 22050 Hz, 1.595 s. SHA-256 9880a95e5993de93a64e067b08c14fbe9f92c457cc7f649c4ca45c2544e0ec1c.",
+      "implementation_status": "Nate's spoken hint for the separate first repair test scene. The standard export presets exclude tests."
+    },
+    {
       "asset_id": "wolf-bay-study-2026-12-05",
       "path": "art/generation/2026-12-05-wolf-bay-study/wolf-bay-study.jpg",
       "source_or_tool": "Grok Build GenerateImage, 2026-12-05. Created with Grok. One reference image, no second generation.",

@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
 [ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="workshop"]
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
-[ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="touch"]
 
 [ext_resource type="Texture2D" path="res://assets/characters/eng-seated-menu.png" id="engineer_art"]
 [ext_resource type="Texture2D" path="res://assets/characters/wolf-lie-pad.png" id="resting_wolf_art"]
@@ -38,19 +38,9 @@ save_summary = ExtResource("summary")
 [node name="Interface" type="CanvasLayer" parent="."]
 layer = 100
 
-[node name="TouchControls" type="Node2D" parent="Interface"]
+[node name="TouchControls" parent="Interface" instance=ExtResource("touch")]
 unique_name_in_owner = true
 visible = false
-script = ExtResource("touch")
-console_theme = ExtResource("3")
-
-[node name="Left" type="TouchScreenButton" parent="Interface/TouchControls"]
-passby_press = true
-
-[node name="Right" type="TouchScreenButton" parent="Interface/TouchControls"]
-passby_press = true
-
-[node name="Pause" type="TouchScreenButton" parent="Interface/TouchControls"]
 
 [node name="PointerPause" type="Button" parent="Interface"]
 unique_name_in_owner = true

@@ -330,8 +330,9 @@ func _check_credits(origin: StringName) -> void:
 ## must be named, by path or uid, by some other scene, resource, script, shader or the
 ## project or export settings; a resource's own uid header does not count. Every file there
 ## must be an entry's path, one of its published copies or a licence text its
-## terms_reference cites, not merely mentioned in prose. Every register entry must also
-## record the fields its future_entry_fields list requires. Reads source files only.
+## terms_reference cites, not merely mentioned in prose. The private repair media must
+## also be registered. Every entry needs the fields listed in future_entry_fields.
+## Reads source files only. The export checks verify that no test paths ship.
 func _check_asset_register() -> void:
 	var sources := {}
 	for path: String in _files_under("res://", ["gd", "tscn", "tres", "gdshader", "godot", "cfg"]):
@@ -347,10 +348,15 @@ func _check_asset_register() -> void:
 			named[copy] = true
 		for found: RegExMatch in cited.search_all(entry.terms_reference):
 			named[found.get_string()] = true
-	for path: String in _files_under("res://assets", []):
+	var paths := _files_under("res://assets", [])
+	paths.append_array(_files_under("res://tests/repair", []))
+	for path: String in paths:
 		if path.get_extension() in ["import", "uid"] or path == "res://assets/manifest.json":
 			continue
-		if FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]:
+		var ships := path.begins_with("res://assets/")
+		if not ships and path.get_extension() in ["gd", "tscn"]:
+			continue
+		if ships and (FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]):
 			var keys := ['"%s"' % path, '"%s"' % ResourceUID.id_to_text(ResourceLoader.get_resource_uid(path))]
 			var used := sources.keys().any(func(source: String) -> bool:
 				return source != path and keys.any(func(key: String) -> bool: return sources[source].contains(key)))
