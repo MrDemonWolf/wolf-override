@@ -27,7 +27,7 @@ static func progress_label(state: Dictionary) -> String:
 
 ## Read a numbered slot. An empty dictionary means it is available for a new game.
 ## A damaged or newer file stays occupied until the player explicitly deletes it.
-## A save whose last publish was interrupted reads from its backup (see storage/json_file.gd).
+## A missing or unreadable JSON document falls back to its backup (see storage/json_file.gd).
 static func read_slot(slot: int) -> Dictionary:
 	return read_slot_info(slot).state
 
@@ -80,7 +80,7 @@ static func write_slot(slot: int, checkpoint: Dictionary) -> Error:
 	return JsonFile.write(_path(slot), payload, MAX_BYTES)
 
 
-## Delete only the confirmed slot, with any backup left by an unfinished write, so the slot
+## Delete only the confirmed slot, with its backup, so the slot
 ## cannot come back from it. Retrying after a successful deletion is harmless.
 static func erase(slot: int) -> Error:
 	assert(slot >= 1 and slot <= SLOT_COUNT)

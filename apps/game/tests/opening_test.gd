@@ -157,7 +157,27 @@ func _check_preference_files() -> void:
 	var oversized := Preferences.new()
 	oversized.restore()
 	_expect(is_equal_approx(oversized.levels[&"Dialogue"], Preferences.MIX_DEFAULTS[&"Dialogue"]), "An oversized preferences file is ignored")
-	DirAccess.remove_absolute(Preferences.PATH)
+	_write_text(Preferences.PATH, "{")
+	_write_text(Preferences.LEGACY_PATH, "[audio]\ndialogue=73\n")
+	JsonFile.rename_override = func(from: String, _to: String) -> Error:
+		DirAccess.remove_absolute(from)
+		return FAILED
+	var recovered := Preferences.new()
+	recovered.restore()
+	JsonFile.rename_override = Callable()
+	_expect(is_equal_approx(recovered.levels[&"Dialogue"], 73.0) and FileAccess.file_exists(Preferences.LEGACY_PATH),
+			"Unreadable JSON restores the legacy preferences and a failed write preserves them")
+	recovered.restore()
+	var persisted := Preferences.new()
+	persisted.restore()
+	_expect(is_equal_approx(persisted.levels[&"Dialogue"], 73.0) and not FileAccess.file_exists(Preferences.LEGACY_PATH),
+			"The legacy preferences are cleared after a successful recovery")
+	var future := JSON.stringify({"version": Preferences.VERSION + 1, "dialogue": 25})
+	_write_text(Preferences.PATH, future)
+	persisted.restore()
+	_expect(persisted.save() != OK and FileAccess.get_file_as_string(Preferences.PATH) == future,
+			"Saving settings in an older game leaves newer-format preferences intact")
+	_expect(JsonFile.erase(Preferences.PATH) == OK, "Clear the preferences fixture and its backup before the opening")
 
 
 ## Reproduce Godot 4.7.2's Windows replace, which deletes the destination before moving the new
@@ -174,16 +194,16 @@ func _check_save_publish() -> void:
 		return FAILED
 	_expect(Saves.write_slot(2, newer) != OK and Saves.read_slot(2) == previous,
 			"A failed Windows-style replace keeps the previous checkpoint")
-	# Only the move fails; the copy fallback publishes and the backup is cleared.
+	# Only the move fails, so the copy fallback can publish.
 	JsonFile.rename_override = func(_from: String, to: String) -> Error:
 		DirAccess.remove_absolute(to)
 		return FAILED
 	_expect(Saves.write_slot(2, newer) == OK and Saves.read_slot(2) == newer, "A blocked move falls back to a copy")
 	JsonFile.rename_override = Callable()
-	_expect(not FileAccess.file_exists(path + JsonFile.BACKUP_SUFFIX) and not FileAccess.file_exists(path + JsonFile.TEMPORARY_SUFFIX),
-			"A finished publish leaves no backup or temporary file")
-	# A crash while copying leaves a partial slot beside the backup of the last good one.
-	DirAccess.copy_absolute(path, path + JsonFile.BACKUP_SUFFIX)
+	_expect(Saves.write_slot(2, previous) == OK and Saves.read_slot(2) == previous,
+			"An ordinary publish updates the primary checkpoint")
+	_expect(not FileAccess.file_exists(path + JsonFile.TEMPORARY_SUFFIX), "A finished publish clears its temporary file")
+	# Simulate the just-published file becoming unreadable without staging a backup by hand.
 	_write_text(path, "{\"checkpoint\": \"con")
 	_expect(Saves.read_slot(2) == newer, "A partial slot reads its backup")
 	var recovered := Saves.read_slot_info(2)
@@ -831,7 +851,16 @@ func _check_bay() -> bool:
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
 		return false
-	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
+	# Pause in the frame that queues the workshop handoff, before the deferred handler runs.
+	bay.finished.connect(shell._show_pause, CONNECT_ONE_SHOT)
+	var arrived := await _until(func() -> bool:
+		return is_instance_valid(shell.room) and shell.room.scene_file_path == "res://scenes/workshop.tscn")
+	if not _expect(arrived, "The cinematic crosses into the workshop without input"):
+		return false
+	if not _expect(paused and shell.screen == &"pause", "A pause at the cut stays in effect in the workshop"):
+		return false
+	await _press_menu("Resume")
+	return true
 
 
 ## Turn reflections back on from Pause and confirm the paused room's flag changes at once and its
@@ -1331,6 +1360,7 @@ func _check_radio_autosave_at_mic() -> void:
 ## Damaged files and checkpoints from a newer game stay occupied as "Unreadable save" until the
 ## player confirms deletion, so starting a game in that row can never overwrite them silently.
 func _check_damaged_slots() -> void:
+	_expect(Saves.erase(1) == OK, "The unreadable-slot fixture starts without a recoverable backup")
 	var valid := '{"version": %d, "checkpoint": "%s", "engineer_x": 300.0, "facing": 1}' % [Saves.VERSION, Saves.CONTROL]
 	_write_text(Saves._path(1), valid)
 	_expect(Saves.read_slot(1).get("checkpoint") == Saves.CONTROL, "The undamaged sample reads as a workshop checkpoint")

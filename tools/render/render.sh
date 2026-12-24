@@ -9,8 +9,8 @@
 # GODOT_ARGS. Inside the container the project is /work/project and the output folder is /work/out;
 # whatever the run writes to /work/out is copied back to OUT_DIR. --driver DIR copies capture scripts
 # into the project copy as res://review_capture/ (never into the real project). Every run is killed after
-# --timeout seconds (default 900) and its log is kept at JOB/run.log. The exit status is Godot's (124 = timed out),
-# or the import's when the project does not import (its log is JOB/import.log), or 64 for a bad option.
+# --timeout seconds (default 900) and its log is kept at JOB/run.log. A nonzero Godot or import status
+# passes through (124 = timed out). Logged errors and leaks fail with status 1. Bad options exit 64.
 # JOB must be one path segment (tools/render/validate_names.sh): it names the folder that rsync --delete,
 # find -delete and the container mount act on, so it is checked before anything is touched.
 # --keyboard LAYOUT gives the virtual screen another keyboard layout (an XKB symbols name such as "fr" for
@@ -18,7 +18,6 @@
 # (localization PR L7a); without it the layout is Xvfb's default, US QWERTY.
 set -euo pipefail
 
-image="wolf-godot-render:4.7.2"
 screen="2560x1440"
 job="default"
 driver=""
@@ -27,6 +26,9 @@ keyboard=""
 here="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source-path=SCRIPTDIR source=validate_names.sh
 source "$here/validate_names.sh"
+# shellcheck source=scripts/godot-helpers.sh
+source "$here/../../scripts/godot-helpers.sh"
+image="wolf-godot-render:${godot_version%.stable}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -79,6 +81,9 @@ import_project || import_status=$?
 if [[ $import_status -ne 0 ]]; then
   echo "render.sh: the import failed with status $import_status (see $cache/import.log)" >&2
   exit "$import_status"
+elif godot_log_failed "$cache/import.log"; then
+  echo "render.sh: the import logged Godot errors or leaked objects (see $cache/import.log)" >&2
+  exit 1
 fi
 
 # With --keyboard, a small shell first makes the layout the throwaway container's default, then becomes
@@ -104,6 +109,10 @@ status=${pipe[0]}
 # A log that could not be written is a failed run too, even when Godot itself exited 0.
 [[ $status -eq 0 && ${pipe[1]} -ne 0 ]] && status=${pipe[1]}
 [[ $status -eq 124 ]] && echo "render.sh: Godot was stopped after ${limit}s (see $cache/run.log)" >&2
+if [[ $status -eq 0 ]] && godot_log_failed "$cache/run.log"; then
+  echo "render.sh: the run logged Godot errors or leaked objects (see $cache/run.log)" >&2
+  status=1
+fi
 
 mkdir -p "$out"
 cp -R "$cache/out/." "$out/"
