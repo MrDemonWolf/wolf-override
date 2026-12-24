@@ -1,17 +1,29 @@
 import BrandLockup from './brand-lockup';
-import { landingWidth } from './landing-classes';
+import { homeWidth, landingWidth } from './landing-classes';
 import SiteCopyright from './site-copyright';
-import { footerGroups, withBase } from './site-links';
-import { creatorCredit, studioName } from '@/lib/press-kit';
+import { footerGroups } from './site-links';
+import { creatorCredit, designSystemPath, studioName } from '@/lib/press-kit';
 
 const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hover-always:text-accent';
 
 /**
- * The shared site footer: the logo and credit, three link groups
- * (site-links.ts) and the copyright line. `linkBase` is prefixed to landing-section anchors:
- * "" on the landing page, "/" on other pages.
+ * The homepage footer pairs the copyright with three destinations. Reference pages show
+ * the full creator credit, development resources and legal navigation.
  */
-export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
+export default function SiteFooter({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <footer className={`${homeWidth} flex flex-wrap items-center justify-between gap-x-6 border-t border-line pb-4 pt-2 text-body text-muted`}>
+        <SiteCopyright compact className="py-2" />
+        <nav aria-label="Site links" className="flex flex-wrap gap-x-[clamp(1.15rem,2.7vw,2.5rem)]">
+          <a href="/credits/" className={footerLink}>Credits</a>
+          <a href={designSystemPath} className={footerLink}>Press kit</a>
+          <a href="/privacy/" className={footerLink}>Privacy</a>
+        </nav>
+      </footer>
+    );
+  }
+
   return (
     <footer className="border-t border-line bg-panel">
       <div className={`${landingWidth} grid grid-cols-[1.7fr_repeat(3,minmax(0,1fr))] gap-x-8 gap-y-10 pt-12 pb-6 phone:grid-cols-[repeat(auto-fit,minmax(min(8rem,100%),1fr))] phone:gap-x-5 phone:gap-y-6 tablet:grid-cols-3 tablet:gap-x-6 tablet:gap-y-8`}>
@@ -27,7 +39,7 @@ export default function SiteFooter({ linkBase = '' }: { linkBase?: string }) {
             {group.links.map(([href, label]) => {
               const external = href.startsWith('https://');
               return (
-                <a key={href} href={withBase(href, linkBase)} className={footerLink}>
+                <a key={href} href={href} className={footerLink}>
                   {label}{external && <>&nbsp;<span aria-hidden="true">↗</span></>}
                 </a>
               );

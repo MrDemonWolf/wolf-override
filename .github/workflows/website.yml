@@ -9,6 +9,8 @@ on:
     paths:
       - 'apps/website/**'
       - 'apps/game/project.godot'
+      - 'apps/game/assets/brand/title-corridor.webp'
+      - 'art/press/wolf-override-cover.jpg'
       - 'scripts/check-website-*.sh'
       - 'scripts/check-website-*.py'
       - '.github/workflows/website.yml'

@@ -18,7 +18,7 @@ interface Props {
 
 const { title, description = siteDescription, canonical, article = false, notFound = false } = Astro.props;
 const path = Astro.url.pathname;
-const linkBase = path === '/' ? '' : '/';
+const home = path === '/';
 const image = `${siteUrl}${socialCover}`;
 ---
 
@@ -62,14 +62,14 @@ const image = `${siteUrl}${socialCover}`;
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <div class={landingRoot}>
-      <header class="@container/bar sticky top-0 z-30 border-b border-line bg-panel pt-[env(safe-area-inset-top)]">
-        <div class={`${landingWidth} flex min-h-19 items-center justify-between gap-5 py-3 phone:min-h-16 phone:py-2 landscape-phone:min-h-14 landscape-phone:py-1`}>
+      {!home && <header class="@container/bar sticky top-0 z-30 border-b border-line bg-panel pt-[env(safe-area-inset-top)] has-[[data-site-navigation]:not([data-enhanced])]:static">
+        <div class={`${landingWidth} flex min-h-19 items-center justify-between gap-5 py-3 nav-menu:flex-wrap phone:min-h-16 phone:gap-y-1 phone:py-2 landscape-phone:min-h-14 landscape-phone:py-1`}>
           <BrandLockup />
-          <LandingNavigation linkBase={linkBase} pathname={path} />
+          <LandingNavigation pathname={path} />
         </div>
-      </header>
+      </header>}
       <slot />
-      <SiteFooter linkBase={linkBase} />
+      <SiteFooter compact={home} />
     </div>
   </body>
 </html>

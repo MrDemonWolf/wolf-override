@@ -69,14 +69,6 @@ export const gameplay = [
 /** Full-resolution gameplay original for the enlarged view and press downloads. */
 export const stillPath = (file: string) => `/press/${file}.jpg`;
 
-/** Gallery thumbnail and display widths in pixels, matching scripts/make_brand.py. */
-export const stillThumbWidth = 320;
-export const stillDisplayWidths = [768, 1536] as const;
-export const stillPreviewPath = (file: string, width: number) => `/press/${file}-${width}.webp`;
-
-/** Small portrait for the landing press card. The press kit links to the full cover. */
-export const categoryCoverPreview = { src: '/press/wolf-override-category-cover-480.webp', width: 480, height: 640 };
-
 /** Current facts for the press kit and FACTS.txt. */
 export const facts: [label: string, value: string][] = [
   ['Name', `${gameName.name} (formerly written ${gameName.former})`],
@@ -162,7 +154,8 @@ export const downloadUrl = (file: PressFile) => file.publishAs ?? file.source.sl
 export const pressFiles: PressFile[] = [
   ...logoFiles,
   { zipPath: 'art/wolf-override-category-cover.jpg', source: '../../art/press/wolf-override-cover.jpg', publishAs: categoryCover, title: 'Portrait cover (JPEG, 1200×1600)' },
-  { zipPath: 'art/corridor-hero.webp', source: '../game/assets/brand/title-corridor.webp', publishAs: gameArtwork, title: 'Artwork without type (WebP, 1672×941)' },
+  { zipPath: 'art/corridor-hero.webp', source: '../game/assets/brand/title-corridor.webp', publishAs: '/press/corridor-hero.webp', title: 'Earlier corridor illustration (WebP, 1672×941)' },
+  { zipPath: 'art/repair-bay-key-art.webp', source: `public${gameArtwork}`, title: 'Underground bay artwork (WebP, 1672×941)' },
   { zipPath: 'art/wolf-override-social-cover.jpg', source: `public${socialCover}`, title: 'Link preview (JPEG, 1200×630)' },
   ...gameplay.map(({ file, title }) => ({ zipPath: `screenshots/${file}.jpg`, source: `public${stillPath(file)}`, title: `${title} (JPEG, 1920×1080)` })),
   { zipPath: 'creator/rescue-crew-thumbnail.jpg', source: `public${creatorThumbnail}`, title: 'Creator thumbnail (JPEG, 1280×720)' },

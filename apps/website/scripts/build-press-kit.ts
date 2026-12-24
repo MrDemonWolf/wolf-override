@@ -42,7 +42,7 @@ function pressTexts(): Record<(typeof kit.pressTextFiles)[number]['zipPath'], st
       heading(`${kit.gameName.name} artwork`),
       'Use art/wolf-override-category-cover.jpg for the 3:4 game cover.',
       'Use art/wolf-override-social-cover.jpg for wide link previews.',
-      'Use art/corridor-hero.webp when you need the painting without the title.',
+      'Use art/repair-bay-key-art.webp for the current painting without the title.',
       'Screenshots are actual frames from the playable opening. The creator folder includes an editable thumbnail.',
       '',
       heading('Logos'),

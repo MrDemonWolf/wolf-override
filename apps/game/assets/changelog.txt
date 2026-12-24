@@ -31,7 +31,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Pause stays open if the charging bay hands off to the workshop in the same frame. Checked with a headless handoff regression.
 - Continue can recover the previous checkpoint when the newest save becomes unreadable. Checked headlessly with an interrupted replace and a damaged save file.
 - If a checkpoint cannot be saved, the previous checkpoint stays available, including on Windows. Headless test with a simulated failed Windows file replace; not tried on Windows.
-- If the studio screen says Load failed, tap or press any button to retry. Checked with a headless test.
+- If the studio screen says Couldn’t load game., use Retry to start loading again. Checked with a headless test.
 - Quit on the title, closing the window at any time from the studio card on, and Android Back on the studio card or the title now stop every sound and wait a moment for the audio to let go before the game ends, so debug builds no longer report leaked audio at exit. Closing the window during play still saves first. Headless tests and a packaged macOS debug build only; not played by hand.
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
@@ -60,7 +60,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Updated the engineer’s portrait and poses across the title, settings, repair and workshop. Checked with container renders.
 - Repainted the charging cage frame and added an illustrated terminal hatch. Checked in phone-sized container stills.
 - Settings seats the engineer at workbench height in a steel chair clear of the lamp. Resting WOLF uses his gameplay proportions. The title wordmark has more room between lines. Rendered stills only; not played by hand.
-- Credits now share the workshop console, with larger creator names and left-aligned sections. Pause highlights Resume. Rendered stills only; not played by hand.
+- Pause highlights Resume. Rendered stills only; not played by hand.
 - The Director appears on a wall receiver in the charging bay, with separate portraits for listening, speaking and pausing. Headless tests and rendered stills only; not played by hand.
 - WOLF's charging cage has a lower roof, fixed front and rear glazing, and a right-end grille that rolls up after its bolt clears. Rendered stills only; not played by hand.
 - WOLF lifts his paws, and the engineer shifts weight with each step. Rendered stills only; the motion has not been played by hand.
@@ -69,13 +69,13 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The title, app icons and website share the mechanical wolf from the Apple icon. Checked in container renders, a rebuilt Mac icon and exported artwork.
 - The intercom uses separate painted layers for the cabinet, switch recess and steel handle that moves under WOLF's paw. Rendered stills only; not played by hand.
 - Wide phones show the whole workshop walking lane. A light along the charging pad goes dark when WOLF steps off. Headless tests and phone-sized rendered stills only; not tried on a phone.
-- The blue MrDemonWolf company mark fades in on black above a live loading bar. The WOLF//OVERRIDE title appears over the charging bay when a new game begins. Headless tests and rendered stills only; not played by hand.
+- The WOLF//OVERRIDE title appears over the charging bay when a new game begins. Headless tests and rendered stills only; not played by hand.
 - A painted steel door slides into a wall pocket as WOLF approaches the workshop. The open passage stays visible from the workbench. Headless tests and rendered stills only; not played by hand.
 - The opening restores the cover painting and painted character poses. The charging bay and workshop use worn steel, work lights and a clear path between rooms. Rendered stills only; not played by hand.
 - The engineer's file reader in the charging bay draws in front of the cage, without dark steps across its screen. Rendered stills only; not played by hand.
 - WOLF keeps at least half his outline while he turns around, instead of thinning to a flat card. Headless test and rendered stills only; the turn has not been played by hand.
 - Touch buttons, the settings panel, the loading bar, the caption plate and the title slashes take their colours from the shared menu palette. Rendered stills only; not played by hand.
-- The credit roll's headings take the brand cyan and the menu amber from the same palette, so its CREATED BY line moves from its own amber (#EFBA78) to the menu's (#EDBD89). Checked by the headless credits test and a rendered still; not played by hand.
+- The CREATED BY heading in Credits uses the menu's amber. Checked by the headless credits test and a rendered still; not played by hand.
 - Android includes a single-colour wolf for themed icons. Checked both foregrounds against the 66 dp safe zone.
 - The Windows icon carries the wolf at six sizes. Checked the icon file, without running Windows.
 - The new directory cover shows the engineer and WOLF together under the two-line title. Checked at thumbnail size.
@@ -108,7 +108,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Captions include the speaker in the accessible name. The frame counter leaves room for Pause. Checked with headless tests and rendered stills.
 - The Settings toolbar keeps its heading and Back above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.
 - Use the controller D-pad or left stick to read Credits and move through its links. Checked with headless navigation tests.
-- Settings and Credits keep Back in view while the page scrolls. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
+- Settings and the Credits details keep Back in view when scrolling. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
 - Credits include touch-sized links to creator permissions, privacy, licenses and sources. Headless tests only; opening a link in a phone's browser not tried on a device.
 - Touch players can pause during the opening and walk as soon as WOLF pauses in the workshop doorway. Headless touch tests only; not tried on a device.
 - Reduced motion holds the camera steady during the bay reveal. Headless tests only; not played by hand.
@@ -132,13 +132,14 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Controls names the keyboard keys (arrows or A and D, Enter or Space, Esc) and the controller buttons (stick or D-pad, A, B, Start or Menu). Headless test and rendered stills only; not played by hand.
 
 -- Website --
+- The Play page explains test-build signing and identifies the app to open on each platform. Checked with the website build and browser preview.
+- The homepage shows the underground bay and one preview image of the redesigned repair. The playtest button identifies the available opening. Play, press, creator and sharing pages use the same artwork and premise. Checked with the site build and desktop and phone browser previews.
 - The credits list the title painting and interface references. Checked in the site build.
-- Apply MrDemonWolf typography and spacing with macOS-style rounded controls and the WOLF//OVERRIDE palette. Link to gameplay beside the playtest action. Update page titles, search descriptions and changelog navigation for search engines. Checked with contrast calculations, the static export, and desktop and phone browser tests.
+- Apply MrDemonWolf typography and spacing with macOS-style rounded controls and the WOLF//OVERRIDE palette. Update page titles, search descriptions and changelog navigation for search engines. Checked with contrast calculations, the static export, and desktop and phone browser tests.
 - Add App Store and Google Play coming-soon entries, give older changelog milestones their own pages, and refine the site layout. Checked in the static export and in desktop and phone browser tests.
-- Find current Mac, Windows, and Android test builds by platform on the Play page. Jump directly to change categories from the changelog. Checked with the static export and desktop and phone browser tests.
+- Find current Mac, Windows, Windows on Arm and Android builds from the latest successful main-branch push. Browse the GitHub build archive if some downloads are unavailable. Jump directly to change categories from the changelog. Checked with the static export and headless browser fixtures for paginated and unavailable builds.
 - The marketing site now builds with Astro. Play, Press, Credits and legal pages use shorter URLs, and developer guides live in the repository. Checked with the static export, browser navigation and link checks.
-- The homepage puts the playtest download beside development updates and displays four gameplay screenshots. The gallery uses smaller previews and opens originals on demand. Checked at desktop and phone widths in headless Chrome.
-- The compact menu and full-screen gallery support keyboard and touch. Screenshot links focus the gallery, and the sticky menu keeps text from scrolling behind it. Checked in Chrome, Firefox and WebKit.
+- Inner pages keep the compact menu accessible by keyboard and touch, with a visible navigation list when JavaScript is disabled. Checked in headless Chrome at desktop and phone widths.
 - The press kit includes the cover, logo variants, gameplay screenshots, editable creator art and credits. Checked the individual downloads against the ZIP and site export.
 - The Play page covers saves, settings, voice previews and controls for keyboard, controller and touch. It also links to the prototype archive. Checked in the site build and headless Chrome.
 - The footer groups player, development and legal links. Privacy, Terms and Creator Permissions explain local storage and streaming. Licensing confirms the full game will be free. Checked with the static export and desktop and phone browser tests.
@@ -184,7 +185,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - bun run brand:build exports the same artwork for the game, site and store listings. Checked by rebuilding the files twice.
 - The local game check fails on even a single object leaked at exit, and first proves it can catch one with a probe that must run cleanly. Checked headlessly against deliberately broken copies.
 - The Windows startup check in CI boots the console build with --boot-check, which leaves through the game's own clean quit once the title music plays, and judges its output with the same shared Godot check as the local game check, so errors and leaked objects fail it. Its first Windows runs caught the title music leaked at exit. The local game check boots the same way, also closes the window on the studio card and in Settings with its test tone playing, and proves that a quit without the wait for the audio mixer fails on the title and on the studio card. Checked headlessly and on a packaged macOS debug build; not yet rerun on Windows runners.
-- The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, one credit step per stick push, exact arrow and D-pad steps, focus after cancelling and the safe-area refit. Checked headlessly; each new check failed against a deliberately broken copy.
+- The opening test covers Android Back in Settings, Credits, play and on the studio card, Start/Menu, A/D walking, credit details and links, arrow and D-pad navigation, focus after cancelling and the safe-area refit. Checked with headless tests.
 - The opening test also covers all four mixer levels, fullscreen and keep-awake after a reload, floor reflections across rooms, damaged save files, the 0% and 50% save rows and resuming from the charging bay and the doorway. Checked headlessly; each new check failed against a deliberately broken copy.
 - Settings changed from Pause reach the paused room through the same call a room makes as it starts, so a new preference cannot work at the start of a room but not from Pause. The paused room redraws only when reflections actually change, not on every volume step. Checked by the headless test that switches reflections and caption size from Pause.
 - Test builds pack only the licence text of the one font they ship, Montserrat, beside the changelog; the Roboto, Noto Sans CJK and controller prompt notices from the earlier prototype stay in the repository. Checked with a headless Windows pack export.

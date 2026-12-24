@@ -1,16 +1,20 @@
 ---
 import { chipLink, navLink } from './landing-classes';
-import { isLandingFragment, mainNavLinks, withBase } from './site-links';
+import { followPath, mainNavLinks } from './site-links';
 
-interface Props { linkBase: string; pathname: string }
-const { linkBase, pathname } = Astro.props;
-const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-line/50 nav-menu:px-1 nav-menu:text-base`;
+interface Props { pathname: string }
+const { pathname } = Astro.props;
+const style = [
+  navLink, 'nav-menu:px-1',
+  'nav-menu:group-data-enhanced/site-nav:min-h-13 nav-menu:group-data-enhanced/site-nav:text-base',
+  'nav-menu:group-data-enhanced/site-nav:border-b nav-menu:group-data-enhanced/site-nav:border-line/50',
+];
 ---
 
-<div data-site-navigation class="ml-auto min-w-0 shrink-0 font-heading">
+<div data-site-navigation class="group/site-nav ml-auto min-w-0 shrink-0 font-heading nav-menu:not-data-enhanced:basis-full">
   <button
     type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open navigation menu"
-    class="hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold nav-menu:inline-flex"
+    class="hidden min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold nav-menu:group-data-enhanced/site-nav:inline-flex"
   >
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
       <path data-open-icon d="M2 5H22M2 12H22M2 19H22" />
@@ -18,13 +22,20 @@ const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-li
     </svg>
   </button>
   <nav id="site-menu" aria-label="Main navigation" data-open="false"
-    class="flex items-center gap-2 nav-menu:absolute nav-menu:inset-x-0 nav-menu:top-full nav-menu:max-h-[calc(100dvh-100%)] nav-menu:flex-col nav-menu:items-stretch nav-menu:gap-0 nav-menu:overflow-y-auto nav-menu:overscroll-contain nav-menu:border-y nav-menu:border-line nav-menu:bg-panel nav-menu:px-5 nav-menu:py-3 nav-menu:pb-[max(1.25rem,env(safe-area-inset-bottom))] nav-menu:shadow-panel nav-menu:data-[open=false]:hidden">
-    {mainNavLinks.map(([anchor, label]) => {
-      const href = withBase(anchor, linkBase);
-      const current = !isLandingFragment(anchor) && pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
-      return <a href={href} class={style} aria-current={current ? 'page' : undefined}>{label}</a>;
+    class:list={[
+      'flex items-center gap-2 nav-menu:flex-wrap',
+      'nav-menu:group-data-enhanced/site-nav:absolute nav-menu:group-data-enhanced/site-nav:inset-x-0 nav-menu:group-data-enhanced/site-nav:top-full',
+      'nav-menu:group-data-enhanced/site-nav:max-h-[calc(100dvh-100%)] nav-menu:group-data-enhanced/site-nav:overflow-y-auto nav-menu:group-data-enhanced/site-nav:overscroll-contain',
+      'nav-menu:group-data-enhanced/site-nav:flex-col nav-menu:group-data-enhanced/site-nav:flex-nowrap nav-menu:group-data-enhanced/site-nav:items-stretch nav-menu:group-data-enhanced/site-nav:gap-0',
+      'nav-menu:group-data-enhanced/site-nav:border-y nav-menu:group-data-enhanced/site-nav:border-line nav-menu:group-data-enhanced/site-nav:bg-panel nav-menu:group-data-enhanced/site-nav:shadow-panel',
+      'nav-menu:group-data-enhanced/site-nav:px-5 nav-menu:group-data-enhanced/site-nav:py-3 nav-menu:group-data-enhanced/site-nav:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+      'nav-menu:group-data-enhanced/site-nav:data-[open=false]:hidden',
+    ]}>
+    {mainNavLinks.map(([href, label]) => {
+      const current = pathname === href;
+      return <a href={href} class:list={style} aria-current={current ? 'page' : undefined}>{label}</a>;
     })}
-    <a href={withBase('#follow', linkBase)} class={`${chipLink} ml-5 nav-menu:mt-4 nav-menu:ml-0`}>Follow development</a>
+    <a href={followPath} class={`${chipLink} ml-5 nav-menu:ml-0 nav-menu:group-data-enhanced/site-nav:mt-4`}>Follow development</a>
   </nav>
 </div>
 
@@ -64,5 +75,7 @@ const style = `${navLink} nav-menu:min-h-13 nav-menu:border-b nav-menu:border-li
     window.addEventListener('resize', () => {
       if (!button.getClientRects().length) setOpen(false);
     });
+    // Keep the links in the page flow until the disclosure button can operate.
+    region.dataset.enhanced = '';
   }
 </script>

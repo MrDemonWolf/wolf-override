@@ -73,7 +73,7 @@
   @container bar (width < 55rem) { @slot; }
 }
 @custom-variant landscape-phone {
-  @media (min-width: 48rem) and (max-height: 31rem) { @slot; }
+  @media (min-width: 35rem) and (max-height: 31rem) and (orientation: landscape) { @slot; }
 }
 @custom-variant menu {
   @media (max-width: 980px) { @slot; }
