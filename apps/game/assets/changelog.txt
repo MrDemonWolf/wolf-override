@@ -34,6 +34,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The reset retired the previous entry scene. The previous chapter, dialogue, rooms and menus were retired for the story rewrite. Checked by the headless startup and opening tests.
 
 -- Art --
+- The title screen keeps copyright at lower left and shows the version at lower right in development builds. Checked with the headless opening route and desktop and phone renders.
 - Loading, the main menu and Credits share a close-up of Nate and W.O.L.F in the underground bay. Checked in desktop and phone renders.
 - Settings shows W.O.L.F lying on the workshop floor beside the chair, fully in the frame. Checked with the headless opening route.
 - The radio close-up draws the engineer on a finer mesh, so the hood and jaw keep the painting instead of breaking into facets. The scope keeps its painted trace, and the handset lead is a coil. Checked with the headless opening route.

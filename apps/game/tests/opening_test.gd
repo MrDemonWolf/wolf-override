@@ -68,6 +68,10 @@ func _run() -> void:
 		return
 	var wordmark: TextureRect = shell.get_node("%CorridorCover/Wordmark")
 	_expect(wordmark.is_visible_in_tree() and wordmark.texture != null and wordmark.accessibility_name == "WOLF//OVERRIDE", "The cover title preserves the two slashes")
+	var build_version: Label = shell.get_node("%TitleFooter/BuildVersion")
+	_expect(build_version.is_visible_in_tree() == OS.is_debug_build()
+			and build_version.text == "v%s" % ProjectSettings.get_setting("application/config/version"),
+			"The title reads its development build label from the project version")
 	_check_focus_style()
 	await _tap(KEY_DOWN)
 	_expect(shell.get_node("MenuHover").playing, "Moving between menu rows ticks")
@@ -284,6 +288,7 @@ func _check_studio_sizes(studio: Control, bar: ProgressBar) -> void:
 ## Open Credits, verify the website handoff and use the D-pad to reach Back and licenses.
 func _check_credits(origin: StringName) -> void:
 	await _press_menu("Credits")
+	_expect(not shell.get_node("%TitleFooter").is_visible_in_tree(), "Credits does not show the title footer")
 	_expect(shell.get_node("MenuSelect").playing, "Selecting a menu row clicks")
 	var summary: RichTextLabel = shell.get_node("%Menu/CreditsSummary")
 	var words := summary.get_parsed_text()
@@ -1563,6 +1568,7 @@ func _check_phone_menu() -> void:
 	var original_area := OpeningTouchControls.display_safe_area
 	var column: Control = shell.get_node("%Column")
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
+	var footer: Control = shell.get_node("%TitleFooter")
 	var counter: Label = shell.get_node("%FpsCounter")
 	shell.preferences.show_fps = true
 	for pixels: Vector2i in [Vector2i(568, 320), Vector2i(667, 375), Vector2i(2796, 1290)]:
@@ -1579,6 +1585,9 @@ func _check_phone_menu() -> void:
 				and usable.encloses(mark.get_global_rect()), "The menu clears both faces and the wordmark at %s" % pixels)
 		_expect(usable.encloses(column.get_global_rect()) and scroll.get_global_rect().grow(1).encloses(_button("Credits").get_global_rect()),
 				"All title actions fit the safe area at %s" % pixels)
+		_expect(footer.is_visible_in_tree() and usable.encloses(footer.get_global_rect())
+				and scroll.get_global_rect().end.y < footer.get_global_rect().position.y,
+				"The separate footer fits the phone and clears the menu at %s" % pixels)
 		_expect(summary.get_line_count() == 1 and summary.get_global_rect().end.y <= summary.get_parent().get_parent().get_global_rect().end.y,
 				"Continue keeps its checkpoint on one line at %s" % pixels)
 		_expect(usable.encloses(counter.get_global_rect()) and not counter.get_global_rect().intersects(shell.get_node("%CorridorCover/Wordmark").get_global_rect()),

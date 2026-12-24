@@ -21,10 +21,14 @@ var _instrument := Rect2()
 ## Console-local bounds of the settings illustration. Empty when the characters are hidden.
 var workbench_wolf_rect := Rect2()
 var _workbench_engineer_rect := Rect2()
+@onready var _title_footer: HBoxContainer = %TitleFooter
 
 
 ## Rebuild both the artwork crop and the control layout on a display mode or window resize.
 func _ready() -> void:
+	var version: Label = _title_footer.get_node("BuildVersion")
+	version.visible = OS.is_debug_build()
+	version.text = "v%s" % ProjectSettings.get_setting("application/config/version")
 	get_viewport().size_changed.connect(_layout)
 	visibility_changed.connect(_sync_cover)
 	_layout()
@@ -73,6 +77,7 @@ func _layout() -> void:
 	_compact = size.y < 390.0
 	heading.visible = _page != &"title" and not %Toolbar.visible
 	var title := _page == &"title"
+	_title_footer.visible = title
 	%Menu.size_flags_vertical = Control.SIZE_EXPAND_FILL if title else Control.SIZE_FILL
 	%Menu.add_theme_constant_override("separation", 3 if title else 7)
 	stack.add_theme_constant_override("separation", 6 if _compact else 18)
@@ -85,6 +90,14 @@ func _layout() -> void:
 		stack.alignment = BoxContainer.ALIGNMENT_BEGIN
 		stack.add_theme_constant_override("separation", 5)
 		var bounds := get_global_transform().affine_inverse() * cover.actions
+		if title:
+			var safe := get_global_transform().affine_inverse() * OpeningTouchControls.safe_rect(get_viewport())
+			var edge := clampf(safe.size.x * 0.03, 12.0, 36.0)
+			var height := _title_footer.get_combined_minimum_size().y
+			_title_footer.position = Vector2(safe.position.x + edge, safe.end.y - 12.0 - height)
+			_title_footer.size = Vector2(safe.size.x - 2.0 * edge, height)
+			# Focus can scroll the menu without moving or covering the legal line.
+			bounds.size.y = maxf(0.0, minf(bounds.end.y, _title_footer.position.y - 2.0) - bounds.position.y)
 		column.position = bounds.position
 		column.size = bounds.size
 		_keep_menu_reachable(column)

@@ -188,6 +188,25 @@ unique_name_in_owner = true
 theme_type_variation = &"SecondaryText"
 autowrap_mode = 3
 
+[node name="TitleFooter" type="HBoxContainer" parent="Interface/Console"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+
+[node name="Copyright" type="Label" parent="Interface/Console/TitleFooter"]
+mouse_filter = 2
+theme_type_variation = &"SecondaryText"
+theme_override_font_sizes/font_size = 14
+text = "© 2026 MrDemonWolf, Inc."
+
+[node name="BuildVersion" type="Label" parent="Interface/Console/TitleFooter"]
+visible = false
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"SecondaryText"
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 2
+
 [node name="MenuMusic" type="AudioStreamPlayer" parent="."]
 bus = &"Music"
 stream = ExtResource("music")
