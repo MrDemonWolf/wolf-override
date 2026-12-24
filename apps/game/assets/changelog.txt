@@ -2,6 +2,7 @@
 Changes since 0.15.0 cover the new playable opening. Each entry records how it was checked. The prototype changelog covers the earlier opening.
 
 -- Gameplay --
+- Pause stays open if the charging bay hands off to the workshop in the same frame. Checked with a headless handoff regression.
 - W.O.L.F lies at the size of the same waist-high wolf, and the engineer still stops beside him. Checked with the headless opening route.
 - The service breaker throws from tripped to set, and the target record stays on screen until the case closes. Checked with the headless opening route.
 - His name in the opening is W.O.L.F. The game title stays WOLF//OVERRIDE. Checked with the headless opening route.
@@ -112,6 +113,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Settings section labels are larger: at least 11 pt on every current iPhone. Headless size test and rendered stills only; not tried on a phone.
 
 -- Settings --
+- Recover readable legacy preferences when the JSON file is damaged and keep them if writing fails. Checked with a headless migration regression.
 - Select Audio again to check for English voices if the list was empty. Checked with a headless test that simulates a voice becoming available.
 - Leaving Settings stops the voice sample. A headless test confirmed Back cancels an active preview once. Device audio still needs a listening test.
 - Save slots share the Back toolbar. Settings tabs stay in reach while you scroll. Checked with headless tests and rendered stills.
@@ -137,6 +139,7 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - The site and press kit use the WOLF//OVERRIDE spelling. The site includes a wolf icon in five sizes. Checked in the static export.
 
 -- Development --
+- Keep the charging bay camera transform valid while a desktop window has no drawable area. Checked with headless startup and opening tests.
 - Game checks and exports stop before import if the Godot version is wrong. Checked with the pinned editor and a simulated version mismatch.
 - Website checks recognize mixed-case and multi-word icon links and verify fragments on pages like myindex.html. Checked with the static link self-test.
 - The macOS debug run shows the Icon Composer app icon in the Dock. Headless tests do not cover the Dock icon.

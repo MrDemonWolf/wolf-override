@@ -150,6 +150,21 @@ func _check_preference_files() -> void:
 	var oversized := Preferences.new()
 	oversized.restore()
 	_expect(is_equal_approx(oversized.levels[&"Dialogue"], Preferences.MIX_DEFAULTS[&"Dialogue"]), "An oversized preferences file is ignored")
+	_write_text(Preferences.PATH, "{")
+	_write_text(Preferences.LEGACY_PATH, "[audio]\ndialogue=73\n")
+	JsonFile.rename_override = func(from: String, _to: String) -> Error:
+		DirAccess.remove_absolute(from)
+		return FAILED
+	var recovered := Preferences.new()
+	recovered.restore()
+	JsonFile.rename_override = Callable()
+	_expect(is_equal_approx(recovered.levels[&"Dialogue"], 73.0) and FileAccess.file_exists(Preferences.LEGACY_PATH),
+			"Unreadable JSON restores the legacy preferences and a failed write preserves them")
+	recovered.restore()
+	var persisted := Preferences.new()
+	persisted.restore()
+	_expect(is_equal_approx(persisted.levels[&"Dialogue"], 73.0) and not FileAccess.file_exists(Preferences.LEGACY_PATH),
+			"The legacy preferences are cleared after a successful recovery")
 	DirAccess.remove_absolute(Preferences.PATH)
 
 
@@ -777,7 +792,16 @@ func _check_bay() -> bool:
 	_expect(is_zero_approx(bay.call_strength()), "The wall screen is dark after the refusal")
 	if not await _check_crossing(bay, door):
 		return false
-	return _expect(await _until(func() -> bool: return _room_is("workshop")), "The cinematic crosses into the workshop without input")
+	# Pause in the frame that queues the workshop handoff, before the deferred handler runs.
+	bay.finished.connect(shell._show_pause, CONNECT_ONE_SHOT)
+	var arrived := await _until(func() -> bool:
+		return is_instance_valid(shell.room) and shell.room.scene_file_path == "res://scenes/workshop.tscn")
+	if not _expect(arrived, "The cinematic crosses into the workshop without input"):
+		return false
+	if not _expect(paused and shell.screen == &"pause", "A pause at the cut stays in effect in the workshop"):
+		return false
+	await _press_menu("Resume")
+	return true
 
 
 ## Turn reflections back on from Pause and confirm the paused room's flag changes at once and its

@@ -15,7 +15,7 @@ const TITLE_END := 2.5
 const TITLE_SCALE := 0.64
 ## Seconds after entry when the engineer's first line starts, half a second after the title clears.
 const REASSURE := 3.0
-## Length of each line's slot in bay-engineer.wav and bay-radio.wav: the eSpeak NG lines are
+## Length of each line's slot in bay-engineer.wav and bay-radio.wav: the Kokoro lines are
 ## padded to 4.4 s each (manifest entry opening-bay-intercom). Captions, the Director's portraits and the camera
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
@@ -518,9 +518,12 @@ func _shot_weight() -> float:
 ## Frame the room in viewport units without moving gameplay marks. Keep the title in the dark
 ## wall area above the actors and update the doorway clip in normalized screen coordinates.
 func _fit_room() -> void:
+	var screen_size := get_viewport_rect().size
+	# A minimized window can have no pixels for the normalized jamb position.
+	if screen_size.x < 1.0 or screen_size.y < 1.0:
+		return
 	super._fit_room()
 	var fit := scale.x
-	var screen_size := get_viewport_rect().size
 	var wide_origin := position
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
 	var inspecting := elapsed < FINISH_CHECK

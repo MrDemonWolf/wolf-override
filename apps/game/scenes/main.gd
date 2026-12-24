@@ -265,11 +265,15 @@ func _save_progress() -> void:
 		_save_error = "Couldn’t save. Check storage."
 
 
-## Only the current bay can advance its slot when a deferred scene handoff arrives.
+## The deferred handoff advances the slot without discarding a pause requested at the cut.
 func _arrive_workshop(bay: Node) -> void:
-	if room == bay:
-		_checkpoint = Saves.ARRIVAL
-		_enter_room(workshop)
+	if room != bay or _quitting:
+		return
+	_checkpoint = Saves.ARRIVAL
+	_enter_room(workshop, screen == &"play")
+	if screen == &"pause":
+		_show_pause()
+	else:
 		_save_progress()
 
 
@@ -531,8 +535,8 @@ func _watch_safe_area(delta: float) -> void:
 		get_viewport().size_changed.emit()
 
 
-## Both rooms are resident after the studio ident. The new room owns the next physics tick.
-func _enter_room(scene: PackedScene) -> void:
+## Both rooms are resident after the studio ident. A paused handoff keeps the existing UI.
+func _enter_room(scene: PackedScene, play_on_entry: bool = true) -> void:
 	_discard_room()
 	room = scene.instantiate()
 	room.touch_framing = touch_enabled
@@ -551,7 +555,8 @@ func _enter_room(scene: PackedScene) -> void:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
 				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
-	_play()
+	if play_on_entry:
+		_play()
 
 
 ## Resume the same room and remove the GUI focus owner so the engineer receives input.
