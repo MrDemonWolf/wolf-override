@@ -92,18 +92,21 @@ Changes since 0.15.0 cover the new playable opening. Each entry records how it w
 - Credits name all three synthesized voices (the Director, the engineer and the public address) and list the controller prompt icons only under the earlier prototype. Checked by the headless credits test; not played by hand.
 
 -- Accessibility --
+- Pause holds the current caption with its speaker so you can finish reading. Checked with the headless opening route.
+- Large captions also enlarge the order reader and Credits links and labels. Checked with headless layout and navigation tests.
 - The title choices stack beside the characters in landscape. Credits keep Back in reach while you read. Checked with headless input tests and rendered stills.
 - Credits show a compact creator credit and website disclosure link, with a Details control for local attributions and license links. Checked with headless navigation tests and off-screen renders.
 - Loading and the title share the illustrated corridor, with a high-contrast, 4 px loading bar and a wordmark on the title menu, a focusable Retry, and title buttons available as soon as assets are ready. The title footer shows the studio copyright. A fresh game starts from New Game. Continue ranks recovered saves by the checkpoint that actually loaded. Checked with the headless startup and save suite and off-screen renders.
 - Click Pause or the workshop radio on desktop. Use Up and Down to reach Settings tabs and rows, and Left and Right to adjust a focused volume slider with a controller. Checked with headless mouse, keyboard and controller input.
-- The wolf-branded cold-start screen shows the game loading percentage and keeps the retry message readable on small screens. Checked with the headless startup suite and off-screen renders.
+- Retry sits below the full loading error, including when the text wraps in a small window. Checked with the headless startup suite.
 - Small landscape touchscreens show larger speaker names and captions. The FPS counter sits below Pause, clear of the radio prompt. Checked both text sizes in rendered scenes and headless tests.
 - Small windows keep both choices and the warning together when you leave a game or delete a save. Checked with headless tests and rendered stills.
 - Save slots show progress on a separate line. Small windows keep Settings and the FPS counter in view. Checked with headless tests and rendered stills.
 - The D-pad and arrow keys scroll the controls list. Save and link errors stay visible. Checked with headless tests and rendered stills.
 - Captions include the speaker in the accessible name. The frame counter leaves room for Pause. Checked with headless tests and rendered stills.
 - The Settings toolbar keeps its heading and Back above the scroll area. Display rows pass scrolling through to the panel. Checked with a mouse wheel in a headless test; touch swipes not tried on a device.
-- Settings and the credits details keep Back in view when scrolling. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
+- Use the controller D-pad or left stick to read Credits and move through its links. Checked with headless navigation tests.
+- Settings and the Credits details keep Back in view when scrolling. Title and pause commands share the same steel-edged buttons. Headless tests and rendered stills only; not played by hand.
 - Credits include touch-sized links to creator permissions, privacy, licenses and sources. Headless tests only; opening a link in a phone's browser not tried on a device.
 - Touch players can pause during the opening and walk as soon as WOLF pauses in the workshop doorway. Headless touch tests only; not tried on a device.
 - Reduced motion holds the camera steady during the bay reveal. Headless tests only; not played by hand.

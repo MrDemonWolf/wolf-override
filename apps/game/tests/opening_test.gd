@@ -211,7 +211,9 @@ func _check_studio_retry() -> void:
 	var offered := failed and retry.text == "Retry" and retry.has_focus()
 	var bounds := root.get_visible_rect().grow(1)
 	var visible := bounds.encloses(status.get_global_rect()) and bounds.encloses(retry.get_global_rect())
-	var retry_pixels := retry.get_global_rect().size.y * root.get_final_transform().get_scale().y
+	var separated := status.get_global_rect().end.y < retry.get_global_rect().position.y
+	var retry_pixels := retry.size.y * _rendered_y_scale(retry)
+	var retry_layout := "%s, %s, %.2f px tall" % [status.get_global_rect(), retry.get_global_rect(), retry_pixels]
 	root.size = Vector2i(960, 540)
 	var quits := [0]
 	studio.quit_app = func() -> void: quits[0] += 1
@@ -223,22 +225,34 @@ func _check_studio_retry() -> void:
 		studio._poll_title()
 		return studio.title != null)
 	Engine.print_error_messages = true
-	_expect(offered and visible and retry_pixels >= 31.9, "Retry fits a small window with at least 32 px of hit area")
+	_expect(offered and visible and separated and retry_pixels >= 31.9,
+			"Retry clears the load error and fits a small window with at least 32 px of hit area (%s)" % retry_layout)
 	_expect(quits[0] == 1, "Android Back leaves the app from the studio card, even after a failed load")
 	_expect(reloaded, "Retry starts a fresh load of the title")
 	studio.free()
 	DirAccess.remove_absolute(broken)
 
 
-## Keyboard and controller focus must outweigh the Primary command's resting style: compare the
-## focus ring with Primary's border composited on its fill (WCAG 2.2 non-text contrast, 3:1).
+## Read the actual initial title action's theme states, including the transparent resting box.
+## Blend the focus fill and edge over the console scrim and check their non-text contrast (3:1).
 func _check_focus_style() -> void:
-	var button: Button = shell.find_children("*", "Button", true, false)[0]
-	var focus := button.get_theme_stylebox("focus", "Button") as StyleBoxFlat
-	var primary := button.get_theme_stylebox("normal", "PrimaryAction") as StyleBoxFlat
-	var resting := primary.bg_color.lerp(Color(primary.border_color, 1.0), primary.border_color.a)
-	_expect(_contrast(focus.border_color, resting) >= 3.0, "Focus stands out from the Primary command's resting edge")
-	_expect(focus.draw_center and focus.border_width_left > primary.border_width_left, "Focus fills and widens the focused row")
+	var button := root.gui_get_focus_owner() as Button
+	if not _expect(button == _button("New Game") and button != null, "New Game receives initial title focus"):
+		return
+	var focus := button.get_theme_stylebox("focus") as StyleBoxFlat
+	var rest := button.get_theme_stylebox("normal")
+	if not _expect(focus != null and rest is StyleBoxEmpty, "The title action has a cyan focus box and a clear resting state"):
+		return
+	var scrim := button.get_theme_color("ink", "Console")
+	var focused_fill := scrim.blend(focus.bg_color)
+	var edge := focused_fill.blend(focus.border_color)
+	_expect(_contrast(edge, focused_fill) >= 3.0 and _contrast(edge, scrim) >= 3.0, "Focus stands out on the title action")
+	_expect(focus.draw_center and focus.border_width_left > 0, "Focus fills and frames the focused title row")
+
+
+## Transform local UI lengths to rendered px, including viewport stretch in headless tests.
+func _rendered_y_scale(control: Control) -> float:
+	return (root.get_final_transform() * control.get_global_transform_with_canvas()).y.length()
 
 
 ## WCAG relative-luminance contrast ratio between two opaque colours.
@@ -324,6 +338,11 @@ func _check_credits(origin: StringName) -> void:
 			"The controller expands credits details in place")
 	var research: Label = shell.get_node("%Menu/ResearchSummary")
 	_expect(research.visible and research.text.contains("Celeste"), "Details credit the menu references")
+	if shell.preferences.large_captions:
+		for label: Control in [disclosure, more, research, permissions]:
+			var variation := label.theme_type_variation
+			_expect(label.get_theme_font_size("font_size") > shell.get_node("%Console").theme.get_font_size("font_size", variation),
+					"Large captions increase the Credits row %s" % label.name)
 	for step in 10:
 		await _tap_button(JOY_BUTTON_DPAD_DOWN)
 		if root.gui_get_focus_owner() == permissions:
@@ -406,7 +425,7 @@ func _check_layout() -> void:
 			_expect(area.encloses(control.get_global_rect()), "%s fits %s at %s" % [shell.screen, control.name, pixels])
 		var heading: Control = shell.get_node(heading_path)
 		var heading_size := heading.size.y if heading is TextureRect else float(heading.get_theme_font_size("font_size"))
-		var physical_height := heading_size * heading.get_screen_transform().get_scale().y
+		var physical_height := heading_size * _rendered_y_scale(heading)
 		_expect(physical_height >= 22.0, "%s retains a readable heading at %s" % [shell.screen, pixels])
 	root.size = Vector2i(960, 540)
 	await process_frame
@@ -753,6 +772,10 @@ func _check_bay() -> bool:
 	_expect(saw_order, "WOLF wakes to the order without player input")
 	_expect(is_zero_approx(bay.gate_openness()), "The end gate is shut while WOLF hears the order")
 	_expect(bay.get_node("Intercom").playing, "The radio order plays when WOLF is told")
+	for player_name in ["EngineerVoice", "Intercom"]:
+		var speech: AudioStreamWAV = bay.get_node(player_name).stream
+		_expect(speech.format == AudioStreamWAV.FORMAT_16_BITS and speech.mix_rate == 22050 and not speech.stereo,
+				"%s uses the 22,050 Hz mono PCM layout read by the portrait animation" % player_name)
 	_expect(not bay.get_node("Refusal").playing, "The refusal recording waits until WOLF refuses")
 	_expect(bay.caption_size == RoomPrompt.CAPTION_LARGE, "The restored large-caption setting applies to the order")
 	await _check_captions(bay.FLOOR)
@@ -760,14 +783,28 @@ func _check_bay() -> bool:
 	_expect(shell.screen == &"pause", "Escape pauses the opening")
 	_expect(shell.get_node("%Objective").is_visible_in_tree() and not shell.get_node("%Objective").text.is_empty(), "Pause names the objective")
 	_expect(_note() == shell.pause_legend(false), "A keyboard pause names the keyboard controls")
-	_expect(not shell.get_node("%RoomPrompt").visible, "Pause removes the room prompt")
+	var paused_dialogue: Label = shell.get_node("%PausedDialogue")
+	var paused_line := paused_dialogue.text
+	_expect(paused_dialogue.is_visible_in_tree() and paused_line.contains(bay.RADIO_LINES[0])
+			and paused_line.begins_with("DIRECTOR"), "Pause holds the current order with its speaker")
+	for pixels: Vector2i in [Vector2i(320, 180), Vector2i(932, 430)]:
+		root.size = pixels
+		await _frames(3)
+		var scroll: ScrollContainer = shell.get_node("%Scroll")
+		_expect(scroll.get_global_rect().grow(1).encloses(paused_dialogue.get_global_rect()),
+				"The paused line remains readable at %s" % pixels)
+	root.size = Vector2i(960, 540)
+	await _frames(3)
 	await _check_credits(&"pause")
 	await _check_live_reflections(bay)
+	_expect(paused_dialogue.is_visible_in_tree() and paused_dialogue.text == paused_line,
+			"Returning from another Pause page keeps the exact line")
 	var paused_at: float = bay.elapsed
 	await _frames(120)
 	_expect(is_equal_approx(bay.elapsed, paused_at), "Pausing holds the action while the order is on screen")
 	await _tap_button(JOY_BUTTON_B)
-	_expect(shell.screen == &"play", "East face button resumes from pause")
+	_expect(shell.screen == &"play" and not paused_dialogue.is_visible_in_tree(),
+			"East face button resumes and closes the paused transcript")
 	await _tap_button(JOY_BUTTON_START)
 	_expect(shell.screen == &"pause" and _note() == shell.pause_legend(true), "Start/Menu pauses and the legend names the controller buttons")
 	await _tap(KEY_DOWN)
@@ -887,10 +924,25 @@ func _check_bay_title(bay: Node) -> void:
 			"The order opens upright in the reflected bay")
 	root.size = Vector2i(390, 844)
 	await _frames(4)
-	var detail: Label = bay.get_node("Order/Details")
-	var reader_scale := detail.get_global_transform_with_canvas().y.length() * root.size.x / root.get_visible_rect().size.x
-	_expect(detail.get_theme_font_size("font_size") * reader_scale >= 13.0,
+	var record_text: VBoxContainer = bay.get_node("Order/Text")
+	var detail: Label = record_text.get_node("Details")
+	_expect(detail.get_theme_font_size("font_size") * _rendered_y_scale(detail) >= 13.0,
 			"The order remains readable in a portrait window")
+	bay.set_large_captions(false)
+	var normal_sizes := PackedInt32Array()
+	for label: Label in record_text.get_children():
+		normal_sizes.append(label.get_theme_font_size("font_size"))
+	bay.set_large_captions(true)
+	await _frames(3)
+	# service-slate.svg's glass spans x=38–236 and y=40–172 in its 280×216 texture.
+	var glass := Rect2(38.0, 40.0, 198.0, 132.0)
+	_expect(glass.encloses(record_text.get_rect()), "Large captions keep the order text inside the painted glass")
+	for label: Label in record_text.get_children():
+		var size_px := label.get_theme_font_size("font_size")
+		var shaped := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px)
+		_expect(size_px > normal_sizes[label.get_index()] and shaped.x <= label.size.x
+				and label.get_rect().end.y <= record_text.size.y + 1.0,
+				"Large captions grow %s without clipping on the reader" % label.name)
 	root.size = Vector2i(960, 540)
 	await _frames(4)
 	var file: Sprite2D = bay.get_node("FieldKit/Slate/File")

@@ -610,7 +610,15 @@ func _show_title() -> void:
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
 	_save_progress()
+	# Re-read the current room cue when returning from Pause's submenus, where the
+	# play HUD is hidden. The room's paused clock holds the same line and speaker.
+	room.update_prompt(_prompt)
+	var dialogue := _prompt.dialogue_text()
 	_page(&"pause", "Paused", _pause_note())
+	var paused_dialogue: Label = %PausedDialogue
+	paused_dialogue.text = dialogue
+	paused_dialogue.visible = not dialogue.is_empty()
+	paused_dialogue.add_theme_font_size_override("font_size", RoomPrompt.caption_pixels(preferences.large_captions))
 	_show_feedback(_save_error)
 	if _checkpoint == Saves.BAY:
 		%Objective.text = "Check W.O.L.F’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
@@ -764,6 +772,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	# Put the consequence ahead of the action, including on short screens.
 	var lead := next in [&"slot", &"delete", &"confirm"]
 	%Objective.visible = lead or next == &"pause"
+	%PausedDialogue.hide()
 	if lead:
 		%Objective.text = note
 		note = ""
@@ -815,6 +824,8 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 		button.theme_type_variation = &"DeleteAction"
 	if screen == &"credits":
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if preferences.large_captions:
+			button.add_theme_font_size_override("font_size", 22)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.mouse_filter = Control.MOUSE_FILTER_PASS

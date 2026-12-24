@@ -67,7 +67,10 @@ func _fit() -> void:
 	_status.add_theme_font_size_override(&"font_size", font_size)
 	_status.position = area.position
 	_status.size = Vector2(area.size.x, 0.0)
-	_bar.position = Vector2(area.position.x, _status.get_rect().end.y + 12.0)
+	# Shaping against the new width gives the wrapped line height immediately.
+	# Control's own size still reflects the old minimum until the layout pass.
+	var status_bottom := _status.position.y + _status.get_minimum_size().y
+	_bar.position = Vector2(area.position.x, status_bottom + 12.0)
 	_bar.size = Vector2(area.size.x, 4.0 / pixel_scale)
 	var credit: Label = $Stage/Credit
 	credit.add_theme_font_size_override(&"font_size", maxi(16, ceili(11.0 / pixel_scale)))
@@ -77,7 +80,7 @@ func _fit() -> void:
 		var safe := OpeningTouchControls.safe_rect(get_viewport())
 		var height := OpeningTouchControls.target_side(get_viewport(), safe) if touch_enabled else maxf(52.0, 32.0 / pixel_scale)
 		_retry.add_theme_font_size_override(&"font_size", font_size)
-		_retry.position = Vector2(area.position.x, minf(_status.get_rect().end.y + 10.0, safe.end.y - height - 6.0))
+		_retry.position = Vector2(area.position.x, minf(status_bottom + 10.0, safe.end.y - height - 6.0))
 		_retry.size = Vector2(minf(area.size.x, 200.0), height)
 
 
