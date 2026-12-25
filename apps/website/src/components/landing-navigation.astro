@@ -1,6 +1,6 @@
 ---
-import { chipLink, navLink } from './landing-classes';
-import { followPath, mainNavLinks } from './site-links';
+import { navLink, primaryButton } from './landing-classes';
+import { mainNavLinks, playDownloadPath } from './site-links';
 
 interface Props { pathname: string }
 const { pathname } = Astro.props;
@@ -35,7 +35,7 @@ const style = [
       const current = pathname === href;
       return <a href={href} class:list={style} aria-current={current ? 'page' : undefined}>{label}</a>;
     })}
-    <a href={followPath} class={`${chipLink} ml-5 nav-menu:ml-0 nav-menu:group-data-enhanced/site-nav:mt-4`}>Follow development</a>
+    <a href={playDownloadPath} class={`${primaryButton} ml-3 text-sm nav-menu:ml-0 nav-menu:group-data-enhanced/site-nav:mt-4`}>Get the playtest</a>
   </nav>
 </div>
 

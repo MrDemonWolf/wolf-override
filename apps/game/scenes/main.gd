@@ -34,12 +34,14 @@ var _save_error := ""
 var _quitting := false
 ## False while a page is building its automatic focus, so opening a menu does not tick.
 var _menu_sounds := false
-## Static destinations for the full-width credit links. Each opens in the system browser.
+## Direct website links at the top of Credits. Each opens in the system browser on activation.
 const CREDIT_LINKS := {
-	"Full credits and AI disclosure": "https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure",
-	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/creators/",
-	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/terms/",
-	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
+	"Full credits on the website": "https://wolfoverride.mrdemonwolf.dev/credits/",
+	"Terms of Service": "https://wolfoverride.mrdemonwolf.dev/terms/",
+	"Privacy Policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
+}
+## Engine links live next to the third-party attribution in the optional notices rows.
+const CREDIT_NOTICE_LINKS := {
 	"Godot engine license": "https://godotengine.org/license/",
 	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
 }
@@ -655,7 +657,7 @@ func _track_device(event: InputEvent) -> void:
 		_set_note(_pause_note())
 
 
-## Keep the creator and website action visible. Build optional credits and license rows collapsed.
+## Show creator billing and direct site links from Title or Pause. Expand the notices in place.
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
@@ -666,42 +668,39 @@ func _show_credits() -> void:
 	var labels := CREDIT_LINKS.keys()
 	var website: String = labels.pop_front()
 	_button(website, _open_credit_link.bind(CREDIT_LINKS[website])).theme_type_variation = &"CreditWebsite"
-
-	var more := _button("Show details")
-	more.theme_type_variation = &"CreditResource"
-	more.toggle_mode = true
-	var thanks := Label.new()
-	thanks.name = "DetailsSummary"
-	thanks.theme_type_variation = &"SecondaryText"
-	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thanks.text = "Developed and published by MrDemonWolf, Inc. Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F’s growl uses a CC0 recording by bonebrah, pauliuw and AntumDeluge."
-	if preferences.large_captions:
-		thanks.add_theme_font_size_override("font_size", 22)
-	_menu.add_child(thanks)
-	var research: Label = thanks.duplicate()
-	research.name = "ResearchSummary"
-	research.text = ("Menu design\nCeleste and Godot informed loading. INSIDE and Firewatch informed the framing. "
-			+ "Apple and Xbox informed touch and focus.\n\nCredits\nA Short Hike and Hollow Knight informed the billing. IGDA guidance informed access from Title and Pause.")
-	_menu.add_child(research)
-	var details: Array[Control] = [thanks, research]
 	for label: String in labels:
-		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
+		_button(label, _open_credit_link.bind(CREDIT_LINKS[label])).theme_type_variation = &"CreditResource"
+
+	var notices := _button("Software and asset notices")
+	notices.theme_type_variation = &"CreditResource"
+	notices.toggle_mode = true
+	var attribution := Label.new()
+	attribution.name = "NoticesSummary"
+	attribution.theme_type_variation = &"SecondaryText"
+	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attribution.text = "Built with Godot and set in Montserrat. Kokoro rendered dialogue, with radio effects processed in FFmpeg.\nW.O.L.F’s refusal growl uses CC0 recordings credited to bonebrah, pauliuw and AntumDeluge."
+	if preferences.large_captions:
+		attribution.add_theme_font_size_override("font_size", 22)
+	_menu.add_child(attribution)
+	var details: Array[Control] = [attribution]
+	for label: String in CREDIT_NOTICE_LINKS:
+		var link := _button(label, _open_credit_link.bind(CREDIT_NOTICE_LINKS[label]))
 		link.theme_type_variation = &"CreditResource"
 		details.append(link)
 	for item in details:
 		item.hide()
-	more.toggled.connect(func(expanded: bool) -> void:
-		more.text = "Hide details" if expanded else "Show details"
+	notices.toggled.connect(func(expanded: bool) -> void:
+		notices.text = "Hide software and asset notices" if expanded else "Software and asset notices"
 		for item in details:
 			item.visible = expanded
 		if not expanded:
-			more.grab_focus()
+			notices.grab_focus()
 			_schedule_focus_check()
 			return
 		# On short screens, let the new rows lay out before bringing the summary into view.
 		await get_tree().process_frame
-		if is_instance_valid(more) and more.is_visible_in_tree() and more.button_pressed:
-			%Scroll.ensure_control_visible(thanks))
+		if is_instance_valid(notices) and notices.is_visible_in_tree() and notices.button_pressed:
+			%Scroll.ensure_control_visible(attribution))
 	%Toolbar/Back.grab_focus()
 	%Scroll.set_deferred("scroll_vertical", 0)
 

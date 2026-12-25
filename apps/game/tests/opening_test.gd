@@ -330,52 +330,57 @@ func _check_credits(origin: StringName) -> void:
 			"Credits keep the original creator billing in the game")
 	var amber := summary.get_theme_color("amber", "Console").to_html(false)
 	_expect(summary.text.contains("[color=#%s]CREATED BY" % amber), "The creator heading uses the Console amber")
-	var disclosure := _button("Full credits and AI disclosure")
+	var website := _button("Full credits on the website")
+	var terms := _button("Terms of Service")
+	var privacy := _button("Privacy Policy")
 	_expect(root.gui_get_focus_owner() == shell.get_node("%Toolbar/Back")
 			and shell.get_node("%Scroll").scroll_vertical == 0, "Credits open at the creator billing")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(root.gui_get_focus_owner() == disclosure, "Moving down from Back reaches the disclosure first")
+	_expect(root.gui_get_focus_owner() == website, "Moving down from Back reaches the full credits first")
 	var original: Callable = shell.open_credit_url
 	var opened: Array[String] = []
 	shell.open_credit_url = func(url: String) -> Error:
 		opened.append(url)
 		return OK
 	await _tap(KEY_ENTER)
-	shell.open_credit_url = original
-	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure"],
-			"The disclosure button opens the website's disclosure section")
 	await _tap(KEY_UP)
 	_expect(root.gui_get_focus_owner() == shell.get_node("%Toolbar/Back"), "Back is above the first Credits link")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	_expect(root.gui_get_focus_owner() == disclosure, "D-pad Down returns to the disclosure")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
-	var more: Button = shell.get_node("%Menu/Show details")
-	var permissions: Button = shell.get_node("%Menu/Creator permissions")
-	_expect(root.gui_get_focus_owner() == more and not permissions.is_visible_in_tree(),
+	_expect(root.gui_get_focus_owner() == terms, "Terms are the next direct link")
+	await _tap_button(JOY_BUTTON_A)
+	await _push_stick(1.0)
+	_expect(root.gui_get_focus_owner() == privacy, "One stick push reaches Privacy directly")
+	await _tap(KEY_ENTER)
+	shell.open_credit_url = original
+	_expect(opened == ["https://wolfoverride.mrdemonwolf.dev/credits/", "https://wolfoverride.mrdemonwolf.dev/terms/",
+			"https://wolfoverride.mrdemonwolf.dev/privacy/"], "Each direct link requests its public website route")
+	await _tap_button(JOY_BUTTON_DPAD_DOWN)
+	var more := _button("Software and asset notices")
+	var license: Button = shell.get_node("%Menu/Godot engine license")
+	_expect(root.gui_get_focus_owner() == more and not license.is_visible_in_tree(),
 			"Credits details start collapsed and their links stay out of navigation")
 	await _tap_button(JOY_BUTTON_A)
-	_expect(more.button_pressed and more.text == "Hide details" and permissions.is_visible_in_tree(),
+	_expect(more.button_pressed and more.text == "Hide software and asset notices" and license.is_visible_in_tree(),
 			"The controller expands credits details in place")
-	var research: Label = shell.get_node("%Menu/ResearchSummary")
-	_expect(research.visible and research.text.contains("Celeste"), "Details credit the menu references")
+	var attribution: Label = shell.get_node("%Menu/NoticesSummary")
+	_expect(attribution.visible and attribution.text.contains("CC0"), "The offline sound attribution is available in notices")
 	if shell.preferences.large_captions:
-		for label: Control in [disclosure, more, research, permissions]:
+		for label: Control in [website, terms, privacy, more, attribution, license]:
 			var variation := label.theme_type_variation
 			_expect(label.get_theme_font_size("font_size") > shell.get_node("%Console").theme.get_font_size("font_size", variation),
 					"Large captions increase the Credits row %s" % label.name)
-	for step in 10:
+	for step in 4:
 		await _tap_button(JOY_BUTTON_DPAD_DOWN)
-		if root.gui_get_focus_owner() == permissions:
+		if root.gui_get_focus_owner() == license:
 			break
-	_expect(root.gui_get_focus_owner() == permissions, "D-pad Down reaches the first revealed resource")
-	await _push_stick(1.0)
-	_expect(root.gui_get_focus_owner() == _button("Terms of use"), "One stick push moves one row")
-	for step in 10:
+	_expect(root.gui_get_focus_owner() == license, "D-pad Down reaches the first revealed resource")
+	for step in 4:
 		await _tap_button(JOY_BUTTON_DPAD_UP)
 		if root.gui_get_focus_owner() == more:
 			break
 	await _tap(KEY_ENTER)
-	_expect(root.gui_get_focus_owner() == more and more.text == "Show details" and not permissions.is_visible_in_tree(),
+	_expect(root.gui_get_focus_owner() == more and more.text == "Software and asset notices" and not license.is_visible_in_tree(),
 			"Collapsing the details leaves focus on the toggle")
 	await _tap(KEY_ESCAPE)
 	_expect(shell.screen == origin and root.gui_get_focus_owner() == _button("Credits"), "Back returns to the originating menu and focus")
@@ -625,9 +630,10 @@ func _check_settings() -> void:
 	_button("Controls").grab_focus()
 	await _tap(KEY_ENTER)
 	_expect(panel.get_node("%Keyboard").is_visible_in_tree() and panel.get_node("%Controller").is_visible_in_tree(), "The controls reference includes desktop and gamepad bindings")
-	var keys: String = panel.get_node("%Keyboard/Bindings").text
-	var pad: String = panel.get_node("%Controller/Bindings").text
-	_expect(keys.contains("A and D") and keys.contains("Esc pauses and goes back") and pad.contains("B (right button) goes back") and pad.contains("Start or Menu pauses"),
+	_expect(panel.get_node("%Keyboard/Bindings/Walk/Line/Input").text == "A and D or Left/Right"
+			and panel.get_node("%Keyboard/Bindings/PauseBack/Line/Input").text == "Esc"
+			and panel.get_node("%Controller/Bindings/Back/Line/Input").text == "B (right button)"
+			and panel.get_node("%Controller/Bindings/Pause/Line/Input").text == "Start or Menu",
 			"The controls reference names the agreed bindings")
 	await _check_label_points(panel.get_node("%Controller/Device"))
 	await _check_reference_navigation(panel)
@@ -713,7 +719,7 @@ func _check_reference_navigation(panel: Node) -> void:
 	root.size = Vector2i(568, 320)
 	await _frames(5)
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var last: Label = panel.get_node("%Controller/Bindings")
+	var last: Control = panel.get_node("%Controller/Bindings")
 	var tab := _button("Controls")
 	tab.grab_focus()
 	for step in 16:
@@ -1479,8 +1485,7 @@ func _check_touch_route() -> void:
 	shell.open_credit_url = func(url: String) -> Error:
 		opened.append(url)
 		return OK
-	await _touch_menu("Show details")
-	var privacy := _button("Privacy policy")
+	var privacy := _button("Privacy Policy")
 	if privacy:
 		shell.get_node("%Scroll").ensure_control_visible(privacy)
 		await _frames(2)
@@ -1712,20 +1717,20 @@ func _check_credit_feedback(link: Button) -> void:
 	root.size = Vector2i(568, 320)
 	await _frames(5)
 	var scroll: ScrollContainer = shell.get_node("%Scroll")
-	var disclosure := _button("Full credits and AI disclosure")
+	var website := _button("Full credits on the website")
 	shell.get_node("%Toolbar/Back").grab_focus()
 	scroll.scroll_vertical = 0
 	await _frames(3)
-	var more: Button = shell.get_node("%Menu/Show details")
-	_expect(scroll.get_global_rect().grow(1).encloses(disclosure.get_global_rect())
-			and scroll.get_global_rect().grow(1).encloses(more.get_global_rect()),
-			"The disclosure and details controls fit below the creator at the shortest phone layout")
+	var more := _button("Software and asset notices")
+	_expect(scroll.get_global_rect().grow(1).encloses(website.get_global_rect())
+			and link.is_visible_in_tree() and not more.button_pressed,
+			"The full credits fit below the creator and Privacy is available without expanding notices")
 	more.grab_focus()
 	if more.button_pressed:
 		await _tap(KEY_ENTER)
 	await _tap(KEY_ENTER)
 	await _frames(3)
-	var summary: Label = shell.get_node("%Menu/DetailsSummary")
+	var summary: Label = shell.get_node("%Menu/NoticesSummary")
 	_expect(scroll.get_global_rect().grow(1).encloses(summary.get_global_rect()),
 			"Expanding credits brings the added text into view on the shortest phone")
 	var original: Callable = shell.open_credit_url

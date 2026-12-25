@@ -26,7 +26,8 @@ const workflow = `${repoUrl}/actions/workflows/builds.yml?query=branch%3Amain+is
       </div>
     ))}
   </div>
-  <p data-download-status role="status" class="text-sm text-muted"></p>
+  {/* Keep the space occupied when a successful lookup clears the status, so deep links stay below the sticky header. */}
+  <p data-download-status role="status" class="min-h-5 text-sm text-muted"></p>
   <a href={workflow} class={inlineLink} data-all-builds>Browse all test builds <span aria-hidden="true">↗</span></a>
   <p class="text-sm text-muted"><strong class="text-text">iPhone and iPad:</strong> build from source with Apple development signing in Xcode.</p>
 </section>

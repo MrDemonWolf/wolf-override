@@ -1,12 +1,13 @@
 ---
 import Site from '@/layouts/site.astro';
-import { homeWidth, primaryButton } from '@/components/landing-classes';
-import { playDownloadPath } from '@/components/site-links';
+import { homeWidth, inlineLink, primaryButton } from '@/components/landing-classes';
+import { playDownloadPath, playPath } from '@/components/site-links';
 import { gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
-import { gameName, logoPath } from '@/lib/press-kit';
+import { gameplay, gameName, logoPath } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, siteDescription, '/');
+const workshop = gameplay[0];
 ---
 
 <Site {...metadata}>
@@ -46,20 +47,35 @@ const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, sit
       </div>
     </section>
 
+    <section aria-labelledby="play-title" class="border-y border-line bg-surface">
+      <div class={`${homeWidth} grid items-center gap-6 py-[clamp(2rem,5vw,5rem)] md:grid-cols-[1.6fr_1fr] md:gap-[clamp(2rem,6vw,6rem)]`}>
+        <div class="md:col-start-2 md:row-start-1">
+          <h2 id="play-title" class="font-heading text-headline font-extrabold tracking-tight">Play the opening</h2>
+          <p class="mt-3 max-w-[36ch] text-lead text-muted">Enter the charging bay and explore the workshop in the free development build.</p>
+          <a href={playPath} class={`${inlineLink} mt-3 font-semibold`}>Read the player guide <span aria-hidden="true">→</span></a>
+        </div>
+        <figure data-scene-reveal class="md:col-start-1 md:row-start-1">
+          <img src="/workshop-opening-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
+            alt={workshop.alt} class="h-auto w-full border border-line" />
+          <figcaption class="mt-2 text-sm text-muted">The workshop in the playable opening.</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="screenshots" tabindex={-1} aria-labelledby="screens-title"
-      class={`${homeWidth} grid items-center gap-4 pt-5 pb-8 md:grid-cols-[1fr_2fr] md:gap-[clamp(1.5rem,4vw,3.75rem)] md:pt-1 md:pb-8`}>
+      class={`${homeWidth} grid items-center gap-6 py-[clamp(2.5rem,6vw,6rem)] md:grid-cols-[1fr_1.6fr] md:gap-[clamp(2rem,6vw,6rem)]`}>
       <div>
-        <h2 id="screens-title" class="flex items-baseline gap-3 font-heading text-[clamp(1.45rem,3.05vw,2.7rem)] leading-[1.12] font-extrabold tracking-tight">
+        <h2 id="screens-title" class="flex items-baseline gap-3 font-heading text-headline font-extrabold tracking-tight">
           <span aria-hidden="true" class="shrink-0 -skew-x-12 font-mono whitespace-nowrap text-signal">//</span> The first repair
         </h2>
-        <p class="mt-3 max-w-[32ch] text-[clamp(1rem,1.66vw,1.5rem)] leading-[1.35] text-text">
+        <p class="mt-3 max-w-[32ch] text-lead text-muted">
           When W.O.L.F pulls away, can you read what he needs?
         </p>
       </div>
-      <figure>
+      <figure data-scene-reveal>
         <img src="/first-repair-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
           alt="Nate kneels with a scanner beside an open yellow kit while W.O.L.F lies out of reach on the metal floor."
-          class="h-auto w-full" />
+          class="h-auto w-full border border-line" />
         <figcaption class="mt-2 text-sm text-muted">
           In-development preview of the redesigned repair.
         </figcaption>
@@ -67,3 +83,32 @@ const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, sit
     </section>
   </main>
 </Site>
+
+<script>
+  const scenes = document.querySelectorAll<HTMLElement>('[data-scene-reveal]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Images are visible in the static page. Move each frame once as it enters the viewport.
+  if (!reducedMotion.matches && 'IntersectionObserver' in window && 'animate' in Element.prototype) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (reducedMotion.matches || target.closest('section')?.contains(document.activeElement)) continue;
+        target.animate([{ transform: 'translateY(10px)' }, { transform: 'none' }], {
+          duration: 350,
+          easing: 'cubic-bezier(.2, .75, .25, 1)',
+        });
+      }
+    });
+    for (const scene of scenes) {
+      if (scene.getBoundingClientRect().top >= window.innerHeight) observer.observe(scene);
+    }
+
+    reducedMotion.addEventListener('change', () => {
+      if (!reducedMotion.matches) return;
+      observer.disconnect();
+      for (const scene of scenes) scene.getAnimations().forEach((animation) => animation.cancel());
+    });
+  }
+</script>

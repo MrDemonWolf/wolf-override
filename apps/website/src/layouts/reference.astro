@@ -1,6 +1,6 @@
 ---
 import Site from '@/layouts/site.astro';
-import { landingWidth, pageMasthead } from '@/components/landing-classes';
+import { landingWidth, navLink, pageMasthead } from '@/components/landing-classes';
 import { pageMetadata } from '@/lib/seo';
 import { breadcrumbStructuredData, JsonLd } from '@/lib/structured-data';
 
@@ -10,8 +10,9 @@ interface Props {
   description: string;
   url: string;
   breadcrumbParent?: { title: string; path: string };
+  outline?: readonly (readonly [href: string, label: string])[];
 }
-const { title, seoTitle, description, url, breadcrumbParent } = Astro.props;
+const { title, seoTitle, description, url, breadcrumbParent, outline } = Astro.props;
 ---
 
 <Site {...pageMetadata(seoTitle ?? title, description, url, true)}>
@@ -19,14 +20,23 @@ const { title, seoTitle, description, url, breadcrumbParent } = Astro.props;
     <JsonLd data={breadcrumbStructuredData(seoTitle && breadcrumbParent ? seoTitle : title, url, breadcrumbParent)} />
     <header class={pageMasthead}>
       <div class={`${landingWidth} py-11 lg:py-14 phone:py-8`}>
-        <div class="mx-auto max-w-4xl">
+        <div class:list={['mx-auto max-w-4xl', outline && 'lg:mx-0']}>
           <h1 id="main-content" tabindex="-1" class="font-heading text-headline font-medium tracking-tight text-balance">{title}</h1>
           <slot name="navigation" />
         </div>
       </div>
     </header>
-    <div class={`${landingWidth} py-10 phone:py-6`}>
-      <article class="mx-auto max-w-4xl">
+    <div class:list={[landingWidth, 'py-10 phone:py-6', outline && 'lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-10']}>
+      {outline && (
+        <nav aria-labelledby="page-outline-title"
+          class="mb-8 rounded-card border border-line bg-panel p-4 lg:sticky lg:top-[calc(5.5rem+env(safe-area-inset-top))] lg:col-start-2 lg:row-start-1 lg:mb-0 lg:max-h-[calc(100dvh-6.5rem-env(safe-area-inset-top))] lg:self-start lg:overflow-y-auto">
+          <p id="page-outline-title" class="mb-2 px-3 font-heading text-sm font-semibold text-text">On this page</p>
+          <ul class="grid grid-cols-2 gap-x-2 sm:grid-cols-4 lg:grid-cols-1">
+            {outline.map(([href, label]) => <li><a href={href} class={`${navLink} w-full rounded-control hover-always:bg-surface`}>{label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      <article class:list={['mx-auto w-full min-w-0 max-w-4xl', outline && 'lg:col-start-1 lg:row-start-1']}>
         <slot name="before-content" />
         <div class="space-y-5 leading-[1.65] text-muted [&_:is(h2,h3,h4)]:mt-10 [&_:is(h2,h3,h4)]:font-heading [&_:is(h2,h3,h4)]:font-semibold [&_:is(h2,h3,h4)]:text-text [&_h2]:text-title [&_h3]:text-xl [&_h4]:text-lg [&_li+li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:max-w-[70ch] [&_strong]:text-text [&_ul]:list-disc [&_ul]:pl-6 [&_blockquote]:border-s-2 [&_blockquote]:border-line-strong [&_blockquote]:ps-4 [&_code]:rounded [&_code]:bg-surface [&_code]:px-1 [&_code]:text-text [&_pre]:overflow-x-auto [&_pre]:p-4">
           <slot />

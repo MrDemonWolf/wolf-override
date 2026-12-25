@@ -15,6 +15,39 @@ var _voice_query: Callable
 var _room: Node
 ## Minimum row height for mouse and controller settings, in console units.
 const DESKTOP_ROW_HEIGHT := 44.0
+## Player-facing defaults from project.godot and the menu, workshop and touch-overlay handlers.
+## Each row is [node name, action label, input label]. Device keys match the scene's section names.
+const CONTROL_BINDINGS := {
+	"Keyboard": [
+		["Walk", "Walk", "A and D or Left/Right"],
+		["Select", "Select or call radio", "Enter or Space"],
+		["PauseBack", "Pause or go back", "Esc"],
+		["Navigate", "Move focus", "Arrow keys, Tab or Shift+Tab"],
+		["Slider", "Adjust a slider", "Left/Right"],
+	],
+	"Mouse": [
+		["Select", "Select", "Click a menu action"],
+		["Radio", "Call the radio", "Click the workshop radio"],
+		["Pause", "Pause", "Click Pause"],
+		["Slider", "Adjust volume", "Drag a slider"],
+		["Scroll", "Scroll", "Use the scroll wheel"],
+	],
+	"Controller": [
+		["Walk", "Walk or move focus", "Left stick or D-pad"],
+		["Select", "Select or call radio", "A (bottom button)"],
+		["Pause", "Pause", "Start or Menu"],
+		["Back", "Pause or go back", "B (right button)"],
+		["Slider", "Adjust a slider", "Left/Right"],
+	],
+	"Touch": [
+		["Walk", "Walk", "Hold an arrow"],
+		["Radio", "Call the radio", "Tap the radio"],
+		["Pause", "Pause", "Tap Pause"],
+		["Select", "Select", "Tap a menu action"],
+		["Slider", "Adjust volume", "Tap or drag a slider"],
+		["Scroll", "Scroll", "Swipe up or down"],
+	],
+}
 
 
 ## Configure all sections without emitting changes. Music, speech and Foley can be auditioned
@@ -59,6 +92,7 @@ func first_setting() -> Control:
 
 
 func _ready() -> void:
+	_build_controls_reference()
 	for channel in %MixerChannels.get_children():
 		channel.adjusted.connect(_change_volume)
 	%CaptionSize.toggled.connect(_change_captions)
@@ -74,6 +108,42 @@ func _ready() -> void:
 	%VoiceSample.visibility_changed.connect(_on_sample_visibility_changed)
 	if ProjectSettings.get_setting_with_override("audio/general/text_to_speech") and DisplayServer.has_feature(DisplayServer.FEATURE_TEXT_TO_SPEECH):
 		_voice_query = DisplayServer.tts_get_voices
+
+
+## Build passive action/input pairs so both columns wrap at phone widths and screen readers
+## can read their text. The scroll container owns all pointer and directional navigation.
+func _build_controls_reference() -> void:
+	for device: VBoxContainer in %Controls.get_children():
+		var bindings: VBoxContainer = device.get_node("Bindings")
+		for binding: Array in CONTROL_BINDINGS[String(device.name)]:
+			var plate := PanelContainer.new()
+			plate.name = binding[0]
+			plate.theme_type_variation = &"BindingPlate"
+			plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bindings.add_child(plate)
+			var line := HBoxContainer.new()
+			line.name = &"Line"
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			plate.add_child(line)
+			var action := _binding_label(&"Action", binding[1], &"ControlReference")
+			action.size_flags_stretch_ratio = 0.8
+			line.add_child(action)
+			var input := _binding_label(&"Input", binding[2], &"BindingValue")
+			input.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			line.add_child(input)
+
+
+## Make a non-interactive label that can shrink with the current settings rail width.
+func _binding_label(node_name: StringName, value: String, style: StringName) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.text = value
+	label.theme_type_variation = style
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return label
 
 
 ## Retry a single enumeration if the speech engine had no English voices when the panel opened.

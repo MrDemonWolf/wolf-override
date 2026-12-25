@@ -13,5 +13,5 @@ theme_override_constants/line_separation = 3
 text = "[font_size=16][color={amber}]CREATED BY[/color][/font_size]
 [font_size=25][b]Nathanial Henniges[/b][/font_size]
 Original concept, core story and creative vision
-[b]MrDemonWolf, Inc.[/b]"
+Published by [b]MrDemonWolf, Inc.[/b]"
 script = ExtResource("script")

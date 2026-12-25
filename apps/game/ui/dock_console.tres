@@ -76,25 +76,33 @@ bg_color = Color(0.29, 0.39, 0.47, 1)
 bg_color = Color(0.5451, 0.8902, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="SwitchFace"]
-bg_color = Color(0, 0, 0, 0)
+bg_color = Color(0.0627, 0.1176, 0.1608, 0.9765)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.1922, 0.2863, 0.3412, 0.8)
+border_color = Color(0.1922, 0.2863, 0.3412, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
 content_margin_left = 12.0
-content_margin_right = 59.0
+content_margin_right = 86.0
 content_margin_top = 6.0
 content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxFlat" id="FaderSlot"]
-bg_color = Color(0.1922, 0.2863, 0.3412, 1)
-content_margin_top = 1.0
-content_margin_bottom = 1.0
+bg_color = Color(0.0353, 0.0824, 0.1294, 1)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.3451, 0.4471, 0.502, 1)
+content_margin_top = 3.0
+content_margin_bottom = 3.0
 expand_margin_top = -9.0
 expand_margin_bottom = 9.0
 
 [sub_resource type="StyleBoxFlat" id="FaderLevel"]
-bg_color = Color(0.5451, 0.8902, 1, 1)
-content_margin_top = 1.0
-content_margin_bottom = 1.0
+bg_color = Color(0.5725, 0.8588, 0.9294, 1)
+content_margin_top = 3.0
+content_margin_bottom = 3.0
 expand_margin_top = -9.0
 expand_margin_bottom = 9.0
 
@@ -140,10 +148,29 @@ content_margin_right = 5.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxFlat" id="TabHover"]
-bg_color = Color(0.38, 0.30, 0.21, 0.20)
+[sub_resource type="StyleBoxFlat" id="SettingsTabFace"]
+bg_color = Color(0.0627, 0.1176, 0.1608, 0.9765)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.50, 0.41, 0.32, 0.7)
+border_color = Color(0.1922, 0.2863, 0.3412, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 5.0
+content_margin_right = 5.0
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="TabHover"]
+bg_color = Color(0.098, 0.227, 0.314, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3451, 0.4471, 0.502, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 8.0
@@ -194,22 +221,41 @@ border_width_bottom = 2
 border_color = Color(0.5451, 0.8902, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="SelectedTab"]
-bg_color = Color(0, 0, 0, 0)
+bg_color = Color(0.202, 0.157, 0.115, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 2
 border_color = Color(0.9255, 0.7529, 0.5451, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
 content_margin_left = 5.0
 content_margin_right = 5.0
 content_margin_top = 8.0
 content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="SwitchHover"]
-bg_color = Color(0.38, 0.30, 0.21, 0.20)
+bg_color = Color(0.098, 0.227, 0.314, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.50, 0.41, 0.32, 0.7)
+border_color = Color(0.3451, 0.4471, 0.502, 1)
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
 content_margin_left = 12.0
-content_margin_right = 59.0
+content_margin_right = 86.0
 content_margin_top = 6.0
 content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="BindingPlate"]
+bg_color = Color(0.0627, 0.1176, 0.1608, 0.89)
+border_width_bottom = 1
+border_color = Color(0.1922, 0.2863, 0.3412, 1)
+content_margin_left = 10.0
+content_margin_right = 10.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
 
 [sub_resource type="StyleBoxFlat" id="Readout"]
 bg_color = Color(0.0353, 0.0824, 0.1294, 0.93)
@@ -249,17 +295,20 @@ content_margin_top = 0.0
 content_margin_bottom = 0.0
 
 [sub_resource type="Gradient" id="FaderPaper"]
-colors = PackedColorArray(0.9294, 0.9608, 0.9686, 1, 0.9294, 0.9608, 0.9686, 1)
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.18, 0.82)
+colors = PackedColorArray(0.1922, 0.2863, 0.3412, 1, 0.9294, 0.9608, 0.9686, 1, 0.1922, 0.2863, 0.3412, 1)
 
 [sub_resource type="GradientTexture2D" id="FaderGrip"]
 gradient = SubResource("FaderPaper")
-width = 2
-height = 10
+width = 8
+height = 14
 
 [resource]
 PanelSwitch/base_type = &"Button"
 PanelSwitch/styles/normal = SubResource("SwitchFace")
 PanelSwitch/styles/pressed = SubResource("SwitchFace")
+PanelSwitch/styles/disabled = SubResource("SwitchFace")
 PanelSwitch/styles/focus = SubResource("RailFocus")
 CoverWordmark/base_type = &"RichTextLabel"
 CoverWordmark/fonts/normal_font = SubResource("Wordmark")
@@ -324,7 +373,7 @@ DeleteAction/colors/font_focus_color = Color(1, 0.83, 0.73, 1)
 PrimaryAction/fonts/font = SubResource("Command")
 SettingsTab/base_type = &"Button"
 SettingsTab/font_sizes/font_size = 17
-SettingsTab/styles/normal = SubResource("Tab")
+SettingsTab/styles/normal = SubResource("SettingsTabFace")
 SettingsTab/styles/hover = SubResource("TabHover")
 SettingsTab/styles/pressed = SubResource("SelectedTab")
 SettingsTab/styles/hover_pressed = SubResource("SelectedTab")
@@ -343,6 +392,11 @@ SecondaryText/base_type = &"Label"
 SecondaryText/font_sizes/font_size = 16
 ControlReference/base_type = &"Label"
 ControlReference/font_sizes/font_size = 17
+BindingPlate/base_type = &"PanelContainer"
+BindingPlate/styles/panel = SubResource("BindingPlate")
+BindingValue/base_type = &"ControlReference"
+BindingValue/fonts/font = SubResource("Command")
+BindingValue/colors/font_color = Color(0.702, 0.7725, 0.8039, 1)
 InstrumentLabel/base_type = &"Label"
 InstrumentLabel/fonts/font = ExtResource("heading")
 InstrumentLabel/font_sizes/font_size = 16

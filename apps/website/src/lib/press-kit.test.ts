@@ -62,11 +62,13 @@ for (const colourway of logoColourways) assert.ok(!('markNote' in colourway ? co
 const creatorsPage = readFileSync(path.join(process.cwd(), 'src/content/creators.mdx'), 'utf8');
 assert.ok(creatorsPage.includes('<CreditLine />') && !creatorsPage.includes(creatorCredit), 'The creators page must use <CreditLine /> for the credit');
 
-// The game links directly to the disclosure section, which uses the approved website copy.
+// The full Credits page keeps the approved disclosure and the game links directly to the public policies.
 const creditsPage = readFileSync(path.join(process.cwd(), 'src/content/credits.mdx'), 'utf8');
 assert.match(creditsPage, /^## AI disclosure\s+<AiDisclosure \/>/m);
 const gameShell = readFileSync(path.join(process.cwd(), '../game/scenes/main.gd'), 'utf8');
-assert.ok(gameShell.includes('https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure'));
+for (const slug of ['credits', 'terms', 'privacy']) {
+  assert.ok(gameShell.includes(`https://wolfoverride.mrdemonwolf.dev/${slug}/`), `The game must link to /${slug}/`);
+}
 // The preview, individual links and archive must all describe the same vector and raster set.
 const downloads = new Set(pressFiles.map(downloadUrl));
 assert.equal(downloads.size, pressFiles.length);
@@ -93,11 +95,12 @@ function previewBytes(url: string): number {
   return image.length;
 }
 
-// Budget the largest responsive hero and the actual first-repair screenshot on the homepage.
+// Budget the largest responsive hero and both gameplay images on the homepage.
 const hero = pressFiles.find((file) => downloadUrl(file) === gameArtwork);
 assert.ok(hero, 'The original hero artwork is missing from the kit');
 for (const width of [640, 1024]) previewBytes(`/repair-bay-key-art-${width}.webp`);
-const landingImageBytes = readFileSync(hero.source).length + previewBytes('/first-repair-preview.webp');
+const landingImageBytes = readFileSync(hero.source).length
+  + previewBytes('/first-repair-preview.webp') + previewBytes('/workshop-opening-preview.webp');
 assert.ok(landingImageBytes < 350_000, `Landing artwork exceeds 350 kB: ${landingImageBytes} bytes`);
 for (const { file } of gameplay) assert.ok(downloads.has(stillPath(file)), file);
 for (const file of ['art/wolf-override-category-cover.jpg', 'art/corridor-hero.webp', 'art/wolf-override-social-cover.jpg',

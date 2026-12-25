@@ -2,10 +2,12 @@ import { designSystemPath } from '@/lib/press-kit';
 import { repoUrl } from '@/lib/seo';
 
 /** Shared destinations for the header, footer and playtest pages. */
-const playPath = '/play/';
+export const playPath = '/play/';
 export const playDownloadPath = `${playPath}#downloads`;
 export const mobileStoresPath = `${playPath}#mobile-stores`;
-export const followPath = `${designSystemPath}#contact`;
+const followPath = `${designSystemPath}#contact`;
+const previewPath = '/#screenshots';
+const changelogPath = '/changelog/';
 
 /** Add the official listing URL when each store page is public. */
 export const mobileStores: { name: string; platform: string; url?: string }[] = [
@@ -15,15 +17,15 @@ export const mobileStores: { name: string; platform: string; url?: string }[] = 
 
 /** Routes shared by the header and compact phone navigation. */
 export const mainNavLinks = [
-  ['/#screenshots', 'Gameplay preview'],
-  [playPath, 'Play & downloads'],
+  [previewPath, 'Repair preview'],
+  [playPath, 'Player guide'],
+  [changelogPath, 'Changelog'],
   [designSystemPath, 'Press kit'],
-  ['/changelog/', 'Changelog'],
 ] as const;
 
 /** Credit, licensing and source links shared by the landing and press pages. */
 export const footerGroups = [
-  { title: 'The game', label: 'Game links', links: [[playDownloadPath, 'Download the playtest'], [mobileStoresPath, 'Mobile stores'], mainNavLinks[0], mainNavLinks[2]] },
-  { title: 'Development', label: 'Development updates', links: [[followPath, 'Follow development'], ['/changelog/', 'Changelog'], [repoUrl, 'Source on GitHub']] },
-  { title: 'Legal & credits', label: 'Legal and credits', links: [['/credits/', 'Credits'], ['/creators/', 'Creator permissions'], ['/legal/', 'Licensing'], ['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Service']] },
+  { title: 'Play', label: 'Play links', links: [[playDownloadPath, 'Download the playtest'], [playPath, 'Player guide'], [mobileStoresPath, 'Mobile stores']] },
+  { title: 'Development', label: 'Development updates', links: [[previewPath, 'Repair preview'], [changelogPath, 'Changelog'], [followPath, 'Follow development'], [repoUrl, 'Source on GitHub']] },
+  { title: 'Press & credits', label: 'Press and credits', links: [[designSystemPath, 'Press kit'], ['/creators/', 'Creator permissions'], ['/credits/', 'Credits'], ['/legal/', 'Licensing']] },
 ] as const;
