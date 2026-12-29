@@ -36,13 +36,12 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: python3 scripts/check-copies.py --base "origin/$BASE_REF"
-      - name: Get pinned Godot 4.7.2
-        run: scripts/get-godot.sh "$RUNNER_TEMP/godot"
+      - uses: ./.github/actions/setup-godot
       - name: Import and run headless checks
         timeout-minutes: 15
         env:
           CHECK_LOG_DIR: ${{ runner.temp }}/wolf-check-logs
-        run: scripts/check-game.sh
+        run: scripts/ci-time.sh "Headless game checks" scripts/check-game.sh
       - name: Preserve failed check logs
         if: failure() || cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

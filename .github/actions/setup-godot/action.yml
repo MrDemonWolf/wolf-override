@@ -1,0 +1,28 @@
+name: Prepare pinned Godot
+description: Restore downloads and verify the editor before running it
+inputs:
+  templates:
+    description: Optional desktop, android or ios export template group
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ runner.temp }}/godot/godot.zip
+        key: godot-editor-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/get-godot.sh', 'scripts/godot-helpers.sh') }}
+    - shell: bash
+      run: scripts/get-godot.sh "$RUNNER_TEMP/godot"
+    # Only cache verified template files, never the mobile signing or editor data.
+    - if: inputs.templates != ''
+      id: location
+      shell: bash
+      run: |
+        source scripts/godot-helpers.sh
+        echo "GODOT_HOME=$RUNNER_TEMP/godot-home" >> "$GITHUB_ENV"
+        echo "path=$(godot_template_dir "$RUNNER_TEMP/godot-home")" >> "$GITHUB_OUTPUT"
+    - if: inputs.templates != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.location.outputs.path }}
+        key: godot-export-templates-4.7.2-ca4d71c4-${{ inputs.templates }}-arm64-v3
