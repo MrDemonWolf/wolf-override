@@ -130,60 +130,14 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-/* Keyboard focus stays visible on the dark palette. */
 @layer base {
-  /* The gallery fragment spans more than a phone screen. Highlight its accessible
-   * heading so the focus indicator stays in view and clear of the thumbnails. */
+  :where(h1, h2, h3, h4, h5, h6, button, [role="button"], select) {
+    @apply font-heading;
+  }
+
+  /* The gallery spans more than a phone screen. Keep its focus ring on the visible heading. */
   :is(a, button, select, summary, [tabindex]:not(:where(#screenshots))):focus-visible,
   #screenshots:focus-visible #screens-title {
-    outline: 3px solid var(--color-accent) !important;
-    outline-offset: 2px !important;
+    @apply outline-3! outline-accent! outline-offset-2!;
   }
-}
-
-/*
- * Small uppercase label (section eyebrows, hero meta lines, feature indexes).
- * Montserrat with tracking and tabular numerals; the label size never drops
- * below .875rem so it stays readable on phones. Colour defaults to the accent
- * and can be overridden with a text-* utility.
- */
-@layer components {
-  .hud-label {
-    margin: 0;
-    color: var(--color-accent);
-    font-family: var(--font-heading);
-    font-size: var(--text-label);
-    font-weight: 600;
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    font-variant-numeric: tabular-nums;
-    text-transform: uppercase;
-  }
-}
-
-html {
-  color-scheme: dark;
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line) var(--color-ink);
-  background: var(--color-ink);
-}
-
-:where(h1, h2, h3, h4, h5, h6, button, [role="button"], select) {
-  font-family: var(--font-heading);
-}
-
-.skip-link {
-  position: fixed;
-  z-index: 100;
-  top: -4rem;
-  left: 1rem;
-  padding: .7rem 1rem;
-  background: var(--color-text);
-  color: var(--color-panel);
-}
-.skip-link:focus { top: 1rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
 }

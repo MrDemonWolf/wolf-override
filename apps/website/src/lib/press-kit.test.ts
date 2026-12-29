@@ -25,6 +25,11 @@ assert.throws(() => readToken('--color-ink: var(--x);', 'color-ink'), /color-ink
 // Every swatch resolves from the real stylesheet, and the text and accent colours the page
 // recommends for body copy on the dark ground reach WCAG AA (4.5:1).
 const colours = resolveBrandColors();
+// The displayed Tailwind pair must match the contrast calculation.
+for (const { token, against, swatch } of colours) {
+  const [background, foreground] = against === 'color-text' ? [token, against] : [against, token];
+  assert.equal(swatch, `bg-${background.replace(/^color-/, '')} text-${foreground.replace(/^color-/, '')}`);
+}
 for (const colour of colours.filter((c) => ['color-text', 'color-muted', 'color-accent', 'color-signal', 'color-deep-cyan'].includes(c.token))) {
   assert.ok(colour.contrast >= 4.5, `${colour.name} is ${colour.contrast}:1 against ${colour.againstName}, below AA`);
 }

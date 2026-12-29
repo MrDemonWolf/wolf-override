@@ -11,7 +11,7 @@
  *
  * Two rendering allowances are needed:
  * - script-src 'unsafe-inline': Astro emits inline bootstrap scripts for interactive islands.
- * - style-src 'unsafe-inline': React writes inline styles such as the press kit's colour swatches.
+ * - style-src 'unsafe-inline': Vite injects styles during development.
  *
  * The development server uses a WebSocket for hot reload, so
  * {@link contentSecurityPolicy} adds those only when `dev` is true.
