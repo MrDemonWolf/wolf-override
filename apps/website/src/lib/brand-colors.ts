@@ -17,6 +17,8 @@ export type BrandColor = {
   name: string;
   /** The custom property in src/components/global.css, without the leading dashes, e.g. "color-ink". */
   token: string;
+  /** Full utility names let Tailwind discover both colours at build time. */
+  swatch: string;
   /** What the colour is used for, one short line. */
   use: string;
   /**
@@ -32,14 +34,14 @@ export type BrandColor = {
  * the last is the press accent for light backgrounds.
  */
 const brandColors: BrandColor[] = [
-  { name: 'Ink', token: 'color-ink', use: 'Page background', against: 'color-text' },
-  { name: 'Panel navy', token: 'color-panel', use: 'Footer and dark logo previews', against: 'color-text' },
-  { name: 'Surface', token: 'color-surface', use: 'Cards and raised panels', against: 'color-text' },
-  { name: 'Cyan', token: 'color-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
-  { name: 'Signal cyan', token: 'color-signal', use: 'Primary buttons with Ink text', against: 'color-ink' },
-  { name: 'Text', token: 'color-text', use: 'Headings and body text on dark', against: 'color-ink' },
-  { name: 'Muted', token: 'color-muted', use: 'Secondary text on dark', against: 'color-ink' },
-  { name: 'Deep cyan', token: 'color-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },
+  { name: 'Ink', token: 'color-ink', swatch: 'bg-ink text-text', use: 'Page background', against: 'color-text' },
+  { name: 'Panel navy', token: 'color-panel', swatch: 'bg-panel text-text', use: 'Footer and dark logo previews', against: 'color-text' },
+  { name: 'Surface', token: 'color-surface', swatch: 'bg-surface text-text', use: 'Cards and raised panels', against: 'color-text' },
+  { name: 'Cyan', token: 'color-accent', swatch: 'bg-ink text-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
+  { name: 'Signal cyan', token: 'color-signal', swatch: 'bg-ink text-signal', use: 'Primary buttons with Ink text', against: 'color-ink' },
+  { name: 'Text', token: 'color-text', swatch: 'bg-ink text-text', use: 'Headings and body text on dark', against: 'color-ink' },
+  { name: 'Muted', token: 'color-muted', swatch: 'bg-ink text-muted', use: 'Secondary text on dark', against: 'color-ink' },
+  { name: 'Deep cyan', token: 'color-deep-cyan', swatch: 'bg-white text-deep-cyan', use: 'Links and accents on white or light grounds', against: 'white' },
 ];
 
 /**
@@ -68,10 +70,10 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 /**
- * A swatch with its hex code, the hex and display name of the colour it is measured against, and the
+ * A swatch with its hex code, the display name of the colour it is measured against, and the
  * contrast ratio between them rounded to one decimal.
  */
-export type ResolvedBrandColor = BrandColor & { hex: string; againstHex: string; againstName: string; contrast: number };
+export type ResolvedBrandColor = BrandColor & { hex: string; againstName: string; contrast: number };
 
 /** Every swatch in `brandColors` with its value read from `file` (default: src/components/global.css). */
 export function resolveBrandColors(file: string = globalCssFile): ResolvedBrandColor[] {
@@ -80,6 +82,6 @@ export function resolveBrandColors(file: string = globalCssFile): ResolvedBrandC
     const hex = readToken(css, color.token);
     const againstHex = color.against === 'white' ? '#ffffff' : readToken(css, color.against);
     const againstName = color.against === 'white' ? 'White' : (brandColors.find((other) => other.token === color.against)?.name ?? color.against);
-    return { ...color, hex, againstHex, againstName, contrast: Math.round(contrastRatio(hex, againstHex) * 10) / 10 };
+    return { ...color, hex, againstName, contrast: Math.round(contrastRatio(hex, againstHex) * 10) / 10 };
   });
 }

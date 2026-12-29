@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check local links and fragments in a static export without making network requests.
+"""Check for inline styles and broken local links and fragments in a static export without making network requests.
 
 Usage: python3 -I scripts/check-website-links.py EXPORT_DIR   (scripts/check-website-export.sh runs it)
        python3 -I scripts/check-website-links.py --self-test
-Exits 1 when a link or fragment does not resolve. No environment variables; standard library only.
+Exits 1 on inline CSS or unresolved links. No environment variables; standard library only.
 """
 
 from html.parser import HTMLParser
@@ -14,10 +14,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 
 class Page(HTMLParser):
-    """Collect rendered IDs, links, favicon declarations and the canonical URL from HTML."""
+    """Detect inline CSS and collect rendered IDs, links, favicon declarations and the canonical URL from HTML."""
 
     def __init__(self, text):
         super().__init__()
+        self.inline_css = False
         self.ids = set()
         self.links = []
         self.icons = set()
@@ -27,6 +28,8 @@ class Page(HTMLParser):
     def handle_starttag(self, tag, attrs):
         """Read HTML attributes; scripts and text are deliberately ignored."""
         attrs = dict(attrs)
+        if tag == 'style' or 'style' in attrs:
+            self.inline_css = True
         if attrs.get('id'):
             self.ids.add(attrs['id'])
         if tag == 'a' and attrs.get('href'):
@@ -57,6 +60,8 @@ def check(root):
     count = 0
     for path, page in pages.items():
         rel = path.relative_to(root).as_posix()
+        if page.inline_css:
+            errors.append(f'{rel}: replace inline CSS with Tailwind utilities')
         route = rel.removesuffix('index.html') if path.name == 'index.html' else rel
         base = urljoin(home.canonical, route)
         for href in page.links:
@@ -94,6 +99,9 @@ def self_test():
         assert check(root)[0] == ['index.html: /favicon.ico has no exported file']
         (root / 'favicon.ico').write_bytes(b'fixture')
         assert check(root) == ([], 4), check(root)
+        for inline in ('<style>p{margin:0}</style>', '<p style="margin:0">Text</p>'):
+            (root / 'index.html').write_text(home + inline)
+            assert check(root)[0] == ['index.html: replace inline CSS with Tailwind utilities']
         (root / 'index.html').write_text(canonical + '<a href="/favicon.ico">Icon</a>')
         assert check(root)[0] == ['index.html does not advertise /favicon.ico']
         (root / 'index.html').write_text(home + '<a href="/missing/">Missing</a><a href="/guide/#absent">Bad ID</a><a href="/%2e%2e/outside">Escape</a>')

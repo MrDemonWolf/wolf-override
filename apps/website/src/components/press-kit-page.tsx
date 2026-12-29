@@ -77,6 +77,7 @@ const fileGroups = [
 const groundFor = (colourway: string) => (colourway === 'for-dark-bg' || colourway === 'mono-white' ? 'bg-panel' : 'bg-[#d5dee4]');
 
 const sectionBox = `${landingWidth} border-t border-t-line py-12`;
+const typeLabel = 'mb-3 font-heading text-label font-bold text-muted uppercase tabular-nums';
 const subHeading = 'mt-10 mb-3 font-heading text-[1.15rem] font-bold';
 
 /** Direct section links share the heading as a keyboard focus destination. */
@@ -274,8 +275,7 @@ export default function DesignSystemPage() {
               <li key={colour.token} className={`${card} overflow-hidden`}>
                 {/* The swatch shows the pair its contrast is measured on: the colour as a ground with Text on it, or as text on its ground. */}
                 <div
-                  className="flex h-24 items-end p-3 font-heading text-[1.4rem] font-bold"
-                  style={colour.against === 'color-text' ? { background: colour.hex, color: colour.againstHex } : { background: colour.againstHex, color: colour.hex }}
+                  className={`flex h-24 items-end p-3 font-heading text-[1.4rem] font-bold ${colour.swatch}`}
                   aria-hidden="true"
                 >
                   Aa
@@ -305,20 +305,20 @@ export default function DesignSystemPage() {
         <Section id="type" title="Type" intro="The website uses Montserrat for headings, Roboto for body copy and JetBrains Mono for technical details.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             <div className={`${card} p-4`}>
-              <p className="hud-label mb-3 text-muted">Headings · Montserrat Medium</p>
+              <p className={typeLabel}>Headings · Montserrat Medium</p>
               <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-medium tracking-[-.03em]">{gameName.name}</p>
               <p className="leading-[1.6] text-muted">Medium (500) for page titles and Semibold (600) for smaller section headings. Use the supplied artwork for the wordmark.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Montserrat">Get Montserrat <span aria-hidden="true">↗</span></a>
             </div>
             <div className={`${card} p-4`}>
-              <p className="hud-label mb-3 text-muted">Text · Roboto Regular</p>
+              <p className={typeLabel}>Text · Roboto Regular</p>
               <p className="mb-3 text-[1.05rem] leading-[1.7]">{creatorCredit}</p>
               <p className="leading-[1.6] text-muted">Regular (400) for body text, Bold (700) for emphasis. Line height about 1.6 to 1.8.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Roboto">Get Roboto <span aria-hidden="true">↗</span></a>
             </div>
           </div>
           <div className={`${card} mt-6 p-4`}>
-            <p className="hud-label mb-3 text-muted">Details · JetBrains Mono</p>
+            <p className={typeLabel}>Details · JetBrains Mono</p>
             <p className="font-mono text-text">1920 × 1080 · PNG</p>
             <p className="mt-2 text-muted">Use it for file details, version numbers and short technical labels.</p>
             <a className={inlineLink} href="https://fonts.google.com/specimen/JetBrains+Mono">Get JetBrains Mono <span aria-hidden="true">↗</span></a>
