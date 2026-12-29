@@ -20,6 +20,7 @@ Changes since 0.15.0. The current playtest covers the charging bay and workshop.
 - Adjust separate volume levels, preview installed English voices, and choose Match display or a 30, 60, or 120 FPS cap. Low power caps the game at 30 FPS and disables floor reflections. Checked with headless settings tests.
 
 -- Website --
+- Pages share a blue-green header sampled from the repair bay, softer text, consistent spacing and corners, and an underline for the current page. Checked with desktop, tablet and phone browser screenshots.
 - The homepage distinguishes the playable workshop from the upcoming repair. Shared navigation and a Play guide index make downloads, controls, and saves easier to find. Checked with the site build and browser tests.
 - In-game Credits link directly to full credits, Terms of Service, and Privacy Policy. The website carries detailed attribution, licensing, and the press kit. Checked with headless menu tests and the site build.
 

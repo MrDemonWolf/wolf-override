@@ -10,7 +10,7 @@ const footerLink = 'inline-flex max-w-full min-h-11 items-center text-muted hove
 export default function SiteFooter() {
   return (
     <footer className="border-t border-line bg-panel">
-      <div className={`${landingWidth} grid grid-cols-[1.4fr_repeat(3,minmax(0,1fr))] gap-x-8 gap-y-8 pt-12 pb-5 phone:grid-cols-2 phone:gap-x-4 phone:gap-y-5 phone:pt-7 tablet:grid-cols-3 tablet:gap-x-6`}>
+      <div className={`${landingWidth} grid grid-cols-[1.4fr_repeat(3,minmax(0,1fr))] gap-x-8 gap-y-8 pt-12 pb-4 phone:grid-cols-2 phone:gap-x-4 phone:gap-y-4 phone:pt-8 tablet:grid-cols-3 tablet:gap-x-6`}>
         <div className="min-w-0 menu:col-span-full">
           <BrandLockup />
           <p className="mt-3 max-w-[38ch] text-sm leading-[1.65] text-muted">{creatorCredit}<br />Developed by {studioName} with AI assistance.</p>
@@ -21,7 +21,7 @@ export default function SiteFooter() {
             {group.links.map(([href, label]) => <a key={href} href={href} className={footerLink}>{label}</a>)}
           </nav>
         ))}
-        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line pt-3 text-sm text-muted">
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-4 text-sm text-muted">
           <SiteCopyright />
           <nav aria-label="Site policies" className="flex flex-wrap gap-x-5">
             <a href="/privacy/" className={footerLink}>Privacy Policy</a>

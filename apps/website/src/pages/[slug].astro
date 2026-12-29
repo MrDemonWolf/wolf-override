@@ -36,7 +36,7 @@ const playOutline = [
 ---
 
 <Reference {title} {seoTitle} {description} {url} outline={slug === 'play' ? playOutline : undefined}>
-  {slug === 'changelog' && <nav slot="navigation" aria-label="Changelog pages" class="mt-5">
+  {slug === 'changelog' && <nav slot="navigation" aria-label="Changelog pages" class="mt-4">
     <a href="#version-history" class={jumpLink}>Version history</a>
   </nav>}
   {slug === 'play' && <Fragment slot="before-content"><PlaytestDownloads /><MobileStores /></Fragment>}
@@ -47,7 +47,7 @@ const playOutline = [
       <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
         {versions.map(({ version, date, href, anchor }) => (
           <li>
-            <a id={anchor} href={href} class={`${card} flex min-h-12 flex-wrap items-center justify-between gap-2 px-3 py-2 hover-always:border-accent`}>
+            <a id={anchor} href={href} class={`${card} flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 py-3 hover-always:border-accent`}>
               <strong class="font-mono font-semibold">{version}</strong>
               <span class="text-sm text-muted">{date}</span>
             </a>
