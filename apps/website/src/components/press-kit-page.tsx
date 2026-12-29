@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { ReactNode } from 'react';
 import FollowLinks from './follow-links';
 import { playDownloadPath } from './site-links';
-import { bulletList, card, chipLink, inlineLink, jumpLink, landingWidth, pageMasthead, primaryButton, sectionCopy, textLink } from './landing-classes';
+import { bulletList, card, chipLink, inlineLink, jumpLink, landingWidth, mediaFrame, pageMasthead, primaryButton, sectionCopy, textLink } from './landing-classes';
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
   aiDisclosure,
@@ -74,9 +74,9 @@ const fileGroups = [
 ] as const;
 
 // Tile ground per colourway: navy for the dark and white versions, near-white for the light and navy ones.
-const groundFor = (colourway: string) => (colourway === 'for-dark-bg' || colourway === 'mono-white' ? 'bg-panel' : 'bg-[#f4f9fd]');
+const groundFor = (colourway: string) => (colourway === 'for-dark-bg' || colourway === 'mono-white' ? 'bg-panel' : 'bg-[#d5dee4]');
 
-const sectionBox = `${landingWidth} border-t border-t-line py-16 phone:py-12`;
+const sectionBox = `${landingWidth} border-t border-t-line py-12`;
 const subHeading = 'mt-10 mb-3 font-heading text-[1.15rem] font-bold';
 
 /** Direct section links share the heading as a keyboard focus destination. */
@@ -94,7 +94,7 @@ function Section({ id, title, intro, children }: { id: SectionId; title: string;
 function CopyBlock({ label, paragraphs }: { label: string; paragraphs: readonly string[] }) {
   const length = paragraphs.join('\n\n').length;
   return (
-    <figure className={`${card} p-5`}>
+    <figure className={`${card} p-4`}>
       <figcaption className="mb-3 flex flex-wrap justify-between gap-2 text-caption text-muted">
         <strong className="text-text">{label}</strong>
         <span>{length} characters</span>
@@ -121,7 +121,7 @@ function DontTile({ label, children, ground = 'bg-panel' }: { label: string; chi
     <figure className={`${card} overflow-hidden`}>
       <div className={`flex h-32 items-center justify-center overflow-hidden p-4 ${ground}`} aria-hidden="true">{children}</div>
       <figcaption className="flex items-start gap-2 px-4 py-3 text-caption">
-        <span className="font-heading font-bold text-[#ff8c8c]">Don&apos;t</span>
+        <span className="font-heading font-bold text-warning">Don&apos;t</span>
         <span className="text-muted">{label}</span>
       </figcaption>
     </figure>
@@ -151,11 +151,10 @@ export default function DesignSystemPage() {
   return (
     <main>
         <section className={pageMasthead} aria-labelledby="main-content">
-          <div className={`${landingWidth} pt-12 pb-8 lg:pt-[4.375rem] phone:pt-8`}>
+          <div className={`${landingWidth} pt-8 pb-8 lg:pt-12 phone:pt-8`}>
             <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_min(32%,14rem)] lg:grid-cols-[minmax(0,1fr)_min(32%,18rem)]">
               <div>
-                <p className="hud-label mb-3 max-w-full text-[min(.875rem,5vw)]">{gameName.name}</p>
-                <h1 id="main-content" tabIndex={-1} className="mb-5 font-heading text-headline font-medium tracking-tight text-balance">
+                <h1 id="main-content" tabIndex={-1} className="mb-4 font-heading text-headline font-medium tracking-tight text-balance">
                   Press kit &amp; brand guide
                 </h1>
                 <p className={`${sectionCopy} text-lead`}>Get the game artwork, logo files and screenshots for your article, stream or video.</p>
@@ -165,12 +164,12 @@ export default function DesignSystemPage() {
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-muted">Please credit &ldquo;{creditLine}&rdquo; <a className={textLink} href="#terms">Usage terms</a></p>
               </div>
-              <a id="category-cover" className="flex flex-wrap items-center gap-5 md:block" href={categoryCover} download>
-                <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className="h-auto w-28 rounded-control ring-1 ring-white/15 md:w-full" />
+              <a id="category-cover" className="flex flex-wrap items-center gap-4 md:block" href={categoryCover} download>
+                <img src={categoryCover} alt={`${gameName.name} portrait cover`} width={1200} height={1600} className={`${mediaFrame} h-auto w-28 ring-1 ring-white/15 md:w-full`} />
                 <span className="mt-2 block min-w-0 text-sm leading-relaxed text-muted"><span className={textLink}>Download cover</span><br />JPEG · 1200 × 1600</span>
               </a>
             </div>
-            <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2 phone:mt-6">
+            <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-2 phone:mt-6">
               {sections.map(([id, title]) => (
                 <a key={id} href={`#${id}`} className={jumpLink}>
                   {title}
@@ -182,7 +181,7 @@ export default function DesignSystemPage() {
 
         <Section id="name" title="Name" intro={`Write ${gameName.name} with two forward slashes and no spaces.`}>
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
-            <div className={`${card} p-6`}>
+            <div className={`${card} p-4`}>
               <h3 className="mb-3 font-heading font-bold text-accent">Do</h3>
               <ul className={bulletList}>
                 <li><strong className="text-text">{gameName.name}</strong> in the logo, headlines and anywhere capitals work.</li>
@@ -190,8 +189,8 @@ export default function DesignSystemPage() {
                 <li>Credit the studio: <strong className="text-text">{creditLine}</strong></li>
               </ul>
             </div>
-            <div className={`${card} p-6`}>
-              <h3 className="mb-3 font-heading font-bold text-[#ff8c8c]">Don&apos;t</h3>
+            <div className={`${card} p-4`}>
+              <h3 className="mb-3 font-heading font-bold text-warning">Don&apos;t</h3>
               <ul className={bulletList}>
                 <li><strong className="text-text">{gameName.former}</strong>: the old spelling, used before November 29, 2026.</li>
                 <li>WolfOverride, Wolf-Override or W.O.: one word, a hyphen or initials.</li>
@@ -216,7 +215,7 @@ export default function DesignSystemPage() {
               <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-4 md:grid-cols-4 compact:grid-cols-2">
                 {logoColourways.map((colourway) => (
                   <figure key={colourway.id} className={`${card} flex min-w-0 flex-col overflow-hidden`}>
-                    <div className={`flex h-36 items-center justify-center p-5 phone:h-28 phone:p-3 ${groundFor(colourway.id)}`}>
+                    <div className={`flex h-36 items-center justify-center p-4 phone:h-28 phone:p-3 ${groundFor(colourway.id)}`}>
                       <img src={logoPath(layout.id, colourway.id)} alt="" className="h-auto max-h-full w-auto max-w-full object-contain" loading="lazy" decoding="async" />
                     </div>
                     <figcaption className="flex flex-1 flex-col px-4 pt-4 pb-2 text-sm phone:px-3">
@@ -305,20 +304,20 @@ export default function DesignSystemPage() {
 
         <Section id="type" title="Type" intro="The website uses Montserrat for headings, Roboto for body copy and JetBrains Mono for technical details.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
-            <div className={`${card} p-6`}>
+            <div className={`${card} p-4`}>
               <p className="hud-label mb-3 text-muted">Headings · Montserrat Medium</p>
               <p className="mb-3 font-heading text-[clamp(1rem,5vw,2.2rem)] [overflow-wrap:anywhere] leading-[1.1] font-medium tracking-[-.03em]">{gameName.name}</p>
               <p className="leading-[1.6] text-muted">Medium (500) for page titles and Semibold (600) for smaller section headings. Use the supplied artwork for the wordmark.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Montserrat">Get Montserrat <span aria-hidden="true">↗</span></a>
             </div>
-            <div className={`${card} p-6`}>
+            <div className={`${card} p-4`}>
               <p className="hud-label mb-3 text-muted">Text · Roboto Regular</p>
               <p className="mb-3 text-[1.05rem] leading-[1.7]">{creatorCredit}</p>
               <p className="leading-[1.6] text-muted">Regular (400) for body text, Bold (700) for emphasis. Line height about 1.6 to 1.8.</p>
               <a className={inlineLink} href="https://fonts.google.com/specimen/Roboto">Get Roboto <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-          <div className={`${card} mt-6 p-6`}>
+          <div className={`${card} mt-6 p-4`}>
             <p className="hud-label mb-3 text-muted">Details · JetBrains Mono</p>
             <p className="font-mono text-text">1920 × 1080 · PNG</p>
             <p className="mt-2 text-muted">Use it for file details, version numbers and short technical labels.</p>
@@ -334,7 +333,7 @@ export default function DesignSystemPage() {
           <div className="mb-8 grid grid-cols-2 gap-6 phone:grid-cols-1">
             {gameplay.map(({ file, title, alt }) => (
               <a key={file} href={stillPath(file)} download className="group">
-                <img src={stillPath(file)} alt={alt} width={1920} height={1080} className="h-auto w-full rounded-control" loading="lazy" decoding="async" />
+                <img src={stillPath(file)} alt={alt} width={1920} height={1080} className={`${mediaFrame} h-auto w-full`} loading="lazy" decoding="async" />
                 <span className="flex min-h-11 items-center justify-between gap-3 text-muted group-hover:text-accent">
                   <span>{title}</span><span className={textLink}>JPEG ↓</span>
                 </span>
@@ -343,16 +342,16 @@ export default function DesignSystemPage() {
           </div>
           <a className={inlineLink} href={playDownloadPath}>Download the free opening <span aria-hidden="true">→</span></a>
           <h3 className={subHeading}>Display settings</h3>
-          <img src="/press/workshop-settings.webp" alt="The Display tab beside the workbench shows the frame limit, low power mode and a caption preview." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <img src="/press/workshop-settings.webp" alt="The Display tab beside the workbench shows the frame limit, low power mode and a caption preview." width={1280} height={720} className={`${mediaFrame} mb-4 h-auto w-full max-w-3xl`} loading="lazy" decoding="async" />
         </Section>
 
         <Section id="imagery" title="Creator art" intro="Use the finished image for a stream or video. The editable version has space for an episode title.">
-          <div className="mb-5 flex flex-wrap gap-3">
+          <div className="mb-4 flex flex-wrap gap-3">
             <a className={chipLink} href={categoryCover} download>Portrait cover</a>
             <a className={chipLink} href={socialCover} download>Link preview</a>
             <a className={chipLink} href={gameArtwork} download>Artwork without text</a>
           </div>
-          <img src={creatorThumbnail} alt={creatorThumbnailAlt} width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
+          <img src={creatorThumbnail} alt={creatorThumbnailAlt} width={1280} height={720} className={`${mediaFrame} mb-4 h-auto w-full max-w-3xl`} loading="lazy" decoding="async" />
           <p className={sectionCopy}>Download the <a className={textLink} href={creatorThumbnail} download>1280 × 720 JPEG</a> or the <a className={textLink} href="/press/rescue-crew-thumbnail.svg" download>editable SVG</a>. Keep the artwork and logo on their own layers. Add a short episode title below the logo and check it at thumbnail size.</p>
           <p className={sectionCopy}>Credit the image in your video description or stream panel. For gameplay footage and monetization, see the <a className={textLink} href="/creators/">creator permissions</a>.</p>
           <p className={sectionCopy}>{creditLine}</p>
@@ -365,7 +364,7 @@ export default function DesignSystemPage() {
           <DownloadButton />
           <h3 className={subHeading}>Inside the ZIP</h3>
           <div className="grid gap-3">
-            <section className={`${card} p-6`} aria-labelledby="text-files-title">
+            <section className={`${card} p-4`} aria-labelledby="text-files-title">
               <h4 id="text-files-title" className="mb-3 font-heading font-bold">Text files</h4>
               <ul className={bulletList}>
                 {pressTextFiles.map((file) => (
@@ -374,7 +373,7 @@ export default function DesignSystemPage() {
               </ul>
             </section>
             {fileGroups.map(([folder, title]) => (
-              <details key={folder} className={`${card} px-5`}>
+              <details key={folder} className={`${card} px-4`}>
                 <summary className="cursor-pointer py-4 font-heading font-semibold">{title}</summary>
                 <ul className="grid gap-x-8 gap-y-1 pb-4 md:grid-cols-2">
                   {pressFiles.filter((file) => file.zipPath.startsWith(folder)).map((file) => (
@@ -401,7 +400,7 @@ export default function DesignSystemPage() {
         <Section id="contact" title="Press contact" intro="Ask on Discord, or reach the studio through its website.">
           <div className="grid grid-cols-2 gap-6 phone:grid-cols-1">
             {pressContact.map((contact) => (
-              <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-6 py-5 hover-always:text-accent`}>
+              <a key={contact.url} href={contact.url} className={`${card} flex flex-col gap-2 px-4 py-4 hover-always:text-accent`}>
                 <strong className="flex justify-between gap-4 text-[1.05rem]">{contact.label} <span aria-hidden="true">↗</span></strong>
                 <span className="leading-[1.5] text-muted">{contact.note}</span>
               </a>

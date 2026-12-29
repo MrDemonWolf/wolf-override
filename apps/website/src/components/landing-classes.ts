@@ -13,16 +13,19 @@ export const landingWidth = 'mx-auto w-[min(calc(100%-3.75rem),72rem)] phone:w-[
 export const homeWidth = 'mx-auto w-[calc(100%-clamp(2.5rem,8.5vw,7.5rem))] max-w-[100rem]';
 
 /** Body copy under a section heading. */
-export const sectionCopy = 'mb-5 max-w-[58ch] leading-[1.8] text-muted';
+export const sectionCopy = 'mb-4 max-w-[58ch] leading-[1.8] text-muted';
 
 /** Container shared by press downloads, samples and contact links. */
-export const card = 'rounded-card border border-line-strong bg-surface';
+export const card = 'rounded-card border border-line border-t-line-strong bg-surface';
+
+/** Screenshot and cover frames: same corner as cards, distinct from tighter controls. */
+export const mediaFrame = 'rounded-media';
 
 /**
  * Bulleted list on a dark page: muted copy with accent markers, one idea per item. Add a max-w-*
  * or text-* utility where a list needs its own measure or size.
  */
-export const bulletList = 'flex list-disc flex-col gap-2 pl-5 leading-[1.6] text-muted marker:text-accent';
+export const bulletList = 'flex list-disc flex-col gap-2 pl-6 leading-[1.6] text-muted marker:text-accent';
 
 /** Link inside running copy: accent colour, underlined. For a link that closes a section use inlineLink. */
 export const textLink = 'text-accent underline underline-offset-4';
@@ -41,10 +44,10 @@ export const inlineLink =
 
 /** Links of the header navigation and the phone menu. */
 export const navLink =
-  'inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-semibold text-text transition-colors hover-always:text-accent aria-[current=page]:text-accent motion-reduce:transition-none';
+  'inline-flex min-h-11 items-center gap-2 px-3 py-2 text-sm font-medium transition-colors hover-always:text-accent aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:underline-offset-4 motion-reduce:transition-none';
 
 /** Shared page heading band for guides and press resources. */
-export const pageMasthead = 'border-b border-line bg-[radial-gradient(ellipse_at_top_left,var(--color-panel),var(--color-ink)_80%)]';
+export const pageMasthead = 'border-b border-line bg-bay';
 
 /** Compact in-page navigation with a full-size keyboard and touch target. */
-export const jumpLink = 'inline-flex min-h-11 items-center rounded-control border border-line-strong bg-panel/60 px-3 py-2 text-sm font-semibold text-text hover-always:border-accent hover-always:text-accent';
+export const jumpLink = 'inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-3 py-2 text-sm font-semibold text-text hover-always:border-accent hover-always:text-accent';

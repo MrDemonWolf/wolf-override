@@ -5,19 +5,25 @@
  * and soft corners follow the MrDemonWolf website's layout conventions.
  */
 @theme static {
-  --color-ink: #080f1b;
-  --color-surface: #101e2c;
-  --color-text: #edf5f7;
+  --color-ink: #080f18;
+  --color-surface: #122431;
+  --color-text: #e1e7eb;
   --color-muted: #b2c5cd;
   --color-line: #385363;
   --color-line-strong: #5a7896;
-  --color-accent: #8be3ff;
+  --color-accent: #91d7eb;
   --color-deep-cyan: #006a95;
-  /* The cyan eye and double slash in the game’s title art. */
-  --color-signal: #3ce4ee;
+  /* Sampled from the top of the repair bay painting. */
+  --color-bay: #09181e;
+  --color-raised: #1b3443;
+  --color-warning: #e9a3a0;
+  /* Softer counterpart to the cyan eye in the title art. */
+  --color-signal: #72d7de;
   --color-corridor: #031328;
   --color-panel: #091533;
 
+  --font-weight-bold: 600;
+  --font-weight-semibold: 550;
   --text-label: .875rem;
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: .12em;
@@ -40,12 +46,15 @@
   --text-section--letter-spacing: -.045em;
   --text-section--font-weight: 700;
 
-  --radius-control: .75rem;
+  /* Buttons, chips and tags stay tighter than cards so small controls do not read as pills. */
+  --radius-control: .5rem;
+  /* Cards, tables and screenshot frames share the larger corner. */
   --radius-card: .75rem;
+  --radius-media: .75rem;
 
   --shadow-panel: 0 12px 32px rgba(0, 5, 18, .24);
   --shadow-scene: 0 28px 80px rgba(0, 0, 0, .47);
-  --shadow-glow: 0 0 16px #8be3ff;
+  --shadow-glow: 0 0 16px #91d7eb;
 }
 
 /*

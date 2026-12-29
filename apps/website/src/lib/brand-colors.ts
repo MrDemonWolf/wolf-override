@@ -33,7 +33,7 @@ export type BrandColor = {
  */
 const brandColors: BrandColor[] = [
   { name: 'Ink', token: 'color-ink', use: 'Page background', against: 'color-text' },
-  { name: 'Panel navy', token: 'color-panel', use: 'Header and footer', against: 'color-text' },
+  { name: 'Panel navy', token: 'color-panel', use: 'Footer and dark logo previews', against: 'color-text' },
   { name: 'Surface', token: 'color-surface', use: 'Cards and raised panels', against: 'color-text' },
   { name: 'Cyan', token: 'color-accent', use: 'Links, labels and focus indicators on dark', against: 'color-ink' },
   { name: 'Signal cyan', token: 'color-signal', use: 'Primary buttons with Ink text', against: 'color-ink' },
