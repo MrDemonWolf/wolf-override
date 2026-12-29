@@ -113,4 +113,5 @@ if ! godot_boot_check "$logs/boot-check.log" bounded "$limit" "$godot" --path ap
   exit 1
 fi
 check_runtime opening "${runtime_args[@]}"
-echo "Passed headless import, startup, clean quit, opening route and changelog checks."
+check_runtime repair --fixed-fps 60 --script res://tests/repair_test.gd
+echo "Passed headless import, startup, clean quit, opening and repair routes, and changelog checks."

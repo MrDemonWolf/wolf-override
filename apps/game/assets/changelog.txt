@@ -25,6 +25,7 @@ Changes since 0.15.0. The current playtest covers the charging bay and workshop.
 - In-game Credits link directly to full credits, Terms of Service, and Privacy Policy. The website carries detailed attribution, licensing, and the press kit. Checked with headless menu tests and the site build.
 
 -- Development --
+- A separate repair test lets Nate put away a scanner and give W.O.L.F space. Its completion menu links to its research credits, and its assets are registered and excluded from regular builds. Checked with headless input tests, rendered stills and export inspection.
 - Build checks cover pinned Godot exports, startup, opening input, save recovery, asset registration, and website links. The project hub and playtest notes are in Notion. Checked with headless opening tests.
 
 == 0.15.0 - October 16, 2026 ==

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://ui/dock_console.tres" id="3"]
+[ext_resource type="Script" path="res://ui/touch_controls.gd" id="touch"]
+
+[node name="TouchControls" type="Node2D"]
+script = ExtResource("touch")
+console_theme = ExtResource("3")
+
+[node name="Left" type="TouchScreenButton" parent="."]
+passby_press = true
+
+[node name="Right" type="TouchScreenButton" parent="."]
+passby_press = true
+
+[node name="Pause" type="TouchScreenButton" parent="."]

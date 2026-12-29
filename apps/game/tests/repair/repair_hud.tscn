@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/repair/repair_hud.gd" id="hud"]
+[ext_resource type="Theme" path="res://ui/dock_console.tres" id="console"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="touch"]
+[ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
+
+[node name="RepairHUD" type="CanvasLayer"]
+process_mode = 3
+layer = 100
+script = ExtResource("hud")
+
+[node name="TouchControls" parent="." instance=ExtResource("touch")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Action" type="TouchScreenButton" parent="."]
+visible = false
+
+[node name="RoomPrompt" type="Control" parent="."]
+visible = false
+mouse_filter = 2
+theme = ExtResource("console")
+script = ExtResource("prompt")
+
+[node name="Shade" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Menu" type="PanelContainer" parent="."]
+visible = false
+theme = ExtResource("console")
+theme_type_variation = &"CaptionGlass"
+
+[node name="Content" type="VBoxContainer" parent="Menu"]
+theme_override_constants/separation = 8
+
+[node name="Heading" type="Label" parent="Menu/Content"]
+unique_name_in_owner = true
+theme_type_variation = &"MenuHeading"
+theme_override_font_sizes/font_size = 26
+text = "Paused"
+
+[node name="Commands" type="BoxContainer" parent="Menu/Content"]
+unique_name_in_owner = true
+vertical = true
+theme_override_constants/separation = 6
+
+[node name="Resume" type="Button" parent="Menu/Content/Commands"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryAction"
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Menu/Content/Commands"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Restart"
+
+[node name="Exit" type="Button" parent="Menu/Content/Commands"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Exit"
+
+[node name="Research" type="LinkButton" parent="Menu/Content"]
+unique_name_in_owner = true
+visible = false
+size_flags_horizontal = 4
+focus_neighbor_top = NodePath("../Commands/Restart")
+focus_mode = 2
+text = "Repair research"
+uri = "https://wolfoverride.mrdemonwolf.dev/credits/#private-repair-test"

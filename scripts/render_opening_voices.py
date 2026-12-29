@@ -8,10 +8,11 @@ The virtualenv is Python 3.12 with kokoro-onnx 0.4.7. Model files stay in
 .work/voices/models/ (kokoro-v1.0.onnx and voices-v1.0.bin) and are not committed.
 ffmpeg must be on PATH. No environment variables.
 
-Each repair line and the radio order occupy a 4.4 s slot, matching
+Each repair exchange line and the radio order occupy a 4.4 s slot, matching
 RADIO_CUE_SECONDS in scenes/charging_bay.gd. Workshop lines stay inside the
-gaps already used by the captions. Output is 16-bit mono PCM at 22050 Hz,
-the rate the Director's mouth reads.
+gaps already used by the captions. The first-repair review hint is written
+beside its test scene. Output is 16-bit mono PCM at 22050 Hz, the rate the
+Director's mouth reads.
 """
 
 from __future__ import annotations
@@ -120,6 +121,7 @@ def speak(kokoro: Kokoro, text: str, voice: str, limit: float, radio: bool, tail
 
 
 def main() -> None:
+    """Render the opening dialogue and the review hint to their game WAV paths."""
     kokoro = Kokoro(str(MODELS / "kokoro-v1.0.onnx"), str(MODELS / "voices-v1.0.bin"))
     repair = []
     for speaker, text in REPAIR:
@@ -144,6 +146,11 @@ def main() -> None:
     notice, speed = speak(kokoro, "Facility lockdown.", ANNOUNCER, 2.1, True, 0.08)
     write_pcm(AUDIO / "lockdown.wav", pad(notice, len(notice) / RATE + 0.08))
     print("announcer speed %.1f  Facility lockdown." % speed)
+
+    hint = "Maybe he needs some space."
+    space, speed = speak(kokoro, hint, ENGINEER, SLOT, False, 0.08)
+    write_pcm(ROOT / "apps" / "game" / "tests" / "repair" / "nate-space.wav", pad(space, len(space) / RATE + 0.08))
+    print("engineer  speed %.1f  %s" % (speed, hint))
 
 
 if __name__ == "__main__":
