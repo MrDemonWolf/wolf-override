@@ -39,7 +39,7 @@ opening a pull request:
 ```bash
 bun run game:check   # changelog export check, Godot import and headless startup
 bun run check:copies # no new copied code since origin/main
-bun run website:check   # MDX and Next types, then TypeScript
+bun run website:check   # Astro and MDX type checks
 bun run website:test    # docs unit tests
 bun run website:build   # static export plus the export checks
 ```

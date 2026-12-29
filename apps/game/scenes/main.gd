@@ -34,12 +34,14 @@ var _save_error := ""
 var _quitting := false
 ## False while a page is building its automatic focus, so opening a menu does not tick.
 var _menu_sounds := false
-## Static destinations for the full-width credit links. Each opens in the system browser.
+## Direct website links at the top of Credits. Each opens in the system browser on activation.
 const CREDIT_LINKS := {
-	"Full credits and AI disclosure": "https://wolfoverride.mrdemonwolf.dev/credits/#ai-disclosure",
-	"Creator permissions": "https://wolfoverride.mrdemonwolf.dev/creators/",
-	"Terms of use": "https://wolfoverride.mrdemonwolf.dev/terms/",
-	"Privacy policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
+	"Full credits on the website": "https://wolfoverride.mrdemonwolf.dev/credits/",
+	"Terms of Service": "https://wolfoverride.mrdemonwolf.dev/terms/",
+	"Privacy Policy": "https://wolfoverride.mrdemonwolf.dev/privacy/",
+}
+## Engine links live next to the third-party attribution in the optional notices rows.
+const CREDIT_NOTICE_LINKS := {
 	"Godot engine license": "https://godotengine.org/license/",
 	"Godot third-party notices": "https://github.com/godotengine/godot/blob/4.7.2-stable/COPYRIGHT.txt",
 }
@@ -137,14 +139,14 @@ func _show_slots() -> void:
 		var label := "Slot %d" % slot
 		var detail := "Start new game" if state.is_empty() else Saves.progress_label(state)
 		var row := _button(label, _choose_slot.bind(slot))
-		_describe_save(row, detail, state.get("checkpoint", ""))
+		row.theme_type_variation = &"SaveSlot"
+		_describe_save(row, detail)
 		if slot == _selected_slot:
 			row.grab_focus()
 
 
 ## Keep the action and checkpoint on separate lines in a single native button.
-## Decorative thumbnails yield to the full label when space is tight.
-func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
+func _describe_save(row: Button, detail: String) -> void:
 	var summary: VBoxContainer = save_summary.instantiate()
 	row.add_child(summary)
 	summary.get_node("Action").text = row.text
@@ -153,22 +155,6 @@ func _describe_save(row: Button, detail: String, checkpoint: String) -> void:
 	row.text = ""
 	# The two lines need 46 UI pixels plus breathing room above and below.
 	row.custom_minimum_size.y = 60
-	if checkpoint in [Saves.BAY, Saves.ARRIVAL, Saves.CONTROL]:
-		var art: Texture2D = _console.checkpoint_art(checkpoint == Saves.BAY)
-		row.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_theme_constant_override("icon_max_width", 76)
-		row.resized.connect(_fit_thumbnail.bind(row, summary, art))
-
-
-## The icon is 76 console units wide with a 12-unit gap and symmetric text margins.
-## Measure the current font so resizing a window restores art as soon as it fits.
-func _fit_thumbnail(row: Button, summary: VBoxContainer, art: Texture2D) -> void:
-	var line: Label = summary.get_node("Checkpoint")
-	var width := line.get_theme_font("font").get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x
-	var space := row.get_theme_constant("icon_max_width") + 12.0
-	var fits := row.size.x >= ceilf(width) + space + 2.0 * summary.offset_left
-	row.icon = art if fits else null
-	summary.offset_right = -summary.offset_left - (space if fits else 0.0)
 
 
 ## Create a save only when the player selects an empty row.
@@ -257,11 +243,15 @@ func _save_progress() -> void:
 		_save_error = "Couldn’t save. Check storage."
 
 
-## Only the current bay can advance its slot when a deferred scene handoff arrives.
+## The deferred handoff advances the slot without discarding a pause requested at the cut.
 func _arrive_workshop(bay: Node) -> void:
-	if room == bay:
-		_checkpoint = Saves.ARRIVAL
-		_enter_room(workshop)
+	if room != bay or _quitting:
+		return
+	_checkpoint = Saves.ARRIVAL
+	_enter_room(workshop, screen == &"play")
+	if screen == &"pause":
+		_show_pause()
+	else:
 		_save_progress()
 
 
@@ -507,8 +497,8 @@ func _touch_direction(direction: float) -> void:
 		room.set_touch_direction(direction)
 
 
-## Both rooms are resident after the studio ident. The new room owns the next physics tick.
-func _enter_room(scene: PackedScene) -> void:
+## Both rooms are resident after the studio ident. A paused handoff keeps the existing UI.
+func _enter_room(scene: PackedScene, play_on_entry: bool = true) -> void:
 	_discard_room()
 	room = scene.instantiate()
 	room.touch_framing = touch_enabled
@@ -527,7 +517,8 @@ func _enter_room(scene: PackedScene) -> void:
 			if _checkpoint == _last_saved.get("checkpoint") and _last_saved.has("engineer_x"):
 				room.place_engineer(_last_saved.engineer_x, _last_saved.facing)
 			room.settled.connect(_on_wolf_settled, CONNECT_ONE_SHOT)
-	_play()
+	if play_on_entry:
+		_play()
 
 
 ## Resume the same room and remove the GUI focus owner so the engineer receives input.
@@ -560,7 +551,7 @@ func _show_continue() -> bool:
 	if checkpoint.is_empty():
 		return false
 	var resume := _primary_button("Continue", _continue_slot)
-	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]], checkpoint)
+	_describe_save(resume, "Slot %d · %s" % [_selected_slot, Saves.LABELS[checkpoint]])
 	return true
 
 
@@ -572,7 +563,7 @@ func _show_title() -> void:
 	_discard_room()
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
-	_page(&"title", "WOLF//OVERRIDE", "© 2026 MrDemonWolf, Inc.")
+	_page(&"title", "WOLF//OVERRIDE")
 	if _show_continue():
 		_button("Save slots", _show_slots)
 	else:
@@ -586,7 +577,15 @@ func _show_title() -> void:
 ## Keep movement and story time frozen until the player resumes.
 func _show_pause() -> void:
 	_save_progress()
+	# Re-read the current room cue when returning from Pause's submenus, where the
+	# play HUD is hidden. The room's paused clock holds the same line and speaker.
+	room.update_prompt(_prompt)
+	var dialogue := _prompt.dialogue_text()
 	_page(&"pause", "Paused", _pause_note())
+	var paused_dialogue: Label = %PausedDialogue
+	paused_dialogue.text = dialogue
+	%PausedDialoguePlate.visible = not dialogue.is_empty()
+	paused_dialogue.add_theme_font_size_override("font_size", RoomPrompt.caption_pixels(preferences.large_captions))
 	_show_feedback(_save_error)
 	if _checkpoint == Saves.BAY:
 		%Objective.text = "Check W.O.L.F’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
@@ -634,7 +633,7 @@ func _track_device(event: InputEvent) -> void:
 		_set_note(_pause_note())
 
 
-## Keep the creator and website action visible. Build optional credits and license rows collapsed.
+## Show creator billing and direct site links from Title or Pause. Expand the notices in place.
 func _show_credits() -> void:
 	_credits_parent = screen
 	_page(&"credits", "Credits")
@@ -645,35 +644,39 @@ func _show_credits() -> void:
 	var labels := CREDIT_LINKS.keys()
 	var website: String = labels.pop_front()
 	_button(website, _open_credit_link.bind(CREDIT_LINKS[website])).theme_type_variation = &"CreditWebsite"
-
-	var more := _button("Show details")
-	more.theme_type_variation = &"CreditResource"
-	more.toggle_mode = true
-	var thanks := Label.new()
-	thanks.name = "DetailsSummary"
-	thanks.theme_type_variation = &"SecondaryText"
-	thanks.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	thanks.text = "Built with Godot and Kokoro. The opening uses Montserrat and FFmpeg. W.O.L.F's refusal uses a CC0 recording by bonebrah, pauliuw and AntumDeluge. Thanks for playing."
-	_menu.add_child(thanks)
-	var details: Array[Control] = [thanks]
 	for label: String in labels:
-		var link := _button(label, _open_credit_link.bind(CREDIT_LINKS[label]))
+		_button(label, _open_credit_link.bind(CREDIT_LINKS[label])).theme_type_variation = &"CreditResource"
+
+	var notices := _button("Software and asset notices")
+	notices.theme_type_variation = &"CreditResource"
+	notices.toggle_mode = true
+	var attribution := Label.new()
+	attribution.name = "NoticesSummary"
+	attribution.theme_type_variation = &"SecondaryText"
+	attribution.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	attribution.text = "Built with Godot and set in Montserrat. Kokoro rendered dialogue, with radio effects processed in FFmpeg.\nW.O.L.F’s refusal growl uses CC0 recordings credited to bonebrah, pauliuw and AntumDeluge."
+	if preferences.large_captions:
+		attribution.add_theme_font_size_override("font_size", 22)
+	_menu.add_child(attribution)
+	var details: Array[Control] = [attribution]
+	for label: String in CREDIT_NOTICE_LINKS:
+		var link := _button(label, _open_credit_link.bind(CREDIT_NOTICE_LINKS[label]))
 		link.theme_type_variation = &"CreditResource"
 		details.append(link)
 	for item in details:
 		item.hide()
-	more.toggled.connect(func(expanded: bool) -> void:
-		more.text = "Hide details" if expanded else "Show details"
+	notices.toggled.connect(func(expanded: bool) -> void:
+		notices.text = "Hide software and asset notices" if expanded else "Software and asset notices"
 		for item in details:
 			item.visible = expanded
 		if not expanded:
-			more.grab_focus()
+			notices.grab_focus()
 			_schedule_focus_check()
 			return
 		# On short screens, let the new rows lay out before bringing the summary into view.
 		await get_tree().process_frame
-		if is_instance_valid(more) and more.is_visible_in_tree() and more.button_pressed:
-			%Scroll.ensure_control_visible(thanks))
+		if is_instance_valid(notices) and notices.is_visible_in_tree() and notices.button_pressed:
+			%Scroll.ensure_control_visible(attribution))
 	%Toolbar/Back.grab_focus()
 	%Scroll.set_deferred("scroll_vertical", 0)
 
@@ -692,7 +695,17 @@ func _step_credit_focus(down: bool) -> void:
 	rows.append_array(_menu.get_children().filter(func(child: Node) -> bool: return child is Button and child.visible))
 	var current := rows.find(get_viewport().gui_get_focus_owner())
 	var next := clampi(current + (1 if down else -1), 0, rows.size() - 1)
-	(rows[next] as Button).grab_focus()
+	# Read long attributions a viewport at a time before focus jumps to a distant link.
+	var scroll: ScrollContainer = %Scroll
+	var target: Button = rows[next]
+	var gap := target.global_position.y - scroll.global_position.y
+	var height := scroll.get_global_rect().size.y
+	if next > 0 and next != current and (gap > height if down else gap < -target.get_global_rect().size.y):
+		scroll.scroll_vertical += int(scroll.size.y * 0.7) * (1 if down else -1)
+		return
+	target.grab_focus()
+	if next == 0:
+		scroll.scroll_vertical = 0
 
 
 ## Keep playing is the safe default; identify the active slot and any storage failure.
@@ -723,6 +736,7 @@ func _page(next: StringName, title: String, note: String = "") -> void:
 	# Put the consequence ahead of the action, including on short screens.
 	var lead := next in [&"slot", &"delete", &"confirm"]
 	%Objective.visible = lead or next == &"pause"
+	%PausedDialoguePlate.hide()
 	if lead:
 		%Objective.text = note
 		note = ""
@@ -768,14 +782,13 @@ func _button(caption: String, command: Callable = Callable()) -> Button:
 	var button := Button.new()
 	button.name = caption
 	button.text = caption
-	if screen == &"title":
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if caption == "Continue":
-			button.size_flags_stretch_ratio = 2.6
+	button.theme_type_variation = &"TitleAction" if screen == &"title" else &"RailAction"
 	if caption == "Delete save" or (screen == &"confirm" and caption == "Return to title" and not _save_error.is_empty()):
 		button.theme_type_variation = &"DeleteAction"
 	if screen == &"credits":
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if preferences.large_captions:
+			button.add_theme_font_size_override("font_size", 22)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -834,7 +847,8 @@ func _play_menu_select() -> void:
 ## Style and focus the primary action after it enters the menu tree.
 func _primary_button(caption: String, command: Callable) -> Button:
 	var button := _button(caption, command)
-	button.theme_type_variation = &"PrimaryAction"
+	if screen != &"title":
+		button.theme_type_variation = &"RailPrimary"
 	button.grab_focus()
 	return button
 

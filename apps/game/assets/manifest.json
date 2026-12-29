@@ -162,24 +162,12 @@
       "source_reference": "Opening scenes at ab1dac6a. Actual game viewport: workshop radio marker, charging-bay repair, WOLF turning after backing through the charging grille, and the radio listening beat.",
       "terms_reference": "Press kit terms for the screenshot (https://wolfoverride.mrdemonwolf.dev/press/#terms). The code and UI shown are GPL-3.0-or-later (see LICENSE); the pictured art keeps the terms recorded on its own entries (provisional generated art: https://openai.com/policies/terms-of-use/); fonts under SIL Open Font License 1.1.",
       "rights_review_status": "Studio press kit terms apply to the screenshot. Underlying components retain their individual credits.",
-      "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe. scripts/make_brand.py produces 320, 768 and 1536 px WebP previews at quality 82.",
-      "implementation_status": "Four in-game stills for the landing gallery and the press kit.",
+      "modifications": "Captured the game viewport at 1920×1080 without device chrome, added text or touch controls. ImageMagick JPEG quality 93. 754,080 B, SHA-256 3593159490d108b89df0a811e379217f58575375cace6e9b0e39ec4fc2daacfe.",
+      "implementation_status": "Four in-game stills for the press kit.",
       "published_copy": [
         "apps/website/public/press/charging-bay.jpg",
         "apps/website/public/press/bay-door.jpg",
-        "apps/website/public/press/workshop-radio.jpg",
-        "apps/website/public/press/workshop-opening-320.webp",
-        "apps/website/public/press/workshop-opening-768.webp",
-        "apps/website/public/press/workshop-opening-1536.webp",
-        "apps/website/public/press/charging-bay-320.webp",
-        "apps/website/public/press/charging-bay-768.webp",
-        "apps/website/public/press/charging-bay-1536.webp",
-        "apps/website/public/press/bay-door-320.webp",
-        "apps/website/public/press/bay-door-768.webp",
-        "apps/website/public/press/bay-door-1536.webp",
-        "apps/website/public/press/workshop-radio-320.webp",
-        "apps/website/public/press/workshop-radio-768.webp",
-        "apps/website/public/press/workshop-radio-1536.webp"
+        "apps/website/public/press/workshop-radio.jpg"
       ]
     },
     {
@@ -271,24 +259,21 @@
         "apps/website/public/press/rescue-crew-thumbnail.jpg"
       ],
       "source_or_tool": "scripts/make_brand.py, librsvg and ImageMagick.",
-      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
-      "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/press/#terms). The corridor art keeps the terms on entry title-corridor-key-art-provisional (https://openai.com/policies/terms-of-use/) and the logo those on entry wolf-override-logo.",
+      "source_reference": "Current repair-bay-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
+      "terms_reference": "Press kit terms (https://wolfoverride.mrdemonwolf.dev/press/#terms). See repair-bay-cover and website-game-wordmark.",
       "rights_review_status": "Creator use under the press-kit asset terms. The source art retains its provisional status.",
-      "modifications": "The 1280×720 editable SVG embeds the current corridor artwork and keeps the title in its own vector group. Exported a JPEG for creators. 601,948 B, SHA-256 53f2649c6a85a5f151e60c952a435922fed3d5cd0815dfdcef509cd93aa72f9c. Earlier revision and provenance retained at df3cdfa2.",
+      "modifications": "1280×720 editable SVG with the underground bay painting and a separate vector title. JPEG poster 330,505 B, SHA-256 7f933d8871df14e7030d3f3a917cf152963421d1a3d35c3448298148ddb1da00. Existing download paths retained.",
       "implementation_status": "Press kit and creator downloads."
     },
     {
       "asset_id": "portrait-directory-cover",
       "path": "art/press/wolf-override-cover.jpg",
       "source_or_tool": "scripts/make_brand.py using the current AI-assisted game title painting.",
-      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
+      "source_reference": "Current repair-bay-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "https://openai.com/policies/terms-of-use/ for the painting; the logo keeps the terms on entry wolf-override-logo.",
-      "rights_review_status": "Provisional artwork, subject to final rights review. See engineer-playtest-cover and website-game-wordmark.",
-      "modifications": "A 1200×1600 portrait layout frames the two characters below the two-line vector title. 674,992 B, SHA-256 cf084d32234190142ad02daa3ccdd800a47b4eac7953b3b09374f8f411d03d7e. Earlier revision and provenance retained at df3cdfa2. The homepage press card uses a 480×640 WebP made from this JPEG by scripts/make_brand.py at quality 82.",
-      "implementation_status": "README, press kit and intended directory cover for IGDB and Twitch. The earlier paintings and approvals apply to those versions only.",
-      "published_copy": [
-        "apps/website/public/press/wolf-override-category-cover-480.webp"
-      ]
+      "rights_review_status": "Provisional artwork, subject to final rights review. See repair-bay-cover and website-game-wordmark.",
+      "modifications": "1200×1600 JPEG frames the two characters beneath the vector title. 538,238 B, SHA-256 332ac3ad2f1cf8f358c205f2acd12561c4c73ed9c118b5efa69c92ade9056acd.",
+      "implementation_status": "Website press kit and repository cover."
     },
     {
       "asset_id": "opening-bay-intercom",
@@ -339,7 +324,27 @@
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "modifications": "Adjusted head scale in a transparent four-pose sheet and fitted each pose to its original canvas. SHA-256 48a7a953af6671d6d92c0b87fce5f4c37a09b8b5c9bdab01653f93efbfad89fc",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
-      "implementation_status": "Engineer playtest sprite."
+      "implementation_status": "Retired Settings sprite. Its original file resolves at commit 1f5a1b51."
+    },
+    {
+      "asset_id": "settings-diagnostic-gallery",
+      "path": "apps/game/assets/brand/settings-gallery.webp",
+      "source_or_tool": "OpenAI ImageGen, Codex built-in generation, 2026-12-24. ImageMagick WebP export.",
+      "source_reference": "Original WOLF//OVERRIDE title-bay.png supplied as a character, material and lighting reference. Nate adjusts his wrist reader with W.O.L.F beside him at an overlook deep in the facility.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending Nathanial's review. Separate from the code and documentation licence.",
+      "modifications": "Uncropped 1254 × 1254 WebP, quality 91. SHA-256 f4fd33e4196a3b1e102736145f1e4a468ff42bb959c646a805f4f6a487d3e9aa.",
+      "implementation_status": "Settings illustration. Godot crops it around the existing form according to the viewport."
+    },
+    {
+      "asset_id": "save-lift-gallery",
+      "path": "apps/game/assets/brand/save-gallery.webp",
+      "source_or_tool": "OpenAI ImageGen, Codex built-in generation, 2026-12-24. ImageMagick WebP export.",
+      "source_reference": "Original WOLF//OVERRIDE title-bay.png supplied for the characters and palette. A new lift chamber illustration shows Nate and W.O.L.F looking up from a transit landing.",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending Nathanial's review. Separate from the code and documentation licence.",
+      "modifications": "Uncropped 1254 × 1254 WebP, quality 91. SHA-256 8f04d4afb9c4ace340a7d330cc0cc3576056a2fc512c3c42bafb04b8ace4ba84.",
+      "implementation_status": "Illustration for save slots, slot actions and save deletion confirmation."
     },
     {
       "asset_id": "opening-workshop-painting",
@@ -1732,11 +1737,11 @@
       "path": "apps/website/public/press/wolf-override-social-cover.jpg",
       "published_copy": [],
       "source_or_tool": "scripts/make_brand.py from existing AI-assisted game artwork.",
-      "source_reference": "Current engineer-playtest-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
+      "source_reference": "Current repair-bay-cover and website-game-wordmark. The painting retains its AI-assisted provenance and existing rights review.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art. Final rights review remains open.",
-      "modifications": "Reframed the same image for the 1200×630 link preview and the website. Full-size unlettered art is copied from the game at build time. 294,224 B, SHA-256 0b1a830a053f81299db3d2cf2176e477339483bc3b0f704a273e1caf93ce5ed9. Earlier revision and provenance retained at df3cdfa2.",
-      "implementation_status": "Open Graph and social sharing image. The site uses the game painting directly for the hero."
+      "modifications": "1200×630 JPEG with the original wordmark to the right of the bay painting. 284,099 B, SHA-256 1328b7bbfbf60ae428aabb5ecbe9f8b4108cfb54592771baa81fef9f37210c5a.",
+      "implementation_status": "Website Open Graph and social sharing image."
     },
     {
       "asset_id": "website-game-mascot",
@@ -1810,13 +1815,33 @@
     },
     {
       "asset_id": "engineer-playtest-cover",
-      "path": "apps/game/assets/brand/title-corridor.webp",
+      "path": "art/press/corridor-hero.webp",
       "source_or_tool": "OpenAI ImageGen and ImageMagick",
       "source_reference": "Game corridor cover at 187bb8df and a private creator-supplied likeness reference.",
       "terms_reference": "https://openai.com/policies/terms-of-use/",
       "rights_review_status": "Provisional AI-assisted art pending final review.",
       "modifications": "Adjusted the engineer design and exported WebP at quality 91.",
-      "implementation_status": "In-game title and menu art."
+      "implementation_status": "Earlier corridor illustration in the press kit."
+    },
+    {
+      "asset_id": "website-first-repair-preview",
+      "path": "apps/website/public/first-repair-preview.webp",
+      "source_or_tool": "Godot 4.7.2 offscreen render and ImageMagick WebP export.",
+      "source_reference": "Actual 1280×720 capture from the isolated first repair at 5ee0b323 (PR #178). The shot includes the scanner, kit and companion.",
+      "terms_reference": "See first-repair-bay, first-repair-nate-kneel and first-repair-wolf at 5ee0b323. https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional game art shown as an in-development preview.",
+      "modifications": "Uncropped WebP, 1280×720. 115,138 B, SHA-256 ea5e6f84544367ade6e552d543a6082770f6fbdab3faae0fa373c5bf522c3891.",
+      "implementation_status": "Homepage preview. The website download links still lead to the public opening."
+    },
+    {
+      "asset_id": "repair-bay-cover",
+      "path": "apps/game/assets/brand/title-bay.png",
+      "source_or_tool": "OpenAI ImageGen, 2026-12-23.",
+      "source_reference": "Original WOLF//OVERRIDE illustration based on the approved Nate B, W.O.L.F D and underground repair bay studies (first-repair-nate-step, first-repair-wolf and first-repair-bay at 5ee0b323).",
+      "terms_reference": "https://openai.com/policies/terms-of-use/",
+      "rights_review_status": "Provisional AI-assisted art pending final review. Separate from the code and documentation licence.",
+      "modifications": "Unchanged 1672 × 941 PNG. SHA-256 9c46040d9d4e88cf964ad93b5033d39875e61faa208725a3c933264eadad7d02. Godot crops it to the display and draws the existing wordmark separately.",
+      "implementation_status": "Shared loading, title, save menus, Credits and website hero painting. The website uses responsive WebP previews at 640, 1024 and 1672 px."
     },
     {
       "asset_id": "engineer-radio-handset",
@@ -1829,7 +1854,7 @@
       "implementation_status": "Archived prior radio pose."
     }
   ],
-  "status": "Current register, 2026-12-02. A registered path that is no longer in the tree is retired and resolves at commit b4d15656 unless its entry names another commit; entries with no file left in the tree describe the retired prototype. The opening ships the MrDemonWolf, Inc. head mark on its cold-launch screen and a black boot splash (company branding, all rights reserved) and its app icons: the mobile launcher icon, the Android adaptive icon's foreground and background layers and the Windows .ico; six whole character pieces (WOLF standing, lying on his pad and getting up, and the engineer standing, restored from the prototype; the second knockdown frame reused as the engineer's kneeling service pose; and the AI-assisted seated engineer in Settings); the restored title painting; the restored dock bay plate and the AI-assisted workshop painting with its AI-assisted sliding leaf; the charging stall's two plates, exported from art/props/charging-stall.ora, and the three restored prototype pieces it crops at run time (cage frame, lead mesh leaf and guard lock); the restored arm panel as the bay's switch plate; the AI-assisted field kit atlas, exported from art/props/field-kit.ora, with its five AtlasTexture region resources (closed case, front, lid, portrait and tray) and two project-authored reader SVGs; the AI-assisted Director portrait; Montserrat with its licence text and one FontVariation resource; four project shaders and one lighting resource; the synthesized title theme, room beds and cues; three eSpeak NG voice files; and the generated changelog text. The licence texts of the game's retired Roboto, Noto Sans CJK and controller prompt fonts stay in the fonts folder. The website's logo set, press covers, creator thumbnail and press screenshots and the README cover are recorded too; the press kit zip is not, because apps/website/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Godot's .import and .uid sidecar files and this manifest itself are not registered. The retired prototype as registered at b4d15656: One provisional brand mark, the MrDemonWolf, Inc. studio logo (two mascot images rendered from company brand files and the boot splash image rendered from the logo screen; company branding, all rights reserved), fourteen whole character pieces (2026-10-16, in apps/game/assets/characters/: WOLF standing, lying on his charging pad and getting up; the engineer standing, in two crank poses and in five knockdown frames; the Director; the sentry active and wrecked), one title background, three layered gameplay rooms (far, mid and near plates for the corridor, Records Access and the Service Junction) and the opening's dock bay (one room plate with its whole door pieces: the Director's door leaf and trim, the cased opening, the corridor seen through it and the cross-wall's cut end), twenty-two station prop images (six for WOLF's charging dock and cage in the opening's dock bay: the charger, the cage frame, the two mesh leaf kinds and the guard lock whole and torn; seven for the corridor and Records Access; six for the Service Junction plus one documented derivative crop of its tank; the junction reuses the corridor breaker), five door-end atlases, each a cross-wall turned across the walkway with its doorway transparent (the corridor seal's, 2026-10-12: the cross-wall, rolling steel door, near column, camera, lamp glass and bypass handwheel; 2026-10-14: with the steel blast frame, RESTRICTED AREA plate, inner blast leaf and clean cutaway; Records Access's two swing doors, 2026-10-13: both cross-walls, the steel leaves' faces and edge, the near columns and stubs, the security container and the status lamps' glass; the Service Junction blast door's, 2026-10-13: the doorway, the cross-wall, the leaf whole, breaking and thrown, the near column whole and blown, the blast damage, the release bay, the stub and the lamp glass; the Service Junction entry's swing door, 2026-10-13: the cross-wall, the leaf's faces and edge, the near column, the stub and the lamp glass; and the Service Junction exit door's, 2026-10-13: the cross-wall, sliding steel leaf, exit bolt housing, status lamp glass and the service passage beyond), the corridor's two caged red beacons in one atlas (2026-10-14), three derivative marketing captures, the Roboto and Montserrat font families with their licence texts, four project-written font and theme resources (three FontVariation .tres files and the UI theme), three project shader files, one generated changelog text export, one procedural sound-effect set (code, no files) and seven processed CC0 sound recordings (the Service Junction's three pressure-line loops, relief-vent burst and coolant-cloud bed from Joseph Sardin's BigSoundBank recordings, and WOLF's seam and refusal growls from OpenGameArt recordings) recorded. The website's logo set (2026-10-19) and its press cover are recorded too; the press kit zip is not, because apps/website/scripts/build-press-kit.ts builds it at site build time from registered files and it is not stored in the repository. Glows, haze, dust, the Records Access and Service Junction lockdown beacons, reflections, particles, the Service Junction's state overlays (gauge needle, vent and door-lamp glows, panel lights, the station name plates, floor mark, arm rods and cable, the sentry's beam and eye light), WOLF's eye and seam lights, the swing doors' leaves (meshes over their atlas regions, lit per vertex) and the screen grade are procedural built-in nodes and three small shaders (the registered reflection and grade shader files plus the valve wheel's inline disc mask), not image assets. Godot's .import and .uid sidecar files and this manifest itself are not registered.",
+  "status": "The register records current and retired assets, and notes what each file does and what rights apply. A retired path resolves at b4d15656 unless its entry names another revision. Kokoro renders current opening speech. eSpeak NG supplies pronunciation only. See the individual audio records for the refusal recording, procedural cues and earlier drafts. The site builds its press ZIP from the registered files. Godot import and UID sidecars are excluded.",
   "merge_warning": "Preserve this populated provenance register when merging future handoffs.",
   "future_entry_fields": [
     "asset_id",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a debug APK, a Play AAB, or an Xcode project and unsigned iPhone/iPad device app. Never uploads.
 # Usage: scripts/export-mobile.sh android|ios|android-store|ios-store OUTPUT_DIR
-# Store exports use the committed game and scripts/store-version.json in an isolated copy.
+# Store exports require the game and packaging scripts to match HEAD. The game builds from an isolated copy.
 # android-store requires bundletool. It signs locally on macOS with the game's Keychain item.
 # STORE_UNSIGNED=1 checks the AAB without accessing the upload key. GRADLE_USER_HOME selects the cache.
 # Android reads JAVA_HOME (JDK 17) and ANDROID_HOME or ANDROID_SDK_ROOT (Android SDK with build-tools).
@@ -51,9 +51,10 @@ host_home="$HOME"
 templates="$target"
 store_tool="$root/scripts/store_build.py"
 if [[ "$mode" == release ]]; then
-  # Source and counter must travel together so both platforms can be rebuilt at the same SHA.
-  if [[ -n "$(git status --porcelain -- apps/game scripts/store-version.json)" ]]; then
-    echo "Commit the game and store counter before preparing a store build." >&2
+  # The game is archived from HEAD, but the counter, icon and export helpers also affect the candidate.
+  dirty="$(git status --porcelain --untracked-files=all -- apps/game scripts)"
+  if [[ -n "$dirty" ]]; then
+    echo "Commit the game and packaging scripts before preparing a store build." >&2
     exit 1
   fi
   unset ANDROID_DEBUG_KEYSTORE_BASE64 GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD

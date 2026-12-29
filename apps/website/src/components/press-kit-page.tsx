@@ -2,6 +2,7 @@ import { statSync } from 'node:fs';
 import path from 'node:path';
 import type { ReactNode } from 'react';
 import FollowLinks from './follow-links';
+import { playDownloadPath } from './site-links';
 import { bulletList, card, chipLink, inlineLink, jumpLink, landingWidth, pageMasthead, primaryButton, sectionCopy, textLink } from './landing-classes';
 import { contrastRatio, resolveBrandColors } from '@/lib/brand-colors';
 import {
@@ -66,7 +67,7 @@ function sizeOf(source: string): string {
 // The file list's groups, by the zip folder each file sits in.
 const fileGroups = [
   ['art/', 'Cover and key art'],
-  ['screenshots/', 'Gameplay screenshots'],
+  ['screenshots/', 'Public playtest screenshots'],
   ['creator/', 'Creator thumbnail'],
   ['logo/svg/', 'Logo and wolf mark, SVG (any size)'],
   ['logo/png/', 'Logo and wolf mark, PNG'],
@@ -329,7 +330,7 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="interface" title="Game screens" intro="Download any of these four frames from the playable opening at 1920 × 1080.">
+        <Section id="interface" title="Game screens" intro="These 1920 × 1080 screenshots show the charging bay and workshop in the current public playtest.">
           <div className="mb-8 grid grid-cols-2 gap-6 phone:grid-cols-1">
             {gameplay.map(({ file, title, alt }) => (
               <a key={file} href={stillPath(file)} download className="group">
@@ -340,6 +341,7 @@ export default function DesignSystemPage() {
               </a>
             ))}
           </div>
+          <a className={inlineLink} href={playDownloadPath}>Download the free opening <span aria-hidden="true">→</span></a>
           <h3 className={subHeading}>Display settings</h3>
           <img src="/press/workshop-settings.webp" alt="The Display tab beside the workbench shows the frame limit, low power mode and a caption preview." width={1280} height={720} className="mb-5 h-auto w-full max-w-3xl rounded-control" loading="lazy" decoding="async" />
         </Section>

@@ -85,14 +85,14 @@ def encode(data: bytes, fmt: str) -> bytes:
 def covers(store: Path | None) -> None:
     """Frame the current unlettered game art for each destination. Coordinates are output pixels."""
     # JPEG keeps the editable SVG portable across tools without WebP-in-SVG support.
-    scene = encode((OUT / "title-corridor.webp").read_bytes(), "jpeg")
+    scene = encode((OUT / "title-bay.png").read_bytes(), "jpeg")
     uri = "data:image/jpeg;base64," + base64.b64encode(scene).decode()
 
     def wide(width: int, height: int, top: float) -> str:
         """Fill a wide canvas, keeping the artwork centred and both characters inside the frame."""
         photo = (f'<image id="corridor" width="{width}" height="{height}" '
                  f'preserveAspectRatio="xMidYMid slice" xlink:href="{uri}"/>')
-        title = wordmark("for-dark-bg", width * 0.509, height * top, width * 0.423)
+        title = wordmark("for-dark-bg", width * 0.61, height * top, width * 0.33)
         return svg(width, height, photo + "\n" + title, "key art")
 
     # Leave space below the creator title for an episode name. Social cards use a centred title.
@@ -102,14 +102,15 @@ def covers(store: Path | None) -> None:
     social = wide(1200, 630, 0.373)
     (PRESS / "wolf-override-social-cover.jpg").write_bytes(encode(render(social), "jpeg"))
 
-    # A 3:4 directory cover keeps the entire cast and the reflection under their feet.
-    portrait = (f'<rect width="1200" height="1600" fill="#031328"/>'
-                f'<image id="corridor" y="230" width="2440" height="1374" xlink:href="{uri}"/>'
-                '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#031328"/>'
-                '<stop offset="0.35" stop-color="#031328" stop-opacity="0.95"/>'
-                '<stop offset="1" stop-color="#031328" stop-opacity="0"/></linearGradient>'
-                '<rect y="225" width="1200" height="290" fill="url(#shade)"/>'
-                + wordmark("for-dark-bg", 88, 71, 1024))
+    # Crop the pair below the wordmark. Fades join the painting to the navy margins.
+    portrait = (f'<rect width="1200" height="1600" fill="#071320"/>'
+                f'<image id="corridor" y="340" width="2020" height="1137" xlink:href="{uri}"/>'
+                '<linearGradient id="shade" x2="0" y2="1"><stop stop-color="#071320"/>'
+                '<stop offset="0.16" stop-color="#071320" stop-opacity="0"/>'
+                '<stop offset="0.83" stop-color="#071320" stop-opacity="0"/>'
+                '<stop offset="1" stop-color="#071320"/></linearGradient>'
+                '<rect y="340" width="1200" height="1137" fill="url(#shade)"/>'
+                + wordmark("for-dark-bg", 110, 72, 980))
     cover = encode(render(svg(1200, 1600, portrait, "cover")), "jpeg")
     if len(cover) >= 3_000_000:
         raise ValueError("The category cover must fit IGDB's 3 MB limit")
@@ -123,27 +124,21 @@ def covers(store: Path | None) -> None:
 
 
 def web_previews() -> None:
-    """Write small static WebPs beside the original press assets using widths in pixels."""
-    def resize(source: Path, name: str, width: int) -> None:
+    """Write responsive WebP variants of the homepage painting."""
+    def resize(source: Path, destination: Path, width: int) -> None:
         """Scale a press original to the requested width, preserving its aspect ratio and stripping metadata."""
         subprocess.run(["magick", str(source), "-resize", str(width), "-strip",
-                        "-quality", "82", str(PRESS / f"{name}-{width}.webp")], check=True)
+                        "-quality", "82", str(destination)], check=True)
 
-    # 320 px covers the four-up strip on high-density displays. The main view fills
-    # up to about 768 CSS px, so supply that width and a double-density version.
-    for name in ("workshop-opening", "charging-bay", "bay-door", "workshop-radio"):
-        for width in (320, 768, 1536):
-            resize(PRESS / f"{name}.jpg", name, width)
-
-    # The landing press card caps the portrait at 160 CSS px.
-    resize(ART / "wolf-override-cover.jpg", "wolf-override-category-cover", 480)
+    for width in (640, 1024, 1672):
+        resize(OUT / "title-bay.png", PUBLIC / f"repair-bay-key-art-{width}.webp", width)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--store-dir", type=Path, help="Also write the Play, IGDB and GitHub images here.")
-    mode.add_argument("--web-previews-only", action="store_true", help="Resize existing art for the landing gallery and press card.")
+    mode.add_argument("--web-previews-only", action="store_true", help="Resize the artwork for the homepage.")
     args = parser.parse_args()
     if not args.web_previews_only:
         icons.main()
@@ -151,4 +146,4 @@ if __name__ == "__main__":
         covers(args.store_dir)
         print("Rebuilt the game title, logo library, portrait, creator artwork and link previews.")
     web_previews()
-    print("Rebuilt the landing gallery and press card previews.")
+    print("Rebuilt the homepage artwork previews.")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bxt26aekewr01"
-path="res://.godot/imported/title-corridor.webp-e2d479d57efb1e4aeb55caa84441ddeb.ctex"
+uid="uid://gs3d8h7uykex"
+path="res://.godot/imported/title-bay.png-daec22db648da9d5c7c5a911c455694f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/brand/title-corridor.webp"
-dest_files=["res://.godot/imported/title-corridor.webp-e2d479d57efb1e4aeb55caa84441ddeb.ctex"]
+source_file="res://assets/brand/title-bay.png"
+dest_files=["res://.godot/imported/title-bay.png-daec22db648da9d5c7c5a911c455694f.ctex"]
 
 [params]
 

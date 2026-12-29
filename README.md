@@ -1,12 +1,12 @@
 # WOLF//OVERRIDE - An Illustrated Sci-Fi Adventure
 
-![WOLF//OVERRIDE cover showing the engineer and WOLF looking at each other in a blue-lit corridor](art/press/wolf-override-cover.jpg)
+![WOLF//OVERRIDE cover showing the engineer facing W.O.L.F. in the underground repair bay](art/press/wolf-override-cover.jpg)
 
 WOLF//OVERRIDE is a free, illustrated 2D sci-fi adventure by
 Nathanial Henniges, in development at MrDemonWolf, Inc. You play the
-engineer who helped build WOLF, a rescue robot with a mind of his own.
+engineer who helped build W.O.L.F., a rescue robot with a mind of his own.
 
-You helped build WOLF to find people. This time, he’s looking for you.
+You helped build W.O.L.F. to find people. This time, he’s looking for you.
 
 [Download the playtest](https://wolfoverride.mrdemonwolf.dev/play/#downloads)
 · [Changelog](https://wolfoverride.mrdemonwolf.dev/changelog/)
@@ -14,7 +14,7 @@ You helped build WOLF to find people. This time, he’s looking for you.
 
 ## Features
 
-- **Playable opening** follows the engineer and WOLF from the charging
+- **Playable opening** follows the engineer and W.O.L.F. from the charging
   bay to the workshop.
 - **Three save slots** use automatic checkpoints and show each slot’s
   progress.
@@ -31,7 +31,8 @@ You helped build WOLF to find people. This time, he’s looking for you.
 1. Open [Download the playtest](https://wolfoverride.mrdemonwolf.dev/play/#downloads)
    and choose your platform. GitHub requires sign-in for test builds.
 2. Unzip the download. On Android, install the APK inside the ZIP.
-3. Open the game, choose **Play**, and pick an empty save slot.
+3. Open the game and choose **New Game**. If you already have a save,
+   choose **Save slots**. Pick an empty slot to start.
 
 For iPhone and iPad, build the project through Xcode with Apple
 development signing. The [mobile export script](scripts/export-mobile.sh)
@@ -47,7 +48,10 @@ To run the source instead, open `apps/game/project.godot` in Godot
   and in the game under **Settings**, **Controls**.
 - **Saves and settings:** where the game keeps its files, and how to
   remove them, is on the
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/).
+  [Privacy Policy](https://wolfoverride.mrdemonwolf.dev/privacy/).
+- **Credits:** open **Credits** from the title or pause menu. The
+  [website credits](https://wolfoverride.mrdemonwolf.dev/credits/) list
+  art, audio sources, licenses and the AI disclosure.
 - **Streaming and videos:** see the
   [creator permission](https://wolfoverride.mrdemonwolf.dev/creators/)
   and the [press kit](https://wolfoverride.mrdemonwolf.dev/press/).
@@ -164,19 +168,21 @@ and its guides stay in the repository's history.
   and the controller prompt icons' CC0 and MIT notices in the game
   folder belong to assets the earlier prototype shipped (see
   [Fonts in use](https://wolfoverride.mrdemonwolf.dev/credits/#fonts-in-use)).
-- **Sound recordings:** the processed recordings from the earlier
-  prototype are CC0, credited on the credits page.
+- **Sound recordings:** the current refusal sound and the earlier
+  prototype’s processed recordings use CC0 source recordings. The
+  [sound credits](https://wolfoverride.mrdemonwolf.dev/credits/#sound-recordings)
+  name each source.
 - **Branding:** the MrDemonWolf, Inc. logo and mascot are the
   company's branding, all rights reserved, and are not covered by the
   GPL.
-- **Privacy:** the game sends nothing over the network. The
-  [privacy page](https://wolfoverride.mrdemonwolf.dev/privacy/)
-  lists what the game and site store and how to remove it.
 
-[Legal and licensing](https://wolfoverride.mrdemonwolf.dev/legal/)
-has the full details, and
-[Credits](https://wolfoverride.mrdemonwolf.dev/credits/#art-in-the-playable-opening)
-lists how each piece of the opening's art was made.
+[Legal and licensing](https://wolfoverride.mrdemonwolf.dev/legal/) explains
+how the code and assets are licensed. The
+[Terms of Service](https://wolfoverride.mrdemonwolf.dev/terms/) apply to
+the game and project site. The
+[Privacy Policy](https://wolfoverride.mrdemonwolf.dev/privacy/) describes
+local saves and settings, what happens when you visit the site and how
+to remove local data.
 
 ## Contact
 

@@ -33,10 +33,10 @@ tools/render/render.sh [--screen WxH] [--name JOB] [--driver DIR] [--timeout SEC
   does not change this Xvfb's keymap.
 - Every run stops after `--timeout` seconds (default 900, exit status 124). The run's log is kept at
   `~/Library/Caches/wolf-override-render/JOB/run.log`.
-- The exit status is Godot's: 0 only when the run passed. A crash or a failed capture script exits
-  non-zero, and the output is still copied back for a look.
-- A project that does not import fails before the run, with the import's status and its log at
-  `JOB/import.log`. On a fresh cache only the second import pass is judged.
+- A crash or a failed capture script keeps Godot's nonzero exit status. Godot errors or leaked
+  objects in the log also fail the run with status 1. Output is still copied back for inspection.
+- An import failure stops the run and leaves the log at `JOB/import.log`. On a fresh cache only the
+  second import pass is judged, using both its exit status and its log.
 - `JOB` is one folder name: letters, digits, `.`, `_` and `-`, never `.` or `..`. A bad `--name`,
   `--screen`, `--timeout` or `--keyboard` exits 64 before any folder is touched. The checks live in
   `validate_names.sh`.

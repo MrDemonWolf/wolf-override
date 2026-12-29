@@ -9,6 +9,9 @@ export const landingRoot = 'flow-root bg-ink [overflow-wrap:anywhere] text-text 
 /** Content column of the landing sections and footer: 1152 px with responsive edge gutters. */
 export const landingWidth = 'mx-auto w-[min(calc(100%-3.75rem),72rem)] phone:w-[calc(100%-2.5rem)]';
 
+/** Wider crop for the homepage painting and its footer. Inner gutters scale down to 20 px on phones. */
+export const homeWidth = 'mx-auto w-[calc(100%-clamp(2.5rem,8.5vw,7.5rem))] max-w-[100rem]';
+
 /** Body copy under a section heading. */
 export const sectionCopy = 'mb-5 max-w-[58ch] leading-[1.8] text-muted';
 

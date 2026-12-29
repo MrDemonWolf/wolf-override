@@ -6,15 +6,14 @@ extends RefCounted
 ## booleans and null, unlike ConfigFile and str_to_var, which construct Object(...) and
 ## Resource(...) values (with their scripts) while they parse. Every read is bounded by a byte cap.
 ##
-## Publishing keeps the last good copy until the new one is in place:
+## Publishing keeps a previous readable copy beside the new one:
 ## 1. Write the whole document to PATH.tmp.
 ## 2. Copy the current PATH to PATH.bak, if PATH holds a readable document.
 ## 3. Move PATH.tmp over PATH, or copy it there if the move fails.
-## 4. Delete PATH.bak.
 ## Step 3 is why the backup exists. On Windows, Godot 4.7.2 replaces a file by deleting the
 ## destination and then calling MoveFileW (DirAccessWindows::rename, not MOVEFILE_REPLACE_EXISTING),
-## so a failed move or a crash between the two calls leaves no PATH at all. A backup that still
-## exists marks an unfinished publish, and read() falls back to it when PATH is missing or damaged.
+## so a failed move or a crash between the two calls leaves no PATH at all. Keeping the backup also
+## allows read() to recover if the published file is lost or damaged before it makes it to disk.
 
 const BACKUP_SUFFIX := ".bak"
 const TEMPORARY_SUFFIX := ".tmp"
@@ -25,7 +24,7 @@ const TEMPORARY_SUFFIX := ".tmp"
 static var rename_override := Callable()
 
 
-## True when path, or the backup of an unfinished publish, exists.
+## True when path or its backup exists.
 static func exists(path: String) -> bool:
 	return FileAccess.file_exists(path) or FileAccess.file_exists(path + BACKUP_SUFFIX)
 
@@ -76,8 +75,6 @@ static func write(path: String, data: Dictionary, max_bytes: int) -> Error:
 		error = DirAccess.copy_absolute(temporary, path)
 	if FileAccess.file_exists(temporary):
 		DirAccess.remove_absolute(temporary)
-	if error == OK and FileAccess.file_exists(backup):
-		DirAccess.remove_absolute(backup)
 	return error
 
 

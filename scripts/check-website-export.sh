@@ -173,7 +173,7 @@ for page in play changelog credits creators legal terms privacy; do
     status=1
   fi
 done
-for target in play:controls play:delete-a-save credits:art-in-the-playable-opening credits:sound-recordings credits:research-references credits:tools-used-in-the-earlier-prototype-and-website; do
+for target in play:downloads play:controls play:delete-a-save credits:art-in-the-playable-opening credits:sound-recordings credits:research-references credits:tools-used-in-the-earlier-prototype-and-website; do
   if ! grep -q "id=\"${target#*:}\"" "$out/${target%:*}/index.html"; then
     echo "FAIL  /${target%:*}/#${target#*:} is missing" >&2
     status=1

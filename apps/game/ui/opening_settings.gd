@@ -45,26 +45,29 @@ var keep_screen_awake := true
 var studio_intro_seen := false
 
 
-## Restore known values only. A missing or damaged file leaves launch defaults in effect.
-## Migrates the legacy ConfigFile once: it is read as plain literals, saved as JSON, then deleted.
+## Restore known values from JSON, or migrate the last readable legacy preferences.
+## Remove the legacy file only when a readable current version exists.
 func restore() -> void:
-	if JsonFile.exists(PATH):
-		var stored: Variant = JsonFile.read(PATH, MAX_BYTES)
-		var valid: bool = stored != null and JsonFile.is_number(stored.get("version")) and stored.version == VERSION
-		_apply(stored if valid else {})
-		# A JSON file means a migration already saved; finish one whose delete failed.
-		if FileAccess.file_exists(LEGACY_PATH):
-			DirAccess.remove_absolute(LEGACY_PATH)
+	var stored: Variant = JsonFile.read(PATH, MAX_BYTES)
+	var current: bool = stored != null and JsonFile.is_number(stored.get("version")) and stored.version == VERSION
+	if current:
+		_apply(stored)
 	elif FileAccess.file_exists(LEGACY_PATH):
-		_apply(_read_legacy())
-		if save() == OK:
-			DirAccess.remove_absolute(LEGACY_PATH)
+		var legacy := _read_legacy()
+		_apply(legacy)
+		current = not legacy.is_empty() and save() == OK
 	else:
 		_apply({})
-
+	if current and FileAccess.file_exists(LEGACY_PATH):
+		DirAccess.remove_absolute(LEGACY_PATH)
 
 ## Persist preferences independently of the current room or any story progress.
+## Refuse to replace preferences from a newer build, including when recovering from a backup.
 func save() -> Error:
+	var stored: Variant = JsonFile.read(PATH, MAX_BYTES)
+	var version: Variant = stored.get("version") if stored != null else null
+	if JsonFile.is_number(version) and version > VERSION:
+		return ERR_UNAVAILABLE
 	var data := {"version": VERSION, "large_captions": large_captions, "reduced_motion": reduced_motion,
 		"fullscreen": fullscreen, "keep_screen_awake": keep_screen_awake, "frame_limit": frame_limit,
 		"floor_reflections": floor_reflections, "low_power": low_power, "show_fps": show_fps,

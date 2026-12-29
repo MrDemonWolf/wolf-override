@@ -15,7 +15,7 @@ const TITLE_END := 2.5
 const TITLE_SCALE := 0.64
 ## Seconds after entry when the engineer's first line starts, half a second after the title clears.
 const REASSURE := 3.0
-## Length of each line's slot in bay-engineer.wav and bay-radio.wav: the eSpeak NG lines are
+## Length of each line's slot in bay-engineer.wav and bay-radio.wav: the Kokoro lines are
 ## padded to 4.4 s each (manifest entry opening-bay-intercom). Captions, the Director's portraits and the camera
 ## find the current line by dividing time by this; opening_test.gd checks both files still match.
 const RADIO_CUE_SECONDS := 4.4
@@ -162,6 +162,18 @@ func _ready() -> void:
 	feed.scale = Vector2.ONE * (CALL_SCREEN.size.y / source.y)
 	($PaintedDock.material as ShaderMaterial).set_shader_parameter("lamps_x", LAMP_X)
 	$Inspector.draw.connect(_draw_service_check)
+
+
+## Enlarge the order's native labels in step with dialogue. Their stack reflows inside
+## the glass, so the record and the charging bay keep their framing.
+func set_large_captions(enabled: bool) -> void:
+	super(enabled)
+	# Font sizes in source slate pixels. The status and sender run wider than the
+	# name, so their largest sizes must fit the glass's 198 px of usable width.
+	var sizes := PackedInt32Array([21, 21, 28, 21] if enabled else [18, 16, 21, 17])
+	for index in sizes.size():
+		var label: Label = $Order/Text.get_child(index)
+		label.add_theme_font_size_override("font_size", sizes[index])
 
 
 ## Follow the autonomous performance. The actor never waits
@@ -518,9 +530,12 @@ func _shot_weight() -> float:
 ## Frame the room in viewport units without moving gameplay marks. Keep the title in the dark
 ## wall area above the actors and update the doorway clip in normalized screen coordinates.
 func _fit_room() -> void:
+	var screen_size := get_viewport_rect().size
+	# A minimized window can have no pixels for the normalized jamb position.
+	if screen_size.x < 1.0 or screen_size.y < 1.0:
+		return
 	super._fit_room()
 	var fit := scale.x
-	var screen_size := get_viewport_rect().size
 	var wide_origin := position
 	var wide_focus := (screen_size * 0.5 - wide_origin) / fit
 	var inspecting := elapsed < FINISH_CHECK

@@ -1,11 +1,11 @@
 import { gameName } from './brand';
 
 /** Shared title painting, directory cover and preview cards for the site and press kit. */
-export const gameArtwork = '/press/corridor-hero.webp';
+export const gameArtwork = '/repair-bay-key-art-1672.webp';
 export const categoryCover = '/press/wolf-override-category-cover.jpg';
 export const socialCover = '/press/wolf-override-social-cover.jpg';
 export const creatorThumbnail = '/press/rescue-crew-thumbnail.jpg';
-export const artworkAlt = 'The engineer looks down at WOLF, a mechanical wolf gazing back at him in a blue-lit corridor.';
+export const artworkAlt = 'Nate kneels beside his robotic wolf, W.O.L.F, in a dim underground maintenance bay.';
 export const creatorThumbnailAlt = `${artworkAlt} The ${gameName.name} logo sits on the right.`;
 export const siteUrl = 'https://wolfoverride.mrdemonwolf.dev';
 /** The public source repository on GitHub: the game, this website and their history. */
@@ -28,9 +28,9 @@ export const publisherProfileLinks = [
 ] as const;
 /** The profile URLs alone: the JSON-LD Organization's `sameAs`, so search engines tie them to the same company. */
 export const publisherProfiles = publisherProfileLinks.map((profile) => profile.url);
-/** The approved store opening line is shared with the home page and its social preview. */
-export const gameHook = 'You helped build WOLF to find people. This time, he’s looking for you.';
-export const siteDescription = `${gameName.name} is an illustrated 2D sci-fi adventure. ${gameHook} Try the free playtest.`;
+/** The short premise shared by the home page, metadata and press kit. */
+export const gameHook = 'Deep beneath Area 51, an engineer and his robotic wolf must find a way out together.';
+export const siteDescription = `${gameName.name} is a 2D sci-fi puzzle adventure. ${gameHook} Try the free playtest.`;
 
 /** Suffix shared by browser titles and article link previews. */
 export const titleTemplate = `%s | ${gameName.name}`;

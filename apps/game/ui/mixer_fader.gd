@@ -1,4 +1,4 @@
-extends HBoxContainer
+extends MarginContainer
 ## One labelled native HSlider and percent readout. Its bus name must match the audio bus layout.
 
 signal adjusted(bus: StringName, percent: float)
@@ -28,7 +28,7 @@ func _on_moved(percent: float) -> void:
 	adjusted.emit(bus, percent)
 
 
-## Godot sliders use native directional input. Draw the same inset focus edge as a command row.
+## The slider fills the whole row behind the labels, so the focus frame covers the full hit area.
 func _draw_focus() -> void:
 	if slider.has_focus():
-		slider.draw_style_box(get_theme_stylebox("focus", "Button"), Rect2(Vector2.ZERO, slider.size))
+		slider.draw_style_box(get_theme_stylebox("focus", "RailAction"), Rect2(Vector2.ZERO, slider.size))

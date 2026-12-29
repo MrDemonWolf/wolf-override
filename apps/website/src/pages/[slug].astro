@@ -21,14 +21,21 @@ const { title, seoTitle, description } = page.frontmatter;
 const { Content } = page;
 const slug = Astro.params.slug;
 const url = `/${slug}/`;
+
+/** Follow the guide's reading order so touch and keyboard users can jump past setup. */
+const playOutline = [
+  ['#downloads', 'Downloads'],
+  ['#mobile-stores', 'Mobile stores'],
+  ['#install-the-playtest', 'Install'],
+  ['#play-the-opening', 'Play the opening'],
+  ['#continue-a-saved-game', 'Saves'],
+  ['#adjust-the-game', 'Settings'],
+  ['#read-the-credits', 'Credits'],
+  ['#controls', 'Controls'],
+] as const;
 ---
 
-<Reference {title} {seoTitle} {description} {url}>
-  {slug === 'play' && <nav slot="navigation" aria-label="Play page sections" class="mt-5 flex flex-wrap gap-2">
-    <a href="#downloads" class={jumpLink}>Test downloads</a>
-    <a href="#mobile-stores" class={jumpLink}>Mobile stores</a>
-    <a href="#controls" class={jumpLink}>Controls</a>
-  </nav>}
+<Reference {title} {seoTitle} {description} {url} outline={slug === 'play' ? playOutline : undefined}>
   {slug === 'changelog' && <nav slot="navigation" aria-label="Changelog pages" class="mt-5">
     <a href="#version-history" class={jumpLink}>Version history</a>
   </nav>}

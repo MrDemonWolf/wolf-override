@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dg4pwqs5nmc8b"
-path="res://.godot/imported/eng-seated-menu.png-fcd1ab3cbd0dd44b86bbbe3eba4d4c67.ctex"
+uid="uid://c7oay8c0lxp1g"
+path="res://.godot/imported/settings-gallery.webp-d53eada6c7b6dd99d79e32c72d35af5f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/eng-seated-menu.png"
-dest_files=["res://.godot/imported/eng-seated-menu.png-fcd1ab3cbd0dd44b86bbbe3eba4d4c67.ctex"]
+source_file="res://assets/brand/settings-gallery.webp"
+dest_files=["res://.godot/imported/settings-gallery.webp-d53eada6c7b6dd99d79e32c72d35af5f.ctex"]
 
 [params]
 

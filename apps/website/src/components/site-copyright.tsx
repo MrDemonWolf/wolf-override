@@ -9,8 +9,7 @@ import { publisherUrl, repoUrl } from '@/lib/seo';
  */
 const commitSha = import.meta.env.PUBLIC_COMMIT_SHA ?? process.env.GITHUB_SHA;
 
-// Footer links inherit the line's muted colour and stay underlined, so they read as links in both
-// the landing page's dark palette and the guide's light and dark themes without a colour of their own.
+// Footer links inherit the line's muted colour and use an underline to stay identifiable.
 const footerLink = 'underline underline-offset-[3px]';
 
 /**
