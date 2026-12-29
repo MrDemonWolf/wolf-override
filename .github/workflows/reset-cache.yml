@@ -1,0 +1,23 @@
+name: Reset build caches
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Delete all Actions caches in this repository, including PR caches
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  actions: write
+
+jobs:
+  reset:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Clear caches without touching uploaded builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh cache delete --repo "$GITHUB_REPOSITORY" --all --succeed-on-no-caches
