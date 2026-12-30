@@ -1,0 +1,43 @@
+name: iOS validation
+
+# The Play page uses the last successful Test builds run. An unsigned Xcode
+# check produces no download, so a macOS queue must not hold that run open.
+on:
+  push:
+    branches: [main]
+    paths: &ios-inputs
+      - 'apps/game/**'
+      - 'art/**'
+      - 'scripts/**'
+      - '.github/actions/**'
+      - '.github/workflows/ios.yml'
+      - '!apps/game/assets/changelog.txt'
+      - '!scripts/check-website-*'
+      - '!**/*.md'
+  pull_request:
+    paths: *ios-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ios:
+    name: ios export
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: ./.github/actions/setup-godot
+        with:
+          templates: ios
+      - name: Compile the unsigned iPhone and iPad app
+        run: scripts/ci-time.sh "ios export" scripts/export-mobile.sh ios "$RUNNER_TEMP/mobile-build"
