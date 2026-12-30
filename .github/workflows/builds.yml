@@ -1,6 +1,6 @@
 name: Test builds
 
-# Export desktop and Android playtests and compile the unsigned iOS device app. Desktop startups
+# Export desktop and Android playtests independently of iOS validation. Desktop startups
 # run on native Windows x64 and ARM64 hosts. Downloadable test builds expire after 14 days.
 on:
   push:
@@ -174,18 +174,10 @@ jobs:
             exit 1
           fi
 
-  mobile:
-    name: ${{ matrix.platform }} export
+  android:
+    name: android export
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: android
-            runner: ubuntu-24.04
-          - platform: ios
-            runner: macos-26
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
       BUILD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -196,24 +188,20 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-godot
         with:
-          templates: ${{ matrix.platform }}
-      - name: Export the mobile playtest
+          templates: android
+      - name: Export the Android playtest
         env:
-          TARGET: ${{ matrix.platform }}
-          # Only Android needs this key. The unsigned Xcode build shares the matrix step.
-          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ matrix.platform == 'android' && secrets.ANDROID_DEBUG_KEYSTORE_BASE64 || '' }}
+          ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [[ "$TARGET" == android ]]; then export JAVA_HOME="$JAVA_HOME_17_X64"; fi
-          scripts/ci-time.sh "$TARGET export" scripts/export-mobile.sh "$TARGET" "$RUNNER_TEMP/mobile-build"
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          scripts/ci-time.sh "android export" scripts/export-mobile.sh android "$RUNNER_TEMP/mobile-build"
       - name: Package the signed debug APK with its notices
-        if: matrix.platform == 'android'
         run: |
           source scripts/godot-helpers.sh
           fetch_export_notices "$RUNNER_TEMP/notices"
           python3 -I scripts/package_test_build.py android "$RUNNER_TEMP/mobile-build/wolf-override-android-arm64-debug.apk" \
             "$RUNNER_TEMP/mobile-build/wolf-override-android-arm64-debug-${BUILD_COMMIT:0:7}.zip" "$RUNNER_TEMP/notices" "$BUILD_COMMIT"
       - name: Upload the Android test build
-        if: matrix.platform == 'android'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ${{ runner.temp }}/mobile-build/wolf-override-android-arm64-debug-*.zip
