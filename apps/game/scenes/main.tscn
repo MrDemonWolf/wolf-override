@@ -11,8 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/brand/settings-gallery.webp" id="settings_art"]
 [ext_resource type="Texture2D" path="res://assets/brand/save-gallery.webp" id="saves_art"]
 
-[ext_resource type="PackedScene" path="res://scenes/charging_bay.tscn" id="bay"]
-[ext_resource type="PackedScene" path="res://scenes/workshop.tscn" id="workshop"]
 [ext_resource type="PackedScene" path="res://ui/credits.tscn" id="credits"]
 [ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="touch"]
 
@@ -25,8 +23,6 @@
 [node name="Opening" type="Node"]
 process_mode = 3
 script = ExtResource("1")
-charging_bay = ExtResource("bay")
-workshop = ExtResource("workshop")
 credits_summary = ExtResource("credits")
 settings_panel = ExtResource("settings")
 save_summary = ExtResource("summary")

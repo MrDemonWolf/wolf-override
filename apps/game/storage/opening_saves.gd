@@ -7,11 +7,15 @@ const SLOT_COUNT := 3
 const VERSION := 1
 ## A checkpoint holds at most five scalars. Bound reads before parsing damaged files.
 const MAX_BYTES := 4096
+const REPAIR := "repair"
+const SPACE := "space"
+const READER := "reader"
 const BAY := "bay"
 const ARRIVAL := "arrival"
 const CONTROL := "control"
 const UNREADABLE := "unreadable"
-const LABELS := {BAY: "Charging bay", ARRIVAL: "Workshop doorway", CONTROL: "Workshop",
+const LABELS := {REPAIR: "First repair", SPACE: "Scanner stowed", READER: "Reader offered",
+	BAY: "Charging bay", ARRIVAL: "Workshop doorway", CONTROL: "Workshop",
 	UNREADABLE: "Unreadable save", "": "Empty"}
 
 
@@ -19,7 +23,7 @@ const LABELS := {BAY: "Charging bay", ARRIVAL: "Workshop doorway", CONTROL: "Wor
 ## Derive it from the saved checkpoint so older slots display the same progress.
 static func progress_label(state: Dictionary) -> String:
 	var checkpoint: String = state.get("checkpoint", "")
-	var percent := {BAY: 0, ARRIVAL: 50, CONTROL: 100}
+	var percent := {REPAIR: 0, SPACE: 50, READER: 100, BAY: 0, ARRIVAL: 50, CONTROL: 100}
 	if checkpoint in percent:
 		return "%s · %d%%" % [LABELS[checkpoint], percent[checkpoint]]
 	return LABELS[checkpoint]
@@ -55,7 +59,7 @@ static func _checkpoint(stored: Variant) -> Dictionary:
 	if stored == null:
 		return unreadable
 	var data: Dictionary = stored
-	if data.get("version") != VERSION or data.get("checkpoint") not in [BAY, ARRIVAL, CONTROL]:
+	if data.get("version") != VERSION or data.get("checkpoint") not in [REPAIR, SPACE, READER, BAY, ARRIVAL, CONTROL]:
 		return unreadable
 	if data.checkpoint == CONTROL or (data.checkpoint == ARRIVAL and data.has("engineer_x")):
 		var x: Variant = data.get("engineer_x")
@@ -87,6 +91,6 @@ static func erase(slot: int) -> Error:
 	return JsonFile.erase(_path(slot))
 
 
-## Absolute path of a slot's file in the user-data folder.
+## Fresh slots keep old workshop saves off Continue without deleting earlier playtests.
 static func _path(slot: int) -> String:
-	return ProjectSettings.globalize_path("user://opening_slot_%d.json" % slot)
+	return ProjectSettings.globalize_path("user://repair_slot_%d.json" % slot)

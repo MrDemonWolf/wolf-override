@@ -391,8 +391,7 @@ func _check_credits(origin: StringName) -> void:
 ## must be named, by path or uid, by some other scene, resource, script, shader or the
 ## project or export settings; a resource's own uid header does not count. Every file there
 ## must be an entry's path, one of its published copies or a licence text its
-## terms_reference cites, not merely mentioned in prose. The private repair media must
-## also be registered. Every entry needs the fields listed in future_entry_fields.
+## terms_reference cites, not merely mentioned in prose. Every entry needs the fields listed in future_entry_fields.
 ## Reads source files only. The export checks verify that no test paths ship.
 func _check_asset_register() -> void:
 	var sources := {}
@@ -410,14 +409,10 @@ func _check_asset_register() -> void:
 		for found: RegExMatch in cited.search_all(entry.terms_reference):
 			named[found.get_string()] = true
 	var paths := _files_under("res://assets", [])
-	paths.append_array(_files_under("res://tests/repair", []))
 	for path: String in paths:
 		if path.get_extension() in ["import", "uid"] or path == "res://assets/manifest.json":
 			continue
-		var ships := path.begins_with("res://assets/")
-		if not ships and path.get_extension() in ["gd", "tscn"]:
-			continue
-		if ships and (FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]):
+		if FileAccess.file_exists(path + ".import") or path.get_extension() in ["tres", "gdshader"]:
 			var keys := ['"%s"' % path, '"%s"' % ResourceUID.id_to_text(ResourceLoader.get_resource_uid(path))]
 			var used := sources.keys().any(func(source: String) -> bool:
 				return source != path and keys.any(func(key: String) -> bool: return sources[source].contains(key)))
@@ -774,7 +769,15 @@ func _check_system_back() -> void:
 	_expect(shell.screen == &"title" and root.gui_get_focus_owner() == _button("Credits"), "Android Back leaves Credits for its title row")
 
 
-## Confirm the order, refusal, pause and exit before handing control to the workshop.
+## Exercise the earlier rooms from explicit fixtures, never by routing New Game back to them.
+func _start_previous_bay(slot: int) -> void:
+	var state := {"checkpoint": Saves.BAY}
+	_expect(Saves.write_slot(slot, state) == OK, "Seed the previous charging bay")
+	shell._selected_slot = slot
+	shell._start_slot(state)
+
+
+## Check the playable repair first, then the previous order and workshop handoff.
 func _check_bay() -> bool:
 	await _press_menu("New Game")
 	if not _expect(shell.screen == &"slots", "Play opens the save slots"):
@@ -782,9 +785,30 @@ func _check_bay() -> bool:
 	for slot in range(1, 4):
 		_expect(_button("Slot %d · Start new game" % slot) != null, "Fresh slot %d is empty" % slot)
 	await _press_menu("Slot 1 · Start new game")
-	if not _expect(_room_is("charging_bay") and Saves.read_slot(1).get("checkpoint") == Saves.BAY,
-			"Starting slot 1 saves the charging bay"):
+	if not _expect(_room_is("repair") and Saves.read_slot(1).get("checkpoint") == Saves.REPAIR,
+			"New Game enters the redesigned repair"):
 		return false
+	await _tap(KEY_ENTER)
+	await _frames(80)
+	await _tap(KEY_ENTER)
+	await _frames(60)
+	_expect(Saves.read_slot(1).checkpoint == Saves.SPACE, "Putting the scanner away saves the retreat")
+	await _return_to_title()
+	await _press_menu("Continue · Slot 1 · Scanner stowed")
+	if not _expect(_room_is("repair") and shell.room.stage.kit_open, "Continue restores the open kit"):
+		return false
+	await _hold_key(KEY_LEFT, true)
+	await _frames(36)
+	await _hold_key(KEY_LEFT, false)
+	await _frames(160)
+	_expect(Saves.read_slot(1).checkpoint == Saves.READER, "The settled reader saves the final pose")
+	await _return_to_title()
+	await _press_menu("Continue · Slot 1 · Reader offered")
+	_expect(root.gui_get_focus_owner() == shell.room.hud.get_node("%Restart"), "Continue focuses Replay")
+	await _tap(KEY_ENTER)
+	_expect(Saves.read_slot(1).checkpoint == Saves.REPAIR, "Replay returns to the first checkpoint")
+	await _return_to_title()
+	_start_previous_bay(1)
 	_expect(not shell.get_node("MenuMusic").playing, "Menu score clears the cinematic dialogue")
 	var bay: Node = shell.room
 	_check_bay_staging(bay)
@@ -1254,10 +1278,10 @@ func _check_saved_run() -> void:
 	await _press_menu("Return to title")
 	await _press_menu("Save slots")
 	await _press_menu("Slot 3 · Start new game")
-	_expect(_room_is("charging_bay") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
+	_expect(_room_is("repair") and Saves.read_slot(1) == saved, "A new slot leaves the first checkpoint intact")
 	await _return_to_title()
-	await _press_menu("Continue · Slot 3 · Charging bay")
-	_expect(_room_is("charging_bay"), "Title Continue opens the newest bay slot directly")
+	await _press_menu("Continue · Slot 3 · First repair")
+	_expect(_room_is("repair"), "Title Continue opens the newest repair directly")
 	await _check_uncovered_room()
 	await _return_to_title()
 	await _press_menu("Save slots")
@@ -1281,7 +1305,7 @@ func _check_saved_run() -> void:
 	shell.preferences.show_fps = false
 	await _frames(4)
 	await _press_menu("Delete save")
-	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.BAY,
+	_expect(shell.screen == &"slots" and Saves.read_slot(1).is_empty() and Saves.read_slot(3).get("checkpoint") == Saves.REPAIR,
 			"Confirmed deletion clears exactly the selected slot")
 	await _tap(KEY_ESCAPE)
 	await _check_earlier_checkpoints()
@@ -1304,6 +1328,7 @@ func _check_uncovered_room() -> void:
 ## Show the 0% and 50% captions while slot 3 holds the charging bay and slot 1 the workshop doorway,
 ## then resume each from its row: the bay from the dock, and the doorway with the saved engineer.
 func _check_earlier_checkpoints() -> void:
+	_expect(Saves.write_slot(3, {"checkpoint": Saves.BAY}) == OK, "Seed the earlier slot label")
 	_expect(Saves.write_slot(1, DOORWAY) == OK, "A doorway checkpoint can be written to slot 1")
 	await _press_menu("Save slots")
 	var doorway := _button("Slot 1 · Workshop doorway · 50%")
@@ -1510,8 +1535,14 @@ func _check_touch_route() -> void:
 	root.size = Vector2i(1024, 1366)
 	await _frames(4)
 	await _touch_menu("Slot 2 · Start new game")
-	if not _expect(await _wait_room("charging_bay"), "A touch on an empty slot enters the charging bay"):
+	if not _expect(await _wait_room("repair"), "A touch on an empty slot enters the repair"):
 		return
+	await _touch_tap(shell.room.case_rect().get_center())
+	await _frames(80)
+	_expect(shell.room.stage.holding, "The case lifts the scanner on a touch launch")
+	await _return_to_title()
+	_start_previous_bay(2)
+	await _frames(4)
 	var prompt: RoomPrompt = shell.get_node("%RoomPrompt")
 	var deck: OpeningTouchControls = shell.get_node("%TouchControls")
 	_expect(deck.visible and not deck.left.visible, "Only Pause is exposed before engineer control")

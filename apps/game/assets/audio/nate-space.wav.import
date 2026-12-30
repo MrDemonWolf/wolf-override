@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://ted7njekf47e"
-path="res://.godot/imported/nate-space.wav-e07f446a3106b8c2d3b5d626b2307624.sample"
+path="res://.godot/imported/nate-space.wav-2a581754c5441c1e51a417fb7470e64c.sample"
 
 [deps]
 
-source_file="res://tests/repair/nate-space.wav"
-dest_files=["res://.godot/imported/nate-space.wav-e07f446a3106b8c2d3b5d626b2307624.sample"]
+source_file="res://assets/audio/nate-space.wav"
+dest_files=["res://.godot/imported/nate-space.wav-2a581754c5441c1e51a417fb7470e64c.sample"]
 
 [params]
 

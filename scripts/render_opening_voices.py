@@ -10,8 +10,8 @@ ffmpeg must be on PATH. No environment variables.
 
 Each repair exchange line and the radio order occupy a 4.4 s slot, matching
 RADIO_CUE_SECONDS in scenes/charging_bay.gd. Workshop lines stay inside the
-gaps already used by the captions. The first-repair review hint is written
-beside its test scene. Output is 16-bit mono PCM at 22050 Hz, the rate the
+gaps already used by the captions. The first-repair hint is written
+beside the other voices. Output is 16-bit mono PCM at 22050 Hz, the rate the
 Director's mouth reads.
 """
 
@@ -149,7 +149,7 @@ def main() -> None:
 
     hint = "Maybe he needs some space."
     space, speed = speak(kokoro, hint, ENGINEER, SLOT, False, 0.08)
-    write_pcm(ROOT / "apps" / "game" / "tests" / "repair" / "nate-space.wav", pad(space, len(space) / RATE + 0.08))
+    write_pcm(ROOT / "apps" / "game" / "assets" / "audio" / "nate-space.wav", pad(space, len(space) / RATE + 0.08))
     print("engineer  speed %.1f  %s" % (speed, hint))
 
 

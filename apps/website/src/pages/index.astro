@@ -3,11 +3,10 @@ import Site from '@/layouts/site.astro';
 import { homeWidth, inlineLink, mediaFrame, primaryButton } from '@/components/landing-classes';
 import { playDownloadPath, playPath } from '@/components/site-links';
 import { gameArtwork, gameHook, pageMetadata, siteDescription } from '@/lib/seo';
-import { gameplay, gameName, logoPath } from '@/lib/press-kit';
+import { gameName, logoPath } from '@/lib/press-kit';
 import { homeStructuredData, JsonLd } from '@/lib/structured-data';
 
 const metadata = pageMetadata(`${gameName.name} | Free 2D Sci-Fi Adventure`, siteDescription, '/');
-const workshop = gameplay[0];
 ---
 
 <Site {...metadata}>
@@ -37,7 +36,7 @@ const workshop = gameplay[0];
             {gameHook}
           </p>
           <p class="mt-2 max-w-[42ch] text-sm text-muted">
-            Play the original charging bay and workshop while the redesigned repair is in development.
+            Play Nate’s first repair with W.O.L.F in the free development build.
           </p>
           <a href={playDownloadPath}
             class={`${primaryButton} relative isolate mt-8 min-h-13 gap-4 rounded-none bg-transparent px-8 font-heading text-[clamp(1rem,2.35vw,2.15rem)] font-bold tracking-tight hover-always:bg-transparent before:absolute before:inset-0 before:-z-10 before:skew-x-[-12deg] before:bg-signal before:transition-colors hover-always:before:bg-accent motion-reduce:before:transition-none landscape-phone:mt-4 landscape-phone:px-6`}>
@@ -47,39 +46,20 @@ const workshop = gameplay[0];
       </div>
     </section>
 
-    <section aria-labelledby="play-title" class="border-y border-line bg-surface">
+    <section id="screenshots" tabindex={-1} aria-labelledby="play-title" class="border-y border-line bg-surface">
       <div class={`${homeWidth} grid items-start gap-6 py-8 md:grid-cols-[1.6fr_1fr] md:gap-12 md:py-12`}>
         <div class="md:col-start-2 md:row-start-1">
           <h2 id="play-title" class="font-heading text-headline font-bold tracking-tight">Play the opening</h2>
-          <p class="mt-3 max-w-[36ch] text-lead text-muted">Enter the charging bay and explore the workshop in the free development build.</p>
+          <p class="mt-3 max-w-[36ch] text-lead text-muted">Open the kit and lift the scanner. Watch W.O.L.F’s ears before you make your next move.</p>
           <a href={playPath} class={`${inlineLink} mt-3 font-semibold`}>Read the player guide <span aria-hidden="true">→</span></a>
         </div>
         <figure data-scene-reveal class="md:col-start-1 md:row-start-1">
-          <img src="/workshop-opening-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
-            alt={workshop.alt} class={`${mediaFrame} h-auto w-full border border-line`} />
-          <figcaption class="mt-2 text-sm text-muted">The workshop in the playable opening.</figcaption>
+          <img src="/first-repair-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
+            alt="Nate kneels with a scanner beside an open yellow kit while W.O.L.F lies out of reach on the metal floor."
+            class={`${mediaFrame} h-auto w-full border border-line`} />
+          <figcaption class="mt-2 text-sm text-muted">Nate and W.O.L.F during the first repair.</figcaption>
         </figure>
       </div>
-    </section>
-
-    <section id="screenshots" tabindex={-1} aria-labelledby="screens-title"
-      class={`${homeWidth} grid items-start gap-6 py-8 md:grid-cols-[1fr_1.6fr] md:gap-12 md:py-12`}>
-      <div>
-        <h2 id="screens-title" class="flex items-baseline gap-3 font-heading text-headline font-bold tracking-tight">
-          <span aria-hidden="true" class="shrink-0 -skew-x-12 font-mono whitespace-nowrap text-signal">//</span> The first repair
-        </h2>
-        <p class="mt-3 max-w-[32ch] text-lead text-muted">
-          When W.O.L.F pulls away, can you read what he needs?
-        </p>
-      </div>
-      <figure data-scene-reveal>
-        <img src="/first-repair-preview.webp" width={1280} height={720} loading="lazy" decoding="async"
-          alt="Nate kneels with a scanner beside an open yellow kit while W.O.L.F lies out of reach on the metal floor."
-          class={`${mediaFrame} h-auto w-full border border-line`} />
-        <figcaption class="mt-2 text-sm text-muted">
-          In-development preview of the redesigned repair.
-        </figcaption>
-      </figure>
     </section>
   </main>
 </Site>

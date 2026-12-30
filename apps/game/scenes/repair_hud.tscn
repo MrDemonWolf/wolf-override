@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://tests/repair/repair_hud.gd" id="hud"]
+[ext_resource type="Script" path="res://scenes/repair_hud.gd" id="hud"]
 [ext_resource type="Theme" path="res://ui/dock_console.tres" id="console"]
 [ext_resource type="PackedScene" path="res://ui/touch_controls.tscn" id="touch"]
 [ext_resource type="Script" path="res://ui/room_prompt.gd" id="prompt"]
@@ -73,4 +73,4 @@ size_flags_horizontal = 4
 focus_neighbor_top = NodePath("../Commands/Restart")
 focus_mode = 2
 text = "Repair research"
-uri = "https://wolfoverride.mrdemonwolf.dev/credits/#private-repair-test"
+uri = "https://wolfoverride.mrdemonwolf.dev/credits/#first-repair"

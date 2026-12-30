@@ -14,8 +14,8 @@ You helped build W.O.L.F. to find people. This time, he’s looking for you.
 
 ## Features
 
-- **Playable opening** follows the engineer and W.O.L.F. from the charging
-  bay to the workshop.
+- **Playable opening** starts with Nate beside W.O.L.F. in the repair bay.
+  Open the kit, watch his reaction and give him room.
 - **Three save slots** use automatic checkpoints and show each slot’s
   progress.
 - **Accessibility and display settings** include large captions, reduced

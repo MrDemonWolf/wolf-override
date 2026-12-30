@@ -20,20 +20,20 @@ Follow changes to the playable opening and website. For the current development 
 
 ## Next version (in development)
 
-Changes since 0.15.0. The current playtest covers the charging bay and workshop. The redesigned interactive repair is still a preview.
+Changes since 0.15.0. New games begin with Nate and W.O.L.F in the repair bay.
 
 ### Gameplay
 
+- New Game uses the redesigned field engineer and armored W.O.L.F. Fresh slots save the repair, the stowed scanner and the reader offer separately from old saves. Checked with headless input and save tests.
 - Start the playable opening from **New Game**, or resume from one of three local save slots. **Continue** opens the latest readable checkpoint. Save recovery keeps a previous copy if a write fails or a file is damaged. Checked with headless save tests.
-- Walk the workshop, use the radio, and resume from a checkpoint that remembers whether you finished the first call. Pause keeps your place during dialogue. Checked with the headless opening route.
 
 ### Art
 
-- New underground artwork connects loading, the title, Settings, Pause, and save screens. The opening also has clearer repair props, workshop staging, and radio close-ups. Checked with desktop and phone renders.
+- New underground artwork connects loading, the title, Settings, Pause, and save screens. Nate and W.O.L.F now appear beside the yellow kit in the repair bay. Checked with desktop and phone renders.
 
 ### Audio
 
-- The charging bay and workshop have spoken human and public-address lines. W.O.L.F’s workshop warning stays captioned. Menu sounds, the refusal growl, and room cues give feedback during play. Checked with the headless opening route.
+- The repair has a spoken hint with a caption, a kit latch and a sliding reader sound. Checked with the headless opening route.
 
 ### Accessibility
 
@@ -48,14 +48,13 @@ Changes since 0.15.0. The current playtest covers the charging bay and workshop.
 ### Website
 
 - Pages share a blue-green header sampled from the repair bay, softer text, consistent spacing and corners, and an underline for the current page. Checked with desktop, tablet and phone browser screenshots.
-- The homepage distinguishes the playable workshop from the upcoming repair. Shared navigation and a Play guide index make downloads, controls, and saves easier to find. Checked with the site build and browser tests.
+- The homepage and player guide introduce the playable repair and explain the new save slots. Shared navigation and a Play guide index make downloads, controls, and saves easier to find. Checked with the site build and browser tests.
 - In-game Credits link directly to full credits, Terms of Service, and Privacy Policy. The website carries detailed attribution, licensing, and the press kit. Checked with headless menu tests and the site build.
 
 ### Development
 
 - Skip game exports for website and documentation changes, cache build downloads and report build times. Checked with workflow linting and local cache and timing tests.
 - Use Tailwind utilities for page defaults, keyboard focus, typography labels and press kit swatches. Checked with the static export and desktop, tablet and phone browser screenshots.
-- A separate repair test lets Nate put away a scanner and give W.O.L.F space. Its completion menu links to its research credits, and its assets are registered and excluded from regular builds. Checked with headless input tests, rendered stills and export inspection.
 
 - Build checks cover pinned Godot exports, startup, opening input, save recovery, asset registration, and website links. The project hub and playtest notes are in Notion. Checked with headless opening tests.
 

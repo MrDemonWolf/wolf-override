@@ -54,7 +54,7 @@ export const pressContact = [
 /** Release status shared by the home page and FACTS.txt. */
 export const releaseStatus = 'No release date announced.';
 /** What the current development build contains (see the Play the opening guide page). */
-export const buildStatus = 'The development build includes a playable opening in the charging bay and workshop.';
+export const buildStatus = 'The development build opens with Nate and W.O.L.F in the repair bay.';
 /** Use the same development status on the site and offline without promising a launch window. */
 export const developmentStatus = `In development. ${releaseStatus} ${buildStatus}`;
 

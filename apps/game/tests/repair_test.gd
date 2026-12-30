@@ -1,9 +1,9 @@
 extends SceneTree
-## Drives the isolated repair with native input at the shortest phone test size (667 × 375 px).
+## Drives the first repair with native input at the shortest phone test size (667 × 375 px).
 ## scripts/check-game.sh fixes simulation to 60 fps and supplies the temporary user directory.
 
-const Repair := preload("res://tests/repair/repair.gd")
-const RepairScene := preload("res://tests/repair/repair.tscn")
+const Repair := preload("res://scenes/repair.gd")
+const RepairScene := preload("res://scenes/repair.tscn")
 ## Three simulated seconds cover the longest single transition, the reader offer.
 const TRANSITION_FRAMES := 180
 
@@ -118,7 +118,7 @@ func _check_route() -> void:
 		return
 	var safe := OpeningTouchControls.safe_rect(root)
 	_expect(research.is_visible_in_tree() and safe.encloses(research.get_global_rect())
-			and research.uri.ends_with("/credits/#private-repair-test"),
+			and research.uri.ends_with("/credits/#first-repair"),
 			"The private repair's source link fits in the finished phone menu")
 	await _tap_button(JOY_BUTTON_DPAD_DOWN)
 	_expect(research.has_focus(), "D-pad Down reaches the repair research link")
