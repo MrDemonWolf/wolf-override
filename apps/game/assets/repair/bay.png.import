@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b0ayq4a6ffenn"
-path="res://.godot/imported/nate_step.png-32ef045ca37f20ee444ebcb24095ae99.ctex"
+uid="uid://px4nobh1rk1p"
+path="res://.godot/imported/bay.png-821ea4c65c858dbfdde56286522f4743.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/repair/art/nate_step.png"
-dest_files=["res://.godot/imported/nate_step.png-32ef045ca37f20ee444ebcb24095ae99.ctex"]
+source_file="res://assets/repair/bay.png"
+dest_files=["res://.godot/imported/bay.png-821ea4c65c858dbfdde56286522f4743.ctex"]
 
 [params]
 

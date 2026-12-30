@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Screen-space input and captions for the isolated repair. Emits intent; the repair
+## Screen-space input and captions for the first repair. Emits intent; the repair
 ## owns movement, interaction, pause state and leaving the scene.
 
 signal direction_changed(value: float)

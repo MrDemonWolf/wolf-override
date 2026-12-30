@@ -1,5 +1,5 @@
 extends Control
-## Thread-load the title and both rooms over the same painting used by the menu.
+## Thread-load the title over the same painting used by the menu.
 
 const TITLE_PATH := "res://scenes/main.tscn"
 const Preferences := preload("res://ui/opening_settings.gd")

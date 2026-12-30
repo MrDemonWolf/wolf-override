@@ -1,10 +1,10 @@
 extends Node
-## Owns the title-to-workshop sequence and the shared pause/settings console.
+## Owns the title, repair opening and the shared pause/settings console.
 ## Room scripts run only during play. The shell keeps running to service menus.
 
-## Cold boot loads both rooms as dependencies. The open doorway cuts directly to the workshop.
-@export var charging_bay: PackedScene
-@export var workshop: PackedScene
+## Keep the prior route available for its checkpoint regression tests.
+var charging_bay: PackedScene
+var workshop: PackedScene
 @export var credits_summary: PackedScene
 const Preferences := preload("res://ui/opening_settings.gd")
 const Saves := preload("res://storage/opening_saves.gd")
@@ -164,7 +164,7 @@ func _choose_slot(slot: int) -> void:
 	var info := Saves.read_slot_info(slot)
 	var state: Dictionary = info.state
 	if state.is_empty():
-		state = {"checkpoint": Saves.BAY}
+		state = {"checkpoint": Saves.REPAIR}
 		if Saves.write_slot(slot, state) != OK:
 			_save_error = "Could not create this save. Check the available storage and try again."
 			_show_slots()
@@ -213,13 +213,40 @@ func _delete_slot() -> void:
 	_show_slots()
 
 
-## Both new games and resumed checkpoints enter through the preloaded scene route.
+## Load the chosen scene on the main thread. Godot 4.7.2 leaks references when the
+## threaded title request also loads the repair paintings through the stage script.
 func _start_slot(state: Dictionary) -> void:
 	_save_error = ""
 	_last_saved = state
 	_checkpoint = state.checkpoint
 	$MenuMusic.stop()
-	_enter_room(charging_bay if _checkpoint == Saves.BAY else workshop)
+	if _in_repair():
+		var repair := (load("res://scenes/repair.tscn") as PackedScene).instantiate()
+		room = repair
+		repair.in_game = true
+		repair.preferences = preferences
+		repair.process_mode = Node.PROCESS_MODE_PAUSABLE
+		add_child(repair)
+		repair.pause_requested.connect(_show_pause)
+		repair.title_requested.connect(_show_title)
+		repair.restore(_checkpoint)
+		repair.checkpoint_reached.connect(_save_repair)
+		_play()
+	else:
+		charging_bay = load("res://scenes/charging_bay.tscn")
+		workshop = load("res://scenes/workshop.tscn")
+		_enter_room(charging_bay if _checkpoint == Saves.BAY else workshop)
+
+
+## The active slot determines which room owns the HUD.
+func _in_repair() -> bool:
+	return _checkpoint in [Saves.REPAIR, Saves.SPACE, Saves.READER]
+
+
+## Save only the start, the stowed scanner and the settled reader.
+func _save_repair(checkpoint: String) -> void:
+	_checkpoint = checkpoint
+	_save_progress()
 
 
 ## Only store a changed checkpoint. Autosave when the engineer stops, the first manual call
@@ -399,7 +426,7 @@ func _menu_step(event: InputEvent, action: StringName) -> bool:
 func _process(delta: float) -> void:
 	if preferences.show_fps or %FpsCounter.visible:
 		_update_fps_counter(delta)
-	if screen == &"play":
+	if screen == &"play" and not _in_repair():
 		room.update_prompt(_prompt)
 
 
@@ -527,6 +554,12 @@ func _play() -> void:
 	_console.hide()
 	screen = &"play"
 	_refit_fps()
+	if _in_repair():
+		room.hud.show()
+		if _checkpoint == Saves.READER:
+			room.hud.get_node("%Restart").grab_focus()
+		get_tree().paused = false
+		return
 	_sync_touch_controls()
 	%PointerPause.visible = not touch_enabled
 	_prompt.enable_touch(touch_enabled)
@@ -558,9 +591,9 @@ func _show_continue() -> bool:
 ## Return to a clean title and release both actors after the player confirms.
 func _show_title() -> void:
 	_save_error = ""
+	_discard_room()
 	_checkpoint = ""
 	_last_saved = {}
-	_discard_room()
 	if not $MenuMusic.playing:
 		$MenuMusic.play()
 	_page(&"title", "WOLF//OVERRIDE")
@@ -579,15 +612,22 @@ func _show_pause() -> void:
 	_save_progress()
 	# Re-read the current room cue when returning from Pause's submenus, where the
 	# play HUD is hidden. The room's paused clock holds the same line and speaker.
-	room.update_prompt(_prompt)
-	var dialogue := _prompt.dialogue_text()
+	var dialogue := ""
+	if _in_repair():
+		dialogue = room.hud.get_node("RoomPrompt").dialogue_text()
+		room.hud.hide()
+	else:
+		room.update_prompt(_prompt)
+		dialogue = _prompt.dialogue_text()
 	_page(&"pause", "Paused", _pause_note())
 	var paused_dialogue: Label = %PausedDialogue
 	paused_dialogue.text = dialogue
 	%PausedDialoguePlate.visible = not dialogue.is_empty()
 	paused_dialogue.add_theme_font_size_override("font_size", RoomPrompt.caption_pixels(preferences.large_captions))
 	_show_feedback(_save_error)
-	if _checkpoint == Saves.BAY:
+	if _in_repair():
+		%Objective.text = "Check on W.O.L.F." if _checkpoint != Saves.READER else "W.O.L.F offered the reader."
+	elif _checkpoint == Saves.BAY:
 		%Objective.text = "Check W.O.L.F’s charging pad." if room.elapsed < room.RECORD_REVEAL else "Find out who sent the order."
 	else:
 		%Objective.text = "Warn the council chair."
@@ -856,6 +896,8 @@ func _primary_button(caption: String, command: Callable) -> Button:
 ## Disable immediately, then let Godot disconnect viewport signals when the room leaves the tree.
 func _discard_room() -> void:
 	if room != null:
+		if _in_repair():
+			room.hud.hide()
 		room.process_mode = Node.PROCESS_MODE_DISABLED
 		if room is CanvasItem:
 			room.hide()

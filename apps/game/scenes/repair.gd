@@ -1,9 +1,14 @@
 extends Node2D
-## Standalone first repair. Open this scene directly to rehearse the encounter without
-## loading the title, player settings, or a save. Only the player can put away the probe or move.
+## Nate B and W.O.L.F D in the first repair. Direct scene tests run without save writes.
+signal checkpoint_reached(checkpoint: String)
+signal title_requested
+signal pause_requested
 
-const Stage := preload("res://tests/repair/repair_stage.gd")
-const HUD := preload("res://tests/repair/repair_hud.gd")
+const Saves := preload("res://storage/opening_saves.gd")
+var in_game := false
+
+const Stage := preload("res://scenes/repair_stage.gd")
+const HUD := preload("res://scenes/repair_hud.gd")
 const Settings := preload("res://ui/opening_settings.gd")
 const Mixer := preload("res://audio/mixer_sync.gd")
 const Icon := preload("res://ui/apple_icon.gd")
@@ -36,21 +41,25 @@ var _quitting := false
 @onready var _hint: AudioStreamPlayer = $Hint
 
 
-## This test has one scene for its whole lifetime. Menus keep receiving input during pause.
+## The main shell owns settings, pause and shutdown when launched from a slot.
 func _ready() -> void:
-	Icon.apply()
-	preferences.apply_frame_pacing()
+	if not in_game:
+		Icon.apply()
+		preferences.apply_frame_pacing()
+	else:
+		hud.process_mode = Node.PROCESS_MODE_INHERIT
+		hud.get_node("%Exit").text = "Title"
 	if OS.has_feature("pc"):
 		Input.emulate_touch_from_mouse = true
 	hud.direction_changed.connect(func(axis: float) -> void: _finger_axis = axis)
 	hud.action_requested.connect(_use_kit)
-	hud.pause_requested.connect(_pause.bind(true))
+	hud.pause_requested.connect(pause_requested.emit if in_game else _pause.bind(true))
 	hud.resume_requested.connect(_pause.bind(false))
 	hud.restart_requested.connect(_restart)
-	hud.exit_requested.connect(quit_cleanly)
+	hud.exit_requested.connect(title_requested.emit if in_game else quit_cleanly)
 	_restart()
 	# A forced frame-count exit strands the loop in the audio mixer. Exercise the real Exit path.
-	if OS.is_debug_build() and "--boot-check" in OS.get_cmdline_user_args():
+	if not in_game and OS.is_debug_build() and "--boot-check" in OS.get_cmdline_user_args():
 		if not await Mixer.catch_up(get_tree()) or not $RoomTone.playing:
 			push_error("The repair room tone did not reach the mixer.")
 			quit_cleanly(1)
@@ -58,7 +67,29 @@ func _ready() -> void:
 			quit_cleanly()
 
 
-## Return to the initial pose, retaining the room tone without touching storage.
+## Resume at a stable pose, without replaying the hint, contact sounds or movement.
+func restore(checkpoint: String) -> void:
+	if checkpoint == Saves.REPAIR:
+		return
+	stage.kit_open = true
+	stage.nate = Nate.STAND
+	if checkpoint == Saves.READER:
+		step_back = Stage.STEP
+		stage.nate = Nate.SETTLE
+		stage.wolf = Wolf.WATCH
+		stage.slide = SLIDE_PX
+		_enter(Phase.FINISHED)
+	else:
+		_enter(Phase.SPACE)
+
+
+## Refresh a visible hint when Settings changes the caption size.
+func apply_preferences(settings: Settings) -> void:
+	preferences = settings
+	hud.set_hint(_caption_left > 0.0, preferences.large_captions)
+
+
+## Return to the initial pose, retaining the room tone.
 func _restart() -> void:
 	get_tree().paused = false
 	for sound: AudioStreamPlayer in [$Hint, $Latch, $Boot, $Slide, $Settle, $Flinch]:
@@ -83,6 +114,10 @@ func _enter(next: Phase) -> void:
 	hud.present(phase == Phase.SPACE, stage.available)
 	hud.show_menu(false, phase == Phase.FINISHED)
 	stage.queue_redraw()
+	match phase:
+		Phase.CLOSED: checkpoint_reached.emit(Saves.REPAIR)
+		Phase.SPACE: checkpoint_reached.emit(Saves.SPACE)
+		Phase.FINISHED: checkpoint_reached.emit(Saves.READER)
 
 
 ## Whole-case target in viewport canvas units, padded to a full thumb height when closed.
@@ -103,6 +138,8 @@ func _use_kit() -> void:
 
 ## Let focused menu controls own accept. Esc, controller Back and Start toggle pause.
 func _input(event: InputEvent) -> void:
+	if in_game and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+		return
 	if event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		_back()
@@ -130,7 +167,7 @@ func _back() -> void:
 
 ## Backgrounding the phone must not advance the hint or miss the nudge.
 func _notification(what: int) -> void:
-	if not is_node_ready():
+	if in_game or not is_node_ready():
 		return
 	match what:
 		NOTIFICATION_WM_CLOSE_REQUEST: quit_cleanly()

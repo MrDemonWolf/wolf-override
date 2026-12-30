@@ -1,5 +1,5 @@
 extends VBoxContainer
-## The workshop's setup panel. Preferences apply immediately to the mixer, OS window and active shot.
+## The game's setup panel. Preferences apply immediately to the mixer, OS window and active shot.
 
 ## The shell keeps storage failures visible while the form scrolls.
 signal feedback_changed(message: String)
@@ -20,28 +20,28 @@ const DESKTOP_ROW_HEIGHT := 44.0
 const CONTROL_BINDINGS := {
 	"Keyboard": [
 		["Walk", "Walk", "A and D or Left/Right"],
-		["Select", "Select or call radio", "Enter or Space"],
+		["Select", "Select or use kit", "Enter or Space"],
 		["PauseBack", "Pause or go back", "Esc"],
 		["Navigate", "Move focus", "Arrow keys, Tab or Shift+Tab"],
 		["Slider", "Adjust a slider", "Left/Right"],
 	],
 	"Mouse": [
 		["Select", "Select", "Click a menu action"],
-		["Radio", "Call the radio", "Click the workshop radio"],
+		["Kit", "Use the kit", "Click the kit"],
 		["Pause", "Pause", "Click Pause"],
 		["Slider", "Adjust volume", "Drag a slider"],
 		["Scroll", "Scroll", "Use the scroll wheel"],
 	],
 	"Controller": [
 		["Walk", "Walk or move focus", "Left stick or D-pad"],
-		["Select", "Select or call radio", "A (bottom button)"],
+		["Select", "Select or use kit", "A (bottom button)"],
 		["Pause", "Pause", "Start or Menu"],
 		["Back", "Pause or go back", "B (right button)"],
 		["Slider", "Adjust a slider", "Left/Right"],
 	],
 	"Touch": [
 		["Walk", "Walk", "Hold an arrow"],
-		["Radio", "Call the radio", "Tap the radio"],
+		["Kit", "Use the kit", "Tap the kit"],
 		["Pause", "Pause", "Tap Pause"],
 		["Select", "Select", "Tap a menu action"],
 		["Slider", "Adjust volume", "Tap or drag a slider"],

@@ -329,7 +329,7 @@ export default function DesignSystemPage() {
           </p>
         </Section>
 
-        <Section id="interface" title="Game screens" intro="These 1920 × 1080 screenshots show the charging bay and workshop in the current public playtest.">
+        <Section id="interface" title="Game screens" intro="These 1920 × 1080 screenshots show the charging bay and workshop in the previous playtest.">
           <div className="mb-8 grid grid-cols-2 gap-6 phone:grid-cols-1">
             {gameplay.map(({ file, title, alt }) => (
               <a key={file} href={stillPath(file)} download className="group">

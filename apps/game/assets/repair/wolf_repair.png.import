@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://px4nobh1rk1p"
-path="res://.godot/imported/bay.png-214dc2d7f43329bbf9060093456a60f5.ctex"
+uid="uid://dml7ab8inxqnf"
+path="res://.godot/imported/wolf_repair.png-6c1035e45c792753af7b56de5aeb8db2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tests/repair/art/bay.png"
-dest_files=["res://.godot/imported/bay.png-214dc2d7f43329bbf9060093456a60f5.ctex"]
+source_file="res://assets/repair/wolf_repair.png"
+dest_files=["res://.godot/imported/wolf_repair.png-6c1035e45c792753af7b56de5aeb8db2.ctex"]
 
 [params]
 

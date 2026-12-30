@@ -2,11 +2,11 @@ extends Node2D
 ## Paint the repair in 960 × 540 stage units. The boot, paw and grip positions in the
 ## source drawings are registration marks, so neither the case nor the reader is baked into an actor.
 
-const BAY := preload("res://tests/repair/art/bay.png")
-const KNEEL := preload("res://tests/repair/art/nate_repair.png")
-const RISE := preload("res://tests/repair/art/nate_step.png")
-const WOLF := preload("res://tests/repair/art/wolf_repair.png")
-const TOOLS := preload("res://tests/repair/art/tools.png")
+const BAY := preload("res://assets/repair/bay.png")
+const KNEEL := preload("res://assets/repair/nate_repair.png")
+const RISE := preload("res://assets/repair/nate_step.png")
+const WOLF := preload("res://assets/repair/wolf_repair.png")
+const TOOLS := preload("res://assets/repair/tools.png")
 const THEME := preload("res://ui/dock_console.tres")
 const FALLOFF := preload("res://assets/lighting/lamp_pool.tres")
 
