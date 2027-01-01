@@ -13,10 +13,10 @@
     "press-kit": "bun scripts/build-press-kit.ts"
   },
   "dependencies": {
-    "@astrojs/mdx": "8.2.0",
-    "@astrojs/react": "7.1.10",
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/react": "7.1.11",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.5.2",
+    "astro": "7.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwindcss": "4.3.5"
@@ -24,8 +24,8 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/mdx": "2.0.14",
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "typescript": "6.0.3"
   }
